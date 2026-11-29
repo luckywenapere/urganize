@@ -42,7 +42,7 @@ const members: readonly Member[] = [
   },
   {
     name: "Tedum King",
-    role: "Co-Founder and Director",
+    role: "Co-Founder, Engineering & AI",
     photo: "/images/team/tedum-king.webp",
     bio: "A music and visual artist who builds Urganize\u2019s AI from inside the creative process it serves. He knows what a release feels like from the artist\u2019s chair. Studied Computer Engineering at Afe Babalola University.",
     linkedin: "https://www.linkedin.com/in/tedum-king-kpunee-035556393/",
