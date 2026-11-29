@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.301.2",
+    date: "November 29, 2026",
+    tag: "Rollouts",
+    highlights: [
+      "In a release review, long activity names no longer push the notes off the edge of the card on your phone.",
+    ],
+  },
+
+  {
     version: "1.301.1",
     date: "November 29, 2026",
     tag: "App",
