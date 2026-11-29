@@ -41,7 +41,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           'transition-all duration-fast ease-out',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base',
           'disabled:opacity-50 disabled:cursor-not-allowed',
-          'press-effect',
+          // Press feedback: scale(0.97) on :active (globals.css .motion-press).
+          'motion-press',
           
           // Variants
           {
@@ -138,7 +139,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          'icon-btn',
+          'icon-btn motion-press',
           {
             'w-7 h-7': size === 'sm',
             'w-9 h-9': size === 'md',
