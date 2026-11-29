@@ -3617,7 +3617,7 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   animation: morph-fade-out 200ms var(--motion-standard) both;
 }
 .morph-presence[data-state='closed'] > .morph-sheet {
-  animation: morph-sheet-exit 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: morph-sheet-exit 200ms var(--motion-out) both;
 }
 
 /* Pop-overs that hang from a control (Home's team faces). */
