@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 // DialogPanel (which passes its onClose). A new overlay that skips it lets Back
 // navigate away from the page underneath. (Settings keeps its own history
 // logic in lib/settings-history.ts; the tour is left out on purpose: its last
-// step opens Settings, which would leave a stale entry.)
+// step opens Settings, which would leave a stale entry. The activity detail
+// left this list on 2026-11-29: it is a page now (#1446), so Back is just Back.)
 const OVERLAYS = [
   'components/share/ShareSheet.tsx',
   'components/releases/ReleaseSetupSheet.tsx',
@@ -15,7 +16,6 @@ const OVERLAYS = [
   'components/tasks/TaskOutcomeSheet.tsx',
   'components/tasks/CoverArtPromptSheet.tsx',
   'components/tasks/TaskQuickCreateModal.tsx',
-  'components/tasks/TaskUIEngine.tsx',
   'components/urgans-actions/UrgansLockedSheet.tsx',
   'components/shell/swipe/SwipeSheet.tsx',
   'components/shell/CommandBar.tsx',

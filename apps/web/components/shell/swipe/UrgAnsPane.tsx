@@ -298,9 +298,13 @@ function NeedsYouTurn({ items }: { items: TaskNotification[] }) {
               type="button"
               onClick={() => {
                 void markRead([item.id]);
-                const href = item.taskReleaseId ? `/dashboard?release=${encodeURIComponent(item.taskReleaseId)}` : '/dashboard';
-                router.push(href);
-                if (item.taskId) openTask(item.taskId);
+                // An activity opens its own page (#1446); anything else goes
+                // to its rollout as before.
+                if (item.taskId) {
+                  openTask(item.taskId);
+                } else {
+                  router.push(item.taskReleaseId ? `/dashboard?release=${encodeURIComponent(item.taskReleaseId)}` : '/dashboard');
+                }
               }}
               className="motion-focus flex w-full items-start gap-3 border-b border-content-primary/[0.07] py-2.5 text-left last:border-b-0"
             >

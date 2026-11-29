@@ -14,6 +14,7 @@ import {
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { TaskCompletionCheckbox } from '@/components/tasks/TaskCompletionCheckbox';
 import { ACTIVITY_GRID_CLASS, plainDueLabel } from '@/lib/activity-columns';
+import { useActivityPageStore } from '@/stores/useActivityPageStore';
 
 function AssigneeAvatar({ member, size = 'sm' }: { member: WorkspaceMember; size?: 'sm' | 'md' }) {
   const dim = size === 'sm' ? 'h-[18px] w-[18px] text-[9px]' : 'h-6 w-6 text-[11px]';
@@ -135,6 +136,9 @@ function getAssigneeLabel(task: Task): string {
 
 export function TaskRow({ task, onClick, onBlocker, density = 'comfortable', startHere = false, selection, columns = false }: TaskRowProps) {
   const due = getRelativeDueLabel(task);
+  // The activity you just came back from (#1446) keeps a soft fill for a few
+  // seconds, so the list shows where you were.
+  const justViewed = useActivityPageStore((s) => s.lastViewedId === task.id);
   const isLocked = task.status === 'locked';
   const isMilestone = isEventMilestone(task);
   // Left-border accent: locked (muted gray, "not ready"), event milestones
@@ -177,7 +181,7 @@ export function TaskRow({ task, onClick, onBlocker, density = 'comfortable', sta
   };
   // One background class at a time, so a picked row's tint never fights the
   // surface colour in the stylesheet's order.
-  const baseBgClass = selection?.selected ? 'bg-brand/10' : 'bg-bg-surface';
+  const baseBgClass = selection?.selected ? 'bg-brand/10' : justViewed ? 'bg-bg-hover' : 'bg-bg-surface';
   const hoverClass = activate && !selection?.selected ? 'hover:bg-bg-hover' : '';
   const leadingControl = selection ? (
     <SelectBox selection={selection} taskTitle={task.title} />

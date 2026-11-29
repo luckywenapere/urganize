@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity page mock</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Light theme over the day wallpaper: tokens copied from origin/main globals.css */
+:root{--base:245 240 230;--surface:250 245 236;--hover:235 230 220;--active:228 223 212;--brand:20 100 58;
+--t1:26 22 17;--t2:44 40 34;--t3:52 48 42;--stroke:26 22 17;--ctrl:127 122 115;--err:150 26 26;--info:43 94 199}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:22px;color:rgb(var(--t1));background:#d9d3c6;padding:28px}
+.cap{font:600 11px/16px 'DM Sans';letter-spacing:.14em;text-transform:uppercase;color:#5a554d;margin:30px 0 10px}
+.note{font-size:14px;color:#3a362f;max-width:980px;margin:0 0 8px}
+.mono{font-family:'DM Mono',monospace}
+/* the app frame */
+.app{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 24px 56px rgba(26,22,17,.18);
+ background:linear-gradient(rgba(245,240,230,.25),rgba(245,240,230,.58) 45%,rgba(245,240,230,.7)),url('day.webp') center/cover}
+.topbar{height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 32px;
+ background:rgb(245 240 230/.42);backdrop-filter:blur(18px)}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.02em;display:flex;gap:6px;align-items:center}
+.badge{border-radius:999px;background:rgb(var(--brand)/.15);color:rgb(var(--brand));font-size:10px;font-weight:700;padding:1px 6px;text-transform:uppercase}
+.tabs{display:flex;gap:4px}
+.tab{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;font-weight:500;color:rgb(var(--t2));opacity:.55}
+.tab.on{opacity:1;background:rgb(var(--surface));color:rgb(var(--t1));box-shadow:0 6px 16px rgba(26,22,17,.06),0 0 0 1px rgb(var(--stroke)/.06)}
+.tr{justify-self:end;display:flex;gap:10px;align-items:center}
+.search{height:40px;width:220px;border-radius:999px;border:1px solid rgb(var(--stroke)/.06);background:rgb(var(--surface)/.7);display:flex;align-items:center;padding:0 12px;color:rgb(var(--t2));font-size:13px}
+.av{width:32px;height:32px;border-radius:50%;background:#c97b3c;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.row{display:flex}
+.rail{width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.ri{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;color:rgb(var(--t3))}
+.ri.on{background:rgb(var(--hover));color:rgb(var(--t1))}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.s16{width:16px;height:16px}
+main{flex:1;min-width:0;padding:0 32px 32px}
+.pagebar{height:56px;display:flex;align-items:center;gap:13px;font-size:15px}
+.crumb{color:rgb(var(--t2));display:flex;align-items:center;gap:6px}.crumb b{color:rgb(var(--t1));font-weight:600}
+.sp{flex:1}
+.counter{font-size:13px;color:rgb(var(--t3))}
+.ibtn{height:32px;width:32px;border-radius:8px;display:grid;place-items:center;color:rgb(var(--t2))}
+.ibtn:hover,.ibtn.hl{background:rgb(var(--hover)/.7)}
+.ghost{height:32px;border-radius:999px;border:1px solid rgb(var(--stroke)/.1);padding:0 12px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;background:rgb(var(--surface)/.6)}
+/* the page itself: one real card, like the rollout list */
+.card{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-radius:12px;border:1px solid rgb(var(--stroke)/.06);background:rgb(var(--surface));overflow:hidden;box-shadow:0 6px 16px rgba(26,22,17,.06)}
+.left{padding:28px 36px 36px;border-right:1px solid rgb(var(--stroke)/.04)}
+.right{background:rgb(var(--base));padding:20px}
+.ttl{display:flex;gap:14px;align-items:flex-start}
+.ck{width:24px;height:24px;border-radius:50%;border:1px solid rgb(var(--ctrl));background:rgb(var(--surface));flex:none;margin-top:6px}
+h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;margin:0}
+.banner{margin:18px 0 0 38px;border-radius:12px;background:rgb(var(--hover));padding:12px 14px;font-size:13px;color:rgb(var(--t2))}
+.lbl{font-size:13px;font-weight:600;color:rgb(var(--t2));margin:26px 0 6px 38px}
+.notes{margin-left:38px;font-size:15px;line-height:24px;color:rgb(var(--t1));padding:6px 8px;border-radius:8px;border:1px solid transparent}
+.notes:hover{border-color:rgb(var(--stroke)/.06)}
+.dep{margin-left:38px;display:grid;grid-template-columns:22px minmax(0,1fr) auto 24px;gap:12px;align-items:center;padding:10px 8px;border-top:1px solid rgb(var(--stroke)/.04);border-radius:8px}
+.dep:hover{background:rgb(var(--hover))}
+.c18{width:18px;height:18px;border-radius:50%;border:1px solid rgb(var(--ctrl))}
+.c18.done{background:rgb(var(--brand));border-color:rgb(var(--brand))}
+.ini{width:24px;height:24px;border-radius:50%;background:rgb(var(--active));font-size:10px;font-weight:600;display:grid;place-items:center}
+.f{border-top:1px solid rgb(var(--stroke)/.04);padding:10px 0}.f:first-child{border-top:0}
+.fl{font-size:12px;font-weight:600;color:rgb(var(--t3));margin-bottom:6px}
+.ctl{height:36px;border-radius:10px;border:1px solid rgb(var(--stroke)/.06);background:rgb(var(--surface));padding:0 10px;display:flex;align-items:center;gap:8px;font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgb(var(--info))}
+.ask{margin-top:14px;height:38px;border-radius:999px;border:1px solid rgb(var(--stroke)/.1);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600}
+.new{outline:2px dashed rgb(var(--brand));outline-offset:2px}
+.tag{display:inline-block;background:rgb(var(--brand));color:#f5f0e6;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+/* rollout list (back) */
+.list{border-radius:12px;border:1px solid rgb(var(--stroke)/.06);background:rgb(var(--surface));overflow:hidden}
+.lr{display:grid;grid-template-columns:24px minmax(0,1fr) 168px 96px;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid rgb(var(--stroke)/.04);border-left:4px solid rgb(var(--stroke)/.04)}
+.lr:first-child{border-top:0}.lr.v{background:rgb(var(--hover));border-left-color:rgb(var(--brand))}
+.lr .t{font-weight:600}.lr .s{color:rgb(var(--t2))}
+/* phone */
+.phone{width:390px;border-radius:30px;overflow:hidden;position:relative;box-shadow:0 24px 56px rgba(26,22,17,.18);
+ background:linear-gradient(rgba(245,240,230,.25),rgba(245,240,230,.58) 45%,rgba(245,240,230,.7)),url('day.webp') center/cover}
+.ptop{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:rgb(245 240 230/.42);backdrop-filter:blur(18px);font-size:15px}
+.pcard{margin:12px;border-radius:12px;border:1px solid rgb(var(--stroke)/.06);background:rgb(var(--surface));padding:18px}
+.pf{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgb(var(--stroke)/.04);font-size:14px}.pf span:first-child{color:rgb(var(--t3))}
+.bb{display:flex;justify-content:space-around;height:64px;align-items:center;background:rgb(245 240 230/.6);backdrop-filter:blur(18px);color:rgb(var(--t3))}
+.flex{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.side{width:560px}.side .lr{grid-template-columns:24px minmax(0,1fr) 90px 64px}
+</style></head><body>
+
+<p class="note"><b>Built on the real app.</b> Day wallpaper with its cream wash, the blurred top bar, the icon rail, DM Sans, the 1.7 icon stroke and the same cream card the rollout list uses. Nothing new in style. What is new is marked with a dashed green outline.</p>
+
+<div class="cap">1 · Computer: an activity is now a page, with its own link</div>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">urganize <span class="badge">Beta</span></div>
+    <div class="tabs">
+      <span class="tab">Home</span><span class="tab on">Catalog</span><span class="tab">Chappi</span><span class="tab">Shows</span><span class="tab">Directory</span>
+    </div>
+    <div class="tr"><span class="search"><svg class="s16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>&nbsp;Search</span><span class="av">O</span></div>
+  </div>
+  <div class="row">
+    <div class="rail">
+      <span class="ri"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></span>
+      <span class="ri on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></span>
+      <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+      <span class="ri"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+    </div>
+    <main>
+      <div class="pagebar">
+        <span class="ibtn"><svg class="s16" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></span>
+        <span class="crumb">Catalog <svg class="s16" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg> Ohema <svg class="s16" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg> <b>Cover art first draft delivered</b></span>
+        <span class="sp"></span>
+        <span class="counter mono new">7 / 63</span>
+        <span class="ibtn hl new"><svg class="s16" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        <span class="ibtn hl new"><svg class="s16" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></span>
+        <span class="ghost new"><svg class="s16" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Copy link</span>
+        <span class="ibtn"><svg class="s16" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span>
+      </div>
+      <div class="card">
+        <div class="left">
+          <div class="ttl"><span class="ck"></span><h1>Cover art first draft delivered</h1></div>
+          <div class="banner">Due Friday, 3 days left. Pre-release.</div>
+          <div class="lbl">Notes</div>
+          <div class="notes">Designer sends the first draft. Check it at phone size before sign-off. Square, 3000 × 3000.</div>
+          <div class="lbl">Needs first</div>
+          <div class="dep"><span class="c18 done"></span><span style="font-weight:500">Brief designer on cover art</span><span style="font-size:13px;color:rgb(var(--t2))">19 Sep</span><span class="ini">CY</span></div>
+          <div class="lbl">Waiting on this</div>
+          <div class="dep"><span class="c18"></span><span style="font-weight:500">Final cover art approved</span><span style="font-size:13px;color:rgb(var(--t2))">10 Oct</span><span class="ini">O</span></div>
+          <div class="dep"><span class="c18"></span><span style="font-weight:500">Upload to the distributor</span><span style="font-size:13px;color:rgb(var(--t2))">17 Oct</span><span class="ini">CY</span></div>
+        </div>
+        <div class="right">
+          <div class="f"><div class="fl">Status</div><div class="ctl"><span class="dot"></span>In progress</div></div>
+          <div class="f"><div class="fl">Who</div><div class="ctl"><span class="ini">CY</span>Chidera</div></div>
+          <div class="f"><div class="fl">Due</div><div class="ctl">Fri 3 Oct</div></div>
+          <div class="f"><div class="fl">Phase</div><div class="ctl">Pre-release</div></div>
+          <div class="ask">Ask Chappi about this</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="cap">2 · Phone, and 3 · back to the list</div>
+<div class="flex">
+  <div class="phone">
+    <div class="ptop"><span class="ibtn"><svg class="s16" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></span>Ohema<span class="sp"></span><span class="ibtn new"><svg class="s16" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span></div>
+    <div class="pcard">
+      <div class="ttl"><span class="ck"></span><h1 style="font-size:22px;line-height:28px">Cover art first draft delivered</h1></div>
+      <div class="banner" style="margin-left:0">Due Friday, 3 days left.</div>
+      <div style="margin-top:14px"><div class="pf"><span>Status</span><span>In progress</span></div><div class="pf"><span>Who</span><span>Chidera</span></div><div class="pf"><span>Due</span><span>Fri 3 Oct</span></div></div>
+      <div class="lbl" style="margin-left:0">Notes</div>
+      <div class="notes" style="margin-left:0;padding:0">Designer sends the first draft. Check it at phone size.</div>
+    </div>
+    <div style="height:110px"></div>
+    <div class="bb"><span>Home</span><span style="color:rgb(var(--t1))">Catalog</span><span>Chappi</span><span>You</span></div>
+  </div>
+  <div class="side">
+    <div class="list">
+      <div class="lr"><span class="c18 done"></span><span class="t">Brief designer on cover art</span><span class="s">Chidera</span><span class="s">19 Sep</span></div>
+      <div class="lr v"><span class="c18"></span><span class="t">Cover art first draft delivered</span><span class="s">Chidera</span><span class="s">3 Oct</span></div>
+      <div class="lr"><span class="c18"></span><span class="t">Final cover art approved</span><span class="s">Oyin</span><span class="s">10 Oct</span></div>
+    </div>
+    <p class="note" style="margin-top:14px">Back (or Esc) returns to the rollout at the same spot, with the activity you just opened highlighted.</p>
+    <p class="note"><b>What changes:</b> the pop-up over the list is gone; each activity has a link like <span class="mono">/dashboard/activities/…</span>; arrows (or J and K) step to the next activity; notifications and Chappi open the page directly.</p>
+    <p class="note"><b>What stays:</b> the same fields, edited in place and saved by themselves; the circle completes it; "New activity" stays a small pop-up. No messages on the computer view, matching the July call to keep them off.</p>
+  </div>
+</div>
+</body></html>

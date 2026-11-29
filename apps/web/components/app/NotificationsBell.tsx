@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
 import { Bell, ChevronDown, X } from '@/components/icons';
 import { getSupabaseRealtime, supabase } from '@/lib/supabase/client';
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
@@ -95,20 +94,10 @@ function NotificationRow({
  * = [id]) and navigates to the related task. "Mark all read" stays as the
  * manual blanket clear.
  *
- * Cross-context open bridge: the bell sits inside AppShell → TaskUIProvider
- * (see AppShell.tsx:72), so `useTaskUI()` is reachable here without a portal
- * or a global ref. `openTask(taskId)` is route-agnostic — the drawer is
- * rendered at AppShell level and overlays whatever page is mounted. To put
- * the user in the correct release context underneath, we route through
- * Next's router to `/dashboard?release={taskReleaseId}` first; the workspace
- * picks up the URL scope via useReleaseScope on the next render. The drawer
- * is opened immediately after — TaskUIProvider's openTask already handles
- * "task not in the local store" by falling back to a fetch (the inline note
- * at TaskUIProvider.tsx:282-284 calls this exact path out).
+ * Opening a row goes to the activity's own page (#1446) through
+ * useTaskUI().openTask, which also remembers this page for Back.
  */
 export function NotificationsBell() {
-  const router = useRouter();
-  const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.id || '');
   const { openTask } = useTaskUI();
@@ -450,27 +439,12 @@ export function NotificationsBell() {
       }
       setIsOpen(false);
 
-      const targetHref = notification.taskReleaseId
-        ? `/dashboard?release=${notification.taskReleaseId}`
-        : '/dashboard';
-
-      // Only navigate when we're not already at exactly the right URL —
-      // avoids a redundant history push when the user clicks a notification
-      // for the release they're currently scoped to. usePathname()'s search
-      // is intentionally separate, so we eyeball both halves.
-      const currentScope =
-        typeof window !== 'undefined'
-          ? new URLSearchParams(window.location.search).get('release') || null
-          : null;
-      const sameRoute = pathname === '/dashboard';
-      const sameScope = currentScope === (notification.taskReleaseId || null);
-      if (!sameRoute || !sameScope) {
-        router.push(targetHref);
-      }
-
+      // Every activity has its own page now (#1446): openTask goes straight
+      // there, and Back from it returns to wherever the bell was opened. The
+      // old navigate-to-the-rollout-first step would only add a history entry.
       openTask(notification.taskId);
     },
-    [markRead, openTask, pathname, router]
+    [markRead, openTask]
   );
 
   if (!WORKSPACE_FEATURE_ENABLED) return null;

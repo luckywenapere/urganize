@@ -61,24 +61,18 @@ describe('seedTaskCanComment', () => {
 describe('task pop-up sheet', () => {
   const engine = read('components/tasks/TaskUIEngine.tsx');
   const view = read('components/tasks/TaskDetailView.tsx');
-  const css = read('app/globals.css');
 
-  it('is a fixed-height sheet on a phone so late content cannot resize it', () => {
-    // Full height on a computer too since v1.185.1, still fixed, never auto.
-    expect(engine).toMatch(/task-sheet-panel[^"]*\bh-\[92dvh\][^"]*\bsm:h-\[min\(88dvh,56rem\)\]/);
-    expect(engine).not.toMatch(/task-sheet-panel[^"]*\bsm:h-auto\b/);
+  it('is a page now, not a pop-up (#1446): no scrim, no sheet', () => {
+    // An activity opens its own page since 2026-11-29, so the fixed-height
+    // sheet that fixed the double pop is gone with the pop-up itself.
+    expect(engine).not.toContain('task-sheet-panel');
+    expect(engine).not.toContain('task-sheet-scrim');
+    expect(engine).toContain('createPortal(');
   });
 
   it('seeds canComment instead of a flat false', () => {
     expect(engine).toContain('canComment: seedTaskCanComment(');
     expect(engine).not.toMatch(/canComment: false,/);
-  });
-
-  it('slides up once on a phone, fades the scrim, and honors reduced motion', () => {
-    expect(engine).toContain('task-sheet-scrim');
-    expect(engine).not.toMatch(/zoom-in-95|slide-in-from-bottom-2/);
-    expect(css).toMatch(/@keyframes task-sheet-panel-enter[\s\S]*translateY\(100%\)/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.task-sheet-panel/);
   });
 
   it('only draws hover boxes on devices that hover', () => {

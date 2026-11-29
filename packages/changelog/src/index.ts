@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.301.0",
+    date: "November 29, 2026",
+    tag: "App",
+    highlights: [
+      "Each activity now opens on its own page, with a link you can copy and share with your team.",
+      "Use the arrows at the top, or press J and K, to go to the next activity without going back.",
+      "Back, or Esc, takes you to the list you came from, at the same spot.",
+    ],
+  },
+
+  {
     version: "1.300.0",
     date: "November 29, 2026",
     tag: "App",

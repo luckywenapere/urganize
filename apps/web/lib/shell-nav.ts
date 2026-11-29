@@ -196,7 +196,9 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
         startsWithPath(p, '/dashboard/artists') ||
         artistIdFromPath(p) !== null ||
         startsWithPath(p, DISTRIBUTE_HREF) ||
-        startsWithPath(p, '/dashboard/notes'),
+        startsWithPath(p, '/dashboard/notes') ||
+        // An activity's own page (#1446) belongs to its rollout, under Home.
+        startsWithPath(p, '/dashboard/activities'),
     },
     // The pill opens the assistant's own page, which on a desktop is the
     // sessions view (UrgansSessionsLayout).
