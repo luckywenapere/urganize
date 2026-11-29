@@ -872,11 +872,7 @@ export function ChappiConversation({
           router.push(`/dashboard?release=${scopedRelease.id}`);
           appendAssistantReply(`Opening the activities for ${scopedRelease.title}.`);
         } else if (todaysDirective) {
-          // Cross-page open: the task detail view renders on the workspace
-          // page, not here. Same pattern NotificationsBell uses — navigate
-          // first, then openTask (route-agnostic; the state is picked up
-          // wherever TaskDetailInline is rendered).
-          router.push(`/dashboard?release=${todaysDirective.releaseId}`);
+          // openTask goes to the activity's own page (#1446).
           openTask(todaysDirective.id);
           appendAssistantReply(`Today's focus: "${todaysDirective.title}". I've opened it for you.`);
         } else {

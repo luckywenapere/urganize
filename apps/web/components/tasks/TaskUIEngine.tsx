@@ -11,8 +11,22 @@ import {
   useRef,
   useState,
 } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import dynamic from 'next/dynamic';
+import {
+  ACTIVITY_PUSHED_KEY,
+  ACTIVITY_RETURN_KEY,
+  activityPagePath,
+  activityStep,
+  activityStepList,
+  parseActivityPageId,
+  readSessionValue,
+  resolveActivityReturn,
+  writeSessionValue,
+} from '@/lib/activity-page';
+import { useActivityPageStore } from '@/stores/useActivityPageStore';
+import type { ActivityStep } from '@/lib/activity-page';
 import type { TaskDetailPatchInput } from '@/components/tasks/TaskDetailView';
 import type { DependencyTaskSummary } from '@/components/tasks/TaskDependenciesSection';
 import { UndoCompletionToast } from '@/components/tasks/UndoCompletionToast';
@@ -23,8 +37,6 @@ import { findDependents } from '@/lib/task-detail-desktop';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { useAuthStore } from '@/lib/auth-store';
 import { rememberTaskCanComment, seedTaskCanComment } from '@/lib/task-thread-access-seed';
-import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { useDialogFocus } from '@/lib/use-dialog-focus';
 import { supabase } from '@/lib/supabase/client';
 import { isNetworkFailure } from '@/lib/offline/network-error';
 import { isBrowserOnline } from '@/lib/offline/status';
@@ -257,6 +269,9 @@ const OPTIONS_FRESH_MS = 60_000;
 
 export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
   const pathname = usePathname();
+  const router = useRouter();
+  // The activity the URL names, when this is an activity's own page (#1446).
+  const pageTaskId = parseActivityPageId(pathname);
   const [activeTaskId, setActiveTaskId] = useState('');
   const [isTaskDrawerOpen, setIsTaskDrawerOpen] = useState(false);
   const [task, setTask] = useState<TaskDetail | null>(null);
@@ -456,7 +471,10 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
     setQuickError('');
   };
 
-  const openTask = useCallback(
+  // Puts an activity's state in place without touching the URL. The activity
+  // page calls this from its route (deep links, refreshes, Back/Forward);
+  // openTask below adds the navigation.
+  const showTask = useCallback(
     (taskId: string) => {
       setActiveTaskId(taskId);
       setIsTaskDrawerOpen(true);
@@ -494,7 +512,7 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
     []
   );
 
-  const closeTask = useCallback(() => {
+  const clearTask = useCallback(() => {
     setIsTaskDrawerOpen(false);
     setDrawerError('');
     setStatusBlockerMessage('');
@@ -503,6 +521,66 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
     setActiveTaskId('');
     setTask(null);
   }, []);
+
+  // Every activity opens its own page (#1446, founder 2026-11-29, replacing
+  // the 2026-07-23 pop-up): openTask navigates to /dashboard/activities/<id>,
+  // the URL then drives the state (the effect below), and the page shows the
+  // detail. The page you leave is remembered so Back returns to it. Opening
+  // one activity from another (a prerequisite) keeps the first remembered
+  // page, so Back always means "the list", never "the previous activity".
+  const openTask = useCallback(
+    (taskId: string) => {
+      if (!taskId) return;
+      // No showTask here: the URL effect below does it once the route has
+      // changed. Setting state first would let that effect, still seeing the
+      // old URL, clear it again on the same render.
+      if (parseActivityPageId(window.location.pathname) !== null) {
+        // Already on an activity page (a prerequisite, the stepper): swap the
+        // entry in place, so Back still lands on the list in one press.
+        if (readSessionValue(ACTIVITY_PUSHED_KEY)) writeSessionValue(ACTIVITY_PUSHED_KEY, taskId);
+        router.replace(activityPagePath(taskId));
+        return;
+      }
+      writeSessionValue(ACTIVITY_RETURN_KEY, `${window.location.pathname}${window.location.search}`);
+      writeSessionValue(ACTIVITY_PUSHED_KEY, taskId);
+      router.push(activityPagePath(taskId));
+    },
+    [router]
+  );
+
+  // Back to the list. When this tab opened the page from inside the app the
+  // browser's own history already holds the list, so going back restores its
+  // scroll and keeps Back/Forward honest. A page reached any other way (a
+  // pasted link, a refresh after stepping) goes to the remembered page or the
+  // activity's rollout instead; router.back() there could leave the app.
+  const closeTask = useCallback(() => {
+    const openId = parseActivityPageId(window.location.pathname);
+    if (!openId) {
+      clearTask();
+      return;
+    }
+    useActivityPageStore.getState().markViewed(openId);
+    const pushedHere = readSessionValue(ACTIVITY_PUSHED_KEY) === openId;
+    writeSessionValue(ACTIVITY_PUSHED_KEY, null);
+    if (pushedHere && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    const releaseId =
+      task?.id === openId
+        ? task.releaseId
+        : useTaskStore.getState().tasks.find((row) => row.id === openId)?.releaseId ?? null;
+    router.push(resolveActivityReturn({ remembered: readSessionValue(ACTIVITY_RETURN_KEY), releaseId }));
+  }, [clearTask, router, task]);
+
+  // The URL is the source of truth for which activity is open.
+  useEffect(() => {
+    if (pageTaskId) {
+      if (pageTaskId !== activeTaskId || !isTaskDrawerOpen) showTask(pageTaskId);
+      return;
+    }
+    if (isTaskDrawerOpen) clearTask();
+  }, [pageTaskId, activeTaskId, isTaskDrawerOpen, showTask, clearTask]);
 
   const openQuickCreate = useCallback(
     (defaults?: QuickCreateDefaults) => {
@@ -971,6 +1049,14 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
   // include them in deps (defeating the memo). Recreating the value each
   // render mirrors how the previous TaskDetailDrawer's prop set churned
   // — no behavior change for the inline consumer.
+  // "7 / 63": where the open activity sits in its rollout, in plan order.
+  const stepTaskId = task?.id ?? null;
+  const stepReleaseId = task?.releaseId ?? null;
+  const step = useMemo(() => {
+    if (!stepTaskId) return null;
+    return activityStep(activityStepList(storeTasks, { id: stepTaskId, releaseId: stepReleaseId }), stepTaskId);
+  }, [storeTasks, stepTaskId, stepReleaseId]);
+
   const renderValue: TaskDetailRenderState = {
     isOpen: isTaskDrawerOpen,
     isLoading: isTaskLoading,
@@ -1024,12 +1110,14 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
       />
       ) : null}
 
-      {/* Task detail pop-up (2026-07-23, founder call — reverses the earlier
-          inline-view decision): a single centered modal mounted here at the
-          provider so every entry point (workspace row, release detail row,
-          notification bell, Chappi chip) opens the same surface without any
-          consumer layout swaps. */}
-      <TaskDetailModal />
+      {/* The activity's own page (#1446, 2026-11-29, founder call: "each task
+          opens its own page, like Linear"), replacing the 2026-07-23 pop-up.
+          The route renders an empty slot; the detail is drawn into it from
+          here, where its state and saves live. */}
+      <ActivityPagePortal
+        step={step}
+        onStep={openTask}
+      />
 
       {/* Global undo-completion toast. The store owns the lifecycle; this
           renders the affordance wherever TaskUIProvider is mounted (currently
@@ -1056,121 +1144,85 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
 }
 
 /**
- * The task detail pop-up. Mounted once by TaskUIProvider; renders nothing
- * until a task is open, then a centered dialog over a blurred scrim.
- *
- * Pop-up mechanics, deliberately tuned:
- * - Scrim: same treatment as TaskQuickCreateModal (black/55 + subtle blur),
- *   click-outside closes. z-[170] — the app's modal tier, above ChappiDock.
- * - Entrance (2026-10-18, the "double pop" fix): on a phone the sheet is a
- *   FIXED 92dvh tall and slides up once from the bottom edge (280ms ease-out)
- *   while the scrim fades; its height never follows its content, so the
- *   detail fetch landing (chat composer, members, attachments) changes what
- *   scrolls inside it, never where its top edge sits. From sm up it keeps the
- *   auto-height floating card with a short fade-and-rise. Both are the
- *   .task-sheet-scrim / .task-sheet-panel rules in globals.css, which drop to
- *   a plain fade under prefers-reduced-motion.
- * - The panel owns its scroll: max-height caps it inside the viewport and
- *   long bodies (comments, attachments) scroll INSIDE the dialog with
- *   overscroll containment — the page behind never scrolls.
- * - Body scroll lock while open (restored on close/unmount).
- * - On phones it docks to the bottom edge sheet-style, full-width; from sm
- *   up it floats centered.
- * - Escape closes (handled inside TaskDetailView, with a typing guard so
- *   Escape mid-edit doesn't dismiss the pop-up).
+ * The activity page's body (#1446). The route (app/dashboard/activities/[taskId])
+ * renders an empty element and registers it in useActivityPageStore; this draws
+ * TaskDetailView into it with the page controls (back arrow, "7 / 63", Copy
+ * link). It replaces the 2026-07-23 pop-up: no scrim, no scroll lock, no focus
+ * trap, because a page is not a dialog. The completion sheets still open above
+ * it, as they did above the pop-up.
  */
-function TaskDetailModal() {
+function ActivityPagePortal({
+  step,
+  onStep,
+}: {
+  step: ActivityStep | null;
+  onStep: (taskId: string) => void;
+}) {
   const state = useContext(TaskDetailRenderContext);
-  const isOpen = Boolean(state?.isOpen);
+  const slot = useActivityPageStore((s) => s.slot);
+  const setFilledFor = useActivityPageStore((s) => s.setFilledFor);
+  const openId = state?.isOpen ? state.task?.id ?? null : null;
+  const drawing = Boolean(slot && state?.isOpen);
 
-  // Shared ref-counted lock, NOT a hand-rolled save/restore of
-  // body.style.overflow (2026-08-16). This modal is the one that stacks by
-  // design — TaskOutcomeSheet mounts above it on completion, and that sheet
-  // takes the shared lock — so the hand-rolled version hit exactly the bug
-  // lib/body-scroll-lock.ts was written to eliminate: the sheet captured
-  // 'hidden' as its "original", and whichever closed second wrote 'hidden'
-  // back permanently. The page then could not scroll until a full reload.
+  // Tells the page its skeleton can go once the real detail is in the slot.
   useEffect(() => {
-    if (!isOpen) return;
-    return lockBodyScroll();
-  }, [isOpen]);
+    setFilledFor(drawing ? openId : null);
+  }, [drawing, openId, setFilledFor]);
 
-  // Focus goes to the pop-up itself rather than its first control: the panel
-  // is long, and landing on a control would announce a checkbox before the
-  // person has heard which activity this is. Tab then enters it. The stack in
-  // lib/dialog-stack.ts is what lets the completion sheet open ABOVE this and
-  // take Tab without the two trapping against each other.
-  const panelRef = useRef<HTMLDivElement>(null);
-  useDialogFocus(isOpen, panelRef, { initialFocus: 'panel', onBackClose: state?.onBack });
-
-  // The pop-up always opens on its title (founder screenshot, 2026-10-11: the
-  // title and its checkbox opened half hidden under the sticky Delete / Close
-  // bar). The body starts at the top for each activity and again once its
-  // details finish loading, and scroll anchoring is off so the skeleton giving
-  // way to the real fields can never nudge it down.
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const openTaskId = state?.task?.id ?? null;
-  const loading = Boolean(state?.isLoading);
+  // Each activity starts at the top of the page, like any page you open.
   useLayoutEffect(() => {
-    if (!isOpen) return;
-    const body = bodyRef.current;
-    if (!body) return;
-    body.scrollTop = 0;
-    const frame = requestAnimationFrame(() => {
-      body.scrollTop = 0;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [isOpen, openTaskId, loading]);
+    if (openId) window.scrollTo(0, 0);
+  }, [openId]);
 
-  if (!state || !state.isOpen) {
-    return null;
-  }
+  const [copiedFor, setCopiedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!copiedFor) return;
+    const timer = window.setTimeout(() => setCopiedFor(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedFor]);
 
-  return (
-    <div
-      className="task-sheet-scrim fixed inset-0 z-[170] flex items-end justify-center bg-black/55 backdrop-blur-[2px] sm:items-center sm:p-6"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          state.onBack();
-        }
+  if (!state || !slot || !state.isOpen) return null;
+
+  const copyLink = () => {
+    const id = state.task?.id;
+    if (!id) return;
+    const url = `${window.location.origin}${activityPagePath(id)}`;
+    void navigator.clipboard
+      ?.writeText(url)
+      .then(() => setCopiedFor(id))
+      .catch(() => {
+        // Clipboard refused (an old browser, no permission): the address bar
+        // already holds the same link.
+      });
+  };
+
+  return createPortal(
+    <TaskDetailView
+      isLoading={state.isLoading}
+      isLoadingMembers={state.isLoadingMembers}
+      error={state.error}
+      task={state.task}
+      members={state.members}
+      isUploadingAttachment={state.isUploadingAttachment}
+      prerequisites={state.prerequisites}
+      dependents={state.dependents}
+      statusBlockerMessage={state.statusBlockerMessage}
+      onBack={state.onBack}
+      onSavePatch={state.onSavePatch}
+      onOpenPrerequisite={state.onOpenPrerequisite}
+      onDeleteTask={state.onDeleteTask}
+      onUploadAttachment={state.onUploadAttachment}
+      onDeleteAttachment={state.onDeleteAttachment}
+      onSendComment={state.onSendComment}
+      onEditComment={state.onEditComment}
+      onDeleteComment={state.onDeleteComment}
+      page={{
+        step,
+        onStep,
+        onCopyLink: copyLink,
+        linkCopied: copiedFor !== null && copiedFor === state.task?.id,
       }}
-    >
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Activity detail"
-        className="task-sheet-panel urg-cartouche flex h-[92dvh] max-h-[92dvh] focus:outline-none w-full flex-col overflow-hidden rounded-t-2xl border-t border-stroke-strong bg-bg-surface sm:h-[min(88dvh,56rem)] sm:max-h-[88dvh] sm:rounded-2xl shadow-[0_28px_80px_-38px_rgb(var(--shadow-ink)/calc(0.68*var(--shadow-alpha-scale)))] sm:max-w-2xl sm:border lg:h-auto lg:max-w-[920px] lg:rounded-[20px]"
-      >
-        {/* Fixed height from sm up (2026-10-26, founder call): the card spends
-            the viewport's height instead of shrinking to its content. The body
-            is a flex column so TaskDetailView can split it 1.618 : 1 between
-            the fields and the chat; scrolling stays as the fallback for a very
-            short window or a long list of attachments. */}
-        <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-5 [overflow-anchor:none] sm:p-6 lg:p-0">
-          <TaskDetailView
-            isLoading={state.isLoading}
-            isLoadingMembers={state.isLoadingMembers}
-            error={state.error}
-            task={state.task}
-            members={state.members}
-            isUploadingAttachment={state.isUploadingAttachment}
-            prerequisites={state.prerequisites}
-            dependents={state.dependents}
-            statusBlockerMessage={state.statusBlockerMessage}
-            onBack={state.onBack}
-            onSavePatch={state.onSavePatch}
-            onOpenPrerequisite={state.onOpenPrerequisite}
-            onDeleteTask={state.onDeleteTask}
-            onUploadAttachment={state.onUploadAttachment}
-            onDeleteAttachment={state.onDeleteAttachment}
-            onSendComment={state.onSendComment}
-            onEditComment={state.onEditComment}
-            onDeleteComment={state.onDeleteComment}
-          />
-        </div>
-      </div>
-    </div>
+    />,
+    slot
   );
 }

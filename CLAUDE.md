@@ -660,3 +660,18 @@ client bounce to /auth. Note: `docs/notes/2026-11-23-redirect-chain.md`.
 - **The site root** (`app/page.tsx`) reads the `urganize_in` hint cookie (parent domain, set by `lib/login-cookie.ts`): hint, /dashboard; no hint, /auth; music host, /music. `entryPathForRequest` in `lib/music-host.ts`. /dashboard itself stays a static client page: a server cannot see a localStorage session, so redirecting it would need middleware.
 - **Old hosts keep serving the app only to a browser that holds the hint cookie** (so `lib/legacy-host-handoff.ts` can carry its session). Everyone else is redirected (307, so a cached redirect never blocks a later handoff) to the same path on team before any page loads. `/api` and `/_next` are never redirected: webhook callers may still use those hosts.
 - **Do not set a Vercel domain redirect on app or my** while the handoff exists: it signs signed-in people out (proven 28 Oct). Retire them (308 in Vercel, delete the handoff) once traffic is near zero.
+
+---
+
+## Each activity opens its own page (2026-11-29, #1446)
+
+Founder: "make each task open its own page, just like the way Linear is" (mock approved: `docs/mocks/activity-page/mock.html`). It replaces the 2026-07-23 task pop-up. No flag (founder rule: no feature flags), no migration.
+
+- **Route:** `/dashboard/activities/<task id>` (`app/dashboard/activities/[taskId]`). `activities` is in `DASHBOARD_SECTIONS` so it is never read as an artist id, and it lights Home in `lib/shell-nav.ts`.
+- **One engine, one slot.** The route only renders a cream card with an empty slot (`stores/useActivityPageStore.ts`). `TaskUIEngine` keeps every bit of state, saving, completing and the completion sheets, and portals `TaskDetailView` into the slot (`ActivityPagePortal`). Do not move that state into the page: every list, the bell, Chappi and search call the same `openTask`.
+- **The URL is the source of truth.** `openTask` only navigates; an effect in the engine shows whatever activity the path names (deep links, refresh, Back/Forward). It must NOT set state before navigating: the effect would still see the old URL and clear it.
+- **History:** opening from a list pushes and remembers that page (`urganize.activity.return`); opening a prerequisite or stepping (arrows, J/K) REPLACES, so Back is always one press to the list. Close uses `router.back()` only when this tab pushed the page itself, else `resolveActivityReturn` (remembered page, then the rollout, then Home). Never `router.back()` for a pasted link: it could leave the app.
+- **Stepper** ("7 / 63") walks the activity's rollout in plan order: date, undated last, then position (`activityStepList`). Hidden outside a rollout.
+- **Back to the list:** the row you came from keeps `bg-bg-hover` for 4 s (`lastViewedId`, read in `TaskRow`).
+- `TaskDetailView` takes an optional `page` prop: back arrow instead of the X, the stepper and Copy link, J/K, and Escape yields to any open `[aria-modal]` sheet. Without it the component renders exactly as before.
+- Quick "New activity" stays a pop-up; after creating, it now lands on the new activity's page.

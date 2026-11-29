@@ -24,6 +24,7 @@ export const artistHref = (artistId: string): string =>
  *  artist. */
 export const DASHBOARD_SECTIONS: readonly string[] = [
   'account',
+  'activities',
   'artists',
   'audience',
   'cancel',

@@ -6,9 +6,13 @@ import { useRouter } from 'next/navigation';
 import {
   AlignLeft,
   CalendarDays,
+  Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronUp,
   CircleDot,
   Layers,
+  Link2,
   Pin,
   Sparkles,
   Trash2,
@@ -66,6 +70,7 @@ import { openExternalUrl } from '@/lib/external-link';
 import { ThreadMessageList } from '@/components/threads/ThreadMessageList';
 import { ThreadComposer } from '@/components/threads/ThreadComposer';
 import type { ThreadMessage } from '@/types/thread';
+import type { ActivityStep } from '@/lib/activity-page';
 import { useNextMovesStore } from '@/stores/useNextMovesStore';
 import { useAuthStore } from '@/lib/auth-store';
 import { useChappiStore } from '@/stores/useChappiStore';
@@ -201,6 +206,19 @@ type TaskDetailViewProps = {
   onSendComment: (content: string) => Promise<void>;
   onEditComment: (commentId: string, content: string) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
+  /**
+   * Set when this renders as the activity's own page (#1446) rather than the
+   * old pop-up: a back arrow replaces the close X, and the page adds the
+   * "7 / 63" stepper and Copy link.
+   */
+  page?: ActivityPageNav;
+};
+
+export type ActivityPageNav = {
+  step: ActivityStep | null;
+  onStep: (taskId: string) => void;
+  onCopyLink: () => void;
+  linkCopied: boolean;
 };
 
 /**
@@ -232,6 +250,7 @@ export function TaskDetailView({
   onSendComment,
   onEditComment,
   onDeleteComment,
+  page,
 }: TaskDetailViewProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -373,13 +392,27 @@ export function TaskDetailView({
   // closing the modal while the user is mid-edit in a textarea/input.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
       if (isTypingTarget(event.target)) return;
-      onBack();
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // On the page, a sheet or dialog open above it (the completion check-in,
+      // a confirm) owns the keyboard: Escape closes that, not the page.
+      if (page && document.querySelector('[aria-modal="true"]')) return;
+      if (event.key === 'Escape') {
+        onBack();
+        return;
+      }
+      // J and K step through the rollout on the page, as in Linear.
+      if (!page?.step) return;
+      const key = event.key.toLowerCase();
+      const target = key === 'j' ? page.step.nextId : key === 'k' ? page.step.previousId : null;
+      if (target) {
+        event.preventDefault();
+        page.onStep(target);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onBack]);
+  }, [onBack, page]);
 
   const handleInviteTeammate = async () => {
     const email = inviteEmail.trim().toLowerCase();
@@ -615,13 +648,15 @@ export function TaskDetailView({
       useChappiStore
         .getState()
         .setInput(`Help me with "${task.title}"${releaseTitle ? ` on ${releaseTitle}` : ''}.`);
-      onBack();
+      // The pop-up had to close before leaving; the page simply navigates.
+      if (!page) onBack();
       router.push(assistantHref(task.releaseId));
     };
 
     return (
       <section aria-label="Activity detail" className="flex min-w-0 flex-1 flex-col">
         <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-stroke-subtle bg-bg-surface px-5 py-3">
+          {page ? <PageBackButton onBack={onBack} size="sm" /> : null}
           <p className="min-w-0 flex-1 truncate text-[13px] text-content-secondary">
             {crumbTitle ? (
               <>
@@ -637,13 +672,26 @@ export function TaskDetailView({
                 <span aria-hidden="true" className="mx-1.5">
                   ›
                 </span>
-                Plan
+                {page ? task.title : 'Plan'}
               </>
+            ) : page ? (
+              task.title
             ) : (
               'Activity'
             )}
           </p>
-          {task.releaseId ? (
+          {page ? <PageStepper page={page} /> : null}
+          {page ? (
+            <button type="button" onClick={page.onCopyLink} className={DESKTOP_GHOST_BUTTON_CLASS} aria-live="polite">
+              {page.linkCopied ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {page.linkCopied ? 'Copied' : 'Copy link'}
+            </button>
+          ) : null}
+          {task.releaseId && !page ? (
             <Link
               href={`/dashboard?release=${encodeURIComponent(task.releaseId)}`}
               onClick={onBack}
@@ -667,15 +715,17 @@ export function TaskDetailView({
             </button>
           ) : null}
           <DesktopMoreMenu onDelete={confirmDelete} />
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Close activity"
-            title="Close"
-            className="motion-focus motion-press grid h-8 w-8 place-items-center rounded-lg text-content-secondary transition-colors [@media(hover:hover)]:hover:bg-bg-hover [@media(hover:hover)]:hover:text-content-primary"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {page ? null : (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Close activity"
+              title="Close"
+              className="motion-focus motion-press grid h-8 w-8 place-items-center rounded-lg text-content-secondary transition-colors [@media(hover:hover)]:hover:bg-bg-hover [@media(hover:hover)]:hover:text-content-primary"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <div className="grid flex-1 grid-cols-[minmax(0,1fr)_280px]">
@@ -956,6 +1006,27 @@ export function TaskDetailView({
           and it sat over the title and its checkbox. The negative top matches
           the body's p-5 / sm:p-6 so the bar sits flush at the very top. */}
       <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-1 flex items-center justify-end gap-1 bg-bg-surface px-3 py-1.5 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-4">
+        {page ? (
+          <>
+            <PageBackButton onBack={onBack} size="lg" />
+            <span className="flex-1" />
+            {task ? (
+              <button
+                type="button"
+                onClick={page.onCopyLink}
+                aria-label={page.linkCopied ? 'Link copied' : 'Copy link'}
+                title={page.linkCopied ? 'Link copied' : 'Copy link'}
+                className="motion-focus motion-press grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-lg border border-transparent text-content-tertiary transition-colors [@media(hover:hover)]:hover:bg-bg-hover [@media(hover:hover)]:hover:text-content-primary"
+              >
+                {page.linkCopied ? (
+                  <Check className="pointer-events-none h-4 w-4 text-brand" aria-hidden="true" />
+                ) : (
+                  <Link2 className="pointer-events-none h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            ) : null}
+          </>
+        ) : null}
         {task?.releaseId ? (
           // Promote a tucked-away activity onto the plan's short list, or send
           // one back behind "Show all" (URG-258). An icon beside Delete, like
@@ -993,15 +1064,17 @@ export function TaskDetailView({
           </button>
         ) : null}
 
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Close activity"
-          title="Close"
-          className="motion-focus motion-press grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-lg border border-transparent text-content-tertiary transition-colors [@media(hover:hover)]:hover:border-stroke-default [@media(hover:hover)]:hover:bg-bg-hover [@media(hover:hover)]:hover:text-content-primary"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {page ? null : (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Close activity"
+            title="Close"
+            className="motion-focus motion-press grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-lg border border-transparent text-content-tertiary transition-colors [@media(hover:hover)]:hover:border-stroke-default [@media(hover:hover)]:hover:bg-bg-hover [@media(hover:hover)]:hover:text-content-primary"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {error && !task ? (
@@ -1470,5 +1543,57 @@ export function TaskDetailView({
         <p className="text-sm text-content-secondary">Select an activity to inspect the full context.</p>
       )}
     </section>
+  );
+}
+
+/** The activity page's way back to the list (#1446); replaces the pop-up's X. */
+function PageBackButton({ onBack, size }: { onBack: () => void; size: 'sm' | 'lg' }) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      aria-label="Back"
+      title="Back (Esc)"
+      className={`motion-focus motion-press grid shrink-0 touch-manipulation place-items-center rounded-lg text-content-secondary transition-colors [@media(hover:hover)]:hover:bg-bg-hover [@media(hover:hover)]:hover:text-content-primary ${
+        size === 'lg' ? 'h-11 w-11' : 'h-8 w-8'
+      }`}
+    >
+      <ChevronLeft className="pointer-events-none h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** "7 / 63" plus the step arrows, on the page only. Hidden with nothing to step to. */
+function PageStepper({ page }: { page: ActivityPageNav }) {
+  const step = page.step;
+  if (!step) return null;
+  const arrowClass =
+    'motion-focus motion-press grid h-8 w-8 place-items-center rounded-lg text-content-secondary transition-colors disabled:opacity-40 [@media(hover:hover)]:enabled:hover:bg-bg-hover [@media(hover:hover)]:enabled:hover:text-content-primary';
+  return (
+    <div className="flex shrink-0 items-center gap-0.5">
+      <span className="mr-1 font-mono text-[13px] tabular-nums text-content-tertiary">
+        {step.position} / {step.total}
+      </span>
+      <button
+        type="button"
+        onClick={() => step.nextId && page.onStep(step.nextId)}
+        disabled={!step.nextId}
+        aria-label="Next activity"
+        title="Next activity (J)"
+        className={arrowClass}
+      >
+        <ChevronDown className="pointer-events-none h-4 w-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => step.previousId && page.onStep(step.previousId)}
+        disabled={!step.previousId}
+        aria-label="Previous activity"
+        title="Previous activity (K)"
+        className={arrowClass}
+      >
+        <ChevronUp className="pointer-events-none h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
   );
 }
