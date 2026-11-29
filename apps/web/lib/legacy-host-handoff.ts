@@ -1,6 +1,7 @@
-// Moving people from the old addresses (app.urganize.app, and my.urganize.app,
-// the main address for one day) to team.urganize.app without signing them out
-// (2026-10-29). The Supabase session sits in localStorage, which belongs to
+// Moving people from the old addresses (app.urganize.app; my.urganize.app, the
+// main address for one day; and team.urganize.app, the main address from
+// 2026-10-29 to 2026-11-29) to studio.urganize.app without signing them out
+// (2026-10-29, team added 2026-11-29, #1458). The Supabase session sits in localStorage, which belongs to
 // one origin, so a plain redirect lands every signed-in person on the new host
 // signed out (found when the Vercel 308 went live for a few minutes).
 //
@@ -15,7 +16,7 @@
 // - A signed-out person goes to the same path on the new host.
 //
 // Once traffic on an old host has died down, its Vercel domain can be set to a
-// 308 redirect to team.urganize.app; when both are, delete this module.
+// 308 redirect to studio.urganize.app; when all are, delete this module.
 
 import { APP_ORIGIN, LEGACY_APP_HOSTS } from './app-hosts';
 import { isSafeNextPath } from './email-confirmation';

@@ -131,7 +131,7 @@ export default function AuthPage() {
   // too, not only on /auth/callback).
   const requestedNext = searchParams?.get('next');
   // A plain sign-in lands on the side it happened on (#1378): the workspace on
-  // team.urganize.app, music on music.urganize.app. Read in the browser; the
+  // studio.urganize.app, music on music.urganize.app. Read in the browser; the
   // server's first render has no next yet either, so nothing is drawn from it.
   const nextPath = isSafeNextPath(requestedNext)
     ? requestedNext

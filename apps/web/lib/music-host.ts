@@ -1,6 +1,6 @@
 /**
  * Urganize Music has its own address, music.urganize.app (#1378), and
- * team.urganize.app opens the workspace again. Pure, so the rules for which
+ * studio.urganize.app opens the workspace (team.urganize.app until #1458). Pure, so the rules for which
  * address a person lands on, and where a link between the two sides points,
  * are held by tests.
  *
@@ -9,9 +9,9 @@
  */
 
 export const MUSIC_HOST = 'music.urganize.app';
-export const TEAM_HOST = 'team.urganize.app';
+export const TEAM_HOST = 'studio.urganize.app';
 
-const PRODUCTION_HOSTS = new Set([MUSIC_HOST, TEAM_HOST, 'app.urganize.app']);
+const PRODUCTION_HOSTS = new Set([MUSIC_HOST, TEAM_HOST, 'team.urganize.app', 'my.urganize.app', 'app.urganize.app']);
 
 function cleanHost(host: string | null | undefined): string {
   return String(host || '').trim().toLowerCase().replace(/:\d+$/, '');

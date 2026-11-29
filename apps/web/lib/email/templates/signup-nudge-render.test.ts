@@ -8,7 +8,7 @@ import { SIGNUP_NUDGE_PREVIEW, SIGNUP_NUDGE_URL } from '../signup-nudge';
 describe('SignupNudgeEmail', () => {
   it('renders the note with a first-name greeting, the link, the sign-off and the unsubscribe link', async () => {
     const { html, text } = await renderEmail(
-      SignupNudgeEmail({ recipientName: 'Tunde Bello', unsubscribeUrl: 'https://team.urganize.app/unsubscribe?t=x' })
+      SignupNudgeEmail({ recipientName: 'Tunde Bello', unsubscribeUrl: 'https://studio.urganize.app/unsubscribe?t=x' })
     );
     expect(signupNudgeSubject()).toBe('I saw you made an account yesterday');
     expect(text).toContain('Hey Tunde,');

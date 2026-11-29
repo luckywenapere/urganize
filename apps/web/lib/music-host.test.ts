@@ -44,6 +44,7 @@ describe('defaultSignInPath', () => {
 
 describe('musicHref', () => {
   it('points the live workspace at the music address', () => {
+    expect(musicHref('studio.urganize.app')).toBe('https://music.urganize.app/music');
     expect(musicHref('team.urganize.app')).toBe('https://music.urganize.app/music');
     expect(musicHref('app.urganize.app', '/music?upload=1')).toBe('https://music.urganize.app/music?upload=1');
   });
@@ -57,10 +58,11 @@ describe('musicHref', () => {
 
 describe('teamHref', () => {
   it('points the music address at the workspace address', () => {
-    expect(teamHref('music.urganize.app')).toBe('https://team.urganize.app/dashboard');
-    expect(teamHref('music.urganize.app', '/curator')).toBe('https://team.urganize.app/curator');
+    expect(teamHref('music.urganize.app')).toBe('https://studio.urganize.app/dashboard');
+    expect(teamHref('music.urganize.app', '/curator')).toBe('https://studio.urganize.app/curator');
   });
   it('stays relative everywhere else', () => {
+    expect(teamHref('studio.urganize.app')).toBe('/dashboard');
     expect(teamHref('team.urganize.app')).toBe('/dashboard');
     expect(teamHref('localhost:3917', '/curator')).toBe('/curator');
   });
