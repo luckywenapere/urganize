@@ -34,6 +34,8 @@ export type AdminAttention = {
   pitchPayments: number | null;
   /** Playlist owners' applications still waiting for an answer; null or unset when unread. */
   curatorApplications?: number | null;
+  /** Thumbs-down flags on playbook answers still waiting for review (#1448); null or unset when unread. */
+  playbookFlags?: number | null;
 };
 
 export type AdminOverview = {

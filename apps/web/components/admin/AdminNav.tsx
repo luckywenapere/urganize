@@ -23,6 +23,7 @@ import {
   Send,
   Share2,
   Smile,
+  BookOpen,
   Sparkles,
   ThumbsUp,
   Users,
@@ -96,6 +97,7 @@ export const ADMIN_SECTION_ICONS: Record<string, typeof LayoutDashboard> = {
   waitlist: Users,
   interviews: Mic,
   chappi: Smile,
+  playbooks: BookOpen,
 };
 
 export const ADMIN_NAV_ITEMS: Array<{

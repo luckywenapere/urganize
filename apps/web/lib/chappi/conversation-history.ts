@@ -27,6 +27,7 @@
  * neither side's words are lost.
  */
 
+import { cleanPlaybookSources, type PlaybookSource } from '@/lib/playbooks';
 import { deriveNoteTitle } from '@/lib/notes';
 import type { ChappiMessage } from './types';
 import { sanitizeMorningBrief, type MorningBrief } from './morning-brief';
@@ -80,6 +81,7 @@ export type StoredChatMessage = {
   role: ChatRole;
   content: string;
   briefSections?: string[];
+  playbookCards?: PlaybookSource[];
   at?: string;
   kind?: 'brief' | 'divider';
   brief?: MorningBrief;
@@ -205,6 +207,8 @@ export function toStoredMessage(message: ChappiMessage): StoredChatMessage {
   };
   const sections = cleanBriefSections(message.briefSections);
   if (sections) stored.briefSections = sections;
+  const cards = message.role === 'assistant' ? cleanPlaybookSources(message.playbookCards) : undefined;
+  if (cards) stored.playbookCards = cards;
   applyExtras(stored, message);
   return stored;
 }
@@ -239,7 +243,7 @@ function applyExtras(target: StoredChatMessage, source: { at?: unknown; kind?: u
  */
 export function normalizeChatMessage(raw: unknown): StoredChatMessage | null {
   if (!raw || typeof raw !== 'object') return null;
-  const { id, role, content, briefSections, at, kind, brief } = raw as Record<string, unknown>;
+  const { id, role, content, briefSections, playbookCards, at, kind, brief } = raw as Record<string, unknown>;
   if (typeof id !== 'string' || id.length === 0 || id.length > MAX_CHAT_MESSAGE_ID_LENGTH) {
     return null;
   }
@@ -248,6 +252,8 @@ export function normalizeChatMessage(raw: unknown): StoredChatMessage | null {
   const message: StoredChatMessage = { id, role, content: clampContent(content) };
   const sections = cleanBriefSections(briefSections);
   if (sections) message.briefSections = sections;
+  const cards = role === 'assistant' ? cleanPlaybookSources(playbookCards) : undefined;
+  if (cards) message.playbookCards = cards;
   applyExtras(message, { at, kind, brief });
   return message;
 }

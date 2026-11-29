@@ -221,6 +221,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     description: 'Wording and timing of reminders and nudges.',
   },
   {
+    key: 'playbooks',
+    label: 'Playbooks',
+    href: '/admin/playbooks',
+    group: 'content',
+    description: 'What the AI knows from us: cards, flags and fixes.',
+  },
+  {
     key: 'chappi',
     label: 'Chappi',
     href: '/admin/chappi',
@@ -318,7 +325,7 @@ export function adminBackTarget(pathname: string): { label: string; href: string
 // ---------------------------------------------------------------------------
 
 /** Which waiting count an entry carries: a key of AdminAttention. */
-export type AdminWaitingKey = 'reports' | 'curatorApplications' | 'pitchPayments';
+export type AdminWaitingKey = 'reports' | 'curatorApplications' | 'pitchPayments' | 'playbookFlags';
 
 export type AdminMenuItem = {
   key: string;
@@ -375,6 +382,7 @@ export const ADMIN_DESKTOP_MENU: AdminMenuGroup[] = [
     label: 'Tools',
     items: [
       { key: 'urgans', label: 'AI actions', href: '/admin/urgans' },
+      { key: 'playbooks', label: 'Playbooks', href: '/admin/playbooks', waiting: 'playbookFlags' },
       { key: 'notifications', label: 'Notifications', href: '/admin/notifications' },
       { key: 'curator-invites', label: 'Curator invites', href: '/admin/curator-invites' },
       { key: 'claims', label: 'Claims', href: '/admin/claims' },
