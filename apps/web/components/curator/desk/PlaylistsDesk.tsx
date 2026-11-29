@@ -249,7 +249,7 @@ export function PlaylistsDesk({
         skeleton
       ) : playlists.length === 0 ? (
         isAdding ? null : (
-          <div className="rounded-2xl border border-stroke-default bg-bg-surface p-10 text-center">
+          <div className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-10 text-center">
             <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-hover text-content-tertiary">
               <ListMusic className="h-5 w-5" />
             </div>
@@ -260,7 +260,7 @@ export function PlaylistsDesk({
           </div>
         )
       ) : (
-        <div className="rounded-2xl border border-stroke-default bg-bg-surface">
+        <div className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm">
           <div
             aria-hidden="true"
             className={`${COLUMNS} border-b border-stroke-default px-5 py-3 text-xs font-semibold text-content-tertiary`}

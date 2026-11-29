@@ -68,7 +68,7 @@ export function CuratorPublicPageSection() {
   };
 
   return (
-    <section className="rounded-xl border border-stroke-default bg-bg-surface p-4">
+    <section className="rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4">
       <h2 className="text-sm font-medium text-content-primary">Your public page</h2>
       <p className="mt-1 text-sm text-content-secondary">
         One link you can post anywhere. Artists who open it can see your playlists and send you a

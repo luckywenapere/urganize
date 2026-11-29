@@ -242,7 +242,7 @@ export function CuratorProfilePageClient() {
 
         {loadError && !profile ? null : (
           <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-            <form onSubmit={handleSave} className="rounded-2xl border border-stroke-default bg-bg-surface p-5">
+            <form onSubmit={handleSave} className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
               <div className="flex items-center gap-3.5">
                 <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-bg-active">
                   {profile?.photoUrl ? (
@@ -404,7 +404,7 @@ export function CuratorProfilePageClient() {
 
           <form
             onSubmit={handleSave}
-            className="space-y-5 rounded-xl border border-stroke-default bg-bg-surface p-4"
+            className="space-y-5 rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4"
           >
             <div className="flex items-center gap-4">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-stroke-default bg-bg-elevated">

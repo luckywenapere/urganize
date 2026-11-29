@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.300.0",
+    date: "November 29, 2026",
+    tag: "App",
+    listed: false,
+    highlights: [
+      "If you own a playlist, your pages now look like the rest of Urganize: the same photo behind them, the same bar at the top and see-through cards.",
+      "Pitches, Playlists and Profile are tabs at the top now. Your rollouts and Sign out are under your photo at the top right.",
+      "Pitches greets you by name, and a green dot shows on it when a new song is waiting.",
+    ],
+  },
+
+  {
     version: "1.299.1",
     date: "November 29, 2026",
     tag: "App",

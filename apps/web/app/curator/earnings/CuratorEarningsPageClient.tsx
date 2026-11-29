@@ -76,8 +76,8 @@ type BankWizardStep = 'idle' | 'form' | 'confirm' | 'terms';
 /** 'desk' is the card beside the history on a computer (#1237). */
 type SectionVariant = 'phone' | 'desk';
 
-const DESK_CARD = 'space-y-3 rounded-2xl border border-stroke-default bg-bg-surface p-5';
-const PHONE_CARD = 'space-y-3 rounded-xl border border-stroke-default bg-bg-surface p-4';
+const DESK_CARD = 'space-y-3 rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5';
+const PHONE_CARD = 'space-y-3 rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4';
 const DESK_TITLE = 'text-[13px] font-semibold text-content-primary';
 const PHONE_TITLE = 'text-[11px] uppercase tracking-[0.16em] text-content-tertiary';
 
@@ -472,7 +472,7 @@ function EarningsList({ earnings }: { earnings: CuratorEarnings }) {
     <section className="space-y-2">
       <p className="text-[11px] uppercase tracking-[0.16em] text-content-tertiary">Earnings</p>
       {earnings.earnings.length === 0 ? (
-        <p className="rounded-xl border border-stroke-default bg-bg-surface p-4 text-sm text-content-secondary">
+        <p className="rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4 text-sm text-content-secondary">
           {emptyLine}
         </p>
       ) : (
@@ -482,7 +482,7 @@ function EarningsList({ earnings }: { earnings: CuratorEarnings }) {
             return (
               <li
                 key={row.id}
-                className="rounded-xl border border-stroke-default bg-bg-surface p-3"
+                className="rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-3"
               >
                 <p className={`text-sm ${refunded ? 'text-content-tertiary' : 'text-content-primary'}`}>
                   {earningsRow(row.songTitle, row.artistName, row.sentToBankKobo, formatPitchDate(row.paidAt))}

@@ -12,6 +12,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Headphones, Inbox } from '@/components/icons';
 import { useCuratorStore } from '@/stores/useCuratorStore';
+import { CuratorGreeting } from '@/components/curator/CuratorGreeting';
 import { MAX_PITCH_REPLY_LENGTH, PITCH_PLATFORM_LABELS, pitchStateLabel } from '@/lib/pitching';
 import {
   MAX_PAID_FEEDBACK_LENGTH,
@@ -171,7 +172,7 @@ function PitchDetail({ pitch }: { pitch: CuratorPitch }) {
   };
 
   return (
-    <article className="rounded-2xl border border-stroke-default bg-bg-surface p-5">
+    <article className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
       {/* The Listen button drops under the title when the column is narrow
           (1024 to 1279), so the song name never squeezes to a sliver. */}
       <div className="flex flex-wrap items-center gap-4">
@@ -307,6 +308,7 @@ export function PitchInboxDesk({
 }) {
   const [filter, setFilter] = useState<FilterKey>('waiting');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const curatorName = useCuratorStore((state) => state.profile?.displayName ?? null);
 
   const visible = useMemo(() => {
     if (filter === 'waiting') return pitches.filter((pitch) => !isPitchDecided(pitch));
@@ -322,7 +324,12 @@ export function PitchInboxDesk({
     <div>
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[30px] leading-[38px] text-content-primary">Pitches</h1>
+          <CuratorGreeting
+            name={curatorName}
+            fallback="Pitches"
+            lineClassName="text-[15px] text-content-secondary"
+            className="font-display text-[30px] leading-[38px] text-content-primary"
+          />
           <p className="mt-1 text-sm text-content-secondary">
             {waiting > 0 ? `${waiting} ${waiting === 1 ? 'song' : 'songs'} waiting for you.` : 'All caught up.'}
             {hasPaid ? ` ${replyWindowLine(PITCH_RESPONSE_WINDOW_HOURS)}` : ''}
@@ -352,7 +359,7 @@ export function PitchInboxDesk({
       {isLoading ? (
         skeleton
       ) : visible.length === 0 ? (
-        <div className="rounded-2xl border border-stroke-default bg-bg-surface p-10 text-center">
+        <div className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-10 text-center">
           <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-hover text-content-tertiary">
             <Inbox className="h-5 w-5" />
           </div>
@@ -367,7 +374,7 @@ export function PitchInboxDesk({
         </div>
       ) : (
         <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
-          <ul className="overflow-hidden rounded-2xl border border-stroke-default bg-bg-surface">
+          <ul className="overflow-hidden rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm">
             {visible.map((pitch) => (
               <PitchRow
                 key={pitch.id}

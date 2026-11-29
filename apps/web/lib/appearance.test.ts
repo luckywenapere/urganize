@@ -86,12 +86,12 @@ describe('wallpaperForEveryone', () => {
 
 describe('isAppShellPath', () => {
   it('is true for the signed-in app', () => {
-    for (const path of ['/dashboard', '/dashboard/urgans', '/dashboard/account', '/settings', '/admin', '/admin/teams']) {
+    for (const path of ['/dashboard', '/dashboard/urgans', '/dashboard/account', '/settings', '/admin', '/admin/teams', '/curator', '/curator/', '/curator/playlists', '/curator/profile', '/curator/earnings']) {
       expect(isAppShellPath(path)).toBe(true);
     }
   });
   it('is false for sign-in, onboarding, the paywall and public pages', () => {
-    for (const path of ['/', '/auth', '/onboarding', '/locked', '/add-card', '/k/abc', '/r/x', '/brief/invite/t', '/dashboards', '/administer']) {
+    for (const path of ['/', '/auth', '/onboarding', '/locked', '/add-card', '/k/abc', '/r/x', '/brief/invite/t', '/dashboards', '/administer', '/curator/join/abc', '/curator/apply', '/curator/front-desk', '/curators', '/curator/playlists/x']) {
       expect(isAppShellPath(path)).toBe(false);
     }
   });

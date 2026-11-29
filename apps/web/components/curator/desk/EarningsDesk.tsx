@@ -17,7 +17,7 @@ const ROW = 'grid grid-cols-[110px_minmax(0,1fr)_100px_140px] items-center gap-4
 
 function Stat({ label, value, sub }: { label: string; value: string; sub: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-stroke-default bg-bg-surface p-5">
+    <div className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
       <p className="text-[13px] text-content-secondary">{label}</p>
       <p className="mt-1 font-display text-[32px] leading-[38px] text-content-primary">{value}</p>
       <p className="text-[13px] text-content-secondary">{sub}</p>
@@ -92,7 +92,7 @@ export function EarningsDesk({
       {notices}
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_300px] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="rounded-2xl border border-stroke-default bg-bg-surface">
+        <div className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm">
           <div
             aria-hidden="true"
             className={`${ROW} border-b border-stroke-default text-xs font-semibold text-content-tertiary`}

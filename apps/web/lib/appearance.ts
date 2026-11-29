@@ -71,9 +71,11 @@ export function resolveAppearance(input: {
   return { wallpaper, theme: THEME_FOR[wallpaper] };
 }
 
-/** The signed-in app's own pages: the workspace frame (/dashboard, /settings)
- *  and the admin hub. */
-const APP_SHELL_PATH = /^\/(dashboard|settings|admin)(\/|$)/;
+/** The signed-in app's own pages: the workspace frame (/dashboard, /settings),
+ *  the admin hub, and the playlist owner's pages inside CuratorShell (#1445).
+ *  Only the shell pages: the invite, apply and front desk pages under /curator
+ *  are not app chrome. */
+const APP_SHELL_PATH = /^\/(?:(?:dashboard|settings|admin)(?:\/|$)|curator(?:\/(?:playlists|profile|earnings))?\/?$)/;
 
 export function isAppShellPath(pathname: string): boolean {
   return APP_SHELL_PATH.test(pathname);

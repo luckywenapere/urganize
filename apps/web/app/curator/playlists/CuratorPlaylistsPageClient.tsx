@@ -41,7 +41,7 @@ function PlaylistCard({ playlist }: { playlist: CuratorPlaylist }) {
   }
 
   return (
-    <article className="rounded-xl border border-stroke-default bg-bg-surface p-4">
+    <article className="rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[11px] uppercase tracking-[0.16em] text-content-tertiary">
@@ -229,7 +229,7 @@ export function CuratorPlaylistsPageClient() {
           {isLoading && !hydrated ? (
             <CuratorPlaylistsSkeleton />
           ) : playlists.length === 0 && !isAdding ? (
-            <div className="rounded-xl border border-stroke-default bg-bg-surface p-8 text-center">
+            <div className="rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-8 text-center">
               <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-elevated text-content-tertiary">
                 <ListMusic className="h-5 w-5" />
               </div>

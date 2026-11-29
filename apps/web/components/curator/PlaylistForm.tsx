@@ -90,7 +90,7 @@ export function PlaylistForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-stroke-default bg-bg-surface p-4"
+      className="space-y-4 rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4"
     >
       <div className="space-y-1.5">
         <label className={labelClass} htmlFor={`${idPrefix}-name`}>

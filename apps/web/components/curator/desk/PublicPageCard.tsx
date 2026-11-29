@@ -67,7 +67,7 @@ export function PublicPageCard({ displayName }: { displayName: string }) {
   };
 
   return (
-    <section className="rounded-2xl border border-stroke-default bg-bg-surface p-5">
+    <section className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[13px] font-semibold text-content-primary">Your public page</h2>
         {isLive ? (

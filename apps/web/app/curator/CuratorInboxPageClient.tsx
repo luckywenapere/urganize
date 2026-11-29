@@ -21,6 +21,7 @@ import { PitchInboxDesk } from '@/components/curator/desk/PitchInboxDesk';
 import { useIsDesktopViewport } from '@/components/workspace/useIsDesktopViewport';
 import { CuratorLoadError } from '@/components/curator/CuratorLoadError';
 import { useCuratorStore } from '@/stores/useCuratorStore';
+import { CuratorGreeting } from '@/components/curator/CuratorGreeting';
 import {
   MAX_PITCH_REPLY_LENGTH,
   PITCH_PLATFORM_LABELS,
@@ -113,7 +114,7 @@ function PitchCard({ pitch }: { pitch: CuratorPitch }) {
   };
 
   return (
-    <article className="rounded-2xl bg-bg-surface p-4 sm:p-5">
+    <article className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 break-words font-display text-lg font-semibold leading-snug text-content-primary">
@@ -287,7 +288,7 @@ export function PaidPitchCard({ pitch }: { pitch: CuratorPitch }) {
   };
 
   return (
-    <article className="rounded-2xl bg-bg-surface p-4 sm:p-5">
+    <article className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 break-words text-[11px] uppercase tracking-[0.16em] text-content-tertiary">
@@ -440,6 +441,7 @@ export function CuratorInboxPageClient() {
   const loadError = useCuratorStore((state) => state.pitchesError);
   const hydrated = useCuratorStore((state) => state.hydrated);
   const loadPitches = useCuratorStore((state) => state.loadPitches);
+  const curatorName = useCuratorStore((state) => state.profile?.displayName ?? null);
   const [filter, setFilter] = useState<FilterKey>('waiting');
 
   useEffect(() => {
@@ -489,7 +491,12 @@ export function CuratorInboxPageClient() {
       {(
         <div className="space-y-6">
           <header className="space-y-2">
-            <h1 className="font-display text-3xl font-semibold text-content-primary">Pitches</h1>
+            <CuratorGreeting
+              name={curatorName}
+              fallback="Pitches"
+              lineClassName="text-[15px] text-content-secondary"
+              className="font-display text-3xl font-semibold text-content-primary"
+            />
             <p className="text-sm text-content-secondary">
               {waitingCount > 0
                 ? `${waitingCount} new ${waitingCount === 1 ? 'song' : 'songs'} for you.`
@@ -539,7 +546,7 @@ export function CuratorInboxPageClient() {
           {isLoading && !hydrated ? (
             <CuratorInboxSkeleton />
           ) : visible.length === 0 ? (
-            <div className="rounded-xl border border-stroke-default bg-bg-surface p-8 text-center">
+            <div className="rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-8 text-center">
               <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-elevated text-content-tertiary">
                 <Inbox className="h-5 w-5" />
               </div>
