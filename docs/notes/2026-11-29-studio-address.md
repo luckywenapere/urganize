@@ -10,13 +10,13 @@ Founder call, 29 Nov 2026: the product app's main address is now **studio.urgani
 - go.urganize.app paths now go to studio. `music-host.ts` links from music to the workspace now point at studio.
 - The marketing site's app links, the Supabase email templates (icon URL), the phone shell's start URL (`apps/mobile/App.tsx`, takes effect at the next store build; installed builds open team and follow the handoff, since `isFirstPartyUrl` allows any `*.urganize.app`) and docs.json all say studio.
 
-## Outside the code (each needs the founder's yes)
+## Outside the code (done 29 Nov 2026)
 
-1. Add studio.urganize.app to the Vercel project `urganize` and its DNS record. **Before the deploy.**
-2. Supabase Auth: Site URL to studio, add `https://studio.urganize.app/**` to the redirect allowlist, keep team's entry. Google OAuth: add studio as an authorised JavaScript origin. **Before the deploy**, or Google sign-in breaks.
-3. Vercel env `NEXT_PUBLIC_APP_URL` (production, sensitive, value not readable) to `https://studio.urganize.app`. It sets payment return links; if left on team, those still work through the handoff.
-4. Deploy, then reinstall the five templates in `supabase/templates/` through the Management API.
-5. Check `https://studio.urganize.app/auth` returns 200 and a signed-in browser on team lands on studio still signed in.
+1. Done. studio.urganize.app added to Vercel project `urganize`, CNAME `studio` to `890bb18ab284a954.vercel-dns-017.com.` at Namecheap. Vercel config `misconfigured: false`, HTTPS 200.
+2. Done. Supabase Auth Site URL is `https://studio.urganize.app`, `https://studio.urganize.app/**` added to the allowlist, every old entry kept. Google OAuth client (`...4ke4li3tssr512ssppqj2vf91h6q056g`, project Urganize, owned by a different Google account than the founder's main one) has `https://studio.urganize.app` as a JavaScript origin; redirect URI unchanged.
+3. Done. `NEXT_PUBLIC_APP_URL` (production, sensitive) is `https://studio.urganize.app`. Supabase Vault `urganize_app_url` (morning-brief pg_cron) changed from `https://app.urganize.app` to studio after the deploy.
+4. Done. Deployed as v1.301.1 (PR #1464). The five templates in `supabase/templates/` reinstalled through the Management API and checked equal to the repo. Read files with UTF-8: a script that did not garbled the invite subject's apostrophe for about a minute.
+5. Measured after deploy: studio /auth 200; team /dashboard without the hint cookie 307 to studio, with it 200 (handoff); go/anything 308 to studio; team /api/version 200 with no redirect; urganize.app/login 307 to studio /auth. Google sign-in on studio and the signed-in handoff from team are for the founder to try in a real browser.
 
 ## Do not
 
