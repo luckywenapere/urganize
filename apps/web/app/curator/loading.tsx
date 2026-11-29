@@ -9,8 +9,8 @@ export default function CuratorLoading() {
     <>
       {/* Phones: the single column. lg and up: the desktop frame (#1237). */}
       <div className="min-h-screen lg:hidden">
-        <div className="h-14 border-b border-stroke-default" />
-        <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:pb-10">
+        <div className="h-[50px] md:h-[72px] md:border-b md:border-content-primary/[0.06]" />
+        <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-5">
           <CuratorInboxSkeleton />
         </div>
       </div>

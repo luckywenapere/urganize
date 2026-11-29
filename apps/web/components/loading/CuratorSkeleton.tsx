@@ -16,14 +16,15 @@ function SectionHeader() {
   );
 }
 
-/** A stack of pitch cards or playlist cards. */
-export function CuratorCardListSkeleton({ rows = 3 }: { rows?: number }) {
+/** A stack of pitch cards or playlist cards. `glass` is the curator pages'
+ *  see-through card (#1445); the team-side pitch scene keeps the solid one. */
+export function CuratorCardListSkeleton({ rows = 3, glass = false }: { rows?: number; glass?: boolean }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
-          className="space-y-3 rounded-xl border border-stroke-default bg-bg-surface p-4"
+          className={`space-y-3 rounded-xl p-4 ${glass ? 'border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm' : 'border border-stroke-default bg-bg-surface'}`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-2">
@@ -53,7 +54,7 @@ export function CuratorInboxSkeleton() {
         <Line className="h-8 w-20 rounded-full" />
         <Line className="h-8 w-20 rounded-full" />
       </div>
-      <CuratorCardListSkeleton />
+      <CuratorCardListSkeleton glass />
     </div>
   );
 }
@@ -63,7 +64,7 @@ export function CuratorPlaylistsSkeleton() {
     <div className="space-y-6" aria-busy="true">
       <SectionHeader />
       <Line className="h-11 w-full rounded-xl sm:w-40" />
-      <CuratorCardListSkeleton rows={2} />
+      <CuratorCardListSkeleton rows={2} glass />
     </div>
   );
 }
@@ -72,7 +73,7 @@ export function CuratorProfileSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
       <SectionHeader />
-      <div className="space-y-4 rounded-xl border border-stroke-default bg-bg-surface p-4">
+      <div className="space-y-4 rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4">
         <div className="flex items-center gap-4">
           <Line className="h-16 w-16 rounded-full" />
           <Line className="h-9 w-32 rounded-xl" />
@@ -91,12 +92,12 @@ export function CuratorEarningsSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
       <SectionHeader />
-      <div className="space-y-3 rounded-xl border border-stroke-default bg-bg-surface p-4">
+      <div className="space-y-3 rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4">
         <Line className="h-4 w-40" />
         <Line className="h-11 w-full rounded-xl" />
         <Line className="h-9 w-full rounded-xl sm:w-40" />
       </div>
-      <div className="space-y-3 rounded-xl border border-stroke-default bg-bg-surface p-4">
+      <div className="space-y-3 rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-4">
         <Line className="h-4 w-32" />
         <Line className="h-11 w-full rounded-xl" />
       </div>
@@ -132,7 +133,7 @@ export function CuratorInboxDeskSkeleton() {
       className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-4 xl:grid-cols-[340px_minmax(0,1fr)]"
       aria-busy="true"
     >
-      <div className="overflow-hidden rounded-2xl border border-stroke-default bg-bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm">
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
@@ -150,7 +151,7 @@ export function CuratorInboxDeskSkeleton() {
           </div>
         ))}
       </div>
-      <div className="space-y-4 rounded-2xl border border-stroke-default bg-bg-surface p-5">
+      <div className="space-y-4 rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
         <div className="flex items-center gap-4">
           <Line className="h-[72px] w-[72px] rounded-lg" />
           <div className="flex-1 space-y-2">
@@ -169,7 +170,7 @@ export function CuratorInboxDeskSkeleton() {
 
 export function CuratorPlaylistsTableSkeleton() {
   return (
-    <div className="rounded-2xl border border-stroke-default bg-bg-surface" aria-busy="true">
+    <div className="rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm" aria-busy="true">
       <div className="border-b border-stroke-default px-5 py-3">
         <Line className="h-3 w-48" />
       </div>
@@ -194,7 +195,7 @@ export function CuratorEarningsDeskSkeleton() {
     <div aria-busy="true">
       <div className="grid grid-cols-3 gap-4">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="space-y-2 rounded-2xl border border-stroke-default bg-bg-surface p-5">
+          <div key={index} className="space-y-2 rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
             <Line className="h-3 w-20" />
             <Line className="h-8 w-28" />
             <Line className="h-3 w-24" />
@@ -202,7 +203,7 @@ export function CuratorEarningsDeskSkeleton() {
         ))}
       </div>
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_300px] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-3 rounded-2xl border border-stroke-default bg-bg-surface p-5">
+        <div className="space-y-3 rounded-2xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm p-5">
           {Array.from({ length: 4 }).map((_, index) => (
             <Line key={index} className="h-6 w-full" />
           ))}
@@ -220,13 +221,9 @@ export function CuratorEarningsDeskSkeleton() {
 export function CuratorDeskPageSkeleton({ body }: { body: 'inbox' | 'playlists' | 'earnings' | 'profile' }) {
   return (
     <div className="min-h-screen">
-      <div className="h-16 border-b border-stroke-default" />
-      <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[220px_minmax(0,1fr)] items-start gap-8 px-6 pb-12 pt-6">
-        <div className="space-y-2">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Line key={index} className="h-9 w-full rounded-[10px]" />
-          ))}
-        </div>
+      {/* The top bar (CuratorTopBar, #1445): 72px from md, no left menu. */}
+      <div className="h-[72px] border-b border-content-primary/[0.06]" />
+      <div className="mx-auto w-full max-w-[1120px] px-8 pb-16 pt-10">
         <div>
           <DeskHeader action={body === 'playlists'} />
           {body === 'inbox' ? (

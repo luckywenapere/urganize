@@ -1,9 +1,10 @@
 'use client';
 
-// The frame every /curator page renders inside. Deliberately tiny: a top bar
-// with the mark and a sign-out control, a bottom tab row, and nothing else. A
-// playlist owner opens this to answer three pitches and close it again, so the
-// chrome should stay out of the way.
+// The frame every /curator page renders inside. Since #1445 it is the same
+// frame as the rest of the app: the photo background (AppWallpaperMark), the
+// team top bar's look with the curator's pages as its tabs (CuratorTopBar),
+// and one centred column. No bottom tab bar and no left menu any more, so a
+// curator moves around the way everyone else does.
 //
 // It also holds the access rules in ONE place, so no page repeats them:
 //   flag off           -> the marketing site
@@ -19,49 +20,29 @@
 // chrome (topbar, identity card, UrgAns rail, dock) renders around this.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Logo } from '@urganize/ui';
-import { Inbox, ListMusic, LayoutGrid, LogOut, PiggyBank, UserCircle } from '@/components/icons';
 import { useAuthStore } from '@/lib/auth-store';
 import { supabase } from '@/lib/supabase/client';
 import { HOME_PATH } from '@/lib/home-path';
 import { isPitchPaymentsEnabled } from '@/lib/pitch-payments';
 import { useCuratorStore } from '@/stores/useCuratorStore';
-import { curatorInitials, waitingCount } from '@/lib/curator-desk';
-import { useIsDesktopViewport } from '@/components/workspace/useIsDesktopViewport';
+import { waitingCount } from '@/lib/curator-desk';
+import { AppWallpaperMark } from '@/components/app/AppWallpaper';
+import { CuratorTopBar, type CuratorTab } from '@/components/curator/CuratorTopBar';
 
 const PITCHING_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true';
 // Read once at module scope: a NEXT_PUBLIC_ flag is inlined at build time, so
 // it cannot change under a mounted shell.
 const PAYMENTS_ENABLED = isPitchPaymentsEnabled();
 
-const BASE_TABS = [
-  { href: '/curator', label: 'Pitches', icon: Inbox },
-  { href: '/curator/playlists', label: 'Playlists', icon: ListMusic },
-  { href: '/curator/profile', label: 'Profile', icon: UserCircle },
-] as const;
-
-// Earnings only exists once paid pitching does. Appended rather than spliced
-// in by position, so a five-tab row never briefly renders with a gap while
-// the flag is being checked.
-const TABS = PAYMENTS_ENABLED
-  ? [...BASE_TABS, { href: '/curator/earnings', label: 'Earnings', icon: PiggyBank }]
-  : BASE_TABS;
-
-// The desktop left menu (#1237): the same pages in reading order, Earnings
-// after Playlists. Earnings stays behind the same flag as the phone tab: its
-// page and route only work once paid pitching is on.
-const DESK_ITEMS: ReadonlyArray<{ href: string; label: string }> = [
+// The tabs, in reading order. Earnings only exists once paid pitching does,
+// so it sits behind the same flag as its page.
+const TABS: ReadonlyArray<CuratorTab> = [
   { href: '/curator', label: 'Pitches' },
   { href: '/curator/playlists', label: 'Playlists' },
   ...(PAYMENTS_ENABLED ? [{ href: '/curator/earnings', label: 'Earnings' }] : []),
   { href: '/curator/profile', label: 'Profile' },
 ];
-
-const isActivePath = (pathname: string | null, href: string): boolean =>
-  href === '/curator' ? pathname === '/curator' : Boolean(pathname?.startsWith(href));
 
 export function CuratorShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -76,10 +57,9 @@ export function CuratorShell({ children }: { children: ReactNode }) {
   const [isActivating, setIsActivating] = useState(false);
   const [activationError, setActivationError] = useState('');
 
-  // Desktop only: the waiting count in the menu and the avatar in the top bar.
-  // Both come from the store the pages already fill, and the loads coalesce
-  // with the page's own, so this adds no request a page was not making.
-  const isDesktop = useIsDesktopViewport();
+  // The waiting dot on Pitches and the name in the account menu. Both come
+  // from the store the pages already fill, and the loads coalesce with the
+  // page's own, so this adds no request a page was not making.
   const pitches = useCuratorStore((state) => state.pitches);
   const curatorProfile = useCuratorStore((state) => state.profile);
   const loadPitches = useCuratorStore((state) => state.loadPitches);
@@ -88,10 +68,10 @@ export function CuratorShell({ children }: { children: ReactNode }) {
   const isCuratorReady = isAuthenticated && hasCuratorProfile === true;
 
   useEffect(() => {
-    if (!isDesktop || !isCuratorReady) return;
+    if (!isCuratorReady) return;
     void loadPitches();
     void loadProfile();
-  }, [isDesktop, isCuratorReady, loadPitches, loadProfile]);
+  }, [isCuratorReady, loadPitches, loadProfile]);
 
   useEffect(() => {
     if (!PITCHING_ENABLED) {
@@ -149,188 +129,30 @@ export function CuratorShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-stroke-default bg-bg-base/95 backdrop-blur lg:hidden">
-        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
-          {/* The eyebrow is the first thing to go below `sm`: with a dual
-              account the right side carries two pills, and logo + eyebrow +
-              both pills measures ~396px against the 343px a 375px phone
-              actually offers. The label is decoration; the two controls are
-              not. */}
-          <div className="flex min-w-0 items-center gap-3">
-            <Logo size="sm" />
-            <span className="hidden truncate text-[11px] uppercase tracking-[0.16em] text-content-tertiary sm:inline">
-              Playlist owner
-            </span>
-          </div>
-          {isCurator ? (
-            <div className="flex items-center gap-2">
-              {isCuratorOnly ? (
-                <button
-                  type="button"
-                  onClick={() => void handleActivateTeam()}
-                  disabled={isActivating}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand bg-brand/10 px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand/20 disabled:opacity-60"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  {isActivating ? 'Setting up…' : 'Run your rollouts'}
-                </button>
-              ) : (
-                <Link
-                  href={HOME_PATH}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stroke-default px-3 text-xs font-semibold text-content-secondary transition-colors hover:border-stroke-strong hover:text-content-primary"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  Your rollouts
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stroke-default px-3 text-xs font-semibold text-content-secondary transition-colors hover:border-stroke-strong hover:text-content-primary"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Sign out
-              </button>
-            </div>
-          ) : null}
-        </div>
-        {activationError ? (
-          <p
-            role="status"
-            className="mx-auto w-full max-w-3xl px-4 pb-2 text-xs text-status-error"
-          >
-            {activationError}
-          </p>
-        ) : null}
-      </header>
-
-      {/* Desktop top bar (#1237): logo, the role chip, the way to the team
-          side, and who is signed in. Sign out lives in the left menu. */}
-      <header className="sticky top-0 z-30 hidden border-b border-stroke-default bg-bg-base/95 backdrop-blur lg:block">
-        <div className="flex h-16 items-center justify-between gap-4 px-8">
-          <div className="flex items-center gap-3">
-            <Logo size="sm" />
-            <span className="rounded-full bg-bg-hover px-2 py-0.5 text-xs font-semibold text-content-secondary">
-              Playlist owner
-            </span>
-          </div>
-          {isCurator ? (
-            <div className="flex items-center gap-2.5">
-              {isCuratorOnly ? (
-                <button
-                  type="button"
-                  onClick={() => void handleActivateTeam()}
-                  disabled={isActivating}
-                  className="motion-focus inline-flex h-9 items-center gap-1.5 rounded-full border border-brand bg-brand/10 px-4 text-[13px] font-semibold text-brand transition-colors hover:bg-brand/20 disabled:opacity-60"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  {isActivating ? 'Setting up…' : 'Run your rollouts'}
-                </button>
-              ) : (
-                <Link
-                  href={HOME_PATH}
-                  className="motion-focus inline-flex h-9 items-center rounded-full border border-stroke-strong px-4 text-[13px] font-medium text-content-primary transition-colors hover:bg-bg-hover"
-                >
-                  Your rollouts
-                </Link>
-              )}
-              <span
-                aria-hidden="true"
-                className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-bg-active text-xs font-semibold text-content-secondary"
-              >
-                {curatorProfile?.photoUrl ? (
-                  <Image src={curatorProfile.photoUrl} alt="" fill sizes="36px" className="object-cover" unoptimized />
-                ) : (
-                  curatorInitials(curatorProfile?.displayName || '')
-                )}
-              </span>
-            </div>
-          ) : null}
-        </div>
-        {activationError ? (
-          <p role="status" className="px-8 pb-2 text-xs text-status-error">
-            {activationError}
-          </p>
-        ) : null}
-      </header>
-
-      {/* pb clears the fixed tab row on small screens. */}
-      <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:pb-10 lg:grid lg:max-w-[1180px] lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-6 lg:pb-12 lg:pt-6">
-        {isCurator ? (
-          <nav aria-label="Playlist owner menu" className="sticky top-[88px] hidden lg:block">
-            <ul className="space-y-0.5">
-              {DESK_ITEMS.map((item) => {
-                const isActive = isActivePath(pathname, item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`motion-focus flex items-center justify-between rounded-[10px] px-3 py-[9px] text-sm transition-colors ${
-                        isActive
-                          ? 'bg-bg-sidebar-active font-semibold text-content-primary'
-                          : 'text-content-secondary hover:bg-bg-hover hover:text-content-primary'
-                      }`}
-                    >
-                      {item.label}
-                      {item.href === '/curator' && waiting > 0 ? (
-                        <span className="rounded-full bg-brand px-[7px] text-xs font-semibold leading-[18px] text-content-inverse">
-                          <span className="sr-only">waiting: </span>
-                          {waiting}
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mx-1 my-3 h-px bg-stroke-default" />
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="motion-focus flex w-full items-center rounded-[10px] px-3 py-[9px] text-left text-sm text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary"
-            >
-              Sign out
-            </button>
-          </nav>
-        ) : null}
-        <div className="min-w-0 lg:col-start-2">
-          {isCurator || isAuthLoading || (isAuthenticated && hasCuratorProfile === null)
-            ? children
-            : null}
-        </div>
-      </main>
-
+      <AppWallpaperMark />
       {isCurator ? (
-        <nav
-          aria-label="Playlist owner sections"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-stroke-default bg-bg-surface/95 backdrop-blur sm:static sm:mx-auto sm:mb-8 sm:max-w-3xl sm:rounded-xl sm:border lg:hidden"
-        >
-          <ul className="mx-auto flex w-full max-w-3xl">
-            {TABS.map((tab) => {
-              const isActive =
-                tab.href === '/curator' ? pathname === '/curator' : pathname?.startsWith(tab.href);
-              const Icon = tab.icon;
-              return (
-                <li key={tab.href} className="flex-1">
-                  <Link
-                    href={tab.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors sm:h-12 sm:flex-row sm:gap-2 sm:text-xs ${
-                      isActive
-                        ? 'text-brand'
-                        : 'text-content-tertiary hover:text-content-secondary'
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 sm:h-4 sm:w-4" />
-                    {tab.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
+        <CuratorTopBar
+          tabs={TABS}
+          waiting={waiting}
+          displayName={curatorProfile?.displayName || user?.name || ''}
+          teamAction={
+            isCuratorOnly
+              ? { kind: 'activate', busy: isActivating, onActivate: () => void handleActivateTeam() }
+              : { kind: 'link', href: HOME_PATH }
+          }
+          activationError={activationError}
+          onSignOut={() => void logout()}
+        />
+      ) : (
+        // Holds the bar's height while auth resolves, so nothing jumps.
+        <div className="h-[50px] md:h-[72px]" aria-hidden="true" />
+      )}
+
+      <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-5 lg:max-w-[1120px] lg:px-8 lg:pt-10">
+        {isCurator || isAuthLoading || (isAuthenticated && hasCuratorProfile === null)
+          ? children
+          : null}
+      </main>
     </div>
   );
 }
