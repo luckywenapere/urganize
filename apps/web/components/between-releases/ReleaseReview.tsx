@@ -218,7 +218,9 @@ function ReviewNumber({ label, value, warn = false }: { label: string; value: st
 function ReviewList({ title, items }: { title: string; items: ReleaseReviewView['worked'] }) {
   if (items.length === 0) return null;
   return (
-    <div>
+    // min-w-0: a grid item is as wide as its longest unbroken line by default,
+    // so a long task title pushed the whole list (and its notes) past the card.
+    <div className="min-w-0">
       <h4 className="mb-1.5 text-xs font-semibold text-content-tertiary">{title}</h4>
       <ul>
         {items.map((item) => (
