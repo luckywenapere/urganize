@@ -72,7 +72,7 @@ export function sourceLinkDestination(link: SourceLink): string {
 /**
  * The cookie's Domain. On a urganize.app host it is the whole site, so a tap
  * that lands on urganize.app is still known when the person signs up on
- * team.urganize.app. Anywhere else (localhost, a preview) it is host-only.
+ * studio.urganize.app. Anywhere else (localhost, a preview) it is host-only.
  */
 export function sourceLinkCookieDomain(hostname: string | null | undefined): string | undefined {
   const host = (hostname || '').trim().toLowerCase().replace(/:\d+$/, '');

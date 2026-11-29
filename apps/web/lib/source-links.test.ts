@@ -78,7 +78,7 @@ describe('source links', () => {
   });
 
   it('shares the cookie across urganize.app hosts only', () => {
-    expect(sourceLinkCookieDomain('team.urganize.app')).toBe('.urganize.app');
+    expect(sourceLinkCookieDomain('studio.urganize.app')).toBe('.urganize.app');
     expect(sourceLinkCookieDomain('urganize.app')).toBe('.urganize.app');
     expect(sourceLinkCookieDomain('localhost:3100')).toBeUndefined();
     expect(sourceLinkCookieDomain('evilurganize.app')).toBeUndefined();

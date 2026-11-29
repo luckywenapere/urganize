@@ -56,16 +56,16 @@ const SOURCE_LINK_SLUGS = Object.keys(require('./lib/source-links.json'));
 // go.urganize.app (Vercel serves it with no domain-level redirect): a short
 // link slug is answered by the rewrite below with ONE 307 to its tagged final
 // page; the bare root goes to sign-in or the workspace by the sign-in hint
-// cookie; every other path goes to the same path on team.urganize.app.
+// cookie; every other path goes to the same path on studio.urganize.app.
 //
-// app.urganize.app and my.urganize.app keep serving the app only for a browser
+// app.urganize.app, my.urganize.app and team.urganize.app (#1458) keep serving the app only for a browser
 // that holds the sign-in hint cookie, so lib/legacy-host-handoff.ts can carry
 // its localStorage session across. Everyone else, signed out, is sent to the
-// same path and query on team.urganize.app before any page loads. API paths are
+// same path and query on studio.urganize.app before any page loads. API paths are
 // never redirected: Paystack, Resend and MCP callers may still use these hosts.
-const TEAM_ORIGIN = 'https://team.urganize.app';
+const APP_ORIGIN = 'https://studio.urganize.app';
 const LOGIN_HINT_COOKIE = 'urganize_in';
-const LEGACY_APP_HOSTS = ['app.urganize.app', 'my.urganize.app'];
+const LEGACY_APP_HOSTS = ['app.urganize.app', 'my.urganize.app', 'team.urganize.app'];
 const GO_HOST = 'go.urganize.app';
 const goSlugAlternation = SOURCE_LINK_SLUGS.join('|');
 
@@ -73,27 +73,27 @@ const hostRedirects = [
   {
     source: '/',
     has: [{ type: 'host', value: GO_HOST }, { type: 'cookie', key: LOGIN_HINT_COOKIE }],
-    destination: `${TEAM_ORIGIN}/dashboard`,
+    destination: `${APP_ORIGIN}/dashboard`,
     permanent: false,
   },
   {
     source: '/',
     has: [{ type: 'host', value: GO_HOST }],
-    destination: `${TEAM_ORIGIN}/auth`,
+    destination: `${APP_ORIGIN}/auth`,
     permanent: false,
   },
   {
     // Everything except a source-link slug, which the rewrite below answers.
     source: `/:path((?!(?:${goSlugAlternation})$).+)`,
     has: [{ type: 'host', value: GO_HOST }],
-    destination: `${TEAM_ORIGIN}/:path`,
+    destination: `${APP_ORIGIN}/:path`,
     permanent: true,
   },
   ...LEGACY_APP_HOSTS.map((host) => ({
     source: '/:path((?!api(?:/|$)|_next/).*)',
     has: [{ type: 'host', value: host }],
     missing: [{ type: 'cookie', key: LOGIN_HINT_COOKIE }],
-    destination: `${TEAM_ORIGIN}/:path`,
+    destination: `${APP_ORIGIN}/:path`,
     // Temporary on purpose: a cached 308 would stop a browser that later
     // gains a session here from ever reaching the handoff.
     permanent: false,
