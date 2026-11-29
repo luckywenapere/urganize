@@ -21,8 +21,7 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MusicHomeCard } from './MusicHomeCard';
-import { ArrowRight, ArrowUp, Check, ChevronDown, Loader2, Mic, Sparkles, Upload, UserPlus } from '@/components/icons';
+import { ArrowRight, ArrowUp, Check, ChevronDown, Loader2, Mic, Sparkles, UserPlus } from '@/components/icons';
 import { ChappiAttachMenu } from '@/components/chappi/ChappiAttachMenu';
 import { ChappiAttachmentTray } from '@/components/chappi/ChappiAttachments';
 import { useAttachments } from '@/components/chappi/useAttachments';
@@ -86,7 +85,7 @@ export function HomeChatCard({
   today: string;
   /** 'phone' (#1339, docs/mocks/home-chat-phone, after Linear's phone
    *  screen): one column at the top of the phone's Home, no Next drop beside
-   *  it, and three Try one cards in place of the suggestion pills. */
+   *  it, and two Try one cards in place of the suggestion pills. */
   layout?: 'desktop' | 'phone';
 }) {
   const phone = layout === 'phone';
@@ -245,7 +244,6 @@ export function HomeChatCard({
     captureAnalyticsEvent({ name: 'home_try_card', properties: { kind: card.kind } });
     if (card.kind === 'plan') openPlanChoice();
     else if (card.kind === 'artist') openAddArtist();
-    else if (card.kind === 'upload') router.push('/music?upload=1');
     else if (card.ask) void send(card.ask, null, 'suggestion');
   };
 
@@ -394,9 +392,6 @@ export function HomeChatCard({
             ))}
           </ul>
         ) : null}
-
-        {/* The way to Urganize Music (#1378): a New card the first time. */}
-        <MusicHomeCard />
       </div>
 
       {phone ? null : <NextDropPanel row={spotlight} />}
@@ -404,16 +399,16 @@ export function HomeChatCard({
   );
 }
 
-const TRY_CARD_ICON = { plan: Sparkles, upload: Upload, artist: UserPlus } as const;
+const TRY_CARD_ICON = { plan: Sparkles, artist: UserPlus } as const;
 
-/** The phone's three Try one cards, in one row of three (Linear's examples):
+/** The phone's two Try one cards, in one row (Linear's examples):
  *  shadcn outline Buttons (#1342), a small icon tile and the title, no second
  *  line. */
 function TryCards({ disabled, onPick }: { disabled: boolean; onPick: (card: TryCard) => void }) {
   return (
     <div className="mt-5">
       <p className="text-[13px] leading-5 text-content-secondary">{TRY_CARDS_LABEL}</p>
-      <ul className="mt-2 grid grid-cols-3 gap-2">
+      <ul className="mt-2 grid grid-cols-2 gap-2">
         {PHONE_TRY_CARDS.map((card) => {
           const Icon = TRY_CARD_ICON[card.kind];
           return (
@@ -699,7 +694,7 @@ export function HomeChatCardSkeleton() {
 
 /**
  * The phone block's loading shape (#1339), for the phone's Home while the
- * roster loads: the day line, the two greeting lines, the box and the three
+ * roster loads: the day line, the two greeting lines, the box and the two
  * Try one cards, with the same heights as the live block.
  */
 export function HomeChatCardPhoneSkeleton() {
@@ -717,12 +712,11 @@ export function HomeChatCardPhoneSkeleton() {
       <span className="mt-5 flex h-5 items-center">
         <span className={`h-3 w-14 ${bar}`} />
       </span>
-      <span className="mt-2 grid grid-cols-3 gap-2">
-        {[0, 1, 2].map((key) => (
+      <span className="mt-2 grid grid-cols-2 gap-2">
+        {[0, 1].map((key) => (
           <span key={key} className="block h-[76px] animate-pulse rounded-xl bg-bg-hover" />
         ))}
       </span>
-      <span className="mt-4 block h-[56px] animate-pulse rounded-2xl bg-bg-hover" />
     </div>
   );
 }

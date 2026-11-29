@@ -58,3 +58,12 @@ Oyin: put the music side on music.urganize.app; team.urganize.app opens the work
 - **Links across:** `musicHref` / `teamHref` give absolute links only on the live addresses and stay relative on previews and local copies (`useHost` reads the address after load, so nothing mismatches on hydration). Music's circle menu sends Artist dashboard, Playlist pitches and Create my account to team; its Sign in stays on music. The dashboard's headphones circle, avatar row and the new Home card go to music. The dashboard Home "Upload a song" tile stays on team (`/music?upload=1`), where the person is already signed in.
 - **New tag** (`lib/music-intro.ts`, `MusicHomeCard`): a card under the Chappi box with a New tag and a dot on the headphones circle until the person opens music once from the workspace; kept per account on the device. Both Home skeletons reserve its 56px.
 - **Vercel:** music.urganize.app added to the `urganize` project (verified). **DNS:** urganize.app is on Namecheap, so `music` needs a CNAME to `890bb18ab284a954.vercel-dns-017.com` (the same target as team).
+
+## Closed for now (2026-11-29, v1.301.2, #1460)
+
+Oyin: music is moving under the app's own address (studio.urganize.app, being set up separately) and is being rethought as private sharing for feedback. Make the public side unreachable, keep everything.
+
+- `MUSIC_SIDE_OPEN = false` in `lib/music-host.ts` is the one switch. While false: music.urganize.app's root sends people to `https://studio.urganize.app/`, every `/music` page redirects (to team on the music address, `/dashboard` elsewhere), the three public `/api/music` routes answer 404, and sign-in never lands on `/music`.
+- Removed from the workspace: the Home card (`MusicHomeCard`, deleted with `lib/music-intro.ts`), the headphones circle in the team and playlist owner top bars, the avatar menu row, the phone's "Upload a song" Try card (two cards now, skeleton matched), and the rollout's "Urganize music" row. An old `?scene=music` link still opens the scene.
+- Nothing deleted from the database or storage. The artist-side `/api/releases/[id]/music` routes still work.
+- Next: private sharing (projects with tracks, link levels Private / Invite only / Anyone with the link, listener needs no account, who listened, comments), mocks first.

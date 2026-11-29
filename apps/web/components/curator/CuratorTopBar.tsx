@@ -3,8 +3,8 @@
 // The playlist owner's top bar (#1445): the team app's top bar (SwipeTopBar)
 // with the curator's own pages as its tabs, so a curator is in the same app
 // as everyone else. Same heights, same 17/19px labels at 45% when not lit,
-// the same 2.5px green underline, the same Urganize Music circle and green
-// avatar. SwipeTopBar itself is not reused: it is wired to the team's swipe
+// the same 2.5px green underline and green avatar (the Urganize Music
+// circle left with the music side, #1460). SwipeTopBar itself is not reused: it is wired to the team's swipe
 // pager and its avatar menu is all team settings.
 //
 // The avatar opens a small menu with the two things the old curator header
@@ -15,11 +15,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@urganize/ui';
 import { LayoutGrid, LogOut } from '@/components/icons';
-import { Headphones } from '@/components/icons/lucide';
-import { musicHref } from '@/lib/music-host';
-import { useHost } from '@/lib/use-host';
 import { useAuthStore } from '@/lib/auth-store';
-import { markMusicIntroSeen, useMusicIntroSeen } from '@/lib/music-intro';
 import { AvatarFace } from '@/components/shell/swipe/AvatarMenu';
 import { SHEET_ROW } from '@/components/shell/swipe/SwipeSheet';
 
@@ -44,10 +40,7 @@ type Props = {
 
 export function CuratorTopBar({ tabs, waiting, displayName, teamAction, activationError, onSignOut }: Props) {
   const pathname = usePathname();
-  const host = useHost();
-  const userId = useAuthStore((state) => state.user?.id ?? null);
   const email = useAuthStore((state) => state.user?.email ?? '');
-  const musicSeen = useMusicIntroSeen(userId);
   const rowRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -101,7 +94,7 @@ export function CuratorTopBar({ tabs, waiting, displayName, teamAction, activati
     setOpen(false);
   }
 
-  // Four tabs (Earnings) leave no room on a phone for the music circle too.
+  // Four tabs (Earnings) get smaller labels on a phone.
   const compact = tabs.length > 3;
 
   return (
@@ -143,18 +136,6 @@ export function CuratorTopBar({ tabs, waiting, displayName, teamAction, activati
           </div>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Link
-            href={musicHref(host)}
-            onClick={() => markMusicIntroSeen(userId)}
-            aria-label={musicSeen ? 'Urganize Music' : 'Urganize Music, new'}
-            title="Urganize Music"
-            className={`motion-focus relative h-9 w-9 items-center justify-center rounded-full border border-content-primary/[0.12] text-content-primary/75 transition-colors hover:bg-content-primary/[0.06] hover:text-content-primary ${
-              compact ? 'hidden md:flex' : 'flex'
-            }`}
-          >
-            <Headphones className="h-[18px] w-[18px]" aria-hidden="true" />
-            {musicSeen ? null : <span aria-hidden="true" className="absolute right-0 top-0 h-2 w-2 rounded-full bg-brand" />}
-          </Link>
           <div ref={wrapRef} className="relative">
             <button
               type="button"

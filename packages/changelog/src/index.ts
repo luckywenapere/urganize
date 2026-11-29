@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.301.3",
+    date: "November 29, 2026",
+    tag: "App",
+    highlights: [
+      "Urganize Music is closed for now while we bring it into the main app. Your songs are kept.",
+      "The Urganize Music card, the headphones button and Upload a song are gone from Home.",
+    ],
+  },
+  {
     version: "1.301.2",
     date: "November 29, 2026",
     tag: "Rollouts",

@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSignInPath, entryPathForRequest, isMusicHost, musicHref, rootPathForHost, teamHref } from './music-host';
+import { MUSIC_SIDE_OPEN, defaultSignInPath, entryPathForRequest, isMusicHost, musicHref, rootPathForHost, teamHref } from './music-host';
+
+// The public music side is closed (#1460). These pin what the music address
+// does while it is: it opens the workspace like every other address.
+describe('MUSIC_SIDE_OPEN', () => {
+  it('is closed until the music side comes back under the app', () => {
+    expect(MUSIC_SIDE_OPEN).toBe(false);
+  });
+});
 
 describe('rootPathForHost', () => {
-  it('opens music on the music address and the workspace elsewhere (#1378)', () => {
-    expect(rootPathForHost('music.urganize.app')).toBe('/music');
-    expect(rootPathForHost('MUSIC.urganize.app:443')).toBe('/music');
+  it('opens the workspace on every address while music is closed (#1460)', () => {
+    expect(rootPathForHost('music.urganize.app')).toBe('/dashboard');
+    expect(rootPathForHost('MUSIC.urganize.app:443')).toBe('/dashboard');
     expect(rootPathForHost('team.urganize.app')).toBe('/dashboard');
     expect(rootPathForHost('localhost:3000')).toBe('/dashboard');
     expect(rootPathForHost(null)).toBe('/dashboard');
@@ -23,9 +31,9 @@ describe('entryPathForRequest', () => {
   it('sends a signed-in visit to the workspace', () => {
     expect(entryPathForRequest('team.urganize.app', true)).toBe('/dashboard');
   });
-  it('always opens music on the music address, signed in or not', () => {
-    expect(entryPathForRequest('music.urganize.app', false)).toBe('/music');
-    expect(entryPathForRequest('music.urganize.app', true)).toBe('/music');
+  it('treats the music address like the team address while music is closed', () => {
+    expect(entryPathForRequest('music.urganize.app', false)).toBe('/auth');
+    expect(entryPathForRequest('music.urganize.app', true)).toBe('/dashboard');
   });
   it('keeps previews and local copies on the workspace, where the hint cookie never exists', () => {
     expect(entryPathForRequest('localhost:3100', false)).toBe('/dashboard');
@@ -36,8 +44,8 @@ describe('entryPathForRequest', () => {
 });
 
 describe('defaultSignInPath', () => {
-  it('follows the address the sign-in happened on', () => {
-    expect(defaultSignInPath('music.urganize.app')).toBe('/music');
+  it('lands every sign-in in the workspace while music is closed', () => {
+    expect(defaultSignInPath('music.urganize.app')).toBe('/dashboard');
     expect(defaultSignInPath('team.urganize.app')).toBe('/dashboard');
   });
 });
