@@ -1659,12 +1659,25 @@ h1, h2, h3, h4 {
               color var(--motion-fast) var(--motion-out);
 }
 
+/* Press: scale(0.97) on :active for an instant, tactile "it took the tap".
+   Transform only, so nothing around the button moves. The transition also
+   carries the default color fade (and the shadow), because this shorthand
+   replaces any Tailwind transition on the element and would otherwise make
+   hover colors snap. A disabled or aria-disabled control never shrinks, and
+   with reduced motion there is no scale at all (the global clamp only
+   shortens durations, it does not remove the transform). */
 .motion-press {
-  transition: transform var(--motion-fast) var(--motion-out);
+  transition: transform var(--motion-fast) var(--motion-out),
+              background-color var(--motion-fast) var(--motion-out),
+              border-color var(--motion-fast) var(--motion-out),
+              color var(--motion-fast) var(--motion-out),
+              box-shadow var(--motion-fast) var(--motion-out);
 }
 
-.motion-press:active {
-  transform: scale(0.985);
+@media (prefers-reduced-motion: no-preference) {
+  .motion-press:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
 }
 
 .motion-lift {
@@ -2035,10 +2048,6 @@ html select.field-native {
   background: var(--brand-primary-subtle);
   color: var(--text-primary);
   border-color: var(--border-subtle);
-}
-
-.icon-btn:active {
-  transform: scale(0.95);
 }
 
 .tooltip {
