@@ -149,7 +149,7 @@ describe('form-control borders keep 3:1 on every ground', () => {
 
   const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const inputRule = (state: string) =>
-    new RegExp(`(?:^|\\n)\\.input${state}\\s*\\{([^}]*)\\}`).exec(bare);
+    new RegExp(`(?:^|\\n)\\s*\\.input${state}\\s*\\{([^}]*)\\}`).exec(bare);
 
   it('the .input placeholder is a readable tier, not the decorative one', () => {
     // Placeholder text is read, so it needs 4.5:1. It was quaternary, near 2:1 on ink.

@@ -1362,8 +1362,10 @@ h1, h2, h3, h4 {
   border-radius: var(--radius-full);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
 }
 
 /* Hides the scrollbar on an inner scroll region while leaving the scroll
@@ -1672,8 +1674,10 @@ h1, h2, h3, h4 {
               border-color var(--motion-base) var(--motion-out);
 }
 
-.motion-lift:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .motion-lift:hover {
+    transform: translateY(-1px);
+  }
 }
 
 /* Canonical focus ring. Equivalent to Tailwind's
@@ -1832,33 +1836,41 @@ h1, h2, h3, h4 {
     border-color var(--motion-base) var(--motion-out);
 }
 
-.hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .hover-highlight {
   transition: background-color var(--motion-fast) var(--motion-out);
 }
 
-.hover-highlight:hover {
-  background-color: var(--bg-hover);
+@media (hover: hover) and (pointer: fine) {
+  .hover-highlight:hover {
+    background-color: var(--bg-hover);
+  }
 }
 
 .hover-rotate {
   transition: transform var(--motion-base) var(--ease-spring);
 }
 
-.hover-rotate:hover {
-  transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+  .hover-rotate:hover {
+    transform: rotate(90deg);
+  }
 }
 
 .hover-scale {
   transition: transform var(--motion-base) var(--ease-spring);
 }
 
-.hover-scale:hover {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .hover-scale:hover {
+    transform: scale(1.03);
+  }
 }
 
 .kbd {
@@ -1893,19 +1905,21 @@ html[data-theme='dark'] .card {
   cursor: inherit; /* URG-207: never revert to the hand on hover */
 }
 
-.card-interactive:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-hover);
-  box-shadow: var(--shadow-md);
-}
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    box-shadow: var(--shadow-md);
+  }
 
-html[data-theme='dark'] .card-interactive:hover {
-  background: var(--bg-hover);
-}
+  html[data-theme='dark'] .card-interactive:hover {
+    background: var(--bg-hover);
+  }
 
-.card-interactive:hover .card-icon {
-  transform: scale(1.06);
-  color: var(--brand-primary);
+  .card-interactive:hover .card-icon {
+    transform: scale(1.06);
+    color: var(--brand-primary);
+  }
 }
 
 .input {
@@ -1947,10 +1961,12 @@ input:-webkit-autofill:focus {
   color: var(--text-tertiary);
 }
 
-.input:hover {
-  /* One step stronger than the resting control border. --border-strong is a
-     hairline, so using it here made the field's outline fade when pointed at. */
-  border-color: var(--text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .input:hover {
+    /* One step stronger than the resting control border. --border-strong is a
+       hairline, so using it here made the field's outline fade when pointed at. */
+    border-color: var(--text-secondary);
+  }
 }
 
 .input:focus {
@@ -2031,10 +2047,12 @@ html select.field-native {
   transition: all var(--motion-fast) var(--motion-out);
 }
 
-.icon-btn:hover {
-  background: var(--brand-primary-subtle);
-  color: var(--text-primary);
-  border-color: var(--border-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    background: var(--brand-primary-subtle);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+  }
 }
 
 .icon-btn:active {
@@ -2598,10 +2616,16 @@ html[data-theme='light'] .note-card {
   z-index: 20;
 }
 
-body:focus-within .keyboard-hint,
-.keyboard-hint:hover {
+body:focus-within .keyboard-hint {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keyboard-hint:hover {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .mobile-safe-top-offset {
@@ -3474,9 +3498,14 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   transition: transform var(--motion-fast, 160ms) var(--ease-spring, ease-out);
 }
 
-.cancel-mic-button:hover .cancel-mic,
 .cancel-mic-button:focus-visible .cancel-mic {
   transform: rotate(-14deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cancel-mic-button:hover .cancel-mic {
+    transform: rotate(-14deg);
+  }
 }
 
 .cancel-mic-button[data-dropping='true'] .cancel-mic {
