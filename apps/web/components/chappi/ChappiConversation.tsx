@@ -28,6 +28,8 @@ import {
 import { SEND_ARROW_CLASS, SEND_BUTTON_CLASS } from './send-button';
 import { TeamBriefNudge } from './TeamBriefNudge';
 import { BriefAttribution } from './BriefAttribution';
+import { PlaybookFlagSheet, PlaybookSourceLine, sendPlaybookThumbsUp } from './PlaybookAttribution';
+import { isPlaybooksEnabled, type PlaybookSource } from '@/lib/playbooks';
 import { ReplyText } from './ReplyText';
 import { stripModelMarkup } from '@/lib/model-markup';
 import {
@@ -642,12 +644,14 @@ export function ChappiConversation({
     replyText: string,
     replyMeta?: ChappiReply,
     briefSections?: string[],
-    messageId?: string
+    messageId?: string,
+    playbookCards?: PlaybookSource[]
   ) => {
     appendMessage({
       id: messageId ?? nextMessageId('a'),
       role: 'assistant',
       content: replyText,
+      ...(playbookCards?.length ? { playbookCards } : {}),
       // Attribution rides the MESSAGE, not this component's state: scrolling
       // back up a transcript should show what each answer was working from,
       // and a single latest value would relabel every earlier one.
@@ -672,12 +676,18 @@ export function ChappiConversation({
   // arrives without its suggestions, approval card or page jump: those belong
   // to a screen nobody is looking at. appendToChat refuses anything it has
   // nowhere to put — history off, another account, a chat deleted here.
-  const deliverToChat = (chatId: string | null, text: string, briefSections?: string[]) => {
+  const deliverToChat = (
+    chatId: string | null,
+    text: string,
+    briefSections?: string[],
+    playbookCards?: PlaybookSource[]
+  ) => {
     if (!HISTORY_ENABLED || !chatId) return;
     appendToChat(chatId, {
       id: nextMessageId('a'),
       role: 'assistant',
       content: text,
+      ...(playbookCards?.length ? { playbookCards } : {}),
       ...(briefSections?.length ? { briefSections } : {}),
     });
   };
@@ -693,10 +703,11 @@ export function ChappiConversation({
     replyText: string,
     replyMeta?: ChappiReply,
     briefSections?: string[],
-    options?: { streamed?: boolean }
+    options?: { streamed?: boolean; playbookCards?: PlaybookSource[] }
   ): boolean => {
+    const playbookCards = options?.playbookCards;
     if (!isTurnCurrent(turn)) {
-      deliverToChat(turn.conversationId, replyText, briefSections);
+      deliverToChat(turn.conversationId, replyText, briefSections, playbookCards);
       return false;
     }
     if (options?.streamed) {
@@ -704,10 +715,10 @@ export function ChappiConversation({
       // without being revealed again.
       const id = nextMessageId('a');
       setNoRevealId(id);
-      appendAssistantReply(replyText, replyMeta, briefSections, id);
+      appendAssistantReply(replyText, replyMeta, briefSections, id, playbookCards);
       return true;
     }
-    appendAssistantReply(replyText, replyMeta, briefSections);
+    appendAssistantReply(replyText, replyMeta, briefSections, undefined, playbookCards);
     return true;
   };
 
@@ -1339,6 +1350,7 @@ export function ChappiConversation({
         if (
           !deliverReply(turn, data.reply, undefined, data.briefSections, {
             streamed: streamedText.length > 0,
+            playbookCards: data.playbookCards,
           })
         ) {
           // The user moved on. No approval card: it would be asking about a
@@ -2087,6 +2099,12 @@ function Transcript({
             reveal={message.id === revealMessageId}
             onRetry={message.id === retryMessageId ? onRetry : undefined}
             briefSections={message.briefSections}
+            playbookCards={message.playbookCards}
+            question={
+              message.playbookCards?.length
+                ? (messages.slice(0, index).reverse().find((entry) => entry.role === 'user')?.content ?? '')
+                : ''
+            }
           />
         )}
         {trailing && trailingAt !== undefined && trailingAt === index + 1 ? trailing : null}
@@ -2219,6 +2237,8 @@ function AssistantMessage({
   reveal,
   onRetry,
   briefSections,
+  playbookCards,
+  question,
 }: {
   /** Drawn as data-message-id on the turn's own box (no wrapper), so a
    *  ?m=<id> link can find it (URG-380). */
@@ -2227,8 +2247,13 @@ function AssistantMessage({
   reveal: boolean;
   onRetry?: () => void;
   briefSections?: string[];
+  /** The playbook cards this answer used (#1448), and the question it answered, for a thumbs down. */
+  playbookCards?: PlaybookSource[];
+  question?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [flagging, setFlagging] = useState(false);
+  const usedPlaybook = isPlaybooksEnabled() && Boolean(playbookCards?.length);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
@@ -2283,7 +2308,14 @@ function AssistantMessage({
   const handleFeedback = (rating: 'up' | 'down') => {
     // Re-clicking the same thumb is a no-op; switching sides re-captures.
     if (feedback === rating) return;
+    // On an answer that used playbook cards, thumbs down asks what was off and
+    // only shows as chosen once that is sent (#1448).
+    if (rating === 'down' && usedPlaybook) {
+      setFlagging(true);
+      return;
+    }
     setFeedback(rating);
+    if (rating === 'up' && usedPlaybook && playbookCards) void sendPlaybookThumbsUp(playbookCards);
     captureAnalyticsEvent({
       name: 'urgans_reply_action',
       properties: { action: rating === 'up' ? 'thumbs_up' : 'thumbs_down' },
@@ -2297,7 +2329,21 @@ function AssistantMessage({
     <div className="max-w-[90%]" data-message-id={messageId}>
       <div className="whitespace-pre-wrap break-words rounded-2xl rounded-bl-md border border-stroke-default bg-bg-surface px-4 py-3 text-sm leading-7 text-content-primary">
         <ReplyText content={content} reveal={reveal} />
+        {playbookCards?.length ? <PlaybookSourceLine cards={playbookCards} /> : null}
       </div>
+      {flagging && playbookCards?.length ? (
+        <PlaybookFlagSheet
+          cards={playbookCards}
+          question={question ?? ''}
+          answer={content}
+          onClose={() => setFlagging(false)}
+          onSent={() => {
+            setFlagging(false);
+            setFeedback('down');
+            captureAnalyticsEvent({ name: 'urgans_reply_action', properties: { action: 'thumbs_down' } });
+          }}
+        />
+      ) : null}
       {/* Attribution sits between the answer and the action row: it belongs to
           the answer, and placing it among copy/retry/thumbs would read as a
           fourth button. */}

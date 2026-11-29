@@ -8,6 +8,14 @@ import { executeToolCall, resolveChappiContext } from '@/lib/chappi/dispatch';
 import { buildChappiSystemPrompt } from '@/lib/chappi/system-prompt';
 import { closeConfirmedAction, runChappiAgent } from '@/lib/chappi/runner';
 import {
+  isPlaybooksEnabled,
+  pickPlaybookCards,
+  playbookPromptBlock,
+  toPlaybookSource,
+  type PlaybookSource,
+} from '@/lib/playbooks';
+import { loadLivePlaybookCards } from '@/lib/playbooks-server';
+import {
   AGENT_ALERT_LOG_LINES,
   completeShadowTrace,
   describeAgentError,
@@ -179,6 +187,21 @@ export async function POST(request: NextRequest) {
     const built = await buildChappiSystemPrompt(ctx);
     let system = built.prompt;
     if (recordLine) system += `\n\n${recordLine}`;
+    // UrgAns playbooks (#1448): the live cards that fit the user's question go
+    // into this turn's instructions, and the answer reports which ones. A card
+    // read that fails costs the turn nothing: it answers without cards.
+    let playbookCards: PlaybookSource[] = [];
+    if (isPlaybooksEnabled() && !confirmedAction) {
+      const question = [...messages].reverse().find((message) => message.role === 'user')?.content ?? '';
+      const picked = pickPlaybookCards(
+        question,
+        await loadLivePlaybookCards(auth.adminClient).catch(() => [])
+      );
+      if (picked.length) {
+        system += `\n\n${playbookPromptBlock(picked)}`;
+        playbookCards = picked.map(toPlaybookSource);
+      }
+    }
     if (releaseScope) {
       system += `\n\nThe user has scoped this conversation to the rollout "${releaseScope.title}" (rollout id: ${releaseScope.id}). Unless they clearly name a different rollout, interpret questions and actions as being about this rollout and pass its id to tools. If the id doesn't resolve, say so instead of guessing.`;
     }
@@ -412,6 +435,7 @@ export async function POST(request: NextRequest) {
         clientActions,
         pendingConfirmation,
         briefSections: built.briefSections,
+        ...(playbookCards.length ? { playbookCards } : {}),
       } satisfies ChappiResponse;
     };
 

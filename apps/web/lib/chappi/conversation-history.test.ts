@@ -557,3 +557,17 @@ describe('upsertChatSummary and mergeChatSummaries', () => {
     expect(merged.find((item) => item.id === 'saved')?.title).toBe('From server');
   });
 });
+
+describe('playbook cards on a saved answer (#1448)', () => {
+  const cards = [{ id: 'c1', title: 'December show fees', area: 'negotiation' }];
+
+  it('keeps the cards an answer used', () => {
+    expect(toStoredMessage({ id: 'a1', role: 'assistant', content: 'Ask for more.', playbookCards: cards as never }).playbookCards).toEqual(cards);
+    expect(normalizeChatMessage({ id: 'a1', role: 'assistant', content: 'x', playbookCards: cards })?.playbookCards).toEqual(cards);
+  });
+
+  it('drops them from a user message and drops bad ones', () => {
+    expect(normalizeChatMessage({ id: 'u1', role: 'user', content: 'x', playbookCards: cards })?.playbookCards).toBeUndefined();
+    expect(normalizeChatMessage({ id: 'a1', role: 'assistant', content: 'x', playbookCards: [{ id: 'c1' }] })?.playbookCards).toBeUndefined();
+  });
+});

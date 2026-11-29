@@ -69,12 +69,12 @@ describe('dashboards behind More', () => {
   it('lists every dashboard once, Growth merged away', () => {
     expect(new Set(ADMIN_SECTIONS.map((section) => section.key)).size).toBe(ADMIN_SECTIONS.length);
     expect(ADMIN_SECTIONS.map((section) => section.key)).not.toContain('growth');
-    expect(ADMIN_SECTIONS).toHaveLength(26);
+    expect(ADMIN_SECTIONS).toHaveLength(27);
     for (const section of ADMIN_SECTIONS) expect(pageExists(section.href), section.href).toBe(true);
   });
 
   it('More holds everything not in the tabs: Scoreboard and Metrics in Numbers, Chappi kept, no Teams or Emails', () => {
-    expect(ADMIN_MORE_SECTIONS).toHaveLength(24);
+    expect(ADMIN_MORE_SECTIONS).toHaveLength(25);
     const more = ADMIN_MORE_SECTIONS.map((section) => section.key);
     expect(more).toContain('chappi');
     for (const key of ['teams', 'emails']) expect(more).not.toContain(key);
@@ -251,9 +251,9 @@ describe('the desktop menu (2026-11-12, #1241)', () => {
     for (const item of ADMIN_DESKTOP_ITEMS) expect(pageExists(item.href.split('#')[0]), item.href).toBe(true);
   });
 
-  it('puts a waiting count only on Reports, Applications and Pitch payments', () => {
+  it('puts a waiting count only on Reports, Applications, Pitch payments and Playbooks', () => {
     const waiting = ADMIN_DESKTOP_ITEMS.filter((item) => item.waiting).map((item) => item.key);
-    expect(waiting).toEqual(['issue-reports', 'curator-applications', 'pitch-payments']);
+    expect(waiting).toEqual(['issue-reports', 'curator-applications', 'pitch-payments', 'playbooks']);
   });
 
   it('shows a count only when it is above zero', () => {

@@ -1,3 +1,4 @@
+import type { PlaybookSource } from '@/lib/playbooks';
 import type { ProjectOffer } from '@/lib/project-offer';
 import type { MorningBrief } from './morning-brief';
 // Client-safe Chappi types. No server-only imports here — this module is
@@ -39,6 +40,9 @@ export type ChappiMessage = {
    *  transcript still shows what each answer was working from — a single
    *  "latest" value would relabel every earlier answer. */
   briefSections?: string[];
+  /** Assistant turns only: the playbook cards this answer used (#1448). Held
+   *  per message for the same reason as briefSections. */
+  playbookCards?: PlaybookSource[];
   /** When the message was written (ISO). Older saved messages have none; the
    *  chat's day dividers skip them. Set by appendMessage when missing. */
   at?: string;
@@ -415,6 +419,9 @@ export type ChappiResponse =
        *  the note on ChappiSystemPrompt.briefSections for why the honest
        *  claim is the weaker one. Absent/empty means nothing was injected. */
       briefSections?: string[];
+      /** Playbook cards that were in this turn's instructions (#1448). Shown
+       *  under the answer as "From the Urganize playbook". Absent when none. */
+      playbookCards?: PlaybookSource[];
     }
   | {
       mode: 'deterministic';
