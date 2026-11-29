@@ -240,14 +240,14 @@ export default function RootLayout({
       <head>
         <meta name="apple-mobile-web-app-title" content="Urganize" />
 
-        {/* The header's Login / Start-free links leave for team.urganize.app —
+        {/* The header's Login / Start-free links leave for studio.urganize.app —
             a different origin, so the visitor pays a fresh DNS lookup, TCP
             handshake and TLS negotiation before the app's first byte moves.
             On a high-latency mobile link that's several round trips of dead
             time. Opening the connection now, while they're still reading,
             means the click starts at the request rather than at DNS. */}
-        <link rel="preconnect" href="https://team.urganize.app" />
-        <link rel="dns-prefetch" href="https://team.urganize.app" />
+        <link rel="preconnect" href="https://studio.urganize.app" />
+        <link rel="dns-prefetch" href="https://studio.urganize.app" />
 
         {/* Picks the wallpaper before first paint, so it never flashes
             (#1325; the rule is lib/theme.ts, change both together). The site

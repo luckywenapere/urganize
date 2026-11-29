@@ -318,7 +318,7 @@ function Scene({ s, layout }: { s: S; layout: Layout }) {
     return <div className="ug-phoneish ug-wall">{body}</div>
   }
   return (
-    <Window url="team.urganize.app" urlShape="pill" className="ug-window" body={{ className: 'ug-body ug-wall', 'data-crop': true }}>
+    <Window url="studio.urganize.app" urlShape="pill" className="ug-window" body={{ className: 'ug-body ug-wall', 'data-crop': true }}>
       <div className="ug-topbar">
         <span className="ug-word">Urganize<span className="ug-beta">BETA</span></span>
         <span className="ug-tabs">

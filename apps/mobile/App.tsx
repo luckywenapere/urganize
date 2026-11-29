@@ -42,7 +42,7 @@ import { finishShare, readSharedChunk, registerShare } from './src/shareIntent';
 import { useShareIntent } from 'expo-share-intent';
 import { useAppLock } from './src/useAppLock';
 
-const APP_URL = 'https://team.urganize.app';
+const APP_URL = 'https://studio.urganize.app';
 const SHELL_VERSION = Constants.expoConfig?.version ?? 'unknown';
 
 // The splash stays up until the first page finishes loading. This is the

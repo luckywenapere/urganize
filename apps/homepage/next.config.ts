@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // urganize.app/login is the one login link (#1057, founder 2026-11-03),
-      // like claude.ai/login. Sign-in itself stays on team.urganize.app,
+      // like claude.ai/login. Sign-in itself stays on studio.urganize.app,
       // where the session lives; /auth there already sends someone who is
       // signed in straight into the app. Replaces the indexable /login page
       // kept for Google sitelinks since 2026-08-09. Temporary, so a later

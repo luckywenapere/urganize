@@ -278,11 +278,11 @@ describe('the words', () => {
       planName: 'Solo Plus',
       amountUsd: 19,
       trialEnd: '2026-11-21T10:00:00Z',
-      cancelUrl: 'https://team.urganize.app/dashboard?settings=billing',
+      cancelUrl: 'https://studio.urganize.app/dashboard?settings=billing',
     });
     expect(copy.subject).toBe('Your trial ends on 21 November');
     expect(copy.body).toContain('We will charge $19 plus a card processing fee to your card');
-    expect(copy.body).toContain('[Cancel here](https://team.urganize.app/dashboard?settings=billing)');
+    expect(copy.body).toContain('[Cancel here](https://studio.urganize.app/dashboard?settings=billing)');
     expect(copy.body).not.toMatch(/—|workspace/i);
   });
 });
