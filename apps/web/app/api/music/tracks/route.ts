@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { MUSIC_SIDE_OPEN } from '@/lib/music-host';
 import {
   createMusicServiceClient,
   loadLiveTracks,
@@ -17,6 +18,8 @@ import { MUSIC_SAVED_LIMIT } from '@/lib/music/rules';
  *            no longer live are simply left out
  */
 export async function GET(request: NextRequest) {
+  // The public music side is closed (#1460): nothing here answers until it reopens.
+  if (!MUSIC_SIDE_OPEN) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
   const adminClient = createMusicServiceClient();
   if (!adminClient) {
     return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });

@@ -9,6 +9,16 @@
  */
 
 export const MUSIC_HOST = 'music.urganize.app';
+
+/**
+ * The public music side is closed for now (#1460, Oyin 2026-11-29): music is
+ * moving under the app's own address (studio.urganize.app) and is being
+ * rethought as private sharing for feedback. Nothing is deleted. While this is
+ * false, music.urganize.app and every /music page send people to the
+ * workspace, and the public /api/music routes answer 404. Set it back to true
+ * to reopen the side as it was.
+ */
+export const MUSIC_SIDE_OPEN = false;
 export const TEAM_HOST = 'studio.urganize.app';
 
 const PRODUCTION_HOSTS = new Set([MUSIC_HOST, TEAM_HOST, 'team.urganize.app', 'my.urganize.app', 'app.urganize.app']);
@@ -25,7 +35,7 @@ export function isMusicHost(host: string | null | undefined): boolean {
 /** Where the site root sends someone: the music side on the music address,
  *  the workspace everywhere else (signed-out people bounce on to sign-in). */
 export function rootPathForHost(host: string | null | undefined): '/music' | '/dashboard' {
-  return isMusicHost(host) ? '/music' : '/dashboard';
+  return MUSIC_SIDE_OPEN && isMusicHost(host) ? '/music' : '/dashboard';
 }
 
 /**
@@ -43,7 +53,7 @@ export function entryPathForRequest(
   host: string | null | undefined,
   hasSignedInHint: boolean
 ): '/music' | '/dashboard' | '/auth' {
-  if (isMusicHost(host)) return '/music';
+  if (MUSIC_SIDE_OPEN && isMusicHost(host)) return '/music';
   const clean = cleanHost(host);
   const onLiveSite = clean === 'urganize.app' || clean.endsWith('.urganize.app');
   if (!onLiveSite) return '/dashboard';

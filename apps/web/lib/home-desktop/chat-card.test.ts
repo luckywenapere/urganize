@@ -176,9 +176,9 @@ describe('buildChatSuggestions', () => {
 });
 
 describe('phone Try one cards (#1339)', () => {
-  it('offers the three cards from the mock, in order', () => {
-    expect(PHONE_TRY_CARDS.map((card) => card.kind)).toEqual(['plan', 'upload', 'artist']);
-    expect(PHONE_TRY_CARDS.map((card) => card.title)).toEqual(['Plan a rollout', 'Upload a song', 'Add an artist']);
+  it('offers the two cards, in order', () => {
+    expect(PHONE_TRY_CARDS.map((card) => card.kind)).toEqual(['plan', 'artist']);
+    expect(PHONE_TRY_CARDS.map((card) => card.title)).toEqual(['Plan a rollout', 'Add an artist']);
   });
 
   it('carries a title only, no second line (#1342)', () => {

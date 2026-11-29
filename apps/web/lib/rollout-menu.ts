@@ -192,8 +192,9 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
       ...scene('distribute', 'Distribute now'),
       isActive: activeScene === 'distribute' || activeScene === 'metadata' || activeScene === 'coverart',
     },
-    // Urganize music (2026-11-21): put a song from this rollout where anyone can listen.
-    scene('music', 'Urganize music'),
+    // Urganize music (2026-11-21) has no row while the public music side is
+    // closed (#1460): its songs had nowhere anyone could hear them. An old
+    // ?scene=music link still opens the scene.
     flags.files ? scene('files', 'Add files') : null,
     // ONE row since 2026-10-16 (Pitch this! as one place): the pitch kit lives
     // inside it, so "Build your pitch kit" is gone from the menu. Old

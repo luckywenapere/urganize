@@ -56,8 +56,9 @@ const keysOf = (entries: RolloutMenuEntry[]) => entries.map((entry) => entry.key
 const FOLDED_INTO_PITCH: ReleaseMenuKey[] = ['pitchkit'];
 /** Fill in details opens from inside Distribute only (2026-10-29, #848), and
  *  the cover is changed on the cover itself, not a row (2026-10-29, #847).
- *  Promo is hidden everywhere (2026-10-30, #920). */
-const NOT_A_ROW: ReleaseMenuKey[] = ['spend', 'metadata', 'coverart', 'promo'];
+ *  Promo is hidden everywhere (2026-10-30, #920). Urganize music has no row
+ *  while the public music side is closed (#1460). */
+const NOT_A_ROW: ReleaseMenuKey[] = ['spend', 'metadata', 'coverart', 'promo', 'music'];
 const ALL_ON_ORDER = RELEASE_MENU_ORDER.filter((key) => !FOLDED_INTO_PITCH.includes(key) && !NOT_A_ROW.includes(key));
 
 /** Which row each feature switch owns. The mapping is the thing being tested,
@@ -88,7 +89,6 @@ const SCENE_ROWS: ReleaseMenuKey[] = [
   'pitchkit',
   'metadata',
   'distribute',
-  'music',
   'files',
   'capture',
 ];
@@ -133,14 +133,13 @@ describe('buildRolloutMenu', () => {
     expect(keysOf(build({ flags: { ...ALL_ON, pitching: false, pitchKit: false } }))).not.toContain('pitchkit');
   });
 
-  it('is only Distribute, Urganize music and the dialog rows when every feature is off (neither has a switch)', () => {
+  it('is only Distribute and the dialog rows when every feature is off', () => {
     const allOff = Object.fromEntries(
       Object.keys(ALL_ON).map((flag) => [flag, false])
     ) as RolloutMenuFlags;
     expect(keysOf(build({ flags: allOff, showSpend: false }))).toEqual([
       'add-idea',
       'distribute',
-      'music',
       'share',
       'release-date',
       'change-artist',

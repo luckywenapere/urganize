@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { MUSIC_SIDE_OPEN } from '@/lib/music-host';
 import { generateSignedUrl } from '@/lib/asset-helpers';
 import {
   MUSIC_STREAM_TTL_SECONDS,
@@ -21,6 +22,8 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ trackId: string }> }
 ) {
+  // The public music side is closed (#1460): nothing here answers until it reopens.
+  if (!MUSIC_SIDE_OPEN) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
   const { trackId } = await context.params;
   if (!trackId || !UUID_SHAPE.test(trackId)) {
     return NextResponse.json({ error: 'Song not found.' }, { status: 404 });
