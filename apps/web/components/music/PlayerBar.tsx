@@ -75,7 +75,7 @@ function Tonearm({ playing }: { playing: boolean }) {
       viewBox="0 0 90 200"
       fill="none"
       aria-hidden="true"
-      className="absolute right-[2px] top-[-4px] h-[200px] w-[90px] origin-[78%_9%] transition-transform duration-500 motion-reduce:transition-none"
+      className="absolute right-[2px] top-[-4px] h-[200px] w-[90px] origin-[78%_9%] transition-transform duration-[250ms] motion-reduce:transition-none"
       style={{ transform: playing ? 'rotate(0deg)' : 'rotate(-18deg)' }}
     >
       <circle cx="70" cy="18" r="13" fill="#e6e1d6" stroke="rgba(26,22,17,.25)" />

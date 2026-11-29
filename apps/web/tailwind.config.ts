@@ -4,6 +4,12 @@ import sharedPreset from "@urganize/config/tailwind";
 
 const config: Config = {
   presets: [sharedPreset],
+  // `hover:` only applies on a device with a real mouse or trackpad
+  // (`@media (hover: hover) and (pointer: fine)`). Without this, a tap on a
+  // phone leaves a card or button in its hover look until the next tap (#1447).
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   plugins: [
     // `touch:` is a screen with no hover (phones, tablets), where a control
     // that only shows on hover has to be drawn some other way.

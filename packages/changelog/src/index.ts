@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.299.1",
+    date: "November 29, 2026",
+    tag: "App",
+    highlights: [
+      "On your phone, buttons and cards no longer stay lit up after you tap them.",
+      "Buttons press in a little when you tap them, so you know the tap landed.",
+      "Panels that slide up close faster, and loading spinners turn quicker.",
+    ],
+  },
+
+  {
     version: "1.299.0",
     date: "November 28, 2026",
     tag: "Rollouts",
