@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.302.0",
+    date: "December 1, 2026",
+    tag: "App",
+    highlights: [
+      "Get honest feedback on songs before they come out. On an artist, start a project, add songs and send each person their own private link.",
+      "Listeners need no account. They press play, tap when a part hits or loses them, answer one question and can leave a short voice note.",
+      "DJs see the BPM, key and hook time. Fans see they are among the first to hear it. You see who listened, where people stopped and what they said.",
+      "AI writes out voice notes and sums up the feedback on each song in a sentence or two.",
+    ],
+  },
+  {
     version: "1.301.3",
     date: "November 29, 2026",
     tag: "App",
