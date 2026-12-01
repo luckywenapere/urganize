@@ -675,3 +675,5 @@ Founder: "make each task open its own page, just like the way Linear is" (mock a
 - **Back to the list:** the row you came from keeps `bg-bg-hover` for 4 s (`lastViewedId`, read in `TaskRow`).
 - `TaskDetailView` takes an optional `page` prop: back arrow instead of the X, the stepper and Copy link, J/K, and Escape yields to any open `[aria-modal]` sheet. Without it the component renders exactly as before.
 - Quick "New activity" stays a pop-up; after creating, it now lands on the new activity's page.
+
+**Deploy gotcha (2026-12-01):** a deploy needs `[deploy]` in the commit message, and an empty `[deploy]` commit merged with rebase-merge is dropped by GitHub, so nothing deploys (#1470). Put `[deploy]` on a commit that changes something.
