@@ -79,9 +79,9 @@ const Alert = (title, body, { icon = 'info', v = 'default' } = {}) => {
 
 // ---------- app pieces ----------
 function Phone(content, { bottom = '', overlay = '' } = {}) {
-  return `<div class="relative flex h-[780px] w-[375px] max-w-full flex-col overflow-hidden rounded-[44px] border-[10px] border-zinc-900 bg-background text-foreground shadow-2xl ring-1 ring-black/10">
+  return `<div class="relative flex h-[780px] w-[375px] max-w-full flex-col overflow-hidden rounded-[44px] border-[10px] border-zinc-900 bg-background wp text-foreground shadow-2xl ring-1 ring-black/10">
     <div class="flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[13px] font-semibold"><span>9:41</span><span class="flex items-center gap-1.5">${ic('signal', 'size-3.5')}${ic('wifi', 'size-3.5')}${ic('battery-full', 'size-4')}</span></div>
-    <div class="relative flex-1 overflow-hidden px-4 pb-4">${content}<div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent"></div></div>
+    <div class="relative flex-1 overflow-hidden px-4 pb-4">${content}</div>
     ${bottom ? `<div class="shrink-0 border-t border-border bg-background/95 px-4 pb-6 pt-3 backdrop-blur">${bottom}</div>` : ''}
     ${overlay}
   </div>`;
@@ -213,7 +213,7 @@ const RolloutHead = (tab) => `
 
 const rolloutRows = {
   out: [
-    { logo: L.trm, name: 'Send to stores', by: 'Therealmusic Distro', line: 'Spotify, Apple and more', status: Badge('2 to fix', 'warn'), action: Chev },
+    { logo: L.trm, name: 'Send to stores', by: 'TRM', line: 'Spotify, Apple and more', status: Badge('2 to fix', 'warn'), action: Chev },
     { logo: L.alt, name: 'Smart link', by: 'Altlink', line: 'One link, every store', status: Badge('Needs a UPC', 'outline'), action: Chev },
   ],
   heard: [
@@ -278,7 +278,7 @@ const f1 = [
 // ================= FLOW 2: project =================
 const projRows = {
   out: [
-    { logo: L.trm, name: 'Send to stores', by: 'Therealmusic Distro', line: 'Needs a release day', action: `<span class="text-muted-foreground">${ic('lock', 'size-4')}</span>`, muted: true },
+    { logo: L.trm, name: 'Send to stores', by: 'TRM', line: 'Needs a release day', action: `<span class="text-muted-foreground">${ic('lock', 'size-4')}</span>`, muted: true },
     { logo: L.alt, name: 'Smart link', by: 'Altlink', line: 'Needs a release day', action: `<span class="text-muted-foreground">${ic('lock', 'size-4')}</span>`, muted: true },
   ],
   heard: [
@@ -301,7 +301,7 @@ const f2 = [
 // ================= Desktop =================
 const Desktop = (inner) => `<div class="w-[1100px] max-w-full overflow-hidden rounded-xl border border-zinc-300 bg-background text-foreground shadow-2xl dark:border-zinc-800">
   <div class="flex h-9 items-center gap-1.5 border-b border-border bg-muted px-3"><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="ml-3 text-[12px] text-muted-foreground">studio.urganize.app/dashboard/releases/lagos-rain?tab=services</span></div>
-  <div class="p-8">${inner}</div></div>`;
+  <div class="wp p-8">${inner}</div></div>`;
 
 const DeskCard = (logo, name, by, line, status, action) => Card(`<div class="flex h-full flex-col p-4">
   <div class="flex items-start justify-between gap-2">${logo}${status}</div>
@@ -327,6 +327,60 @@ const desk = Desktop(`
     ]]].map(([t, s, cards]) => `<div class="mt-7"><div class="flex items-baseline gap-3"><div class="text-sm font-semibold">${t}</div><div class="text-[12px] text-muted-foreground">${s}</div></div><div class="mt-2.5 grid grid-cols-2 gap-3">${cards.join('')}</div></div>`).join('')}
 `);
 
+
+// ================= BEFORE / AFTER =================
+const MONO = 'text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground';
+const Tick = `<span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">${ic('check', 'size-3')}</span>`;
+const Todo = `<span class="h-5 w-5 shrink-0 rounded-full border-2 border-warn"></span>`;
+const BRow = (mark, t, d, first) => `<div class="flex items-center gap-3 py-2.5 ${first ? '' : 'border-t border-border'}">${mark}<div class="min-w-0 flex-1"><div class="text-[15px]">${t}</div><div class="truncate text-[12.5px] text-muted-foreground">${d}</div></div></div>`;
+const PillTabs = (items, on) => `<div class="mt-4 flex gap-1 rounded-full bg-muted p-1">${items.map((t, i) => `<span class="flex-1 rounded-full px-3 py-2 text-center text-sm font-semibold ${i === on ? 'bg-foreground text-background' : 'text-muted-foreground'}">${t}</span>`).join('')}</div>`;
+
+const beforeDistribute = Phone(`
+  <div class="mt-2 flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-muted-foreground">${ic('arrow-left')}</span><div><div class="${MONO}">Ayo Banks</div><div class="font-display text-lg leading-tight">Lagos Rain</div></div></div>
+  ${PillTabs(['Stores', 'Smart link', 'Numbers'], 0)}
+  <h3 class="mt-6 font-display text-[26px] leading-tight">2 things before it can go.</h3>
+  <div class="text-[13px] text-muted-foreground">Single · Fri 22 Jan · All stores</div>
+  <div class="mt-5 ${MONO}">Blocking</div>
+  <div class="mt-1">${BRow(Todo, 'Credits', 'Add the songwriter', true)}${BRow(Todo, 'Cover art', 'Needs 3000 by 3000')}</div>
+  <div class="mt-4 ${MONO}">Ready</div>
+  <div class="mt-1">${BRow(Tick, 'Details', 'Genre, language, explicit', true)}${BRow(Tick, 'Rights', 'Country of recording')}</div>
+  <div class="mt-4 ${MONO}">Partners</div>
+  <div class="mt-2 flex gap-2">${['Therealmusic Distro', 'Fanlly'].map((p) => `<span class="rounded-md border border-border bg-card px-2.5 py-1.5 text-[12.5px]">${p}</span>`).join('')}</div>`);
+
+const beforeProject = Phone(`
+  ${TopBar('Ayo Banks', IconBtn('ellipsis'))}
+  ${Title(Cover('gbese'), 'Gbese', 'Ayo Banks · Song stage')}
+  ${Stepper(0, ['Making it', 'No day yet', ''])}
+  <div class="mt-5">${Card(`<div class="px-4">
+    ${Group('Idea', 2, 2, [], { open: false })}
+    ${Group('Recording', 1, 4, [{ t: 'Book the studio', who: 'KO', done: true }, { t: 'Record the vocals', who: 'AB' }, { t: 'Record the adlibs', who: 'AB' }])}
+    ${Group('Finishing', 0, 4, [], { open: false })}
+    ${Group('Paperwork', 0, 5, [], { open: false })}
+  </div>`)}</div>`);
+
+const Pair = (n, title, beforeCap, afterCap, b, a, notes) => `
+  <div class="mx-auto mt-16 max-w-[880px]"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100"><span class="mr-1.5 inline-grid h-5 w-5 place-items-center rounded-full bg-zinc-900 text-[11px] text-white dark:bg-zinc-100 dark:text-zinc-900">${n}</span>${title}</div></div>
+  <div class="mt-5 flex flex-wrap justify-center gap-x-10 gap-y-8">
+    <figure class="flex w-[375px] max-w-full flex-col gap-3"><figcaption class="min-h-[48px]"><span class="inline-flex items-center rounded-md bg-zinc-300 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">Before · today</span><div class="mt-1.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">${beforeCap}</div></figcaption>${b}</figure>
+    <figure class="flex w-[375px] max-w-full flex-col gap-3"><figcaption class="min-h-[48px]"><span class="inline-flex items-center rounded-md bg-emerald-600/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">After</span><div class="mt-1.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">${afterCap}</div></figcaption>${a}</figure>
+  </div>
+  <ul class="mx-auto mt-6 grid max-w-[880px] gap-2 sm:grid-cols-3">${notes.map((t) => `<li class="flex gap-2 rounded-xl border border-zinc-300 bg-white p-3 text-[13px] leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"><span class="mt-0.5 text-emerald-600 dark:text-emerald-400">${ic('arrow-right', 'size-3.5')}</span><span>${t}</span></li>`).join('')}</ul>`;
+
+const whereRows = [
+  ['Send to stores', 'Rollout menu, then Distribute, then Stores', 'Services, first row'],
+  ['Smart link', 'Distribute, Smart link tab', 'Services, second row'],
+  ['Playlist pitching', 'Its own page, away from the song', 'Services, with this song picked'],
+  ['Marketing and PR', 'Nowhere', 'Services, a request (new)'],
+  ['Opportunities', 'Paused, hidden since 27 Oct', 'Services, only if you turn it back on'],
+  ['Fan tips (Fanlly)', 'A logo under Stores', 'Services, its own row'],
+  ['On a project', 'None of these', 'Services tab, store rows locked'],
+];
+const whereTable = `<div class="mx-auto mt-16 max-w-[880px]"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">Where each service lives</div>
+  <div class="mt-3 overflow-hidden rounded-xl border border-zinc-300 bg-white text-[13.5px] dark:border-zinc-800 dark:bg-zinc-900">
+  <div class="grid grid-cols-[1fr_1.3fr_1.3fr] gap-3 border-b border-zinc-200 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800"><span>Service</span><span>Before</span><span>After</span></div>
+  ${whereRows.map(([a, b, c]) => `<div class="grid grid-cols-[1fr_1.3fr_1.3fr] gap-3 border-b border-zinc-100 px-4 py-2.5 last:border-0 dark:border-zinc-800/60"><span class="font-medium text-zinc-900 dark:text-zinc-100">${a}</span><span class="text-zinc-500">${b}</span><span class="text-zinc-800 dark:text-zinc-200">${c}</span></div>`).join('')}
+  </div></div>`;
+
 const decisions = [
   ['One tab, three groups', 'Get it out, Get it heard, Get paid. Every service sits in the group that says what it does for the song.'],
   ['Reuses what is built', 'Stores, smart link, pitching, opportunities and Fanlly already work. The tab only brings them to the song.'],
@@ -339,9 +393,9 @@ const uiChanges = [
   ['Partner named once', 'Small grey “by” line, never a banner. The song stays the headline.'],
 ];
 const asks = [
-  ['Name the tab “Services”', 'instead of “Distribution”? Distribute already names the store step, so “Services” avoids two things with one name.'],
-  ['Who answers marketing requests?', 'Me, a named partner, or you by hand for now? The mock promises a reply in 2 working days.'],
+    ['Who answers marketing requests?', 'Me, a named partner, or you by hand for now? The mock promises a reply in 2 working days.'],
   ['Our cut on marketing', 'A referral fee from the provider, a margin on the price, or nothing for now?'],
+  ['Opportunities is paused', 'in production (its switch is off since 27 Oct). Turn it back on for this tab, or leave that row out for now?'],
   ['Keep the Distribute page', 'as it is, and link the Stores row to it? (Recommended: yes, no second store flow.)'],
 ];
 const html = `<!doctype html>
@@ -400,6 +454,13 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
     </div>
   </header>
 
+
+  <section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Before and after</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Today vs the Services tab</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">“Before” is drawn from today’s code (the Distribute step with the send to TRM flow, and the project checklist), with the same wallpaper and colours as the app.</p></div>
+  ${Pair(1, 'A rollout', 'Services are spread out. Distribute shows stores only; pitching is another page; there is no marketing help.', 'One tab next to Plan. Stores, link, pitching, marketing, deals and fan tips, each with its status.', beforeDistribute, Phone(`${RolloutHead(1)}${HubBody(rolloutRows)}`), ['The store check stays: “2 to fix” opens the same TRM flow.', 'Pitching and fan tips move next to the song instead of somewhere else.', 'Marketing help is new: a request, not a checkout.'])}
+  ${Pair(2, 'A project', 'A project has the checklist only. Nothing about stores, pitching or deals until it becomes a rollout.', 'The same tab. Store rows wait for a release day; marketing and deals are open now.', beforeProject, Phone(`${TopBar('Ayo Banks', IconBtn('ellipsis'))}${Title(Cover('gbese'), 'Gbese', 'Ayo Banks · Song stage')}<div class="mt-4">${Tabs(['Checklist', 'Services', 'Notes'], 1)}</div>${HubBody(projRows)}`), ['The checklist is untouched; Services is a second tab.', 'Locked rows say why, so nothing feels missing.', 'Plan marketing before the song is finished.'])}
+  ${whereTable}
+  </section>
+
   ${Flow('Flow 1 of 3', 'On a rollout', 'Kemi manages Ayo Banks. “Lagos Rain” comes out on Fri 22 Jan.', f1)}
   ${Flow('Flow 2 of 3', 'On a project', '“Gbese” is still being made. No release day yet.', f2)}
   <section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto mb-8 max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Flow 3 of 3</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">On a computer</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">The same three groups as cards, two to a row, with a line on each service and its one action.</p></div><div class="flex justify-center">${desk}</div></section>
@@ -438,7 +499,7 @@ fs.writeFileSync(path.join(__dirname, 'tailwind.config.js'), cfg);
 const cssIn = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 fs.writeFileSync(path.join(__dirname, 'in.css'), cssIn);
 execSync(`${path.join(__dirname, 'node_modules/.bin/tailwindcss')} -c tailwind.config.js -i in.css -o out.css --minify`, { cwd: __dirname, stdio: 'pipe' });
-const css = fs.readFileSync(path.join(__dirname, 'out.css'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, 'out.css'), 'utf8') + fs.readFileSync(path.join(__dirname, 'wallpapers.css'), 'utf8');
 fs.writeFileSync(OUT, html.replace(/<style>[\s\S]*?<\/style>/, `<style>${css}</style>`));
 if (missing.size) console.log('MISSING ICONS:', [...missing].join(', '));
 console.log('wrote', OUT, fs.statSync(OUT).size, 'bytes');
