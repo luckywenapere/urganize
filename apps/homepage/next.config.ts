@@ -70,6 +70,14 @@ const nextConfig: NextConfig = {
         destination: WAITLIST_URL,
         permanent: false,
       },
+      // Short link to the Google feedback form (#1481), so it can be shared
+      // as urganize.app/feedback. Temporary, so the form can be swapped later.
+      {
+        source: "/feedback",
+        destination:
+          "https://docs.google.com/forms/d/e/1FAIpQLSfn941c8TtE5RtaWT5YZhN2GU50ZeATwrgt7ohSLGiY7fXyZQ/viewform",
+        permanent: false,
+      },
     ];
   },
   // Stamped at BUILD time and read at request time by /api/version, so the
