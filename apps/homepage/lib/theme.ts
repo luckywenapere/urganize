@@ -48,11 +48,16 @@ export const resolveInitialTheme = (): ThemeMode => {
   return wallpaperForHour(new Date().getHours()) === "forest" ? "light" : "dark";
 };
 
+/** Fired on window by applyTheme, so every wallpaper control (the header
+ *  toggle and the footer's sun and moon pill, #1482) shows the same choice. */
+export const THEME_CHANGE_EVENT = "urganize:theme-change";
+
 export const applyTheme = (mode: ThemeMode) => {
   if (typeof window === "undefined") return;
   const root = window.document.documentElement;
   root.dataset.marketingTheme = "dark";
   root.dataset.siteWallpaper = wallpaperForTheme(mode);
+  window.dispatchEvent(new CustomEvent<ThemeMode>(THEME_CHANGE_EVENT, { detail: mode }));
 };
 
 export const persistTheme = (mode: ThemeMode) => {

@@ -1,28 +1,48 @@
 import Image from "next/image";
-import { ONE_LINER } from "@/lib/positioning";
 import Link from "next/link";
-import { BackToTopButton } from "./BackToTopButton";
+import { ArrowRight, Mail } from "lucide-react";
+import { BRAND_LINE, SHORT_LINE } from "@/lib/positioning";
+import { PRIMARY_CTA } from "@/lib/app-urls";
 import { SOCIAL_LINKS } from "@/lib/socials";
+import { BackToTopButton } from "./BackToTopButton";
+import { FooterWallpaperSwitch } from "./FooterWallpaperSwitch";
 
 // Flag-gated (matches app/roadmap/page.tsx's own 404-when-off guard): the
 // footer link only appears once NEXT_PUBLIC_FEATURE_ROADMAP is on, so
 // flipping that one env var in Vercel is the entire "go live" action.
 const ROADMAP_ENABLED = process.env.NEXT_PUBLIC_FEATURE_ROADMAP === "true";
 
-// Product pages (Features, Pricing, Why Urganize) live only in the header's
-// ProductMenu dropdown (URG-161). The footer carries two short columns:
-// the company pages, and the legal pages people look for at the bottom of a
-// site (URG-413, 2026-10-19: Privacy and Subprocessors added after the terms
-// update, so the policy is one click from every page). Community left the
-// footer on 2026-10-29 (founder call: nobody used it); the WhatsApp group and
-// the socials now sit in the header menu's Community section.
+const CONTACT_EMAIL = "contact@urganize.app";
+
+// The footer redesign (#1482, mock v2 approved by the founder 2026-12-02,
+// docs/mocks/marketing-footer on branch claude/epic-gauss-5vk3ed). Product
+// pages come back to the footer (decided 2 Dec; this reverses URG-161 for the
+// footer only, the header's Product menu keeps them too), and "Who it's for"
+// links the three audience pages. Contact moved out of Legal and is written
+// out under the brand line. Community stays in the header menu.
 const footerColumns = [
+  {
+    heading: "Product",
+    links: [
+      { href: "/features", label: "Features" },
+      { href: "/pricing", label: "Pricing" },
+      { href: "/why-urganize", label: "Why Urganize" },
+      { href: "/changelog", label: "Updates" },
+    ],
+  },
+  {
+    heading: "Who it’s for",
+    links: [
+      { href: "/for-managers", label: "Artist managers" },
+      { href: "/for-executives", label: "Record labels" },
+      { href: "/for-artists", label: "Independent artists" },
+    ],
+  },
   {
     heading: "Company",
     links: [
       { href: "/team", label: "Team" },
       { href: "/guides", label: "Guides" },
-      { href: "/changelog", label: "Updates" },
       ...(ROADMAP_ENABLED ? [{ href: "/roadmap", label: "Roadmap" }] : []),
       { href: "/brand", label: "Brand" },
     ],
@@ -33,46 +53,85 @@ const footerColumns = [
       { href: "/terms", label: "Terms" },
       { href: "/privacy", label: "Privacy" },
       { href: "/subprocessors", label: "Subprocessors" },
-      { href: "mailto:contact@urganize.app", label: "Contact" },
     ],
   },
-];
+] as const;
 
-// One footer for every marketing page — same wordmark, same link set,
-// same socials, so moving between pages never feels like changing sites.
+const EYEBROW = "font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(--marketing-text-subtle)]";
+
+// One footer for every marketing page: a closing card with the one ask, then
+// the brand, the link columns, and the last line.
 export function MarketingFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer
-      className="pb-10 pt-14 sm:pb-12 sm:pt-16 lg:pb-14 lg:pt-20"
-      style={{ borderTop: "0.5px solid var(--marketing-border)" }}
-    >
-      <BackToTopButton />
-      <div className="mx-auto max-w-[84rem] px-6 sm:px-8 lg:px-10">
-        <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
+    <footer className="pt-10 sm:pt-16">
+      <div className="mx-auto max-w-[84rem] px-5 sm:px-8 lg:px-10">
+        {/* CLOSING CARD: says what Urganize is and gives the one button, so
+            nobody reaches the bottom with nowhere to go. */}
+        <div className="relative overflow-hidden rounded-2xl border border-[color:var(--marketing-border)] bg-[var(--marketing-surface)] p-6 sm:p-10">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[var(--marketing-accent)] opacity-10 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <div>
+              <p className={EYEBROW}>Your next release</p>
+              <h2 className="mt-3 text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--marketing-text)] sm:text-[2.1rem]">
+                {SHORT_LINE}
+              </h2>
+              <p className="mt-3 max-w-[38ch] text-[0.95rem] leading-relaxed text-[var(--marketing-text-muted)]">
+                Add a release, get the plan, and your team knows what to do and when.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-stretch gap-3 lg:items-end">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <a
+                  href={PRIMARY_CTA.href}
+                  data-track="start_trial_click"
+                  data-location="footer"
+                  className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--marketing-primary)] px-5 text-sm font-medium text-[var(--marketing-primary-text)] shadow transition-colors hover:bg-[var(--marketing-primary-hover)]"
+                >
+                  {PRIMARY_CTA.label}
+                  <ArrowRight aria-hidden className="size-4" />
+                </a>
+                <Link
+                  href="/pricing"
+                  className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-[color:var(--marketing-border-strong)] px-5 text-sm font-medium text-[var(--marketing-text)] transition-colors hover:bg-[var(--marketing-surface-muted)]"
+                >
+                  See pricing
+                </Link>
+              </div>
+              <p className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--marketing-text-subtle)] lg:text-right">
+                {PRIMARY_CTA.hint}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* BRAND + LINKS */}
+        <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-[1.3fr_2.7fr] lg:gap-16">
           <div>
-            {/* Same crop fix as the header: the SVG's viewBox is the ink now,
-                so this needs no overflow-hidden and no negative margin. */}
-            <Link
-              href="/"
-              className="flex h-12 items-center"
-              aria-label="Urganize home"
-            >
+            <Link href="/" className="inline-flex h-8 items-center" aria-label="Urganize home">
               <Image
                 src="/images/urganize-logo.svg"
                 alt="Urganize"
                 width={7726}
                 height={1766}
-                className="marketing-wordmark h-[15px] w-auto"
+                className="marketing-wordmark h-[18px] w-auto"
               />
             </Link>
-            {/* The footer tagline: the one-liner from lib/positioning, so the
-                last thing on every marketing page says what this is. */}
-            <p className="mt-1 max-w-[22rem] text-sm leading-6 text-[var(--marketing-text-subtle)]">
-              {ONE_LINER}
+            <p className="mt-3 max-w-[30ch] text-sm leading-relaxed text-[var(--marketing-text-muted)]">
+              {BRAND_LINE.replace(/^Urganize:\s*/, "")}.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-5">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--marketing-text)] underline-offset-4 hover:underline"
+            >
+              <Mail aria-hidden className="size-4 text-[var(--marketing-text-subtle)]" />
+              {CONTACT_EMAIL}
+            </a>
+            <div className="mt-6 flex flex-wrap gap-2">
               {SOCIAL_LINKS.map(({ href, label, Icon }) => (
                 <a
                   key={href}
@@ -80,41 +139,27 @@ export function MarketingFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-[var(--marketing-text-subtle)] transition-colors hover:text-[var(--marketing-text)]"
+                  className="grid size-11 place-items-center rounded-full border border-[color:var(--marketing-border)] text-[var(--marketing-text-muted)] transition-colors hover:border-[color:var(--marketing-border-strong)] hover:bg-[var(--marketing-surface-muted)] hover:text-[var(--marketing-text)] md:size-9"
                 >
-                  <Icon className="h-4 w-4" aria-hidden />
+                  <Icon className="size-[15px]" aria-hidden />
                 </a>
               ))}
             </div>
           </div>
 
-          <nav
-            aria-label="Footer"
-            className="grid grid-cols-2 gap-x-16 gap-y-10 sm:gap-x-24 md:pt-3"
-          >
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-4 md:gap-8">
             {footerColumns.map(({ heading, links }) => (
               <div key={heading}>
-                <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(--marketing-text-subtle)]">
-                  {heading}
-                </p>
+                <p className={EYEBROW}>{heading}</p>
                 <ul className="mt-4 space-y-3 text-sm tracking-[-0.01em]">
                   {links.map(({ href, label }) => (
                     <li key={href}>
-                      {href.startsWith("mailto:") ? (
-                        <a
-                          href={href}
-                          className="text-[var(--marketing-text-muted)] hover:text-[var(--marketing-text)]"
-                        >
-                          {label}
-                        </a>
-                      ) : (
-                        <Link
-                          href={href}
-                          className="text-[var(--marketing-text-muted)] hover:text-[var(--marketing-text)]"
-                        >
-                          {label}
-                        </Link>
-                      )}
+                      <Link
+                        href={href}
+                        className="text-[var(--marketing-text-muted)] transition-colors hover:text-[var(--marketing-text)]"
+                      >
+                        {label}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -123,13 +168,28 @@ export function MarketingFooter() {
           </nav>
         </div>
 
-        <div
-          className="mt-14 pt-6"
-          style={{ borderTop: "0.5px solid var(--marketing-border)" }}
-        >
-          <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[var(--marketing-text-subtle)]">
-            &copy; {currentYear} Urganize Technologies Limited
-          </p>
+        {/* LAST LINE */}
+        <div className="mt-12 border-t border-[color:var(--marketing-border)] sm:mt-16">
+          <div className="flex flex-col items-start gap-4 py-6 md:flex-row md:items-center md:justify-between">
+            <p className="font-mono text-[0.68rem] tracking-[0.12em] text-[var(--marketing-text-subtle)]">
+              &copy; {currentYear} Urganize Technologies Limited
+            </p>
+            <div className="flex items-center gap-2">
+              <FooterWallpaperSwitch />
+              <BackToTopButton />
+            </div>
+          </div>
+        </div>
+
+        {/* A large faint wordmark ends the page, like a signature. */}
+        <div aria-hidden className="overflow-hidden">
+          <Image
+            src="/images/urganize-logo.svg"
+            alt=""
+            width={7726}
+            height={1766}
+            className="marketing-wordmark -mb-[6%] block h-auto w-full opacity-[0.06] md:-mb-[5%]"
+          />
         </div>
       </div>
     </footer>

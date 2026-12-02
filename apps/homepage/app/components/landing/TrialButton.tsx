@@ -10,6 +10,7 @@ export type TrialButtonLocation =
   | "for_managers_cta"
   | "for_artists_hero"
   | "for_artists_cta"
+  | "footer"
   | "for_executives_hero"
   | "for_executives_cta"
   | "for_ai_artists_hero"

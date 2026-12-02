@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaMoon, FaSun } from "react-icons/fa6";
-import { applyTheme, persistTheme, resolveInitialTheme, type ThemeMode } from "@/lib/theme";
+import { applyTheme, persistTheme, resolveInitialTheme, THEME_CHANGE_EVENT, type ThemeMode } from "@/lib/theme";
 
 // Skeleton until mounted: the real theme is only knowable client-side (it
 // depends on localStorage / matchMedia), so guessing here would mismatch
@@ -14,6 +14,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   useEffect(() => {
     setTheme(resolveInitialTheme());
     setMounted(true);
+    // Stay in step with the footer's wallpaper pill (#1482).
+    const onChange = (event: Event) => setTheme((event as CustomEvent<ThemeMode>).detail);
+    window.addEventListener(THEME_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, onChange);
   }, []);
 
   const handleToggle = () => {

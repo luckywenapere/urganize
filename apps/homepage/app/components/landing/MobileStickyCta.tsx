@@ -14,7 +14,7 @@ import { TrialButton } from "./TrialButton";
 // It shows only BETWEEN the two filled buttons: once the hero block (#waitlist)
 // has scrolled up out of view, and never while the closing block (#join) is on
 // screen, so the page never shows two filled buttons at once. That also keeps
-// it clear of BackToTopButton, which only appears at the footer. Phones only
+// it off the footer and its own closing card (#1482). Phones only
 // (md:hidden). With sign-up closed it renders nothing: the waitlist is a form
 // in the hero, and a bar that jumps back up to it would only repeat the header.
 export function MobileStickyCta() {
