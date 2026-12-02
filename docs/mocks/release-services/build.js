@@ -411,7 +411,7 @@ const fm = [
     </div>`)),
   Screen(3, 'Reply with a plan and a price', 'Plain words, a price in naira and a start date. Nothing is charged here.', Phone(`
     ${DeskTop(0)}<div class="mt-4">${ReqCard('rain', 'Lagos Rain', 'Ayo Banks · Afrobeats single', 'Today', ['Social ads', 'Press', 'Creators'], '₦100k to ₦500k')}</div>`, { overlay: replySheet })),
-  Screen(4, 'The team sees the reply', 'On the rollout’s Services tab. Say yes and the team pays through Urganize (Paystack in naira, Bachs for dollar cards); the marketer is paid their share.', Phone(`
+  Screen(4, 'The team sees the reply', 'On the rollout’s Services tab. Say yes and the team pays through Urganize (Paystack in naira, Bachs for dollar cards); the marketer gets 80%, Urganize keeps 20%, as with curators.', Phone(`
     ${TopBar('Services')}
     ${H('Marketing and PR')}
     ${Muted('For Lagos Rain · 1 reply so far', 'mt-1')}
@@ -436,7 +436,6 @@ const uiChanges = [
   ['Partner named once', 'Small grey “by” line, never a banner. The song stays the headline.'],
 ];
 const asks = [
-    ['Our cut on marketing', 'A referral fee from the provider, a margin on the price, or nothing for now?'],
   ['Keep the Distribute page', 'as it is, and link the Stores row to it? (Recommended: yes, no second store flow.)'],
 ];
 const html = `<!doctype html>
