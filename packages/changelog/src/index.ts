@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.303.1",
+    date: "December 2, 2026",
+    tag: "Rollouts",
+    highlights: [
+      "On a phone, a rollout's title bar now sits right under the top bar. The empty strip above it is gone.",
+    ],
+  },
+  {
     version: "1.303.0",
     date: "December 2, 2026",
     tag: "App",

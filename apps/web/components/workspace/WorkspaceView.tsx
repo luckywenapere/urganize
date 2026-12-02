@@ -1803,8 +1803,13 @@ export function WorkspaceView() {
           already sits above AppShell's own bottom clearance, so this padding
           would only push the dock up off the floor — by 24px on a phone and 96px
           at `sm`, where it would visibly float. The catalog view keeps it. */}
+      {/* No top padding on an open rollout (#1480, Dec 2, 2026): its 24px sat
+          above the sticky phone header, so at the top of the page a strip of
+          page photo showed between the top bar and the header. The header now
+          starts right under the top bar; the brief's back row keeps its own
+          24px. At lg+ this was lg:pt-0 already. */}
       <div
-        className={`flex min-h-0 min-w-0 flex-1 flex-col ${showCatalogue ? '' : 'pt-6'} sm:px-6 lg:block lg:px-0 lg:pt-0 ${isDesktopFocusedMode ? 'pb-0 lg:pb-0' : 'pb-6 sm:pb-24'}`}
+        className={`flex min-h-0 min-w-0 flex-1 flex-col sm:px-6 lg:block lg:px-0 ${isDesktopFocusedMode ? 'pb-0 lg:pb-0' : 'pb-6 sm:pb-24'}`}
       >
           {/* Screen-reader-only live region. Polite mode waits for the SR to be
               idle, atomic="true" re-reads the whole message. Mirrors the visible
@@ -1859,7 +1864,7 @@ export function WorkspaceView() {
                     The check before distribution is one divider row right
                     under the meta line, on the timeline and Activities alike. */}
                 {briefOpen ? (
-                  <div className="mb-4 flex items-center gap-3">
+                  <div className="mb-4 flex items-center gap-3 pt-6">
                     <BriefBackButton label={planBuilt ? 'Plan' : 'Ideas'} onBack={closeScene} />
                     <p className="min-w-0 truncate text-sm text-content-secondary">
                       <span className="font-semibold text-content-primary">{scopedReleaseSlim.title}</span> · Brief
