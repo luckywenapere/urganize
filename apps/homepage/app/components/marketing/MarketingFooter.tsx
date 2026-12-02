@@ -57,11 +57,18 @@ const footerColumns = [
   },
 ] as const;
 
-const EYEBROW = "font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(--marketing-text-subtle)]";
+const EYEBROW =
+  "font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(--marketing-text-subtle)]";
 
 // One footer for every marketing page: a closing card with the one ask, then
 // the brand, the link columns, and the last line.
-export function MarketingFooter() {
+//
+// `closingCard={false}` drops the card on a page that already ends with its
+// own sign-up section, so the page does not ask twice in a row (founder,
+// 2026-12-02: /for-artists and /for-managers).
+export function MarketingFooter({
+  closingCard = true,
+}: { closingCard?: boolean } = {}) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -69,50 +76,59 @@ export function MarketingFooter() {
       <div className="mx-auto max-w-[84rem] px-5 sm:px-8 lg:px-10">
         {/* CLOSING CARD: says what Urganize is and gives the one button, so
             nobody reaches the bottom with nowhere to go. */}
-        <div className="relative overflow-hidden rounded-2xl border border-[color:var(--marketing-border)] bg-[var(--marketing-surface)] p-6 sm:p-10">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[var(--marketing-accent)] opacity-10 blur-3xl"
-          />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <div>
-              <p className={EYEBROW}>Your next release</p>
-              <h2 className="mt-3 text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--marketing-text)] sm:text-[2.1rem]">
-                {SHORT_LINE}
-              </h2>
-              <p className="mt-3 max-w-[38ch] text-[0.95rem] leading-relaxed text-[var(--marketing-text-muted)]">
-                Add a release, get the plan, and your team knows what to do and when.
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-col items-stretch gap-3 lg:items-end">
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <a
-                  href={PRIMARY_CTA.href}
-                  data-track="start_trial_click"
-                  data-location="footer"
-                  className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--marketing-primary)] px-5 text-sm font-medium text-[var(--marketing-primary-text)] shadow transition-colors hover:bg-[var(--marketing-primary-hover)]"
-                >
-                  {PRIMARY_CTA.label}
-                  <ArrowRight aria-hidden className="size-4" />
-                </a>
-                <Link
-                  href="/pricing"
-                  className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-[color:var(--marketing-border-strong)] px-5 text-sm font-medium text-[var(--marketing-text)] transition-colors hover:bg-[var(--marketing-surface-muted)]"
-                >
-                  See pricing
-                </Link>
+        {closingCard ? (
+          <div className="relative overflow-hidden rounded-2xl border border-[color:var(--marketing-border)] bg-[var(--marketing-surface)] p-6 sm:p-10">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[var(--marketing-accent)] opacity-10 blur-3xl"
+            />
+            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+              <div>
+                <p className={EYEBROW}>Your next release</p>
+                <h2 className="mt-3 text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--marketing-text)] sm:text-[2.1rem]">
+                  {SHORT_LINE}
+                </h2>
+                <p className="mt-3 max-w-[38ch] text-[0.95rem] leading-relaxed text-[var(--marketing-text-muted)]">
+                  Add a release, get the plan, and your team knows what to do
+                  and when.
+                </p>
               </div>
-              <p className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--marketing-text-subtle)] lg:text-right">
-                {PRIMARY_CTA.hint}
-              </p>
+              <div className="flex shrink-0 flex-col items-stretch gap-3 lg:items-end">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <a
+                    href={PRIMARY_CTA.href}
+                    data-track="start_trial_click"
+                    data-location="footer"
+                    className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--marketing-primary)] px-5 text-sm font-medium text-[var(--marketing-primary-text)] shadow transition-colors hover:bg-[var(--marketing-primary-hover)]"
+                  >
+                    {PRIMARY_CTA.label}
+                    <ArrowRight aria-hidden className="size-4" />
+                  </a>
+                  <Link
+                    href="/pricing"
+                    className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-[color:var(--marketing-border-strong)] px-5 text-sm font-medium text-[var(--marketing-text)] transition-colors hover:bg-[var(--marketing-surface-muted)]"
+                  >
+                    See pricing
+                  </Link>
+                </div>
+                <p className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--marketing-text-subtle)] lg:text-right">
+                  {PRIMARY_CTA.hint}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        ) : null}
 
         {/* BRAND + LINKS */}
-        <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-[1.3fr_2.7fr] lg:gap-16">
+        <div
+          className={`${closingCard ? "mt-12 sm:mt-16" : "border-t border-[color:var(--marketing-border)] pt-12 sm:pt-16"} grid gap-10 lg:grid-cols-[1.3fr_2.7fr] lg:gap-16`}
+        >
           <div>
-            <Link href="/" className="inline-flex h-8 items-center" aria-label="Urganize home">
+            <Link
+              href="/"
+              className="inline-flex h-8 items-center"
+              aria-label="Urganize home"
+            >
               <Image
                 src="/images/urganize-logo.svg"
                 alt="Urganize"
@@ -128,7 +144,10 @@ export function MarketingFooter() {
               href={`mailto:${CONTACT_EMAIL}`}
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--marketing-text)] underline-offset-4 hover:underline"
             >
-              <Mail aria-hidden className="size-4 text-[var(--marketing-text-subtle)]" />
+              <Mail
+                aria-hidden
+                className="size-4 text-[var(--marketing-text-subtle)]"
+              />
               {CONTACT_EMAIL}
             </a>
             <div className="mt-6 flex flex-wrap gap-2">
@@ -147,7 +166,10 @@ export function MarketingFooter() {
             </div>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-4 md:gap-8">
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-4 md:gap-8"
+          >
             {footerColumns.map(({ heading, links }) => (
               <div key={heading}>
                 <p className={EYEBROW}>{heading}</p>

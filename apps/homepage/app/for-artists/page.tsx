@@ -261,7 +261,8 @@ export default function ForArtistsPage() {
         </SectionShell>
       </main>
 
-      <MarketingFooter />
+      {/* The page ends with its own sign-up section, so no footer card. */}
+      <MarketingFooter closingCard={false} />
     </div>
   );
 }
