@@ -304,7 +304,7 @@ export function AuthFooter({ logo }: { logo: React.ReactNode }) {
         {/* Static page: the year is the build's until the next deploy, so the
             browser's own year may differ for a few days after New Year. */}
         <p suppressHydrationWarning className="text-xs leading-4 text-content-tertiary md:text-[11px] md:leading-[14px]">
-          &copy; {new Date().getFullYear()} Urganization
+          &copy; {new Date().getFullYear()} Urganize Technologies Limited
         </p>
         <div className="-ml-2 flex gap-1 text-content-secondary md:-ml-2 md:gap-1.5">
           {SOCIALS.map(({ href, label, Icon }) => (

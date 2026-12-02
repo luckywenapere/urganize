@@ -12,5 +12,5 @@
   "tr": { "source": "threads", "medium": "social", "label": "Threads" },
   "sc": { "source": "snapchat", "medium": "social", "label": "Snapchat" },
   "wa": { "source": "whatsapp", "medium": "social", "label": "WhatsApp" },
-  "u": { "source": "urganization", "medium": "social", "label": "Urganization" }
+  "u": { "source": "urganization", "medium": "social", "label": "Urganize" }
 }
