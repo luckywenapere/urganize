@@ -1,0 +1,444 @@
+// Builds docs/mocks/release-services/mock.html from shadcn/ui (new-york) class strings,
+// the app's tokens, lucide icons, and Tailwind compiled inline.
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+
+// Setup once in this folder: npm i --no-save tailwindcss@3.4.17 lucide-static@0.460.0, then: node build.js
+const OUT = path.join(__dirname, 'mock.html');
+const missing = new Set();
+function ic(name, cls = 'size-4') {
+  const p = path.join(__dirname, 'node_modules/lucide-static/icons', name + '.svg');
+  if (!fs.existsSync(p)) { missing.add(name); return ''; }
+  return fs.readFileSync(p, 'utf8')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\s(width|height)="24"/g, '')
+    .replace('class="lucide', `aria-hidden="true" class="shrink-0 ${cls} lucide`)
+    .replace(/\n\s*/g, ' ').trim();
+}
+
+// ---------- shadcn/ui (new-york) primitives ----------
+const btnBase = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
+const btnV = {
+  default: 'bg-primary text-primary-foreground shadow hover:bg-primary/90',
+  outline: 'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
+  secondary: 'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
+  ghost: 'hover:bg-accent hover:text-accent-foreground',
+};
+const btnS = { default: 'h-9 px-4 py-2', sm: 'h-8 rounded-md px-3 text-xs', lg: 'h-11 rounded-md px-8 text-[15px]', icon: 'h-9 w-9' };
+const Button = (label, { v = 'default', s = 'default', icon, iconRight, cls = '' } = {}) =>
+  `<button class="${btnBase} ${btnV[v]} ${btnS[s]} ${cls}">${icon ? ic(icon) : ''}${label}${iconRight ? ic(iconRight) : ''}</button>`;
+
+const badgeV = {
+  default: 'border-transparent bg-primary text-primary-foreground shadow',
+  secondary: 'border-transparent bg-secondary text-secondary-foreground',
+  outline: 'text-foreground border-border',
+  success: 'border-transparent bg-primary/15 text-primary',
+  warn: 'border-transparent bg-warn/15 text-warn',
+};
+const Badge = (label, v = 'secondary', icon) =>
+  `<span class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${badgeV[v]}">${icon ? ic(icon, 'size-3') : ''}${label}</span>`;
+
+const Card = (inner, cls = '') => `<div class="rounded-xl border border-border bg-card text-card-foreground shadow ${cls}">${inner}</div>`;
+const CardHeader = (title, desc, right = '') =>
+  `<div class="flex items-start justify-between gap-3 p-4 pb-2"><div class="flex flex-col gap-0.5"><div class="font-semibold leading-none tracking-tight">${title}</div>${desc ? `<div class="text-[13px] text-muted-foreground">${desc}</div>` : ''}</div>${right}</div>`;
+
+const Checkbox = (on) => on
+  ? `<span class="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border border-primary bg-primary text-primary-foreground shadow">${ic('check', 'size-3.5')}</span>`
+  : `<span class="h-[18px] w-[18px] shrink-0 rounded-[5px] border border-input shadow-sm"></span>`;
+
+const Progress = (pct, cls = '') =>
+  `<div class="relative h-1.5 w-full overflow-hidden rounded-full bg-primary/15 ${cls}"><div class="h-full bg-primary" style="width:${pct}%"></div></div>`;
+
+const Separator = (cls = '') => `<div class="h-px w-full shrink-0 bg-border ${cls}"></div>`;
+
+const tones = {
+  AB: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  KO: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  TV: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+  DJ: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+};
+const Avatar = (i, size = 'h-7 w-7 text-[11px]') =>
+  `<span class="relative flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold ${tones[i] || 'bg-muted text-muted-foreground'}">${i}</span>`;
+
+const Input = (value, { placeholder = '', icon, cls = '', suffix = '' } = {}) =>
+  `<div class="flex h-10 w-full items-center gap-2 rounded-md border border-input bg-transparent px-3 text-[15px] shadow-sm ${cls}">${icon ? `<span class="text-muted-foreground">${ic(icon)}</span>` : ''}<span class="flex-1 truncate ${value ? '' : 'text-muted-foreground'}">${value || placeholder}</span>${suffix}</div>`;
+
+const Label = (t, cls = '') => `<div class="text-sm font-medium leading-none ${cls}">${t}</div>`;
+
+const Tabs = (items, active) =>
+  `<div class="inline-flex h-9 w-full items-center rounded-lg bg-muted p-1 text-muted-foreground">${items.map((t, i) => `<span class="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ${i === active ? 'bg-background text-foreground shadow' : ''}">${t}</span>`).join('')}</div>`;
+
+const ToggleGroup = (items, active) =>
+  `<div class="flex flex-wrap gap-2">${items.map((t, i) => `<span class="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium ${i === active ? 'border-primary bg-primary/10 text-primary' : 'border-input text-foreground shadow-sm'}">${t}</span>`).join('')}</div>`;
+
+const Alert = (title, body, { icon = 'info', v = 'default' } = {}) => {
+  const tone = v === 'success' ? 'border-primary/30 bg-primary/[.07] [&_svg]:text-primary' : v === 'warn' ? 'border-warn/30 bg-warn/[.08] [&_svg]:text-warn' : 'border-border bg-card';
+  return `<div class="relative flex w-full gap-3 rounded-lg border px-3.5 py-3 text-sm ${tone}">${ic(icon, 'size-4 mt-0.5')}<div>${title ? `<div class="mb-0.5 font-medium leading-snug">${title}</div>` : ''}<div class="text-[13px] leading-relaxed text-muted-foreground">${body}</div></div></div>`;
+};
+
+// ---------- app pieces ----------
+function Phone(content, { bottom = '', overlay = '' } = {}) {
+  return `<div class="relative flex h-[780px] w-[375px] max-w-full flex-col overflow-hidden rounded-[44px] border-[10px] border-zinc-900 bg-background text-foreground shadow-2xl ring-1 ring-black/10">
+    <div class="flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[13px] font-semibold"><span>9:41</span><span class="flex items-center gap-1.5">${ic('signal', 'size-3.5')}${ic('wifi', 'size-3.5')}${ic('battery-full', 'size-4')}</span></div>
+    <div class="relative flex-1 overflow-hidden px-4 pb-4">${content}<div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent"></div></div>
+    ${bottom ? `<div class="shrink-0 border-t border-border bg-background/95 px-4 pb-6 pt-3 backdrop-blur">${bottom}</div>` : ''}
+    ${overlay}
+  </div>`;
+}
+
+const TopBar = (back, right = '') =>
+  `<div class="flex h-11 items-center justify-between"><button class="${btnBase} ${btnV.ghost} h-10 -ml-2 px-2 text-muted-foreground">${ic('chevron-left')}${back}</button><div class="flex items-center gap-1">${right}</div></div>`;
+
+const IconBtn = (name) => `<button class="${btnBase} ${btnV.ghost} h-10 w-10 text-muted-foreground">${ic(name)}</button>`;
+
+const Cover = (seed, size = 'h-14 w-14', text = '') => {
+  const g = {
+    rain: 'from-sky-700 via-indigo-800 to-zinc-900',
+    gbese: 'from-amber-600 via-rose-700 to-zinc-900',
+    new: 'from-zinc-600 via-zinc-700 to-zinc-800',
+    sun: 'from-orange-400 via-amber-600 to-rose-800',
+  }[seed];
+  return `<div class="relative ${size} shrink-0 overflow-hidden rounded-lg bg-gradient-to-br ${g} shadow-inner">${text ? `<span class="absolute inset-0 grid place-items-center text-white/80">${text}</span>` : ''}</div>`;
+};
+
+const Title = (cover, name, meta, badge = '') =>
+  `<div class="mt-1 flex items-center gap-3.5">${cover}<div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h2 class="truncate font-display text-[26px] leading-tight">${name}</h2></div><div class="mt-0.5 flex items-center gap-2 text-[13px] text-muted-foreground">${meta}${badge}</div></div></div>`;
+
+// Stage stepper: a track with three nodes.
+function Stepper(active, subs) {
+  const names = ['Song', 'Release', 'Out'];
+  const node = (i) => {
+    const done = i < active, on = i === active;
+    const dot = done
+      ? `<span class="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">${ic('check', 'size-3.5')}</span>`
+      : on
+        ? `<span class="grid h-6 w-6 place-items-center rounded-full border-2 border-primary bg-background"><span class="h-2 w-2 rounded-full bg-primary"></span></span>`
+        : `<span class="h-6 w-6 rounded-full border-2 border-input bg-background"></span>`;
+    return `<div class="relative z-10 flex flex-col items-center gap-1.5">${dot}<div class="text-center leading-tight"><div class="text-[13px] font-semibold ${on ? 'text-foreground' : done ? 'text-foreground' : 'text-muted-foreground'}">${names[i]}</div><div class="text-[11px] ${on ? 'text-primary' : 'text-muted-foreground'}">${subs[i]}</div></div></div>`;
+  };
+  const fill = active === 0 ? 0 : active === 1 ? 50 : 100;
+  return `<div class="relative mt-5 flex justify-between px-3">
+    <div class="absolute left-[34px] right-[34px] top-3 h-0.5 rounded bg-border"><div class="h-full rounded bg-primary" style="width:${fill}%"></div></div>
+    ${node(0)}${node(1)}${node(2)}
+  </div>`;
+}
+
+const TaskRow = ({ t, sub, who, done, date, first }) =>
+  `<div class="flex items-center gap-3 py-2.5 ${first ? '' : 'border-t border-border'}">
+    ${date || Checkbox(done)}
+    <div class="min-w-0 flex-1"><div class="truncate text-[15px] ${done ? 'text-muted-foreground line-through decoration-muted-foreground/50' : ''}">${t}</div>${sub ? `<div class="truncate text-[12.5px] text-muted-foreground">${sub}</div>` : ''}</div>
+    ${who ? Avatar(who) : ''}
+  </div>`;
+
+function Group(name, done, total, rows, { open = true } = {}) {
+  const complete = done === total;
+  return `<div class="border-t border-border first:border-t-0">
+    <div class="flex items-center justify-between py-3">
+      <div class="flex items-center gap-2 text-sm font-semibold">${complete ? `<span class="text-primary">${ic('circle-check', 'size-4')}</span>` : ''}${name}</div>
+      <div class="flex items-center gap-2 text-[13px] text-muted-foreground"><span class="tabular-nums">${done}/${total}</span>${ic(open ? 'chevron-up' : 'chevron-down', 'size-4')}</div>
+    </div>
+    ${open ? `<div class="pb-2">${rows.map((r, i) => TaskRow({ ...r, first: i === 0 })).join('')}</div>` : ''}
+  </div>`;
+}
+
+const DatePill = (d, m, tone = '') =>
+  `<span class="flex w-10 shrink-0 flex-col items-center rounded-md py-1 ${tone === 'warn' ? 'bg-warn/15 text-warn' : tone === 'today' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}"><span class="text-[15px] font-semibold leading-none tabular-nums">${d}</span><span class="mt-0.5 text-[10px] font-medium uppercase tracking-wide ${tone ? '' : 'text-muted-foreground'}">${m}</span></span>`;
+
+function Drawer(inner) {
+  return `<div class="absolute inset-0 z-20 bg-black/50"></div>
+  <div class="absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[14px] border-t border-border bg-background px-4 pb-7">
+    <div class="mx-auto mb-4 mt-3 h-1.5 w-12 rounded-full bg-muted"></div>${inner}</div>`;
+}
+
+const Kpi = (icon, value, label, cap = '') =>
+  `<div class="rounded-xl border border-border bg-card p-3.5 shadow"><div class="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">${ic(icon, 'size-3.5')}${label}</div><div class="mt-1.5 text-[26px] font-semibold leading-none tracking-tight tabular-nums">${value}</div>${cap ? `<div class="mt-1.5 text-[12px] text-muted-foreground">${cap}</div>` : ''}</div>`;
+
+const BarRow = (label, pct, dot) =>
+  `<div class="flex items-center gap-3 py-1.5 text-sm"><span class="flex w-[104px] items-center gap-2"><span class="h-2 w-2 rounded-full ${dot}"></span>${label}</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary" style="width:${pct}%"></div></div><span class="w-9 text-right text-[12.5px] tabular-nums text-muted-foreground">${pct}%</span></div>`;
+
+const Source = (t) => `<div class="mt-3 flex items-center gap-1.5 text-[12px] text-muted-foreground">${ic('info', 'size-3')}${t}</div>`;
+
+const H = (t, cls = '') => `<h2 class="font-display text-[26px] leading-tight ${cls}">${t}</h2>`;
+const Muted = (t, cls = '') => `<p class="text-[14px] leading-relaxed text-muted-foreground ${cls}">${t}</p>`;
+
+const StepDots = (n, of) =>
+  `<div class="flex items-center gap-1.5">${Array.from({ length: of }, (_, i) => `<span class="h-1.5 rounded-full ${i < n ? 'w-6 bg-primary' : 'w-1.5 bg-input'}"></span>`).join('')}</div>`;
+
+const OptionCard = (icon, title, desc, on) =>
+  `<div class="flex items-center gap-3 rounded-xl border p-3.5 ${on ? 'border-primary bg-primary/[.07] ring-1 ring-primary' : 'border-border bg-card shadow-sm'}">
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg ${on ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}">${ic(icon, 'size-5')}</span>
+    <div class="min-w-0 flex-1"><div class="text-[15px] font-semibold">${title}</div>${desc ? `<div class="text-[13px] text-muted-foreground">${desc}</div>` : ''}</div>
+    <span class="grid h-[18px] w-[18px] place-items-center rounded-full border ${on ? 'border-primary' : 'border-input'}">${on ? '<span class="h-2.5 w-2.5 rounded-full bg-primary"></span>' : ''}</span>
+  </div>`;
+
+const Screen = (n, title, why, phone) =>
+  `<figure class="flex w-[375px] max-w-full flex-col gap-3"><figcaption class="min-h-[64px]"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100"><span class="mr-1.5 inline-grid h-5 w-5 place-items-center rounded-full bg-zinc-900 text-[11px] text-white dark:bg-zinc-100 dark:text-zinc-900">${n}</span>${title}</div><div class="mt-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">${why}</div></figcaption>${phone}</figure>`;
+
+const Flow = (tag, title, desc, screens) =>
+  `<section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto mb-8 max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">${tag}</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">${title}</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">${desc}</p></div><div class="flex flex-wrap justify-center gap-x-8 gap-y-12">${screens.join('')}</div></section>`;
+
+// ================= Release services mock (#1484) =================
+const Logo = (txt, tone) => `<span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[13px] font-bold ${tone}">${txt}</span>`;
+const L = {
+  trm: Logo('TRM', 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'),
+  alt: Logo(ic('link', 'size-5'), 'bg-sky-500/15 text-sky-700 dark:text-sky-300'),
+  pitch: Logo(ic('list-music', 'size-5'), 'bg-violet-500/15 text-violet-700 dark:text-violet-300'),
+  mkt: Logo(ic('megaphone', 'size-5'), 'bg-amber-500/15 text-amber-700 dark:text-amber-300'),
+  fan: Logo(ic('hand-coins', 'size-5'), 'bg-rose-500/15 text-rose-700 dark:text-rose-300'),
+  opp: Logo(ic('briefcase', 'size-5'), 'bg-primary/15 text-primary'),
+};
+
+// One service row: logo, name, one line, status, one action.
+const Svc = ({ logo, name, by, line, status = '', action = '', first, muted }) =>
+  `<div class="flex items-center gap-3 py-3 ${first ? '' : 'border-t border-border'}">
+    <span class="${muted ? 'opacity-50 grayscale' : ''}">${logo}</span>
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2"><span class="truncate text-[15px] font-semibold">${name}</span>${status}</div>
+      <div class="truncate text-[12.5px] text-muted-foreground">${by ? `${by} · ` : ''}${line}</div>
+    </div>
+    ${action}
+  </div>`;
+
+const Section = (title, sub, rows) =>
+  `<div class="mt-5"><div class="flex items-baseline justify-between"><div class="text-sm font-semibold">${title}</div><div class="text-[12px] text-muted-foreground">${sub}</div></div>
+  <div class="mt-2">${Card(`<div class="px-4">${rows.map((r, i) => Svc({ ...r, first: i === 0 })).join('')}</div>`)}</div></div>`;
+
+const Chev = `<span class="text-muted-foreground">${ic('chevron-right')}</span>`;
+
+const RolloutHead = (tab) => `
+  ${TopBar('Rollouts', IconBtn('ellipsis'))}
+  ${Title(Cover('rain'), 'Lagos Rain', 'Ayo Banks · Single · Fri 22 Jan')}
+  <div class="mt-4">${Tabs(['Plan', 'Services', 'Notes'], tab)}</div>`;
+
+const rolloutRows = {
+  out: [
+    { logo: L.trm, name: 'Send to stores', by: 'Therealmusic Distro', line: 'Spotify, Apple and more', status: Badge('2 to fix', 'warn'), action: Chev },
+    { logo: L.alt, name: 'Smart link', by: 'Altlink', line: 'One link, every store', status: Badge('Needs a UPC', 'outline'), action: Chev },
+  ],
+  heard: [
+    { logo: L.pitch, name: 'Playlist pitching', line: '6 curators fit this song', action: Chev },
+    { logo: L.mkt, name: 'Marketing and PR', line: 'Ads, press, radio, creators', action: Button('Ask', { v: 'outline', s: 'sm' }) },
+  ],
+  paid: [
+    { logo: L.opp, name: 'Opportunities', line: '2 fit this song: 1 sync brief, 1 grant', status: Badge('New', 'success'), action: Chev },
+    { logo: L.fan, name: 'Fan tips', by: 'Fanlly', line: 'Fans tip Ayo in naira', action: `<span class="text-muted-foreground">${ic('external-link')}</span>` },
+  ],
+};
+
+const HubBody = (rows) =>
+  Section('Get it out', 'Stores and links', rows.out) +
+  Section('Get it heard', 'Pitching and promotion', rows.heard) +
+  Section('Get paid', 'Deals and money', rows.paid);
+
+// --- marketing request sheet ---
+const Check = (t, on) => `<div class="flex items-center gap-2.5 py-1.5 text-[15px]">${Checkbox(on)}${t}</div>`;
+const mktSheet = Drawer(`
+  <div class="flex items-center gap-3">${L.mkt}<div><div class="text-lg font-semibold tracking-tight">Marketing and PR</div><div class="text-[13px] text-muted-foreground">For Lagos Rain · out Fri 22 Jan</div></div></div>
+  ${Label('What do you need?', 'mt-5 mb-1.5')}
+  ${Check('Social ads', true)}${Check('Press and blogs', true)}${Check('Radio', false)}${Check('Creators and TikTok', true)}
+  ${Label('Budget', 'mt-4 mb-2')}${ToggleGroup(['Under ₦100k', '₦100k to ₦500k', 'Over ₦500k', 'Not sure'], 1)}
+  <div class="mt-4">${Alert('', 'We match you with people we trust and reply within 2 working days. Nothing is paid until you say yes.', { icon: 'shield-check' })}</div>
+  <div class="mt-4">${Button('Send request', { cls: 'w-full h-11' })}</div>`);
+
+// --- opportunities for this release ---
+const OppRow = (kind, title, who, when, why, first) =>
+  `<div class="py-3.5 ${first ? '' : 'border-t border-border'}">
+    <div class="flex items-center gap-2">${Badge(kind, 'outline')}<span class="text-[12.5px] text-muted-foreground">${when}</span></div>
+    <div class="mt-1.5 text-[15px] font-semibold">${title}</div>
+    <div class="text-[12.5px] text-muted-foreground">${who}</div>
+    <div class="mt-1.5 flex items-start gap-1.5 text-[12.5px] text-primary">${ic('sparkles', 'size-3.5 mt-0.5')}${why}</div>
+    <div class="mt-2.5 flex gap-2">${Button('Save', { s: 'sm', icon: 'bookmark' })}${Button('Not for us', { v: 'ghost', s: 'sm' })}</div>
+  </div>`;
+
+const f1 = [
+  Screen(1, 'A Services tab on every rollout', 'Next to Plan. Everything that helps this song travel, in three groups. Each row shows where it stands and one action.', Phone(`
+    ${RolloutHead(1)}
+    ${HubBody(rolloutRows)}`)),
+  Screen(2, 'Ask for marketing help', 'Tick what you need and a budget range. No price list to read, no checkout. A person answers.', Phone(`
+    ${RolloutHead(1)}${HubBody(rolloutRows)}`, { overlay: mktSheet })),
+  Screen(3, 'The request lives on the rollout', 'The row shows it was sent and when to expect a reply. A task goes into the plan, so the team sees it too.', Phone(`
+    ${RolloutHead(1)}
+    ${Section('Get it heard', 'Pitching and promotion', [
+      rolloutRows.heard[0],
+      { logo: L.mkt, name: 'Marketing and PR', line: 'Reply by Wed 4 Dec', status: Badge('Sent', 'secondary', 'clock'), action: Chev },
+    ])}
+    <div class="mt-4">${Alert('Added to the plan', '“Review marketing options” for Kemi, due Wed 4 Dec.', { icon: 'circle-check', v: 'success' })}</div>
+    ${Section('Get paid', 'Deals and money', rolloutRows.paid)}`)),
+  Screen(4, 'Opportunities that fit this song', 'Picked from the team’s Opportunities list and the weekly grant matches. Save one and it joins the team’s list, linked to this rollout.', Phone(`
+    ${TopBar('Services')}
+    ${H('Opportunities')}
+    ${Muted('For Lagos Rain. Matched on genre, country and release day.', 'mt-1')}
+    <div class="mt-3">${Card(`<div class="px-4">
+      ${OppRow('Sync', 'Afrobeats track for a telecom ad', 'Brief from a Lagos agency', 'Closes in 9 days', 'Upbeat Afrobeats, under 3 minutes, clean lyrics', true)}
+      ${OppRow('Grant', 'Music export support, round 2', 'Rolling grant', 'No fixed deadline', 'Nigerian artist with a release in the next 90 days', false)}
+    </div>`)}</div>`)),
+];
+
+// ================= FLOW 2: project =================
+const projRows = {
+  out: [
+    { logo: L.trm, name: 'Send to stores', by: 'Therealmusic Distro', line: 'Needs a release day', action: `<span class="text-muted-foreground">${ic('lock', 'size-4')}</span>`, muted: true },
+    { logo: L.alt, name: 'Smart link', by: 'Altlink', line: 'Needs a release day', action: `<span class="text-muted-foreground">${ic('lock', 'size-4')}</span>`, muted: true },
+  ],
+  heard: [
+    { logo: L.mkt, name: 'Marketing and PR', line: 'Plan it early. Ask for help', action: Button('Ask', { v: 'outline', s: 'sm' }) },
+  ],
+  paid: [
+    { logo: L.opp, name: 'Opportunities', line: '1 sync brief takes unreleased songs', status: Badge('New', 'success'), action: Chev },
+  ],
+};
+
+const f2 = [
+  Screen(5, 'The same tab on a project', 'Before a release day, the store rows wait with a lock and say why. What works for an unreleased song stays open.', Phone(`
+    ${TopBar('Ayo Banks', IconBtn('ellipsis'))}
+    ${Title(Cover('gbese'), 'Gbese', 'Ayo Banks · Song stage')}
+    <div class="mt-4">${Tabs(['Checklist', 'Services', 'Notes'], 1)}</div>
+    ${HubBody(projRows)}
+    <div class="mt-5">${Button('Pick a release day', { v: 'secondary', icon: 'calendar', cls: 'w-full' })}</div>`)),
+];
+
+// ================= Desktop =================
+const Desktop = (inner) => `<div class="w-[1100px] max-w-full overflow-hidden rounded-xl border border-zinc-300 bg-background text-foreground shadow-2xl dark:border-zinc-800">
+  <div class="flex h-9 items-center gap-1.5 border-b border-border bg-muted px-3"><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="ml-3 text-[12px] text-muted-foreground">studio.urganize.app/dashboard/releases/lagos-rain?tab=services</span></div>
+  <div class="p-8">${inner}</div></div>`;
+
+const DeskCard = (logo, name, by, line, status, action) => Card(`<div class="flex h-full flex-col p-4">
+  <div class="flex items-start justify-between gap-2">${logo}${status}</div>
+  <div class="mt-3 text-[15px] font-semibold">${name}</div>
+  <div class="text-[12.5px] text-muted-foreground">${by}</div>
+  <div class="mt-2 flex-1 text-[13px] leading-relaxed text-muted-foreground">${line}</div>
+  <div class="mt-4">${action}</div></div>`, 'h-full');
+
+const desk = Desktop(`
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-4">${Cover('rain', 'h-16 w-16')}<div><h2 class="font-display text-[30px] leading-tight">Lagos Rain</h2><div class="text-[13px] text-muted-foreground">Ayo Banks · Single · Fri 22 Jan · 51 days to go</div></div></div>
+    <div class="w-[320px]">${Tabs(['Plan', 'Services', 'Notes'], 1)}</div>
+  </div>
+  ${[['Get it out', 'Stores and links', [
+      DeskCard(L.trm, 'Send to stores', 'Therealmusic Distro', 'Spotify, Apple Music, Audiomack, Boomplay and more. 2 things to fix first: songwriter credits and cover art size.', Badge('2 to fix', 'warn'), Button('Fix and send', { s: 'sm' })),
+      DeskCard(L.alt, 'Smart link', 'Altlink', 'One link that opens every store, with pre-saves before release day. Comes once the release has a UPC.', '', Button('Add UPC', { v: 'outline', s: 'sm' })),
+    ]], ['Get it heard', 'Pitching and promotion', [
+      DeskCard(L.pitch, 'Playlist pitching', 'Urganize curators', '6 curators take Afrobeats singles this month. Paid per pitch, in credits.', '', Button('See curators', { v: 'outline', s: 'sm' })),
+      DeskCard(L.mkt, 'Marketing and PR', 'Matched by Urganize', 'Ads, press, radio and creators. Tell us what you need and a budget range. We reply within 2 working days.', Badge('Sent', 'secondary', 'clock'), Button('See request', { v: 'outline', s: 'sm' })),
+    ]], ['Get paid', 'Deals and money', [
+      DeskCard(L.opp, 'Opportunities', 'From your team’s list', '2 fit this song: a sync brief for a telecom ad and a rolling export grant.', Badge('New', 'success'), Button('See 2', { v: 'outline', s: 'sm' })),
+      DeskCard(L.fan, 'Fan tips', 'Fanlly', 'Fans pay Ayo directly by transfer or card. Ayo keeps 75% of every tip.', '', Button('Open Fanlly', { v: 'outline', s: 'sm', iconRight: 'external-link' })),
+    ]]].map(([t, s, cards]) => `<div class="mt-7"><div class="flex items-baseline gap-3"><div class="text-sm font-semibold">${t}</div><div class="text-[12px] text-muted-foreground">${s}</div></div><div class="mt-2.5 grid grid-cols-2 gap-3">${cards.join('')}</div></div>`).join('')}
+`);
+
+const decisions = [
+  ['One tab, three groups', 'Get it out, Get it heard, Get paid. Every service sits in the group that says what it does for the song.'],
+  ['Reuses what is built', 'Stores, smart link, pitching, opportunities and Fanlly already work. The tab only brings them to the song.'],
+  ['Asking, not buying', 'Marketing and PR is a request a person answers. No price list, no checkout, nothing paid without a yes.'],
+  ['Locked rows explain why', 'On a project, store rows wait for a release day and say so. Nothing is hidden.'],
+];
+const uiChanges = [
+  ['Status on the row', 'Each service says where it stands (2 to fix, Sent, Needs a UPC) so you don’t open it to find out.'],
+  ['One action per row', 'A single button or arrow. On a phone, the whole row is the tap target.'],
+  ['Partner named once', 'Small grey “by” line, never a banner. The song stays the headline.'],
+];
+const asks = [
+  ['Name the tab “Services”', 'instead of “Distribution”? Distribute already names the store step, so “Services” avoids two things with one name.'],
+  ['Who answers marketing requests?', 'Me, a named partner, or you by hand for now? The mock promises a reply in 2 working days.'],
+  ['Our cut on marketing', 'A referral fee from the provider, a margin on the price, or nothing for now?'],
+  ['Keep the Distribute page', 'as it is, and link the Stores row to it? (Recommended: yes, no second store flow.)'],
+];
+const html = `<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens: the app's palette (apps/web/app/globals.css), as shadcn names. */
+:root, [data-theme="light"] {
+  --background: 247 243 236; --foreground: 26 22 17;
+  --card: 252 250 246; --card-foreground: 26 22 17;
+  --primary: 20 100 58; --primary-foreground: 247 243 236;
+  --secondary: 236 231 222; --secondary-foreground: 26 22 17;
+  --muted: 236 231 222; --muted-foreground: 98 93 85;
+  --accent: 233 228 218; --accent-foreground: 26 22 17;
+  --border: 226 220 209; --input: 207 200 187; --ring: 20 100 58;
+  --warn: 166 98 10;
+  --board: 228 228 231;
+}
+[data-theme="dark"] {
+  --background: 12 16 13; --foreground: 245 240 230;
+  --card: 20 25 21; --card-foreground: 245 240 230;
+  --primary: 127 217 154; --primary-foreground: 12 16 13;
+  --secondary: 30 36 31; --secondary-foreground: 245 240 230;
+  --muted: 29 35 30; --muted-foreground: 160 160 151;
+  --accent: 33 40 34; --accent-foreground: 245 240 230;
+  --border: 36 43 37; --input: 55 62 56; --ring: 127 217 154;
+  --warn: 240 182 92;
+  --board: 9 9 11;
+}
+@tailwind base; @tailwind components; @tailwind utilities;
+body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
+  <header class="mx-auto max-w-[880px]">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Mocks v1 · 2 Dec 2026 · issue #1484</div>
+      <div class="inline-flex h-9 items-center rounded-lg bg-zinc-300/70 p-1 text-sm dark:bg-zinc-800">
+        <button data-set="dark" class="theme-btn rounded-md px-3 py-1 font-medium">Dark</button>
+        <button data-set="light" class="theme-btn rounded-md px-3 py-1 font-medium">Light</button>
+      </div>
+    </div>
+    <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">Services on every rollout and project</h1>
+    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">Each song gets a Services tab. It brings stores, smart link, pitching, marketing help, opportunities and fan tips to the song, so the team connects it to what it needs without leaving the page. Names and numbers are made up.</p>
+    <div class="mt-8 grid gap-3 sm:grid-cols-2">
+      ${decisions.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
+    </div>
+    <div class="mt-10 text-xs font-semibold uppercase tracking-wider text-zinc-500">What’s better than today’s UI</div>
+    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+      ${uiChanges.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
+    </div>
+  </header>
+
+  ${Flow('Flow 1 of 3', 'On a rollout', 'Kemi manages Ayo Banks. “Lagos Rain” comes out on Fri 22 Jan.', f1)}
+  ${Flow('Flow 2 of 3', 'On a project', '“Gbese” is still being made. No release day yet.', f2)}
+  <section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto mb-8 max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Flow 3 of 3</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">On a computer</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">The same three groups as cards, two to a row, with a line on each service and its one action.</p></div><div class="flex justify-center">${desk}</div></section>
+
+  <section class="mx-auto mt-24 max-w-[880px]">
+    <h2 class="text-[24px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">What I need from you</h2>
+    <ol class="mt-4 flex flex-col gap-2.5">${asks.map(([b, t], i) => `<li class="flex gap-3 rounded-xl border border-zinc-300 bg-white p-4 text-[14.5px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-zinc-900 text-[12px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">${i + 1}</span><span><b class="text-zinc-900 dark:text-zinc-100">${b}</b> ${t}</span></li>`).join('')}</ol>
+    <h2 class="mt-10 text-[24px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Measured vs assumed</h2>
+    <ul class="mt-3 flex flex-col gap-2 text-[14.5px] text-zinc-600 dark:text-zinc-400">
+      <li><b class="text-zinc-900 dark:text-zinc-100">Built today:</b> the store step (Therealmusic Distro), smart link (Altlink), pitching, Opportunities with grant matches, and the Fanlly link.</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">New:</b> the tab itself, the marketing request, and matching opportunities to one song.</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">Assumed:</b> that teams want marketing help through Urganize, and that someone can answer within 2 working days. No data on either yet.</li>
+    </ul>
+  </section>
+<script>
+(function(){
+  var root=document.documentElement;
+  function set(t){root.setAttribute('data-theme',t);document.querySelectorAll('.theme-btn').forEach(function(b){var on=b.getAttribute('data-set')===t;b.style.background=on?(t==='dark'?'#27272a':'#fff'):'transparent';b.style.color=on?(t==='dark'?'#fafafa':'#18181b'):'#71717a';});try{localStorage.setItem('mock-theme',t)}catch(e){}}
+  var saved=null;try{saved=localStorage.getItem('mock-theme')}catch(e){}
+  set(saved||'dark');
+  document.querySelectorAll('.theme-btn').forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-set'))})});
+})();
+</script>
+</body>
+</html>`;
+fs.writeFileSync(path.join(__dirname, 'src.html'), html);
+const cfg = `module.exports = {
+  content: ['${path.join(__dirname, 'src.html')}'],
+  darkMode: ['variant', '&:is([data-theme="dark"] *)'],
+  theme: { extend: {
+    fontFamily: { display: ['"Young Serif"', 'Georgia', 'serif'] },
+    colors: Object.fromEntries(['background','foreground','card','card-foreground','primary','primary-foreground','secondary','secondary-foreground','muted','muted-foreground','accent','accent-foreground','border','input','ring','warn'].map(k => [k, 'rgb(var(--' + k + ') / <alpha-value>)'])),
+  } },
+};`;
+fs.writeFileSync(path.join(__dirname, 'tailwind.config.js'), cfg);
+const cssIn = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+fs.writeFileSync(path.join(__dirname, 'in.css'), cssIn);
+execSync(`${path.join(__dirname, 'node_modules/.bin/tailwindcss')} -c tailwind.config.js -i in.css -o out.css --minify`, { cwd: __dirname, stdio: 'pipe' });
+const css = fs.readFileSync(path.join(__dirname, 'out.css'), 'utf8');
+fs.writeFileSync(OUT, html.replace(/<style>[\s\S]*?<\/style>/, `<style>${css}</style>`));
+if (missing.size) console.log('MISSING ICONS:', [...missing].join(', '));
+console.log('wrote', OUT, fs.statSync(OUT).size, 'bytes');
