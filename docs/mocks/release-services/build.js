@@ -237,7 +237,7 @@ const mktSheet = Drawer(`
   ${Label('What do you need?', 'mt-5 mb-1.5')}
   ${Check('Social ads', true)}${Check('Press and blogs', true)}${Check('Radio', false)}${Check('Creators and TikTok', true)}
   ${Label('Budget', 'mt-4 mb-2')}${ToggleGroup(['Under ₦100k', '₦100k to ₦500k', 'Over ₦500k', 'Not sure'], 1)}
-  <div class="mt-4">${Alert('', 'We match you with people we trust and reply within 2 working days. Nothing is paid until you say yes.', { icon: 'shield-check' })}</div>
+  <div class="mt-4">${Alert('', 'Vetted marketers on Urganize see this and reply with a plan and a price. Nothing is paid until you say yes.', { icon: 'shield-check' })}</div>
   <div class="mt-4">${Button('Send request', { cls: 'w-full h-11' })}</div>`);
 
 // --- opportunities for this release ---
@@ -254,13 +254,13 @@ const f1 = [
   Screen(1, 'A Services tab on every rollout', 'Next to Plan. Everything that helps this song travel, in three groups. Each row shows where it stands and one action.', Phone(`
     ${RolloutHead(1)}
     ${HubBody(rolloutRows)}`)),
-  Screen(2, 'Ask for marketing help', 'Tick what you need and a budget range. No price list to read, no checkout. A person answers.', Phone(`
+  Screen(2, 'Ask for marketing help', 'Tick what you need and a budget range. No price list, no checkout. Vetted marketers on Urganize reply.', Phone(`
     ${RolloutHead(1)}${HubBody(rolloutRows)}`, { overlay: mktSheet })),
   Screen(3, 'The request lives on the rollout', 'The row shows it was sent and when to expect a reply. A task goes into the plan, so the team sees it too.', Phone(`
     ${RolloutHead(1)}
     ${Section('Get it heard', 'Pitching and promotion', [
       rolloutRows.heard[0],
-      { logo: L.mkt, name: 'Marketing and PR', line: 'Reply by Wed 4 Dec', status: Badge('Sent', 'secondary', 'clock'), action: Chev },
+      { logo: L.mkt, name: 'Marketing and PR', line: '1 reply · more by Wed 4 Dec', status: Badge('1 reply', 'success'), action: Chev },
     ])}
     <div class="mt-4">${Alert('Added to the plan', '“Review marketing options” for Kemi, due Wed 4 Dec.', { icon: 'circle-check', v: 'success' })}</div>
     ${Section('Get paid', 'Money from fans', rolloutRows.paid)}`)),
@@ -311,7 +311,7 @@ const desk = Desktop(`
       DeskCard(L.alt, 'Smart link', 'Altlink', 'One link that opens every store, with pre-saves before release day. Comes once the release has a UPC.', '', Button('Add UPC', { v: 'outline', s: 'sm' })),
     ]], ['Get it heard', 'Pitching and promotion', [
       DeskCard(L.pitch, 'Playlist pitching', 'Urganize curators', '6 curators take Afrobeats singles this month. Paid per pitch, in credits.', '', Button('See curators', { v: 'outline', s: 'sm' })),
-      DeskCard(L.mkt, 'Marketing and PR', 'Matched by Urganize', 'Ads, press, radio and creators. Tell us what you need and a budget range. We reply within 2 working days.', Badge('Sent', 'secondary', 'clock'), Button('See request', { v: 'outline', s: 'sm' })),
+      DeskCard(L.mkt, 'Marketing and PR', 'Vetted marketers', 'Ads, press, radio and creators. Say what you need and a budget range. Marketers on Urganize reply with a plan and a price.', Badge('1 reply', 'success'), Button('See reply', { v: 'outline', s: 'sm' })),
     ]], ['Get paid', 'Money from fans', [
       DeskCard(L.fan, 'Fan tips', 'Fanlly', 'Fans pay Ayo directly by transfer or card. Ayo keeps 75% of every tip.', '', Button('Open Fanlly', { v: 'outline', s: 'sm', iconRight: 'external-link' })),
     ]]].map(([t, s, cards]) => `<div class="mt-7"><div class="flex items-baseline gap-3"><div class="text-sm font-semibold">${t}</div><div class="text-[12px] text-muted-foreground">${s}</div></div><div class="mt-2.5 grid grid-cols-2 gap-3">${cards.join('')}</div></div>`).join('')}
@@ -360,7 +360,7 @@ const whereRows = [
   ['Send to stores', 'Rollout menu, then Distribute, then Stores', 'Services, first row'],
   ['Smart link', 'Distribute, Smart link tab', 'Services, second row'],
   ['Playlist pitching', 'Its own page, away from the song', 'Services, with this song picked'],
-  ['Marketing and PR', 'Nowhere', 'Services, a request (new)'],
+  ['Marketing and PR', 'Nowhere', 'Services, vetted marketers reply (new)'],
   ['Opportunities', 'Paused, hidden since 27 Oct', 'Left out for now; added when it is back on'],
   ['Fan tips (Fanlly)', 'A logo under Stores', 'Services, its own row'],
   ['On a project', 'None of these', 'Services tab, store rows locked'],
@@ -376,10 +376,58 @@ const Glass = (pct, rec) => `<figure class="flex w-[350px] max-w-full flex-col g
 const chooser = `<section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">See-through cards</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">How much of the picture shows through</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">Cards lose their solid grey and let the wallpaper through, softly blurred. 60% is what the Home chat box and 35 other places already use (50% in dark). Every “after” screen in this page uses it. Switch Dark and Light to compare.</p></div>
   <div class="mt-6 flex flex-wrap justify-center gap-6">${Glass(40)}${Glass(60, true)}${Glass(80)}</div></section>`;
 
+// ================= MARKETER SIDE =================
+const Textarea = (v, cls = '') => `<div class="min-h-[84px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-[15px] leading-relaxed shadow-sm ${cls}">${v}</div>`;
+const Need = (t) => `<span class="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-[12px] font-medium">${t}</span>`;
+const ReqCard = (cover, song, who, when, needs, budget, extra = '') => Card(`<div class="p-4">
+  <div class="flex items-center gap-3">${Cover(cover, 'h-11 w-11')}<div class="min-w-0 flex-1"><div class="text-[15px] font-semibold">${song}</div><div class="text-[12.5px] text-muted-foreground">${who}</div></div><span class="text-[12px] text-muted-foreground">${when}</span></div>
+  <div class="mt-3 flex flex-wrap gap-1.5">${needs.map(Need).join('')}</div>
+  <div class="mt-2 text-[13px] text-muted-foreground">Budget ${budget}</div>${extra}</div>`);
+const DeskTop = (tab) => `<div class="mt-2 flex items-center justify-between"><div class="flex items-center gap-2 text-[15px] font-semibold"><span class="grid h-8 w-8 place-items-center rounded-full bg-sky-500/15 text-[11px] font-semibold text-sky-700 dark:text-sky-300">TV</span>Tobi’s desk</div>${IconBtn('bell')}</div>
+  <div class="mt-4">${Tabs(['To answer', 'Answered', 'Earnings'], tab)}</div>`;
+
+const replySheet = Drawer(`
+  <div class="text-lg font-semibold tracking-tight">Reply to Kemi</div>
+  <div class="text-[13px] text-muted-foreground">Lagos Rain · Ayo Banks · out Fri 22 Jan</div>
+  ${Label('What you’ll do', 'mt-5 mb-2')}${Textarea('Two weeks of Instagram and TikTok ads in Lagos and Accra, 6 creators on the hook, and 3 blog features in release week.')}
+  <div class="mt-4 grid grid-cols-2 gap-3"><div>${Label('Your price', 'mb-2')}${Input('₦250,000')}</div><div>${Label('Starts', 'mb-2')}${Input('Mon 6 Jan')}</div></div>
+  <div class="mt-4">${Alert('', 'Kemi sees your plan and price on the rollout and says yes or no.', { icon: 'info' })}</div>
+  <div class="mt-4">${Button('Send reply', { cls: 'w-full h-11' })}</div>`);
+
+const fm = [
+  Screen(1, 'A marketer applies', 'Like curators: a public form, no account needed. You approve in the admin and they get a join link. Your first marketer gets the link straight away.', Phone(`
+    <div class="mt-3 flex items-center gap-2 text-[15px] font-semibold">${ic('megaphone', 'size-5')}Urganize for marketers</div>
+    ${H('Get music work from artist teams', 'mt-5')}
+    ${Muted('Teams post what a release needs. You reply with a plan and a price.', 'mt-2')}
+    ${Label('Your name or company', 'mt-6 mb-2')}${Input('Tobi Vibes Media')}
+    ${Label('What you do', 'mt-5 mb-2')}${ToggleGroup(['Social ads', 'Press and blogs', 'Radio', 'Creators and TikTok'], 0)}
+    ${Label('Work you’re proud of', 'mt-5 mb-2')}${Input('', { placeholder: 'A link to a campaign', icon: 'link' })}
+    ${Label('Email or WhatsApp', 'mt-5 mb-2')}${Input('tobi@example.com')}`, { bottom: Button('Apply', { cls: 'w-full h-11' }) })),
+  Screen(2, 'Their desk: requests to answer', 'Every request that matches what they do. The song, the date, what is needed and the budget. One tap to reply.', Phone(`
+    ${DeskTop(0)}
+    <div class="mt-4 flex flex-col gap-3">
+      ${ReqCard('rain', 'Lagos Rain', 'Ayo Banks · Afrobeats single', 'Today', ['Social ads', 'Press', 'Creators'], '₦100k to ₦500k', `<div class="mt-3 flex gap-2">${Button('Reply', { s: 'sm' })}${Button('Pass', { v: 'ghost', s: 'sm' })}</div>`)}
+      ${ReqCard('sun', 'Sunday Light', 'Dami O · Highlife EP', 'Yesterday', ['Radio'], 'Under ₦100k', `<div class="mt-3 flex gap-2">${Button('Reply', { s: 'sm' })}${Button('Pass', { v: 'ghost', s: 'sm' })}</div>`)}
+    </div>`)),
+  Screen(3, 'Reply with a plan and a price', 'Plain words, a price in naira and a start date. Nothing is charged here.', Phone(`
+    ${DeskTop(0)}<div class="mt-4">${ReqCard('rain', 'Lagos Rain', 'Ayo Banks · Afrobeats single', 'Today', ['Social ads', 'Press', 'Creators'], '₦100k to ₦500k')}</div>`, { overlay: replySheet })),
+  Screen(4, 'The team sees the reply', 'On the rollout’s Services tab. Say yes or not now. How the money moves is the next decision.', Phone(`
+    ${TopBar('Services')}
+    ${H('Marketing and PR')}
+    ${Muted('For Lagos Rain · 1 reply so far', 'mt-1')}
+    <div class="mt-4">${Card(`<div class="p-4">
+      <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-sky-500/15 text-[13px] font-semibold text-sky-700 dark:text-sky-300">TV</span><div class="flex-1"><div class="flex items-center gap-1.5 text-[15px] font-semibold">Tobi Vibes Media<span class="text-primary">${ic('badge-check', 'size-4')}</span></div><div class="text-[12.5px] text-muted-foreground">Vetted · Social ads, creators</div></div></div>
+      <p class="mt-3 text-[14px] leading-relaxed">Two weeks of Instagram and TikTok ads in Lagos and Accra, 6 creators on the hook, and 3 blog features in release week.</p>
+      <div class="mt-3 grid grid-cols-2 gap-3 rounded-lg bg-muted/60 p-3 text-[13px]"><div><div class="text-muted-foreground">Price</div><div class="text-[17px] font-semibold tabular-nums">₦250,000</div></div><div><div class="text-muted-foreground">Starts</div><div class="text-[17px] font-semibold">Mon 6 Jan</div></div></div>
+      <div class="mt-4 flex gap-2">${Button('Say yes', { cls: 'flex-1' })}${Button('Not now', { v: 'outline', cls: 'flex-1' })}</div>
+    </div>`)}</div>
+    <div class="mt-4">${Alert('', 'Your request stays open until Wed 4 Dec, so more marketers can reply.', { icon: 'clock' })}</div>`)),
+];
+
 const decisions = [
   ['One tab, three groups', 'Get it out, Get it heard, Get paid. Every service sits in the group that says what it does for the song.'],
   ['Reuses what is built', 'Stores, smart link, pitching and Fanlly already work. The tab only brings them to the song. Opportunities joins when it is turned back on.'],
-  ['Asking, not buying', 'Marketing and PR is a request a person answers. No price list, no checkout, nothing paid without a yes.'],
+  ['Marketers join like curators', 'Vetted marketers apply, get approved, and answer requests from their own desk. One is ready on day one.'],
   ['Locked rows explain why', 'On a project, store rows wait for a release day and say so. Nothing is hidden.'],
 ];
 const uiChanges = [
@@ -388,7 +436,7 @@ const uiChanges = [
   ['Partner named once', 'Small grey “by” line, never a banner. The song stays the headline.'],
 ];
 const asks = [
-    ['Who answers marketing requests?', 'Me, a named partner, or you by hand for now? The mock promises a reply in 2 working days.'],
+    ['How the money moves', 'when a team says yes: through Urganize with Paystack and our cut, or straight between them for now?'],
   ['Our cut on marketing', 'A referral fee from the provider, a margin on the price, or nothing for now?'],
   ['Keep the Distribute page', 'as it is, and link the Stores row to it? (Recommended: yes, no second store flow.)'],
 ];
@@ -399,7 +447,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Release services</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
 <style>
 /* Tokens: the app's palette (apps/web/app/globals.css), as shadcn names. */
 :root, [data-theme="light"] {
@@ -425,7 +473,8 @@ const html = `<!doctype html>
   --board: 9 9 11;
 }
 @tailwind base; @tailwind components; @tailwind utilities;
-body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.font-display { font-weight: 700; letter-spacing: -0.02em; }
 </style>
 </head>
 <body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
@@ -457,6 +506,7 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
 
   ${chooser}
   ${Flow('Flow 1 of 3', 'On a rollout', 'Kemi manages Ayo Banks. “Lagos Rain” comes out on Fri 22 Jan.', f1)}
+  ${Flow('Marketer side', 'Vetted marketers answer requests', 'Built like the curator side: apply, get approved, answer from a desk. Tobi is the first marketer.', fm)}
   ${Flow('Flow 2 of 3', 'On a project', '“Gbese” is still being made. No release day yet.', f2)}
   <section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto mb-8 max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Flow 3 of 3</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">On a computer</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">The same three groups as cards, two to a row, with a line on each service and its one action.</p></div><div class="flex justify-center">${desk}</div></section>
 
@@ -486,7 +536,7 @@ const cfg = `module.exports = {
   content: ['${path.join(__dirname, 'src.html')}'],
   darkMode: ['variant', '&:is([data-theme="dark"] *)'],
   theme: { extend: {
-    fontFamily: { display: ['"Young Serif"', 'Georgia', 'serif'] },
+    fontFamily: { display: ['"DM Sans"', 'ui-sans-serif', 'sans-serif'] },
     colors: Object.fromEntries(['background','foreground','card','card-foreground','primary','primary-foreground','secondary','secondary-foreground','muted','muted-foreground','accent','accent-foreground','border','input','ring','warn'].map(k => [k, 'rgb(var(--' + k + ') / <alpha-value>)'])),
   } },
 };`;
