@@ -41,3 +41,31 @@ A card is fixed the same day, works with whatever model the AI runs on, and cost
 - Measured: `vitest` green on `playbooks.test.ts` (22), the saved-chat tests, the admin menu tests, the name and credits guards; `tsc` clean; both migrations applied to a throwaway local Postgres 16 (tables, constraints, starter insert, the skip on a second run, the feedback check constraint refusing a thumbs up with a question). The 40 starter cards picked the right card for 9 of 10 sample questions and none for app commands ("Set the release day", "Create a rollout", "Add a track").
 - Not verified: a real model turn using cards, the chat and admin screens in a browser, and anything on production.
 - Known miss: "How should we spend ₦500k on marketing this single?" picks no card (only "spend" matches). Fix by adding words to the budget card, not by loosening the rule.
+
+## Lessons after a release (2026-12-02, #1477, v1.303.0)
+
+Mock screens 4 and 6, approved 29 Nov. A week after a rollout's release day the
+AI offers ONE lesson from it, in a "Suggested lesson" card above the chat box.
+
+- **Only real signals.** The mock's "540 link clicks" cannot be real: Urganize
+  reads no streaming or link data. A lesson is built from the "Done. How did it
+  go?" answers and their notes, key activities that ran 2 or more days late or
+  were on time, and the post-release review's "change next time" answer. On-time
+  work alone is not offered as a lesson.
+- **Once per rollout, ever.** `playbook_lessons.release_id` is unique; offered
+  from 7 to 60 days after release, never for a test or archived rollout. Written
+  by the AI (surface `outcome`, not metered) with a template fallback.
+- **Saved lessons stay with the team.** `owner_user_id` is the rollout owner, and
+  `/api/urgans` adds the team's last 5 saved lessons (by `releaseOwnerIds`) to
+  the instructions. A lesson never reaches another team's answers.
+- **Sharing is off until ticked** (decision 3). Ticking stores a copy with the
+  artist and release names, handles, links, emails and every number removed
+  (`anonymizeLesson`), with `share_status = pending`.
+- **Admin:** `/admin/playbooks` has a "Shared lessons" tab. "Add as a draft card"
+  makes a DRAFT (never live) that a publisher still finishes and publishes;
+  "Dismiss" closes it. Claimed first, so two admins cannot both add one.
+- **Who may answer:** anyone with write access to the rollout; guests may not.
+- Migration `20261202120000_playbook_lessons.sql`, applied 2026-12-02 (RLS on,
+  no policies).
+- Not seen live yet: no rollout has reached day 7 with a lesson on a real
+  account at merge time, so the first real card is still to be watched.

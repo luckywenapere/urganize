@@ -15,6 +15,8 @@ import {
   type PlaybookSource,
 } from '@/lib/playbooks';
 import { loadLivePlaybookCards } from '@/lib/playbooks-server';
+import { teamLessonsPromptBlock } from '@/lib/playbook-lessons';
+import { loadTeamLessons } from '@/lib/playbook-lessons-server';
 import {
   AGENT_ALERT_LOG_LINES,
   completeShadowTrace,
@@ -201,6 +203,11 @@ export async function POST(request: NextRequest) {
         system += `\n\n${playbookPromptBlock(picked)}`;
         playbookCards = picked.map(toPlaybookSource);
       }
+      // Lessons after a release (#1477): what this team saved from its own
+      // rollouts. Read by owner, so a lesson never reaches another team.
+      const lessons = await loadTeamLessons(auth.adminClient, ctx.releaseOwnerIds ?? [auth.user.id]).catch(() => []);
+      const lessonBlock = teamLessonsPromptBlock(lessons);
+      if (lessonBlock) system += `\n\n${lessonBlock}`;
     }
     if (releaseScope) {
       system += `\n\nThe user has scoped this conversation to the rollout "${releaseScope.title}" (rollout id: ${releaseScope.id}). Unless they clearly name a different rollout, interpret questions and actions as being about this rollout and pass its id to tools. If the id doesn't resolve, say so instead of guessing.`;

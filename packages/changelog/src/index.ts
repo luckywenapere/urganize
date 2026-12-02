@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.303.0",
+    date: "December 2, 2026",
+    tag: "App",
+    highlights: [
+      "A week after a release, the AI offers one lesson from how it went. Save it and the AI uses it when you plan the next one.",
+      "You can share a lesson with Urganize to help other teams. It is off unless you tick the box, and names and numbers are removed first.",
+    ],
+  },
+  {
     version: "1.302.0",
     date: "December 1, 2026",
     tag: "App",
