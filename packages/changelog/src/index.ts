@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.303.2",
+    date: "December 2, 2026",
+    tag: "Account",
+    listed: false,
+    highlights: [
+      "The sign-in page now shows our company name, Urganize Technologies Limited.",
+    ],
+  },
+  {
     version: "1.303.1",
     date: "December 2, 2026",
     tag: "Rollouts",
