@@ -29,6 +29,7 @@ import { SEND_ARROW_CLASS, SEND_BUTTON_CLASS } from './send-button';
 import { TeamBriefNudge } from './TeamBriefNudge';
 import { BriefAttribution } from './BriefAttribution';
 import { PlaybookFlagSheet, PlaybookSourceLine, sendPlaybookThumbsUp } from './PlaybookAttribution';
+import { PlaybookLessonCard } from './PlaybookLessonCard';
 import { isPlaybooksEnabled, type PlaybookSource } from '@/lib/playbooks';
 import { ReplyText } from './ReplyText';
 import { stripModelMarkup } from '@/lib/model-markup';
@@ -1592,6 +1593,7 @@ export function ChappiConversation({
       className="w-full"
       data-chappi-composer
     >
+      {isPlaybooksEnabled() ? <PlaybookLessonCard /> : null}
       {voiceDriver}
       <ChappiAttachmentTray
         attachments={attach.attachments}

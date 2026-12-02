@@ -18,7 +18,11 @@ import {
   type PlaybookArea,
   type PlaybookCard,
 } from '@/lib/playbooks';
-import type { AdminPlaybookFlag, AdminPlaybookPayload } from '@/lib/playbooks-server';
+import type { AdminPlaybookFlag, AdminPlaybookPayload as CardsPayload } from '@/lib/playbooks-server';
+import type { AdminSharedLesson } from '@/lib/playbook-lessons-server';
+
+/** The cards payload plus lessons teams chose to share (#1477, mock screen 6). */
+type AdminPlaybookPayload = CardsPayload & { sharedLessons: AdminSharedLesson[] };
 
 // /admin/playbooks: UrgAns playbooks (#1448; mock docs/mocks/urgans-playbooks,
 // screens 5 to 7). The eight areas, the cards in each, the thumbs-down flags
@@ -85,7 +89,7 @@ export default function PlaybooksAdminPageClient() {
   const [payload, setPayload] = useState<AdminPlaybookPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<'cards' | 'review'>('cards');
+  const [tab, setTab] = useState<'cards' | 'review' | 'lessons'>('cards');
   const [area, setArea] = useState<PlaybookArea>('promotion');
   const [editing, setEditing] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -122,6 +126,7 @@ export default function PlaybooksAdminPageClient() {
           cards: body.cards ?? [],
           flags: body.flags ?? [],
           votes: body.votes ?? {},
+          sharedLessons: body.sharedLessons ?? [],
         });
       } catch {
         setError('Could not load the playbooks.');
@@ -199,6 +204,7 @@ export default function PlaybooksAdminPageClient() {
   }
 
   const flags = payload?.flags ?? [];
+  const sharedLessons = payload?.sharedLessons ?? [];
   const areaCards = cardsByArea.get(area) ?? [];
 
   return (
@@ -242,13 +248,14 @@ export default function PlaybooksAdminPageClient() {
       {payload?.ready ? (
         <>
           <ToggleGroup
-            className="mt-6 max-w-sm"
+            className="mt-6 max-w-md"
             label="Show"
             value={tab}
             onValueChange={setTab}
             options={[
               { value: 'cards', label: 'Cards' },
-              { value: 'review', label: `To review${flags.length ? ` · ${flags.length}` : ''}` },
+              { value: 'review', label: `Flagged answers${flags.length ? ` · ${flags.length}` : ''}` },
+              { value: 'lessons', label: `Shared lessons${sharedLessons.length ? ` · ${sharedLessons.length}` : ''}` },
             ]}
           />
 
@@ -323,6 +330,54 @@ export default function PlaybooksAdminPageClient() {
                 )}
               </section>
             </>
+          ) : tab === 'lessons' ? (
+            <section className="mt-6">
+              <p className="mb-4 text-sm text-content-secondary">
+                Lessons teams saved after a release and chose to share. Names and numbers were removed before they reached
+                you. Adding one makes a draft card you still need to finish and publish.
+              </p>
+              {sharedLessons.length === 0 ? (
+                <p className="text-sm text-content-tertiary">No shared lessons yet.</p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {sharedLessons.map((lesson) => (
+                    <li key={lesson.id}>
+                      <Card className="p-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="secondary">{PLAYBOOK_AREA_LABELS[lesson.area]}</Badge>
+                          <span className="text-xs text-content-tertiary">
+                            A team · names and numbers removed ·{' '}
+                            {new Date(lesson.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                          </span>
+                        </div>
+                        <p className="mt-3 text-sm font-semibold text-content-primary">{lesson.title}</p>
+                        {lesson.body ? <p className="mt-1 text-sm leading-6 text-content-secondary">{lesson.body}</p> : null}
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className={buttonVariants()}
+                            disabled={busy}
+                            onClick={() =>
+                              void send('PATCH', { lessonId: lesson.id, action: 'add' }, 'Added as a draft card. Finish it in Cards.')
+                            }
+                          >
+                            Add as a draft card
+                          </button>
+                          <button
+                            type="button"
+                            className={buttonVariants({ variant: 'ghost' })}
+                            disabled={busy}
+                            onClick={() => void send('PATCH', { lessonId: lesson.id, action: 'dismiss' }, 'Dismissed.')}
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      </Card>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           ) : (
             <section className="mt-6">
               {flags.length === 0 ? (

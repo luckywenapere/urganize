@@ -9,6 +9,7 @@ import {
   setPlaybookCardStatus,
   updatePlaybookCard,
 } from '@/lib/playbooks-server';
+import { loadSharedLessons, reviewSharedLesson } from '@/lib/playbook-lessons-server';
 
 /**
  * /api/admin/playbooks: UrgAns playbooks (#1448). ADMIN_EMAILS on every method.
@@ -22,6 +23,7 @@ import {
  *   PATCH { id, card }                   save the text (a non-publisher's edit of a live card makes it a draft again)
  *   PATCH { id, status }                 draft | live | archived (live needs a publisher)
  *   PATCH { flagId, outcome }            fixed | dismissed
+ *   PATCH { lessonId, action }           add | dismiss a shared lesson (#1477); add makes a DRAFT card
  */
 
 export const dynamic = 'force-dynamic';
@@ -32,8 +34,13 @@ export async function GET(request: NextRequest) {
   const admin = await verifyAdmin(request);
   if (!admin.ok) return admin.response;
   try {
-    const payload = await loadAdminPlaybooks(admin.supabaseAdmin as SupabaseClient, publisher(admin.email));
-    return NextResponse.json(payload, { headers: { 'Cache-Control': 'no-store' } });
+    const client = admin.supabaseAdmin as SupabaseClient;
+    const [payload, sharedLessons] = await Promise.all([
+      loadAdminPlaybooks(client, publisher(admin.email)),
+      // A lesson read that fails must not hide the cards.
+      loadSharedLessons(client).catch(() => []),
+    ]);
+    return NextResponse.json({ ...payload, sharedLessons }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Could not read the playbooks.' },
@@ -72,6 +79,13 @@ export async function PATCH(request: NextRequest) {
       const outcome = body.outcome === 'fixed' || body.outcome === 'dismissed' ? body.outcome : null;
       if (!outcome) return NextResponse.json({ error: 'Fixed or dismissed?' }, { status: 400 });
       return (await resolvePlaybookFlag(client, admin.userId, body.flagId, outcome)) ? NextResponse.json({ ok: true }) : stale();
+    }
+
+    if (typeof body.lessonId === 'string') {
+      const action = body.action === 'add' || body.action === 'dismiss' ? body.action : null;
+      if (!action) return NextResponse.json({ error: 'Add or dismiss?' }, { status: 400 });
+      const result = await reviewSharedLesson(client, admin.userId, body.lessonId, action);
+      return result ? NextResponse.json({ ok: true, cardId: result.cardId }) : stale();
     }
 
     const id = typeof body.id === 'string' ? body.id : '';
