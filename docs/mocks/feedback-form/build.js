@@ -39,7 +39,8 @@ const badgeV = {
 const Badge = (label, v = 'secondary', icon) =>
   `<span class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${badgeV[v]}">${icon ? ic(icon, 'size-3') : ''}${label}</span>`;
 
-const Card = (inner, cls = '') => `<div class="rounded-xl border border-border bg-card text-card-foreground shadow ${cls}">${inner}</div>`;
+// The app's card over the wallpaper: shadcn Card's shape with the 60% glass fill.
+const Card = (inner, cls = '') => `<div class="glass-card rounded-xl text-card-foreground ${cls}">${inner}</div>`;
 const CardHeader = (title, desc, right = '') =>
   `<div class="flex items-start justify-between gap-3 p-4 pb-2"><div class="flex flex-col gap-0.5"><div class="font-semibold leading-none tracking-tight">${title}</div>${desc ? `<div class="text-[13px] text-muted-foreground">${desc}</div>` : ''}</div>${right}</div>`;
 
@@ -62,7 +63,7 @@ const Avatar = (i, size = 'h-7 w-7 text-[11px]') =>
   `<span class="relative flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold ${tones[i] || 'bg-muted text-muted-foreground'}">${i}</span>`;
 
 const Input = (value, { placeholder = '', icon, cls = '', suffix = '' } = {}) =>
-  `<div class="flex h-10 w-full items-center gap-2 rounded-md border border-input bg-transparent px-3 text-[15px] shadow-sm ${cls}">${icon ? `<span class="text-muted-foreground">${ic(icon)}</span>` : ''}<span class="flex-1 truncate ${value ? '' : 'text-muted-foreground'}">${value || placeholder}</span>${suffix}</div>`;
+  `<div class="flex h-10 w-full items-center gap-2 rounded-md border border-input/60 bg-card/50 px-3 text-[15px] shadow-sm ${cls}">${icon ? `<span class="text-muted-foreground">${ic(icon)}</span>` : ''}<span class="flex-1 truncate ${value ? '' : 'text-muted-foreground'}">${value || placeholder}</span>${suffix}</div>`;
 
 const Label = (t, cls = '') => `<div class="text-sm font-medium leading-none ${cls}">${t}</div>`;
 
@@ -80,10 +81,10 @@ const Alert = (title, body, { icon = 'info', v = 'default' } = {}) => {
 
 
 function Phone(content, { bottom = '', overlay = '' } = {}) {
-  return `<div class="relative flex h-[780px] w-[375px] max-w-full flex-col overflow-hidden rounded-[44px] border-[10px] border-zinc-900 bg-background text-foreground shadow-2xl ring-1 ring-black/10">
-    <div class="flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[13px] font-semibold"><span>9:41</span><span class="flex items-center gap-1.5">${ic('signal', 'size-3.5')}${ic('wifi', 'size-3.5')}${ic('battery-full', 'size-4')}</span></div>
-    <div class="relative flex-1 overflow-hidden px-4 pb-4">${content}<div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent"></div></div>
-    ${bottom ? `<div class="shrink-0 border-t border-border bg-background/95 px-4 pb-6 pt-3 backdrop-blur">${bottom}</div>` : ''}
+  return `<div class="relative flex h-[780px] w-[375px] max-w-full flex-col overflow-hidden rounded-[44px] border-[10px] border-zinc-900 wp text-foreground shadow-2xl ring-1 ring-black/10">
+    <div class="glass-bar flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[13px] font-semibold"><span>9:41</span><span class="flex items-center gap-1.5">${ic('signal', 'size-3.5')}${ic('wifi', 'size-3.5')}${ic('battery-full', 'size-4')}</span></div>
+    <div class="relative flex-1 overflow-hidden px-4 pb-4">${content}</div>
+    ${bottom ? `<div class="glass-bar shrink-0 border-t border-border px-4 pb-6 pt-3">${bottom}</div>` : ''}
     ${overlay}
   </div>`;
 }
@@ -96,20 +97,21 @@ const Radio = (on) => on
 
 // A choice row: the whole row is the tap target (48px).
 const Choice = (label, on, kind = 'radio', sub = '') =>
-  `<label class="flex min-h-[48px] items-center gap-3 rounded-lg border px-3.5 py-2.5 text-[15px] ${on ? 'border-primary bg-primary/[.08]' : 'border-input shadow-sm'}">${kind === 'radio' ? Radio(on) : Checkbox(on)}<span class="flex-1"><span class="block">${label}</span>${sub ? `<span class="block text-[12.5px] text-muted-foreground">${sub}</span>` : ''}</span></label>`;
+  `<label class="flex min-h-[48px] items-center gap-3 rounded-lg border px-3.5 py-2.5 text-[15px] ${on ? 'border-primary bg-primary/[.10]' : 'border-input/60 bg-card/50'}">${kind === 'radio' ? Radio(on) : Checkbox(on)}<span class="flex-1"><span class="block">${label}</span>${sub ? `<span class="block text-[12.5px] text-muted-foreground">${sub}</span>` : ''}</span></label>`;
 
 const Textarea = (value, placeholder, { rows = 3, cls = '' } = {}) =>
-  `<div class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-[15px] leading-relaxed shadow-sm ${cls}" style="min-height:${rows * 26 + 18}px"><span class="${value ? '' : 'text-muted-foreground'}">${value || placeholder}</span></div>`;
+  `<div class="w-full rounded-md border border-input/60 bg-card/50 px-3 py-2 text-[15px] leading-relaxed shadow-sm ${cls}" style="min-height:${rows * 26 + 18}px"><span class="${value ? '' : 'text-muted-foreground'}">${value || placeholder}</span></div>`;
 
 const Q = (n, title, body, { required = false, hint = '', error = '' } = {}) =>
-  `<fieldset class="flex flex-col gap-3 ${error ? 'rounded-lg border-l-2 border-danger pl-3' : ''}">
-    <legend class="mb-3 flex items-baseline gap-2 text-[16px] font-semibold leading-snug"><span class="text-[13px] font-medium tabular-nums text-muted-foreground">${n}</span><span>${title}${required ? ' <span class="text-danger" aria-hidden="true">*</span>' : ' <span class="font-normal text-muted-foreground">(optional)</span>'}</span></legend>
+  `<fieldset class="glass-card flex flex-col gap-3 rounded-xl p-4 sm:p-5 ${error ? 'ring-1 ring-danger/70' : ''}">
+    <legend class="float-left mb-3 flex w-full items-baseline gap-2 text-[16px] font-semibold leading-snug"><span class="font-mono text-[12px] text-muted-foreground">${n}</span><span>${title}${required ? ' <span class="text-danger" aria-hidden="true">*</span>' : ' <span class="font-normal text-muted-foreground">(optional)</span>'}</span></legend>
     ${hint ? `<div class="-mt-2 text-[13px] text-muted-foreground">${hint}</div>` : ''}
     ${body}
     ${error ? `<div class="flex items-center gap-1.5 text-[13px] font-medium text-danger">${ic('circle-alert', 'size-3.5')}${error}</div>` : ''}
   </fieldset>`;
 
-const Logo = () => `<div class="flex items-center gap-2"><span class="grid h-7 w-7 place-items-center rounded-md bg-primary text-[13px] font-bold text-primary-foreground">U</span><span class="text-[15px] font-semibold tracking-tight">Urganize</span></div>`;
+// The real wordmark (apps/web/public/images/urganize-logo.png): cream, inverted on light like .app-wordmark.
+const Logo = () => `<img src="__LOGO__" alt="Urganize" class="app-wordmark h-[18px] w-auto">`;
 
 const FEEL = ['Very disappointed', 'Somewhat disappointed', 'Not disappointed'];
 const HELP = [
@@ -119,7 +121,7 @@ const HELP = [
 ];
 
 function Form({ feel = -1, main = '', who = '', better = '', help = [], contact = '', name = '', error = false, compact = false } = {}) {
-  const gap = compact ? 'gap-7' : 'gap-9';
+  const gap = compact ? 'gap-3' : 'gap-4';
   return `<div class="flex flex-col ${gap}">
     ${Q('1', 'How would you feel if you could no longer use Urganize?', `<div class="flex flex-col gap-2" role="radiogroup">${FEEL.map((f, i) => Choice(f, i === feel)).join('')}</div>`, { required: true, error: error ? 'Pick one to send your answers.' : '' })}
     ${Q('2', 'What is the main thing Urganize helps you do?', Textarea(main, 'For example: keep my team on one plan for a release', { rows: 2 }))}
@@ -133,14 +135,14 @@ function Form({ feel = -1, main = '', who = '', better = '', help = [], contact 
 
 function Shell({ inner, footer = '', phone = false, url = 'urganize.app/feedback' }) {
   if (phone) return Phone(inner, { bottom: footer });
-  return `<div class="w-full overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl">
-    <div class="flex h-9 items-center gap-2 border-b border-border bg-muted/60 px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-1.5 rounded-md bg-background px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}${url}</span></div>
+  return `<div class="wp w-full overflow-hidden rounded-xl border border-border text-foreground shadow-2xl">
+    <div class="glass-bar flex h-9 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-1.5 rounded-md bg-background/70 px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}${url}</span></div>
     ${inner}
   </div>`;
 }
 
-const Intro = (compact) => `<div class="flex flex-col gap-3">
-  <div class="flex items-center gap-3">${Avatar('OW', 'h-10 w-10 text-[13px]')}<div><div class="text-[14px] font-semibold">Oyin Wenapere</div><div class="text-[12.5px] text-muted-foreground">Founder, Urganize</div></div></div>
+const Intro = (compact) => `<div class="glass-card flex flex-col gap-3 rounded-xl ${compact ? 'p-4' : 'p-6'}">
+  <div class="flex items-center gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#c97b3c] text-[13px] font-semibold text-white">OW</span><div><div class="text-[14px] font-semibold">Oyin Wenapere</div><div class="text-[12.5px] text-muted-foreground">Founder, Urganize</div></div></div>
   <h1 class="font-display ${compact ? 'text-[26px]' : 'text-[34px]'} leading-tight">5 quick questions</h1>
   <p class="text-[15px] leading-relaxed text-muted-foreground">Hi, it’s Oyin. Your answers help me make Urganize better for you. About 2 minutes, and only the first question is needed. Thank you.</p>
 </div>`;
@@ -150,14 +152,14 @@ const sendBar = Button('Send answers', { s: 'lg', cls: 'w-full', iconRight: 'arr
 // Screen A: phone, part filled
 const phoneForm = Shell({
   phone: true,
-  inner: `<div class="flex h-full flex-col gap-6 overflow-hidden pt-2">${Logo()}${Intro(true)}${Separator()}${Form({ feel: 0, main: 'Keeps Ayo’s team on one plan, so I stop chasing people in WhatsApp.', compact: true })}</div>`,
+  inner: `<div class="flex h-full flex-col gap-3 overflow-hidden pt-3"><div class="px-1">${Logo()}</div>${Intro(true)}${Form({ feel: 0, main: 'Keeps Ayo’s team on one plan, so I stop chasing people in WhatsApp.', compact: true })}</div>`,
   footer: sendBar,
 });
 
 // Screen B: phone, sent without Q1
 const phoneError = Shell({
   phone: true,
-  inner: `<div class="flex h-full flex-col gap-6 overflow-hidden pt-2">
+  inner: `<div class="flex h-full flex-col gap-3 overflow-hidden pt-3">
     ${Alert('One answer is missing', 'Question 1 is the only one we need. Pick an option and send again. Nothing you typed is lost.', { icon: 'circle-alert', v: 'danger' })}
     ${Form({ error: true, better: 'Let me add my photographer without paying for a seat.', compact: true })}</div>`,
   footer: sendBar,
@@ -166,23 +168,23 @@ const phoneError = Shell({
 // Screen C: phone, thank you
 const phoneDone = Shell({
   phone: true,
-  inner: `<div class="flex h-full flex-col pt-2">${Logo()}
-    <div class="flex flex-1 flex-col items-center justify-center gap-4 px-2 text-center">
+  inner: `<div class="flex h-full flex-col pt-3"><div class="px-1">${Logo()}</div>
+    <div class="flex flex-1 items-center"><div class="glass-card flex w-full flex-col items-center gap-4 rounded-xl px-5 py-8 text-center">
       <span class="grid h-14 w-14 place-items-center rounded-full bg-primary/15 text-primary">${ic('check', 'size-7')}</span>
       <h2 class="font-display text-[28px] leading-tight">Thank you, Kemi</h2>
       <p class="text-[15px] leading-relaxed text-muted-foreground">I read every answer myself. You ticked a short call, so I’ll message you on WhatsApp this week to find a day.</p>
-    </div>
-    <div class="flex flex-col gap-2 pb-2">${Button('Back to Urganize', { v: 'outline', s: 'lg', cls: 'w-full' })}</div>
+    </div></div>
+    <div class="flex flex-col gap-2 pb-2">${Button('Back to Urganize', { v: 'outline', s: 'lg', cls: 'w-full bg-card/60' })}</div>
   </div>`,
 });
 
 // Screen D: desktop, filled with contact reveal
 const desktopForm = Shell({
-  inner: `<div class="flex items-center justify-between border-b border-border px-8 py-4">${Logo()}<span class="text-[13px] text-muted-foreground">Takes about 2 minutes</span></div>
-  <div class="mx-auto flex max-w-[600px] flex-col gap-9 px-6 py-10">
-    ${Intro(false)}${Separator()}
+  inner: `<div class="glass-bar flex items-center justify-between border-b border-border px-8 py-4">${Logo()}<span class="text-[13px] text-muted-foreground">Takes about 2 minutes</span></div>
+  <div class="mx-auto flex max-w-[620px] flex-col gap-4 px-6 py-10">
+    ${Intro(false)}
     ${Form({ feel: 0, main: 'Keeps Ayo’s team on one plan, so I stop chasing people in WhatsApp.', who: 'A manager with two or three artists and a small team.', better: 'Let me add my photographer and video director without paying for a seat.', help: [0, 2], contact: '+234 803 555 0142', name: 'Kemi, Rainfall Music' })}
-    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"><span class="text-[13px] text-muted-foreground">Your answers go to Oyin only.</span>${Button('Send answers', { s: 'lg', iconRight: 'arrow-right' })}</div>
+    <div class="glass-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"><span class="text-[13px] text-muted-foreground">Your answers go to Oyin only.</span>${Button('Send answers', { s: 'lg', iconRight: 'arrow-right' })}</div>
   </div>`,
 });
 
@@ -196,13 +198,13 @@ const rows = [
 const feelTone = { 'Very disappointed': 'success', 'Somewhat disappointed': 'warn', 'Not disappointed': 'outline' };
 const adminView = Shell({
   url: 'studio.urganize.app/admin/feedback',
-  inner: `<div class="flex items-center justify-between border-b border-border px-6 py-3.5"><div class="flex items-center gap-2 text-[13px] text-muted-foreground">Admin ${ic('chevron-right', 'size-3.5')}<span class="font-medium text-foreground">Feedback</span></div>${Button('Export CSV', { v: 'outline', s: 'sm', icon: 'download' })}</div>
+  inner: `<div class="glass-bar flex items-center justify-between border-b border-border px-6 py-3.5"><div class="flex items-center gap-2 text-[13px] text-muted-foreground">Admin ${ic('chevron-right', 'size-3.5')}<span class="font-medium text-foreground">Feedback</span></div>${Button('Export CSV', { v: 'outline', s: 'sm', icon: 'download' })}</div>
   <div class="flex flex-col gap-5 p-6">
     <div class="grid gap-3 sm:grid-cols-3">
-      ${[['Answers', '24', 'since 2 Dec'], ['Very disappointed', '42%', '10 of 24. The bar is 40%'], ['Want to help', '9', '6 calls, 2 releases, 5 screens']].map(([t, v, s]) => Card(`<div class="p-4"><div class="text-[13px] text-muted-foreground">${t}</div><div class="mt-1 text-[26px] font-semibold tabular-nums">${v}</div><div class="text-[12.5px] text-muted-foreground">${s}</div></div>`)).join('')}
+      ${[['Answers', '24', 'since 2 Dec'], ['Very disappointed', '42%', '10 of 24. The bar is 40%'], ['Want to help', '9', '6 calls, 2 releases, 5 screens']].map(([t, v, s]) => Card(`<div class="p-4"><div class="text-[13px] text-muted-foreground">${t}</div><div class="font-display mt-1 text-[28px] tabular-nums">${v}</div><div class="text-[12.5px] text-muted-foreground">${s}</div></div>`)).join('')}
     </div>
     ${Card(`<div class="overflow-x-auto"><table class="w-full text-left text-[13.5px]"><thead class="border-b border-border text-[12px] text-muted-foreground"><tr><th class="px-4 py-2.5 font-medium">Who</th><th class="px-4 py-2.5 font-medium">If Urganize went away</th><th class="hidden px-4 py-2.5 font-medium md:table-cell">Will help with</th><th class="hidden px-4 py-2.5 font-medium md:table-cell">Reach on</th><th class="px-4 py-2.5 font-medium">When</th></tr></thead><tbody>
-      ${rows.map(([w, f, h, c, d, src]) => `<tr class="border-b border-border last:border-0"><td class="px-4 py-3"><div class="font-medium">${w}</div><div class="text-[12px] text-muted-foreground">${src}</div></td><td class="px-4 py-3">${Badge(f, feelTone[f])}</td><td class="hidden px-4 py-3 text-muted-foreground md:table-cell">${h || '·'}</td><td class="hidden px-4 py-3 text-muted-foreground md:table-cell">${c || '·'}</td><td class="px-4 py-3 text-muted-foreground">${d}</td></tr>`).join('')}
+      ${rows.map(([w, f, h, c, d, src]) => `<tr class="border-b border-border last:border-0"><td class="px-4 py-3"><div class="font-medium">${w}</div><div class="text-[12px] text-muted-foreground">${src}</div></td><td class="px-4 py-3">${Badge(f, feelTone[f])}</td><td class="hidden px-4 py-3 text-muted-foreground md:table-cell">${h || '·'}</td><td class="hidden px-4 py-3 text-muted-foreground md:table-cell">${c || '·'}</td><td class="px-4 py-3 font-mono text-[12.5px] text-muted-foreground">${d}</td></tr>`).join('')}
     </tbody></table></div>`)}
     <div class="text-[12.5px] text-muted-foreground">Tap a row to read all the answers.</div>
   </div>`,
@@ -219,7 +221,7 @@ const decisions = [
 const uiChanges = [
   ['Whole row is the button', 'Choices are big rows, easy to tap on a phone. Google’s are small circles.'],
   ['Room to write', 'Answer boxes are taller, with an example so people know what to say.'],
-  ['From you, in our look', 'Your name at the top, Urganize colours, light and dark.'],
+  ['Looks like the app', 'The Urganize logo and font, the app’s wallpaper and see-through cards, light and dark.'],
 ];
 const asks = [
   ['Yes or no on this mock.', 'If yes, I build it and show it to you before it goes live.'],
@@ -234,45 +236,52 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feedback form mock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Tokens: the app's palette (apps/web/app/globals.css), as shadcn names. */
+/* Tokens: apps/web/app/globals.css, the app over its wallpaper (light = day picture, dark = night sky). */
 :root, [data-theme="light"] {
-  --background: 247 243 236; --foreground: 26 22 17;
-  --card: 252 250 246; --card-foreground: 26 22 17;
-  --primary: 20 100 58; --primary-foreground: 247 243 236;
-  --secondary: 236 231 222; --secondary-foreground: 26 22 17;
-  --muted: 236 231 222; --muted-foreground: 98 93 85;
-  --accent: 233 228 218; --accent-foreground: 26 22 17;
-  --border: 226 220 209; --input: 207 200 187; --ring: 20 100 58;
-  --warn: 166 98 10; --danger: 185 28 28;
-  --board: 228 228 231;
+  --background: 245 240 230; --foreground: 26 22 17;
+  --card: 250 245 236; --card-foreground: 26 22 17;
+  --primary: 20 100 58; --primary-foreground: 245 240 230;
+  --secondary: 235 230 220; --secondary-foreground: 26 22 17;
+  --muted: 235 230 220; --muted-foreground: 44 40 34;
+  --accent: 235 230 220; --accent-foreground: 26 22 17;
+  --stroke: 26 22 17; --input: 127 122 115; --ring: 20 100 58;
+  --warn: 166 98 10; --danger: 150 26 26;
+  --glass: rgb(250 245 236 / 0.6);
 }
 [data-theme="dark"] {
-  --background: 12 16 13; --foreground: 245 240 230;
-  --card: 20 25 21; --card-foreground: 245 240 230;
-  --primary: 127 217 154; --primary-foreground: 12 16 13;
-  --secondary: 30 36 31; --secondary-foreground: 245 240 230;
-  --muted: 29 35 30; --muted-foreground: 160 160 151;
-  --accent: 33 40 34; --accent-foreground: 245 240 230;
-  --border: 36 43 37; --input: 55 62 56; --ring: 127 217 154;
-  --warn: 240 182 92; --danger: 248 113 113;
-  --board: 9 9 11;
+  --background: 12 12 13; --foreground: 242 242 240;
+  --card: 23 23 25; --card-foreground: 242 242 240;
+  --primary: 127 217 154; --primary-foreground: 12 12 13;
+  --secondary: 32 32 35; --secondary-foreground: 242 242 240;
+  --muted: 32 32 35; --muted-foreground: 214 211 203;
+  --accent: 32 32 35; --accent-foreground: 242 242 240;
+  --stroke: 245 240 230; --input: 150 150 148; --ring: 127 217 154;
+  --warn: 240 185 92; --danger: 255 170 160;
+  --glass: rgba(13, 18, 14, 0.5);
 }
+/* The app's card over the wallpaper: 60% fill, blurred (globals.css, data-home-chat-box). */
+.glass-card { background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgb(var(--stroke) / 0.08); box-shadow: 0 6px 16px rgba(26, 22, 17, 0.06); }
+.glass-bar { background: rgb(var(--background) / 0.42); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+[data-theme="dark"] .glass-bar { background: rgba(6, 9, 10, 0.34); }
+[data-theme="light"] .app-wordmark { filter: invert(1); }
 @tailwind base; @tailwind components; @tailwind utilities;
-body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.font-display { font-weight: 700; letter-spacing: -0.02em; }
 </style>
 </head>
 <body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
   <header class="mx-auto max-w-[1040px]">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Mock v1 · 2 Dec 2026 · issue #1481</div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Mock v2 · 2 Dec 2026 · issue #1481</div>
       <div class="inline-flex h-9 items-center rounded-lg bg-zinc-300/70 p-1 text-sm dark:bg-zinc-800">
         <button data-set="dark" class="theme-btn rounded-md px-3 py-1 font-medium">Dark</button>
         <button data-set="light" class="theme-btn rounded-md px-3 py-1 font-medium">Light</button>
       </div>
     </div>
-    <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">Our own feedback form</h1>
+    <h1 class="font-display mt-4 text-[36px] leading-tight text-zinc-900 dark:text-zinc-50">Our own feedback form</h1>
     <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">Your Google form’s questions, on an Urganize page, with answers saved in our own database. Names and answers below are made up.</p>
     <div class="mt-8 grid gap-3 sm:grid-cols-2">
       ${decisions.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
@@ -329,8 +338,8 @@ const cfg = `module.exports = {
   content: ['${path.join(__dirname, 'src.html')}'],
   darkMode: ['variant', '&:is([data-theme="dark"] *)'],
   theme: { extend: {
-    fontFamily: { display: ['"Young Serif"', 'Georgia', 'serif'] },
-    colors: Object.fromEntries(['background','foreground','card','card-foreground','primary','primary-foreground','secondary','secondary-foreground','muted','muted-foreground','accent','accent-foreground','border','input','ring','warn','danger'].map(k => [k, 'rgb(var(--' + k + ') / <alpha-value>)'])),
+    fontFamily: { display: ['"DM Sans"', 'system-ui', 'sans-serif'], mono: ['"DM Mono"', 'monospace'] },
+    colors: { ...Object.fromEntries(['background','foreground','card','card-foreground','primary','primary-foreground','secondary','secondary-foreground','muted','muted-foreground','accent','accent-foreground','input','ring','warn','danger'].map(k => [k, 'rgb(var(--' + k + ') / <alpha-value>)'])), border: 'rgb(var(--stroke) / 0.12)' },
   } },
 };`;
 fs.writeFileSync(path.join(__dirname, 'tailwind.config.js'), cfg);
@@ -338,6 +347,11 @@ const cssIn = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 fs.writeFileSync(path.join(__dirname, 'in.css'), cssIn);
 execSync(`${path.join(__dirname, 'node_modules/.bin/tailwindcss')} -c tailwind.config.js -i in.css -o out.css --minify`, { cwd: __dirname, stdio: 'pipe' });
 const css = fs.readFileSync(path.join(__dirname, 'out.css'), 'utf8');
-fs.writeFileSync(OUT, html.replace(/<style>[\s\S]*?<\/style>/, `<style>${css}</style>`));
+// Real app images, embedded so the mock works offline.
+const PUB = path.join(__dirname, '../../../apps/web/public/images');
+const uri = (f, mime) => `data:${mime};base64,${fs.readFileSync(path.join(PUB, f)).toString('base64')}`;
+const A = { logo: uri('urganize-logo.png', 'image/png'), day: uri('wallpapers/day.webp', 'image/webp'), night: uri('wallpapers/night-sky.webp', 'image/webp') };
+const wp = `<style>.wp{background-size:cover;background-position:center}[data-theme="light"] .wp{background-image:linear-gradient(rgba(245,240,230,.25),rgba(245,240,230,.58) 45%,rgba(245,240,230,.7)),url('${A.day}')}[data-theme="dark"] .wp{background-image:linear-gradient(rgba(2,4,10,.36),rgba(2,4,10,.52)),url('${A.night}')}</style>`;
+fs.writeFileSync(OUT, html.replace(/<style>[\s\S]*?<\/style>/, `<style>${css}</style>${wp}`).split('__LOGO__').join(A.logo));
 if (missing.size) console.log('MISSING ICONS:', [...missing].join(', '));
 console.log('wrote', OUT, fs.statSync(OUT).size, 'bytes');
