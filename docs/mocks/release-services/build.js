@@ -221,7 +221,6 @@ const rolloutRows = {
     { logo: L.mkt, name: 'Marketing and PR', line: 'Ads, press, radio, creators', action: Button('Ask', { v: 'outline', s: 'sm' }) },
   ],
   paid: [
-    { logo: L.opp, name: 'Opportunities', line: '2 fit this song: 1 sync brief, 1 grant', status: Badge('New', 'success'), action: Chev },
     { logo: L.fan, name: 'Fan tips', by: 'Fanlly', line: 'Fans tip Ayo in naira', action: `<span class="text-muted-foreground">${ic('external-link')}</span>` },
   ],
 };
@@ -229,7 +228,7 @@ const rolloutRows = {
 const HubBody = (rows) =>
   Section('Get it out', 'Stores and links', rows.out) +
   Section('Get it heard', 'Pitching and promotion', rows.heard) +
-  Section('Get paid', 'Deals and money', rows.paid);
+  Section('Get paid', 'Money from fans', rows.paid);
 
 // --- marketing request sheet ---
 const Check = (t, on) => `<div class="flex items-center gap-2.5 py-1.5 text-[15px]">${Checkbox(on)}${t}</div>`;
@@ -264,15 +263,7 @@ const f1 = [
       { logo: L.mkt, name: 'Marketing and PR', line: 'Reply by Wed 4 Dec', status: Badge('Sent', 'secondary', 'clock'), action: Chev },
     ])}
     <div class="mt-4">${Alert('Added to the plan', '“Review marketing options” for Kemi, due Wed 4 Dec.', { icon: 'circle-check', v: 'success' })}</div>
-    ${Section('Get paid', 'Deals and money', rolloutRows.paid)}`)),
-  Screen(4, 'Opportunities that fit this song', 'Picked from the team’s Opportunities list and the weekly grant matches. Save one and it joins the team’s list, linked to this rollout.', Phone(`
-    ${TopBar('Services')}
-    ${H('Opportunities')}
-    ${Muted('For Lagos Rain. Matched on genre, country and release day.', 'mt-1')}
-    <div class="mt-3">${Card(`<div class="px-4">
-      ${OppRow('Sync', 'Afrobeats track for a telecom ad', 'Brief from a Lagos agency', 'Closes in 9 days', 'Upbeat Afrobeats, under 3 minutes, clean lyrics', true)}
-      ${OppRow('Grant', 'Music export support, round 2', 'Rolling grant', 'No fixed deadline', 'Nigerian artist with a release in the next 90 days', false)}
-    </div>`)}</div>`)),
+    ${Section('Get paid', 'Money from fans', rolloutRows.paid)}`)),
 ];
 
 // ================= FLOW 2: project =================
@@ -285,12 +276,12 @@ const projRows = {
     { logo: L.mkt, name: 'Marketing and PR', line: 'Plan it early. Ask for help', action: Button('Ask', { v: 'outline', s: 'sm' }) },
   ],
   paid: [
-    { logo: L.opp, name: 'Opportunities', line: '1 sync brief takes unreleased songs', status: Badge('New', 'success'), action: Chev },
+    { logo: L.fan, name: 'Fan tips', by: 'Fanlly', line: 'Set it up before release', action: `<span class="text-muted-foreground">${ic('external-link')}</span>` },
   ],
 };
 
 const f2 = [
-  Screen(5, 'The same tab on a project', 'Before a release day, the store rows wait with a lock and say why. What works for an unreleased song stays open.', Phone(`
+  Screen(4, 'The same tab on a project', 'Before a release day, the store rows wait with a lock and say why. Marketing and fan tips stay open.', Phone(`
     ${TopBar('Ayo Banks', IconBtn('ellipsis'))}
     ${Title(Cover('gbese'), 'Gbese', 'Ayo Banks · Song stage')}
     <div class="mt-4">${Tabs(['Checklist', 'Services', 'Notes'], 1)}</div>
@@ -321,8 +312,7 @@ const desk = Desktop(`
     ]], ['Get it heard', 'Pitching and promotion', [
       DeskCard(L.pitch, 'Playlist pitching', 'Urganize curators', '6 curators take Afrobeats singles this month. Paid per pitch, in credits.', '', Button('See curators', { v: 'outline', s: 'sm' })),
       DeskCard(L.mkt, 'Marketing and PR', 'Matched by Urganize', 'Ads, press, radio and creators. Tell us what you need and a budget range. We reply within 2 working days.', Badge('Sent', 'secondary', 'clock'), Button('See request', { v: 'outline', s: 'sm' })),
-    ]], ['Get paid', 'Deals and money', [
-      DeskCard(L.opp, 'Opportunities', 'From your team’s list', '2 fit this song: a sync brief for a telecom ad and a rolling export grant.', Badge('New', 'success'), Button('See 2', { v: 'outline', s: 'sm' })),
+    ]], ['Get paid', 'Money from fans', [
       DeskCard(L.fan, 'Fan tips', 'Fanlly', 'Fans pay Ayo directly by transfer or card. Ayo keeps 75% of every tip.', '', Button('Open Fanlly', { v: 'outline', s: 'sm', iconRight: 'external-link' })),
     ]]].map(([t, s, cards]) => `<div class="mt-7"><div class="flex items-baseline gap-3"><div class="text-sm font-semibold">${t}</div><div class="text-[12px] text-muted-foreground">${s}</div></div><div class="mt-2.5 grid grid-cols-2 gap-3">${cards.join('')}</div></div>`).join('')}
 `);
@@ -356,7 +346,7 @@ const beforeProject = Phone(`
     ${Group('Recording', 1, 4, [{ t: 'Book the studio', who: 'KO', done: true }, { t: 'Record the vocals', who: 'AB' }, { t: 'Record the adlibs', who: 'AB' }])}
     ${Group('Finishing', 0, 4, [], { open: false })}
     ${Group('Paperwork', 0, 5, [], { open: false })}
-  </div>`)}</div>`);
+  </div>`, 'solid')}</div>`);
 
 const Pair = (n, title, beforeCap, afterCap, b, a, notes) => `
   <div class="mx-auto mt-16 max-w-[880px]"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100"><span class="mr-1.5 inline-grid h-5 w-5 place-items-center rounded-full bg-zinc-900 text-[11px] text-white dark:bg-zinc-100 dark:text-zinc-900">${n}</span>${title}</div></div>
@@ -371,7 +361,7 @@ const whereRows = [
   ['Smart link', 'Distribute, Smart link tab', 'Services, second row'],
   ['Playlist pitching', 'Its own page, away from the song', 'Services, with this song picked'],
   ['Marketing and PR', 'Nowhere', 'Services, a request (new)'],
-  ['Opportunities', 'Paused, hidden since 27 Oct', 'Services, only if you turn it back on'],
+  ['Opportunities', 'Paused, hidden since 27 Oct', 'Left out for now; added when it is back on'],
   ['Fan tips (Fanlly)', 'A logo under Stores', 'Services, its own row'],
   ['On a project', 'None of these', 'Services tab, store rows locked'],
 ];
@@ -381,9 +371,14 @@ const whereTable = `<div class="mx-auto mt-16 max-w-[880px]"><div class="text-[1
   ${whereRows.map(([a, b, c]) => `<div class="grid grid-cols-[1fr_1.3fr_1.3fr] gap-3 border-b border-zinc-100 px-4 py-2.5 last:border-0 dark:border-zinc-800/60"><span class="font-medium text-zinc-900 dark:text-zinc-100">${a}</span><span class="text-zinc-500">${b}</span><span class="text-zinc-800 dark:text-zinc-200">${c}</span></div>`).join('')}
   </div></div>`;
 
+const Glass = (pct, rec) => `<figure class="flex w-[350px] max-w-full flex-col gap-2"><figcaption class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">${pct}% fill ${rec ? '<span class="ml-1 rounded bg-emerald-600/15 px-1.5 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">the app’s level today</span>' : ''}</figcaption>
+  <div class="wp overflow-hidden rounded-2xl p-4"><div class="rounded-xl border border-border text-card-foreground shadow glass-${pct}"><div class="px-4">${Svc({ ...rolloutRows.out[0], first: true })}${Svc({ ...rolloutRows.heard[1] })}</div></div></div></figure>`;
+const chooser = `<section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">See-through cards</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">How much of the picture shows through</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">Cards lose their solid grey and let the wallpaper through, softly blurred. 60% is what the Home chat box and 35 other places already use (50% in dark). Every “after” screen in this page uses it. Switch Dark and Light to compare.</p></div>
+  <div class="mt-6 flex flex-wrap justify-center gap-6">${Glass(40)}${Glass(60, true)}${Glass(80)}</div></section>`;
+
 const decisions = [
   ['One tab, three groups', 'Get it out, Get it heard, Get paid. Every service sits in the group that says what it does for the song.'],
-  ['Reuses what is built', 'Stores, smart link, pitching, opportunities and Fanlly already work. The tab only brings them to the song.'],
+  ['Reuses what is built', 'Stores, smart link, pitching and Fanlly already work. The tab only brings them to the song. Opportunities joins when it is turned back on.'],
   ['Asking, not buying', 'Marketing and PR is a request a person answers. No price list, no checkout, nothing paid without a yes.'],
   ['Locked rows explain why', 'On a project, store rows wait for a release day and say so. Nothing is hidden.'],
 ];
@@ -395,7 +390,6 @@ const uiChanges = [
 const asks = [
     ['Who answers marketing requests?', 'Me, a named partner, or you by hand for now? The mock promises a reply in 2 working days.'],
   ['Our cut on marketing', 'A referral fee from the provider, a margin on the price, or nothing for now?'],
-  ['Opportunities is paused', 'in production (its switch is off since 27 Oct). Turn it back on for this tab, or leave that row out for now?'],
   ['Keep the Distribute page', 'as it is, and link the Stores row to it? (Recommended: yes, no second store flow.)'],
 ];
 const html = `<!doctype html>
@@ -456,11 +450,12 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
 
 
   <section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Before and after</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Today vs the Services tab</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">“Before” is drawn from today’s code (the Distribute step with the send to TRM flow, and the project checklist), with the same wallpaper and colours as the app.</p></div>
-  ${Pair(1, 'A rollout', 'Services are spread out. Distribute shows stores only; pitching is another page; there is no marketing help.', 'One tab next to Plan. Stores, link, pitching, marketing, deals and fan tips, each with its status.', beforeDistribute, Phone(`${RolloutHead(1)}${HubBody(rolloutRows)}`), ['The store check stays: “2 to fix” opens the same TRM flow.', 'Pitching and fan tips move next to the song instead of somewhere else.', 'Marketing help is new: a request, not a checkout.'])}
-  ${Pair(2, 'A project', 'A project has the checklist only. Nothing about stores, pitching or deals until it becomes a rollout.', 'The same tab. Store rows wait for a release day; marketing and deals are open now.', beforeProject, Phone(`${TopBar('Ayo Banks', IconBtn('ellipsis'))}${Title(Cover('gbese'), 'Gbese', 'Ayo Banks · Song stage')}<div class="mt-4">${Tabs(['Checklist', 'Services', 'Notes'], 1)}</div>${HubBody(projRows)}`), ['The checklist is untouched; Services is a second tab.', 'Locked rows say why, so nothing feels missing.', 'Plan marketing before the song is finished.'])}
+  ${Pair(1, 'A rollout', 'Services are spread out. Distribute shows stores only; pitching is another page; there is no marketing help.', 'One tab next to Plan. Stores, link, pitching, marketing and fan tips, each with its status.', beforeDistribute, Phone(`${RolloutHead(1)}${HubBody(rolloutRows)}`), ['The store check stays: “2 to fix” opens the same TRM flow.', 'Pitching and fan tips move next to the song instead of somewhere else.', 'Marketing help is new: a request, not a checkout.'])}
+  ${Pair(2, 'A project', 'A project has the checklist only. Nothing about stores, pitching or marketing until it becomes a rollout.', 'The same tab. Store rows wait for a release day; marketing and fan tips are open now.', beforeProject, Phone(`${TopBar('Ayo Banks', IconBtn('ellipsis'))}${Title(Cover('gbese'), 'Gbese', 'Ayo Banks · Song stage')}<div class="mt-4">${Tabs(['Checklist', 'Services', 'Notes'], 1)}</div>${HubBody(projRows)}`), ['The checklist is untouched; Services is a second tab.', 'Locked rows say why, so nothing feels missing.', 'Plan marketing before the song is finished.'])}
   ${whereTable}
   </section>
 
+  ${chooser}
   ${Flow('Flow 1 of 3', 'On a rollout', 'Kemi manages Ayo Banks. “Lagos Rain” comes out on Fri 22 Jan.', f1)}
   ${Flow('Flow 2 of 3', 'On a project', '“Gbese” is still being made. No release day yet.', f2)}
   <section class="mx-auto mt-20 max-w-[1240px]"><div class="mx-auto mb-8 max-w-[880px]"><div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Flow 3 of 3</div><h2 class="mt-1 text-[28px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">On a computer</h2><p class="mt-1.5 max-w-[65ch] text-[15px] text-zinc-600 dark:text-zinc-400">The same three groups as cards, two to a row, with a line on each service and its one action.</p></div><div class="flex justify-center">${desk}</div></section>
@@ -470,8 +465,8 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
     <ol class="mt-4 flex flex-col gap-2.5">${asks.map(([b, t], i) => `<li class="flex gap-3 rounded-xl border border-zinc-300 bg-white p-4 text-[14.5px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-zinc-900 text-[12px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">${i + 1}</span><span><b class="text-zinc-900 dark:text-zinc-100">${b}</b> ${t}</span></li>`).join('')}</ol>
     <h2 class="mt-10 text-[24px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Measured vs assumed</h2>
     <ul class="mt-3 flex flex-col gap-2 text-[14.5px] text-zinc-600 dark:text-zinc-400">
-      <li><b class="text-zinc-900 dark:text-zinc-100">Built today:</b> the store step (Therealmusic Distro), smart link (Altlink), pitching, Opportunities with grant matches, and the Fanlly link.</li>
-      <li><b class="text-zinc-900 dark:text-zinc-100">New:</b> the tab itself, the marketing request, and matching opportunities to one song.</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">Built today:</b> the store step (Therealmusic Distro), smart link (Altlink), pitching, and the Fanlly link. Opportunities is built but paused.</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">New:</b> the tab itself and the marketing request. Opportunities is paused in production, so it is left out.</li>
       <li><b class="text-zinc-900 dark:text-zinc-100">Assumed:</b> that teams want marketing help through Urganize, and that someone can answer within 2 working days. No data on either yet.</li>
     </ul>
   </section>
