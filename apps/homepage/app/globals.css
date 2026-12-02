@@ -36,6 +36,8 @@
      URG-383: the old #3f7e5c read 4.4:1 on the cream base, just under AA
      for the small mono labels; this is 5.8:1. */
   --marketing-accent: #2f6b4a;
+  /* "Late" in drawn product pictures (/for-artists, #1488): 5.6:1 on white. */
+  --marketing-late: #b23a2c;
   /* The surface behind the Chappi mascot. Nothing in light — his ink hood
      reads on cream — and the model sheet's stage wash in dark, so the hood
      separates from the canvas. Mirrors CHAPPI_GLOW in
@@ -140,6 +142,7 @@ html[data-marketing-theme="dark"] {
   --marketing-screen-border: #242427;
   --marketing-logo-card-bg: #f6f0e6;
   --marketing-accent: #7fd99a;
+  --marketing-late: #ff8a78;
   --marketing-chappi-stage: radial-gradient(120% 90% at 50% 28%, #1c2a20 0%, #0f160f 62%, #0b100c 100%);
 }
 

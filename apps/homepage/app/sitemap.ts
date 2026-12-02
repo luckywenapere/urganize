@@ -17,6 +17,7 @@ const LAST_MODIFIED = {
   whyUrganize: "2026-11-09",
   forExecutives: "2026-11-09",
   forManagers: "2026-11-09",
+  forArtists: "2026-12-02",
   forCurators: "2026-11-09",
   brand: "2026-11-09",
   guides: "2026-11-09",
@@ -73,6 +74,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${SITE_URL}/for-managers`,
       lastModified: LAST_MODIFIED.forManagers,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/for-artists`,
+      lastModified: LAST_MODIFIED.forArtists,
       changeFrequency: "monthly",
       priority: 0.8,
     },

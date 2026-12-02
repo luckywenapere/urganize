@@ -25,6 +25,9 @@ const productLinks = [
   // "For record labels" came back 2026-11-09 (new positioning: artists,
   // managers, record labels); it points at the executives page.
   { href: "/for-managers", label: "For managers" },
+  // Added 2026-12-02 (#1488): independent artists are half the audience
+  // since the 26 Nov positioning (#1405).
+  { href: "/for-artists", label: "For artists" },
   { href: "/for-executives", label: "For record labels" },
   { href: "/why-urganize", label: "Why Urganize" },
 ] as const;

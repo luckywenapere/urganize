@@ -8,6 +8,8 @@ export type TrialButtonLocation =
   | "features_cta"
   | "for_managers_hero"
   | "for_managers_cta"
+  | "for_artists_hero"
+  | "for_artists_cta"
   | "for_executives_hero"
   | "for_executives_cta"
   | "for_ai_artists_hero"
