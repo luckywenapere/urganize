@@ -183,6 +183,9 @@ const tpStars = (n = 5, size = 'h-5 w-5') =>
   `<span class="inline-flex gap-[2px]">${Array.from({ length: 5 }, (_, i) => `<span class="grid ${size} place-items-center ${i < Math.floor(n) ? 'bg-[#00b67a]' : i < n ? 'bg-gradient-to-r from-[#00b67a] from-50% to-[#dcdce6] to-50%' : 'bg-[#dcdce6]'} text-white">${ic('star', 'size-3 fill-white stroke-white')}</span>`).join('')}</span>`;
 const tpMark = (cls = 'text-[13px]') => `<span class="inline-flex items-center gap-1 font-semibold ${cls}"><span class="text-[#00b67a]">${ic('star', 'size-4 fill-[#00b67a] stroke-[#00b67a]')}</span>Trustpilot</span>`;
 
+const gMark = (cls = 'size-4') => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>`;
+const tpIcon = (cls = 'size-4') => `<span class="text-[#00b67a]">${ic('star', cls + ' fill-[#00b67a] stroke-[#00b67a]')}</span>`;
+
 // Screen 1: the email, on a phone mail client.
 const emailScreen = Phone(`
   ${TopBar('Inbox', IconBtn('archive') + IconBtn('ellipsis'))}
@@ -193,8 +196,12 @@ const emailScreen = Phone(`
       <div class="text-[15px] font-bold tracking-tight text-[#0d120e]">urganize</div>
       <p class="mt-4 text-[14.5px] leading-relaxed">Hey Kemi,</p>
       <div class="mt-2 text-[19px] font-bold leading-snug text-[#0d120e]">Lagos Rain has been out a week.</div>
-      <p class="mt-2 text-[14.5px] leading-relaxed">Other music teams want to know what Urganize is like to use. If you have two minutes, tell them on Trustpilot. Good or bad, we read every review.</p>
-      <span class="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#7fd99a] px-5 py-3 text-[15px] font-bold text-[#0d120e]">Write a review ${ic('external-link', 'size-4')}</span>
+      <p class="mt-2 text-[14.5px] leading-relaxed">Other music teams want to know what Urganize is like to use. If you have two minutes, tell them in a review. Good or bad, we read every one.</p>
+      <p class="mt-2 text-[14.5px] leading-relaxed">Pick whichever you use:</p>
+      <div class="mt-3 flex flex-col gap-2">
+        <span class="flex items-center justify-center gap-2 rounded-[10px] border border-[#cfd8d2] bg-white px-4 py-3 text-[15px] font-bold text-[#0d120e]">${gMark()}Review on Google</span>
+        <span class="flex items-center justify-center gap-2 rounded-[10px] border border-[#cfd8d2] bg-white px-4 py-3 text-[15px] font-bold text-[#0d120e]">${tpIcon()}Review on Trustpilot</span>
+      </div>
       <p class="mt-4 text-[12.5px] leading-relaxed text-[#6b7a72]">We ask every team once, after their first release is out. You won't get this email again.</p>
     </div>
     <div class="mt-3 text-center text-[11.5px] text-[#6b7a72]">Urganize Technologies Limited · Unsubscribe</div>
@@ -213,8 +220,9 @@ const homeScreen = Phone(`
       <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">${ic('message-square-text', 'size-[18px]')}</span>
       <div class="min-w-0 flex-1">
         <div class="text-[15px] font-semibold leading-snug">How is Urganize working for you?</div>
-        <div class="mt-1 text-[13px] leading-relaxed text-muted-foreground">Lagos Rain is out. Tell other music teams what it was like, good or bad. It takes two minutes on Trustpilot.</div>
-        <div class="mt-3 flex items-center gap-2">${Button('Write a review', { v: 'outline', cls: 'h-10', iconRight: 'external-link' })}${Button('Not now', { v: 'ghost', cls: 'h-10 text-muted-foreground' })}</div>
+        <div class="mt-1 text-[13px] leading-relaxed text-muted-foreground">Lagos Rain is out. Tell other music teams what it was like, good or bad. It takes two minutes.</div>
+        <div class="mt-3 grid grid-cols-2 gap-2">${Button(gMark() + 'Google', { v: 'outline', cls: 'h-10' })}${Button(tpIcon() + 'Trustpilot', { v: 'outline', cls: 'h-10' })}</div>
+        ${Button('Not now', { v: 'ghost', cls: 'mt-1 h-10 w-full text-muted-foreground' })}
       </div>
     </div>`)}</div>
   <div class="mt-5 text-sm font-semibold">Rollouts</div>
@@ -228,8 +236,9 @@ const settingsScreen = Phone(`
     ['book-open', 'Guides', 'How Urganize works', ''],
     ['mail', 'Email us', 'contact@urganize.app', ''],
     ['users', 'WhatsApp community', 'Ask other teams', ''],
-    ['star', 'Review Urganize', 'On Trustpilot', 'on'],
-  ].map(([i, t, s, on], k) => `<div class="flex items-center gap-3 py-3.5 ${k ? 'border-t border-border' : ''}"><span class="grid h-9 w-9 place-items-center rounded-lg ${on ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}">${ic(i, 'size-[18px]')}</span><div class="min-w-0 flex-1"><div class="text-[15px] font-medium">${t}</div><div class="text-[12.5px] text-muted-foreground">${s}</div></div>${ic(on ? 'external-link' : 'chevron-right', 'size-4 text-muted-foreground')}</div>`).join('')}</div>`)}</div>
+    ['g', 'Review us on Google', 'Shows when people search for Urganize', 'on'],
+    ['tp', 'Review us on Trustpilot', 'Shows on urganize.app', 'on'],
+  ].map(([i, t, s, on], k) => `<div class="flex items-center gap-3 py-3.5 ${k ? 'border-t border-border' : ''}"><span class="grid h-9 w-9 place-items-center rounded-lg bg-muted text-muted-foreground">${i === 'g' ? gMark('size-[18px]') : i === 'tp' ? tpIcon('size-[18px]') : ic(i, 'size-[18px]')}</span><div class="min-w-0 flex-1"><div class="text-[15px] font-medium">${t}</div><div class="text-[12.5px] text-muted-foreground">${s}</div></div>${ic(on ? 'external-link' : 'chevron-right', 'size-4 text-muted-foreground')}</div>`).join('')}</div>`)}</div>
   <div class="mt-4">${Alert('', 'Anyone can review us from here, any time. That keeps it fair: it is not only the people we pick.', { icon: 'info' })}</div>`);
 
 // Screen 4: urganize.app, the score under the big quote.
@@ -256,26 +265,25 @@ const SiteFig = (n, title, why, state) =>
   <div class="dark:hidden">${siteBlock('light', state)}</div><div class="hidden dark:block">${siteBlock('dark', state)}</div></figure>`;
 
 const fA = [
-  Screen(1, 'The email, 7 days after the first release', 'Sent once per team, to the person who runs it, a week after their first release is out. A week in, they have used the after-release plan too.', emailScreen),
-  Screen(2, 'The same ask on Home', 'Shows to everyone on the team at the same point. “Not now” hides it for good. Opening the review also hides it.', homeScreen),
-  Screen(3, 'Always there in Help', 'One row in Settings, Help. Anyone can leave a review any time, so we never choose who gets asked.', settingsScreen),
+  Screen(1, 'The email, 7 days after the first release', 'Sent once per team, only to the person who runs it (your call), a week after their first release is out. Google and Trustpilot get equal buttons.', emailScreen),
+  Screen(2, 'The same ask on Home', 'Shows to everyone on the team at the same point. “Not now” hides it for good. Opening either review also hides it.', homeScreen),
+  Screen(3, 'Always there in Help', 'Two rows in Settings, Help. Anyone can leave a review any time, so we never choose who gets asked.', settingsScreen),
 ];
 const fB = [
-  SiteFig(4, 'urganize.app: the score under the big quote', 'Trustpilot’s own small box, set to match the site’s light or dark look. Clicking it opens our Trustpilot page. Numbers here are made up.', 'live'),
+  SiteFig(4, 'urganize.app: the score under the big quote', 'Trustpilot’s own small box, set to match the site’s light or dark look. Google stars stay on Google: they show when someone searches for Urganize. Numbers here are made up.', 'live'),
   SiteFig(5, 'Before we have 5 reviews', 'This box is for you only, as a note. On the live site nothing shows at all until the count reaches 5.', 'empty'),
 ];
 
 const rules = [
   ['Everyone is asked, at the same point', 'Every team gets the same ask after its first release. We never ask only the happy ones.'],
-  ['No reward for a review', 'No credits, discounts or free days. Trustpilot bans it, and it would show on our page.'],
+  ['No reward for a review', 'No credits, discounts or free days. Google and Trustpilot both ban it.'],
   ['Plain, neutral words', '“Good or bad, we read every review.” No “if you love us”.'],
   ['The real score, or nothing', 'The site shows whatever Trustpilot says. We never pick which reviews to show.'],
 ];
 const asks = [
-  ['Who gets the email:', 'the person who runs the team (my pick), or everyone on it?'],
   ['When:', '7 days after the first release is out (my pick), or on the day it’s out?'],
   ['The homepage score:', 'under the big quote (my pick), or in the footer only?'],
-  ['Your Trustpilot account:', 'sign up as Urganize Technologies Limited with urganize.app, then send me the review link it gives you.'],
+  ['Your two accounts:', 'a Trustpilot business account and a Google Business Profile, both as Urganize Technologies Limited with urganize.app. Send me the review link each one gives you.'],
 ];
 
 const html = `<!doctype html>
@@ -283,7 +291,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trustpilot reviews mocks</title>
+<title>Google and Trustpilot reviews</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -320,9 +328,9 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
         <button data-set="light" class="theme-btn rounded-md px-3 py-1 font-medium">Light</button>
       </div>
     </div>
-    <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">Trustpilot reviews</h1>
-    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">One fair ask per team, after the first release is out, plus a link anyone can use. Then the real score on urganize.app once there are 5 reviews. Names and numbers are made up.</p>
-    <div class="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">The rules this follows (Trustpilot’s, and ours)</div>
+    <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">Google and Trustpilot reviews</h1>
+    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">One fair ask per team, after the first release is out, with a choice of Google or Trustpilot. Links anyone can use. Then the real Trustpilot score on urganize.app once there are 5 reviews. Names and numbers are made up.</p>
+    <div class="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">The rules this follows (Google’s, Trustpilot’s, and ours)</div>
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       ${rules.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
     </div>
@@ -336,7 +344,8 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
     <ol class="mt-4 flex flex-col gap-2.5">${asks.map(([b, t], i) => `<li class="flex gap-3 rounded-xl border border-zinc-300 bg-white p-4 text-[14.5px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-zinc-900 text-[12px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">${i + 1}</span><span><b class="text-zinc-900 dark:text-zinc-100">${b}</b> ${t}</span></li>`).join('')}</ol>
     <h2 class="mt-10 text-[24px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Measured vs assumed</h2>
     <ul class="mt-3 flex flex-col gap-2 text-[14.5px] text-zinc-600 dark:text-zinc-400">
-      <li><b class="text-zinc-900 dark:text-zinc-100">Measured:</b> nothing yet. No Trustpilot page is set up, and no one has been asked.</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">Measured:</b> nothing yet. Neither page is set up, and no one has been asked.</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">Assumed:</b> Google Business Profile works for an online-only company (no shop front, address hidden). Google allows this for businesses that serve customers, but it may ask to verify by video.</li>
       <li><b class="text-zinc-900 dark:text-zinc-100">Assumed:</b> the free plan gives 50 invites a month and 1 site box. Listing sites say so, but I couldn’t open Trustpilot’s own page to check. Our own link in the email and on Home does not use up invites.</li>
       <li><b class="text-zinc-900 dark:text-zinc-100">Assumed:</b> Trustpilot’s box can be made to match the site in light and dark. Its exact look is Trustpilot’s, not ours.</li>
     </ul>
