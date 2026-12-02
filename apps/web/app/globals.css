@@ -4203,6 +4203,18 @@ html[data-app-shell][data-wallpaper] [data-home-chat-box] {
 html[data-app-shell][data-wallpaper][data-theme='dark'] [data-home-chat-box] {
   background-color: rgba(13, 18, 14, 0.5);
 }
+/* The same see-through card for any card that should show the picture behind
+   it (the feedback form, #1481; the house look in .claude/skills/urganize-mocks).
+   Add the class next to shadcn's Card; with no wallpaper the card keeps its
+   solid fill. */
+html[data-app-shell][data-wallpaper] .app-glass {
+  background-color: rgb(var(--color-bg-surface) / 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass {
+  background-color: rgba(13, 18, 14, 0.5);
+}
 
 /* ── Urganize Music: the analog touches (#1364, docs/mocks/music-v2) ─────────
    A record turns only while its song plays (.music-spin is added then), and

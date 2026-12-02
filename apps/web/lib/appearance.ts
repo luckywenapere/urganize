@@ -89,9 +89,13 @@ export function isMusicPath(pathname: string): boolean {
   return MUSIC_PATH.test(pathname);
 }
 
+/** Pages that show the wallpaper for a signed-out visitor too: the music side,
+ *  and the public feedback form (#1481, founder: "the same look as the app"). */
+const WALLPAPER_FOR_EVERYONE_PATH = /^\/(?:music|feedback)(?:\/|$)/;
+
 /** Whether a page shows the wallpaper for a signed-out visitor too. */
 export function wallpaperForEveryone(pathname: string): boolean {
-  return isMusicPath(pathname);
+  return WALLPAPER_FOR_EVERYONE_PATH.test(pathname);
 }
 
 /**
@@ -120,7 +124,7 @@ try {
   root.classList.remove('dark', 'light');
   root.classList.add(theme);
   root.setAttribute('data-wallpaper', wallpaper);
-  if (${MUSIC_PATH.toString()}.test(window.location.pathname)) {
+  if (${WALLPAPER_FOR_EVERYONE_PATH.toString()}.test(window.location.pathname)) {
     root.setAttribute('data-app-shell', '1');
   } else if (${APP_SHELL_PATH.toString()}.test(window.location.pathname)) {
     var auth = localStorage.getItem('urganize-auth');

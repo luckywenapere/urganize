@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.303.3",
+    date: "December 3, 2026",
+    tag: "App",
+    listed: false,
+    highlights: [
+      "You can tell us what you think of Urganize at urganize.app/feedback. Five quick questions, about 2 minutes, no account needed.",
+    ],
+  },
+  {
     version: "1.303.2",
     date: "December 2, 2026",
     tag: "Account",

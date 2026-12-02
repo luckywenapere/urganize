@@ -55,6 +55,8 @@ export {
   // The usage dashboard (2026-10-07): people using Urganize over time.
   Activity,
   AlignLeft, Archive, ArrowDown, ArrowRight,
+  // The feedback form's "How do we reach you?" box (#1481).
+  AtSign,
   // Mark as a test, in the rollout menu (#1442).
   FlaskConical,
   ArrowUp,

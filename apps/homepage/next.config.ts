@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { APP_CURATOR_APPLY_URL, APP_LOGIN_URL, WAITLIST_URL } from "./lib/app-urls";
+import { APP_CURATOR_APPLY_URL, APP_FEEDBACK_URL, APP_LOGIN_URL, WAITLIST_URL } from "./lib/app-urls";
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -70,12 +70,12 @@ const nextConfig: NextConfig = {
         destination: WAITLIST_URL,
         permanent: false,
       },
-      // Short link to the Google feedback form (#1481), so it can be shared
-      // as urganize.app/feedback. Temporary, so the form can be swapped later.
+      // urganize.app/feedback (#1481): our own feedback form in the app. It
+      // pointed at a Google form for a day before this. Temporary, so the
+      // destination can move later.
       {
         source: "/feedback",
-        destination:
-          "https://docs.google.com/forms/d/e/1FAIpQLSfn941c8TtE5RtaWT5YZhN2GU50ZeATwrgt7ohSLGiY7fXyZQ/viewform",
+        destination: APP_FEEDBACK_URL,
         permanent: false,
       },
     ];

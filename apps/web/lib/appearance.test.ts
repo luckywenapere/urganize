@@ -80,7 +80,8 @@ describe('resolveAppearance', () => {
 describe('wallpaperForEveryone', () => {
   it('is true on Urganize Music only', () => {
     for (const path of ['/music', '/music/collection', '/music/search']) expect(wallpaperForEveryone(path)).toBe(true);
-    for (const path of ['/', '/musical', '/dashboard', '/auth']) expect(wallpaperForEveryone(path)).toBe(false);
+    for (const path of ['/', '/musical', '/dashboard', '/auth', '/feedbacks', '/settings/feedback']) expect(wallpaperForEveryone(path)).toBe(false);
+    for (const path of ['/feedback', '/feedback/']) expect(wallpaperForEveryone(path)).toBe(true);
   });
 });
 

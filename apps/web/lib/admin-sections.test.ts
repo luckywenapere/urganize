@@ -69,17 +69,17 @@ describe('dashboards behind More', () => {
   it('lists every dashboard once, Growth merged away', () => {
     expect(new Set(ADMIN_SECTIONS.map((section) => section.key)).size).toBe(ADMIN_SECTIONS.length);
     expect(ADMIN_SECTIONS.map((section) => section.key)).not.toContain('growth');
-    expect(ADMIN_SECTIONS).toHaveLength(27);
+    expect(ADMIN_SECTIONS).toHaveLength(28);
     for (const section of ADMIN_SECTIONS) expect(pageExists(section.href), section.href).toBe(true);
   });
 
   it('More holds everything not in the tabs: Scoreboard and Metrics in Numbers, Chappi kept, no Teams or Emails', () => {
-    expect(ADMIN_MORE_SECTIONS).toHaveLength(25);
+    expect(ADMIN_MORE_SECTIONS).toHaveLength(26);
     const more = ADMIN_MORE_SECTIONS.map((section) => section.key);
     expect(more).toContain('chappi');
     for (const key of ['teams', 'emails']) expect(more).not.toContain(key);
     expect(moreSectionsInGroup('numbers').map((section) => section.key).slice(0, 2)).toEqual(['scoreboard', 'metrics']);
-    for (const key of ['onboarding', 'nps', 'issue-reports', 'pitch-payments', 'waitlist', 'interviews', 'urgans']) {
+    for (const key of ['onboarding', 'nps', 'feedback', 'issue-reports', 'pitch-payments', 'waitlist', 'interviews', 'urgans']) {
       expect(more).toContain(key);
     }
     const page = read('app/admin/more/MoreAdminPageClient.tsx');

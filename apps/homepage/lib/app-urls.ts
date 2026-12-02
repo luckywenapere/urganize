@@ -56,3 +56,6 @@ export const PRIMARY_CTA = SIGNUP_OPEN
 
 /** Curator application form, the target of the urganize.app/curator short link. */
 export const APP_CURATOR_APPLY_URL = `${APP_ORIGIN}/curator/apply`;
+
+// The feedback form (#1481); urganize.app/feedback redirects here.
+export const APP_FEEDBACK_URL = `${APP_ORIGIN}/feedback`;

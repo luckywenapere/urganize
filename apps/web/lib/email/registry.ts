@@ -293,7 +293,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     id: 'founder_ops_alert',
     category: 'internal',
     name: 'Pitch payments alert',
-    description: 'Curator pitch payment problems that need the founder: reviews, mismatches, failed refunds.',
+    description: 'Curator pitch payment problems that need the founder (reviews, mismatches, failed refunds), and each answer to the feedback form.',
     placeholderCopy: false,
     fromName: 'Urganize Alerts',
     fromAddress: 'alerts@urganize.app',

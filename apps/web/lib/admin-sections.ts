@@ -74,6 +74,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     description: 'Would people recommend us? The score and what they said.',
   },
   {
+    key: 'feedback',
+    label: 'Feedback',
+    href: '/admin/feedback',
+    group: 'numbers',
+    description: 'Answers to the 5 quick questions at urganize.app/feedback.',
+  },
+  {
     key: 'profile-funnel',
     label: 'Profile funnel',
     href: '/admin/profile-funnel',
@@ -360,6 +367,7 @@ export const ADMIN_DESKTOP_MENU: AdminMenuGroup[] = [
       { key: 'billing', label: 'Billing margin', href: '/admin/billing' },
       { key: 'profile-funnel', label: 'Profile funnel', href: '/admin/profile-funnel' },
       { key: 'nps', label: 'NPS', href: '/admin/nps' },
+      { key: 'feedback', label: 'Feedback', href: '/admin/feedback' },
       { key: 'onboarding', label: 'Onboarding', href: '/admin/onboarding' },
       { key: 'self-serve', label: 'Self-serve', href: '/admin/self-serve' },
     ],
