@@ -94,7 +94,7 @@ export function WorkspaceSkeleton() {
           byte-identical to WorkspaceView's or the skeleton shifts when data
           resolves. */}
       <div
-        className={`flex min-h-0 min-w-0 flex-1 flex-col ${isFocused ? 'pt-6' : ''} sm:px-6 lg:block lg:px-0 lg:pt-0 ${isFocused ? 'pb-0 lg:pb-0' : 'pb-6 sm:pb-24'}`}
+        className={`flex min-h-0 min-w-0 flex-1 flex-col sm:px-6 lg:block lg:px-0 ${isFocused ? 'pb-0 lg:pb-0' : 'pb-6 sm:pb-24'}`}
       >
           {isFocused ? (
             <>
@@ -278,25 +278,22 @@ function MobileFocusedSkeleton({ panelBody }: { panelBody: PanelBody }) {
     // branch has (its back header / Motion strip / TasksPanel are direct flex
     // children of the section) so the panel skeleton's pill dock reserves the
     // viewport floor, exactly where the real one lands.
-    <div className="flex min-h-0 flex-1 flex-col space-y-4">
-      {/* The decluttered phone header (Oct 18, 2026): bare back chevron,
-          artist eyebrow over the title, search and menu icons at the right,
-          then the one meta line with its count and a thin bar. */}
-      <div className="flex items-start gap-2">
-        <SkeletonBlock className="mt-3 h-5 w-5 shrink-0" />
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <SkeletonBlock className="h-2.5 w-24" />
-          <SkeletonBlock className="h-7 w-40" />
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* The slim phone header (Oct 31, 2026), flush under the top bar since
+          #1480: one 44px line with the back chevron, the title and its count,
+          the menu icon; then the 34px release line with the List / Timeline
+          switch and its 13px gap, as RolloutPhoneHeader draws them. */}
+      <div className="flex h-11 items-center gap-1">
+        <SkeletonBlock className="h-6 w-6 shrink-0" />
+        <div className="flex min-w-0 flex-1 items-center gap-2 pl-2">
+          <SkeletonBlock className="h-6 w-40" />
+          <SkeletonBlock className="h-3 w-8" />
         </div>
-        <SkeletonBlock className="mt-2 h-6 w-6 shrink-0 rounded-full" />
-        <SkeletonBlock className="mt-2 h-6 w-6 shrink-0" />
+        <SkeletonBlock className="h-5 w-5 shrink-0" />
       </div>
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-3">
-          <SkeletonBlock className="h-3 w-44" />
-          <SkeletonBlock className="h-3 w-14" />
-        </div>
-        <SkeletonBlock className="h-[3px] w-full rounded-full" />
+      <div className="mb-[13px] flex h-[34px] items-center justify-between gap-3">
+        <SkeletonBlock className="h-3.5 w-44" />
+        <SkeletonBlock className="h-9 w-20 rounded-xl" />
       </div>
       <TasksPanelSkeleton panelBody={panelBody} />
     </div>
