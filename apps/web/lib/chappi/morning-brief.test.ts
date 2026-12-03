@@ -305,7 +305,7 @@ describe('team chats in the brief (#1483)', () => {
     expect(brief.changed[0]).toEqual({
       text: '3 new messages in Lagos Rain and 1 in Sunday Sessions EP.',
       tone: 'plain',
-      href: '/dashboard/sessions?release=99999999-2222-4333-8444-555555555555',
+      href: '/dashboard?release=99999999-2222-4333-8444-555555555555&chat=1',
     });
   });
 

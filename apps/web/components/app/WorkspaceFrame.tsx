@@ -30,6 +30,8 @@ import { RootShellSkeleton } from '@/components/loading/RootShellSkeleton';
 import { AppWallpaperMark } from '@/components/app/AppWallpaper';
 import { WorkspacePageErrorBoundary } from '@/components/app/WorkspacePageErrorBoundary';
 import { ChappiHistoryBridge } from '@/components/chappi/ChappiHistoryBridge';
+import { isTeamChatOn } from '@/lib/team-chat';
+import { useTeamChatPanelStore } from '@/stores/useTeamChatPanelStore';
 import { isChappiHistoryEnabled } from '@/lib/chappi/history-flag';
 // One shared copy of the workspace stores (URG-314 batch 7). Every workspace
 // page, its loading fallback, the search bar and the UrgAns launcher import
@@ -73,6 +75,7 @@ const CommandBar = dynamic(() =>
 const SwipeFrame = dynamic(() =>
   import('@/components/shell/swipe/SwipeFrame').then((m) => m.SwipeFrame)
 );
+const TeamChatPanel = dynamic(() => import('@/components/team-chat/TeamChatPanel').then((m) => m.TeamChatPanel));
 const FloatingUrgAns = dynamic(() =>
   import('@/components/shell/FloatingUrgAns').then((m) => m.FloatingUrgAns)
 );
@@ -113,6 +116,8 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   // launcher just floats the message box mid-screen here. See the
   // .chappi-main-padding rule in globals.css.
   const isChappiRoute = pathname === '/dashboard/urgans';
+  // An open team chat sits on the right; the page makes room for it (#1504).
+  const teamChatOpen = useTeamChatPanelStore((state) => state.room !== null);
   // The bottom bar is 4rem tall below lg and needs clearing; from lg up there is
   // none. The assistant's own page has its own sizing (see globals.css), and
   // Home also clears the UrgAns box pinned above the bar (2026-10-07).
@@ -234,7 +239,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
               <main
                 id="main-content"
                 tabIndex={-1}
-                className={`min-w-0 flex-1 px-4 focus:outline-none sm:px-5 lg:px-8 ${mainPaddingClass}`}
+                className={`min-w-0 flex-1 px-4 focus:outline-none sm:px-5 lg:px-8 ${mainPaddingClass} ${teamChatOpen ? 'team-chat-push' : ''}`}
               >
                 <PageBar />
                 {/* The page's own Suspense boundary, inside the chrome, with
@@ -267,6 +272,11 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
         <ErrorBoundary name="urgans-launcher" onError={reportBoundaryError}>
           <FloatingUrgAns />
         </ErrorBoundary>
+      ) : null}
+      {showWorkspaceChrome && isTeamChatOn() ? (
+        <Suspense fallback={null}>
+          <TeamChatPanel />
+        </Suspense>
       ) : null}
       {showWorkspaceChrome ? (
         <>

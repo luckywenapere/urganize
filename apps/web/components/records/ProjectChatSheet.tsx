@@ -11,7 +11,6 @@ import { RECORD_CAPTURE_PLACEHOLDER } from '@/lib/chappi/record-scope';
 import { reportBoundaryError } from '@/lib/report-boundary-error';
 import { useProjectChatStore } from '@/stores/useProjectChatStore';
 import { useShellStore } from '@/stores/useShellStore';
-import { TeamChat } from '@/components/team-chat/TeamChat';
 
 // The chat is heavy and only needed once the box has sent, so it is its own chunk.
 const ChappiConversation = dynamic(
@@ -39,44 +38,8 @@ export function ProjectChatSheet({ recordId, title }: { recordId: string; title:
 
   if (!open || typeof document === 'undefined') return null;
 
-  // The team chat (#1483) opens on a computer too, as a panel on the right.
-  if (mode === 'team') {
-    return createPortal(
-      <div className="fixed inset-0 z-[160] flex flex-col justify-end bg-black/40 lg:items-end lg:justify-stretch" role="presentation">
-        <button type="button" aria-hidden="true" tabIndex={-1} className="absolute inset-0" onClick={close} />
-        <DialogPanel
-          label={`Team chat for ${title}`}
-          onClose={close}
-          className="swipe-urgans relative flex h-[88dvh] w-full flex-col rounded-t-[20px] border border-stroke-default bg-bg-base pb-[env(safe-area-inset-bottom)] lg:h-full lg:max-w-[440px] lg:rounded-none lg:rounded-l-[20px]"
-        >
-          <div className="flex min-h-0 flex-1 flex-col px-4 pt-2">
-            <ErrorBoundary name="project-team-chat" onError={reportBoundaryError}>
-              <TeamChat
-                key={recordId}
-                room={{ kind: 'project', id: recordId }}
-                title={title}
-                header={
-                  <div className="flex shrink-0 items-center gap-1 border-b border-stroke-default pb-1.5">
-                    <button
-                      type="button"
-                      onClick={close}
-                      aria-label={`Back to ${title}`}
-                      className="motion-focus inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-content-primary hover:bg-bg-hover"
-                    >
-                      <ArrowLeft aria-hidden className="size-4" />
-                      <span className="max-w-[60vw] truncate">{title}</span>
-                    </button>
-                    <span className="ml-auto pr-1 text-xs text-content-tertiary">Team chat</span>
-                  </div>
-                }
-              />
-            </ErrorBoundary>
-          </div>
-        </DialogPanel>
-      </div>,
-      document.body
-    );
-  }
+  // The team chat opens in TeamChatPanel since #1504; this sheet is the private AI only.
+  if (mode === 'team') return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[160] flex flex-col justify-end bg-black/40 lg:hidden" role="presentation">

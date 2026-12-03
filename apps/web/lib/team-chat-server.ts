@@ -26,12 +26,14 @@ import {
   countTeamChatUnread,
   isTeamChatOn,
   teamChatPath,
+  teamChatPreview,
   teamChatRoomKey,
   teamChatTopic,
   type TeamChatChange,
   type TeamChatChangeStatus,
   type TeamChatMessage,
   type TeamChatRoom,
+  type TeamChatRoomSummary,
   type TeamChatRowLike,
 } from '@/lib/team-chat';
 import type { ChappiMessage, ChappiPendingConfirmation } from '@/lib/chappi/types';
@@ -436,18 +438,37 @@ export async function notifyTeamChatMessage(
  * Unread counts for the rollouts a person can see, keyed by rollout id. Rooms
  * they cannot open are left out, so a count never leaks a rollout's activity.
  */
-export async function loadRolloutUnread(
+type SummaryRow = Pick<TeamChatRowLike, 'author_kind' | 'user_id' | 'kind' | 'content' | 'created_at'> & {
+  release_id: string | null;
+  record_id: string | null;
+  deleted_at: string | null;
+};
+
+/**
+ * New counts and the last thing said for many chats at once (#1504): the
+ * buttons' counts and the artist page's list of chats. Only rooms this person
+ * can open come back; the rest are left out, never an error. Reads the last 30
+ * days, at most 2,000 messages per kind.
+ */
+export async function loadTeamChatSummaries(
   admin: SupabaseClient,
   user: User,
-  releaseIds: string[]
-): Promise<Record<string, number>> {
-  const ids = Array.from(new Set(releaseIds)).slice(0, 100);
-  if (!ids.length) return {};
-  const [{ data: releases }, access] = await Promise.all([
-    admin.from('releases').select('id,owner_user_id,artist_id,deleted_at').in('id', ids),
-    loadWorkspaceAccessContext(admin, user),
+  input: { releaseIds: string[]; recordIds: string[] }
+): Promise<Record<string, TeamChatRoomSummary>> {
+  const releaseIds = Array.from(new Set(input.releaseIds)).slice(0, 100);
+  const recordIds = Array.from(new Set(input.recordIds)).slice(0, 100);
+  if (!releaseIds.length && !recordIds.length) return {};
+  const access = await loadWorkspaceAccessContext(admin, user);
+
+  const [{ data: releases }, { data: records }] = await Promise.all([
+    releaseIds.length
+      ? admin.from('releases').select('id,owner_user_id,artist_id,deleted_at').in('id', releaseIds)
+      : Promise.resolve({ data: [] }),
+    recordIds.length
+      ? admin.from(RECORDS_TABLE).select('id,artist_id,workspace_id').in('id', recordIds)
+      : Promise.resolve({ data: [] }),
   ]);
-  const visible = ((releases || []) as Array<{ id: string; owner_user_id: string; artist_id: string | null; deleted_at: string | null }>)
+  const visibleReleases = ((releases || []) as Array<{ id: string; owner_user_id: string; artist_id: string | null; deleted_at: string | null }>)
     .filter((release) => !release.deleted_at)
     .filter(
       (release) =>
@@ -461,34 +482,83 @@ export async function loadRolloutUnread(
         }) !== 'not_found'
     )
     .map((release) => release.id);
-  if (!visible.length) return {};
+  // The records rule, as resolveTeamChatRoom applies it to one project.
+  const workspaceId = access.primaryWorkspaceId;
+  const scope = workspaceId ? access.artistScopeByWorkspaceId[workspaceId] : null;
+  const limitedToRollouts = workspaceId ? Boolean(access.releaseScopeByWorkspaceId[workspaceId]) : true;
+  const visibleRecords = limitedToRollouts
+    ? []
+    : ((records || []) as Array<{ id: string; artist_id: string | null; workspace_id: string | null }>)
+        .filter((record) => record.workspace_id === workspaceId && record.artist_id && (!scope || scope === record.artist_id))
+        .map((record) => record.id);
+  if (!visibleReleases.length && !visibleRecords.length) return {};
 
-  const keys = visible.map((id) => teamChatRoomKey({ kind: 'rollout', id }));
-  const [{ data: reads }, { data: rows }] = await Promise.all([
-    admin.from(TEAM_CHAT_READS_TABLE).select('room_key,last_read_at').eq('user_id', user.id).in('room_key', keys),
-    admin
-      .from(TEAM_CHAT_TABLE)
-      .select('release_id,author_kind,user_id,created_at,deleted_at')
-      .in('release_id', visible)
-      .is('deleted_at', null)
-      .gte('created_at', new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString())
-      .order('created_at', { ascending: false })
-      .limit(2000),
+  const rooms: TeamChatRoom[] = [
+    ...visibleReleases.map((id) => ({ kind: 'rollout' as const, id })),
+    ...visibleRecords.map((id) => ({ kind: 'project' as const, id })),
+  ];
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  const columns = 'release_id,record_id,author_kind,user_id,kind,content,created_at,deleted_at';
+  const recent = (column: 'release_id' | 'record_id', ids: string[]) =>
+    ids.length
+      ? admin
+          .from(TEAM_CHAT_TABLE)
+          .select(columns)
+          .in(column, ids)
+          .is('deleted_at', null)
+          .gte('created_at', since)
+          .order('created_at', { ascending: false })
+          .limit(2000)
+      : Promise.resolve({ data: [] });
+  const [{ data: reads }, { data: rolloutRows }, { data: projectRows }] = await Promise.all([
+    admin.from(TEAM_CHAT_READS_TABLE).select('room_key,last_read_at').eq('user_id', user.id).in('room_key', rooms.map(teamChatRoomKey)),
+    recent('release_id', visibleReleases),
+    recent('record_id', visibleRecords),
   ]);
   const lastRead = new Map(((reads || []) as Array<{ room_key: string; last_read_at: string }>).map((row) => [row.room_key, row.last_read_at]));
-  const byRelease = new Map<string, Array<{ author_kind: 'person' | 'urgans'; user_id: string | null; created_at: string; deleted_at: string | null }>>();
-  for (const row of (rows || []) as Array<{ release_id: string; author_kind: 'person' | 'urgans'; user_id: string | null; created_at: string; deleted_at: string | null }>) {
-    const list = byRelease.get(row.release_id) ?? [];
+  const byRoom = new Map<string, SummaryRow[]>();
+  for (const row of [...((rolloutRows || []) as SummaryRow[]), ...((projectRows || []) as SummaryRow[])]) {
+    const key = row.release_id
+      ? teamChatRoomKey({ kind: 'rollout', id: row.release_id })
+      : row.record_id
+        ? teamChatRoomKey({ kind: 'project', id: row.record_id })
+        : null;
+    if (!key) continue;
+    const list = byRoom.get(key) ?? [];
     list.push(row);
-    byRelease.set(row.release_id, list);
+    byRoom.set(key, list);
   }
+  // Newest first, so [0] is the last thing said.
+  const names = await nameMap(
+    admin,
+    Array.from(byRoom.values()).map((list) => (list[0]?.author_kind === 'person' ? list[0].user_id : null))
+  );
+  const out: Record<string, TeamChatRoomSummary> = {};
+  for (const room of rooms) {
+    const key = teamChatRoomKey(room);
+    const list = byRoom.get(key) ?? [];
+    const newest = list[0];
+    out[key] = {
+      unread: countTeamChatUnread(list, { userId: user.id, lastReadAt: lastRead.get(key) ?? null }),
+      last: newest
+        ? { text: teamChatPreview(newest, { userId: user.id, authorName: newest.user_id ? names.get(newest.user_id) ?? null : null }), at: newest.created_at }
+        : null,
+    };
+  }
+  return out;
+}
+
+/** Unread counts per rollout (the rollouts list's dots and the morning brief). */
+export async function loadRolloutUnread(
+  admin: SupabaseClient,
+  user: User,
+  releaseIds: string[]
+): Promise<Record<string, number>> {
+  const summaries = await loadTeamChatSummaries(admin, user, { releaseIds, recordIds: [] });
   const counts: Record<string, number> = {};
-  for (const id of visible) {
-    const count = countTeamChatUnread(byRelease.get(id) ?? [], {
-      userId: user.id,
-      lastReadAt: lastRead.get(teamChatRoomKey({ kind: 'rollout', id })) ?? null,
-    });
-    if (count > 0) counts[id] = count;
+  for (const id of releaseIds) {
+    const unread = summaries[teamChatRoomKey({ kind: 'rollout', id })]?.unread ?? 0;
+    if (unread > 0) counts[id] = unread;
   }
   return counts;
 }

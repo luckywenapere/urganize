@@ -9,6 +9,8 @@ import { PlanMenuPillDock } from './PlanMenuPill';
 import type { PlanView } from '@/lib/plan-view';
 import { PlanViewToggle } from './PlanViewToggle';
 import { ReleaseDeliveredMark } from './ReleaseDeliveredMark';
+import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
+import { displayReleaseTitle } from '@/types/releases';
 
 /**
  * The phone rollout header, slim (founder approved mock, Oct 31, 2026: "I
@@ -117,6 +119,8 @@ export function RolloutPhoneHeader({
         <div className="flex h-11 items-center gap-1">
           <SlimTitle title={title} done={done} total={total} backLabel={backLabel} onBack={onBack} />
           <div className="flex shrink-0 items-center">
+            {/* The team chat (#1504): the same button on every rollout and project. */}
+            <TeamChatButton room={{ kind: 'rollout', id: releaseId }} title={displayReleaseTitle(title)} variant="icon" />
             {showSearch ? (
               <button
                 type="button"

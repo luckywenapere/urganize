@@ -40,6 +40,7 @@ import { SessionsPane } from './SessionsPane';
 import { SettingsPane } from './SettingsPane';
 import { BackPill } from './BackPill';
 
+const TeamChatPanel = dynamic(() => import('@/components/team-chat/TeamChatPanel').then((m) => m.TeamChatPanel));
 const CommandBar = dynamic(() => import('@/components/shell/CommandBar').then((m) => m.CommandBar));
 const FloatingUrgAns = dynamic(() => import('@/components/shell/FloatingUrgAns').then((m) => m.FloatingUrgAns));
 const CHAPPI_ENABLED = process.env.NEXT_PUBLIC_FEATURE_CHAPPI === 'true';
@@ -197,6 +198,11 @@ export function SwipeFrame({
           <FloatingUrgAns />
         </ErrorBoundary>
       ) : null}
+      {isTeamChatOn() ? (
+        <Suspense fallback={null}>
+          <TeamChatPanel />
+        </Suspense>
+      ) : null}
       <ErrorBoundary name="command-bar" onError={reportBoundaryError}>
         <CommandBar />
       </ErrorBoundary>
@@ -274,7 +280,9 @@ function PageComposer() {
   return (
     <HomeAskBar
       variant="page"
-      placeholder={recordId ? RECORD_CAPTURE_PLACEHOLDER : undefined}
+      // On a rollout or project the box is your private AI; the team chat is the
+      // top bar's button (#1504), so the box says the team does not see it.
+      placeholder={recordId ? RECORD_CAPTURE_PLACEHOLDER : releaseId && isTeamChatOn() ? 'Ask AI, just you' : undefined}
       onSend={() => {
         const held = useChappiStore.getState();
         const text = held.input;

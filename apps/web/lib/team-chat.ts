@@ -230,6 +230,48 @@ export function countTeamChatUnread(
   return count;
 }
 
+/** One chat's line in a list of chats (#1504): its new count and what was said last. */
+export type TeamChatRoomSummary = {
+  unread: number;
+  last: { text: string; at: string } | null;
+};
+
+const PREVIEW_MAX = 90;
+
+/**
+ * What a list of chats shows under a chat's name: who said the newest message
+ * and its first words. "You" for your own. A change card reads as the AI
+ * offering one. Deleted messages are skipped by the caller.
+ */
+export function teamChatPreview(
+  row: Pick<TeamChatRowLike, 'author_kind' | 'user_id' | 'kind' | 'content'>,
+  input: { userId: string; authorName: string | null }
+): string {
+  const who = row.author_kind === 'urgans' ? URGANS_TAG : row.user_id === input.userId ? 'You' : input.authorName?.trim() || 'Someone';
+  const words =
+    row.kind === 'change'
+      ? 'offered a change to the plan.'
+      : row.content.replace(/\s+/g, ' ').trim();
+  const line = row.kind === 'change' ? `${who} ${words}` : `${who}: ${words}`;
+  return line.length > PREVIEW_MAX ? `${line.slice(0, PREVIEW_MAX - 1).trimEnd()}…` : line;
+}
+
+/**
+ * A list of chats in the order to show it (#1504): newest talk first; chats
+ * nobody has written in yet keep the order they came in, after them.
+ */
+export function orderTeamChatRooms<T extends TeamChatRoom>(rooms: T[], summaries: Record<string, TeamChatRoomSummary>): T[] {
+  return rooms
+    .map((room, index) => ({ room, index, at: summaries[teamChatRoomKey(room)]?.last?.at ?? null }))
+    .sort((a, b) => {
+      if (a.at && b.at) return b.at.localeCompare(a.at) || a.index - b.index;
+      if (a.at) return -1;
+      if (b.at) return 1;
+      return a.index - b.index;
+    })
+    .map((entry) => entry.room);
+}
+
 /** The morning brief's line for unread team chats, or null when nothing is new. */
 export function teamChatBriefLine(rooms: Array<{ title: string; unread: number }>): string | null {
   const withNew = rooms.filter((room) => room.unread > 0 && room.title.trim()).sort((a, b) => b.unread - a.unread);
@@ -248,7 +290,8 @@ export function teamChatBriefLine(rooms: Array<{ title: string; unread: number }
  * own page with its chat open.
  */
 export function teamChatPath(room: TeamChatRoom, projectArtistId?: string | null): string {
-  if (room.kind === 'rollout') return `/dashboard/sessions?release=${encodeURIComponent(room.id)}`;
+  // Since #1504 a rollout's chat opens on the rollout page itself, beside the plan.
+  if (room.kind === 'rollout') return `/dashboard?release=${encodeURIComponent(room.id)}&chat=1`;
   if (!projectArtistId) return '/dashboard/artists';
   return `/dashboard/${encodeURIComponent(projectArtistId)}/records/${encodeURIComponent(room.id)}?chat=1`;
 }
