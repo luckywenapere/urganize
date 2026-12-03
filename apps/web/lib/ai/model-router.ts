@@ -60,7 +60,9 @@ export type RouteSurface =
   /** Picks which streaming listing is the released song, when several look right (2026-11-06). */
   | 'code_match'
   /** The morning brief's opening line and first step (2026-11-11, #1207). */
-  | 'morning_brief';
+  | 'morning_brief'
+  /** The team CRM in Admin: files notes, answers questions, writes summaries (2026-12-03, #1485). */
+  | 'crm';
 
 // ── Switches ─────────────────────────────────────────────────────────────────
 
@@ -131,6 +133,8 @@ const SURFACE_FLOOR: Record<RouteSurface, ModelTier> = {
   code_match: 'quick',
   // One sentence and one pick from a short list, written for everyone at 8am.
   morning_brief: 'quick',
+  // Short notes into a fixed schema, answers from notes we send. Internal only.
+  crm: 'quick',
 };
 
 /** How many times one request may change model. */
@@ -148,6 +152,7 @@ const SURFACE_MAX_HOPS: Record<RouteSurface, number> = {
   whatsapp_reply: 1,
   code_match: 1,
   morning_brief: 1,
+  crm: 1,
 };
 
 /**
@@ -174,6 +179,8 @@ function pinnedModelFor(surface: RouteSurface, env: EnvLike): string | undefined
       return get('AI_CODE_MATCH_MODEL') ?? get('AI_STATUS_MODEL');
     case 'morning_brief':
       return get('AI_BRIEF_MODEL') ?? get('AI_STATUS_MODEL');
+    case 'crm':
+      return get('AI_CRM_MODEL') ?? get('AI_STATUS_MODEL');
     default:
       return undefined;
   }

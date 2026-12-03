@@ -1,3 +1,6 @@
+// RETIRED TEMPLATE (founder call, 3 Dec 2026): never copy this file for a new mock.
+// It uses the old fonts and flat cards. Start from docs/mocks/founder-crm/build.js
+// and the urganize-mocks skill instead.
 // Builds docs/mocks/song-to-review/mock.html from shadcn/ui (new-york) class strings,
 // the app's tokens, lucide icons, and Tailwind compiled inline.
 const fs = require('fs');

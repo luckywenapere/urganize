@@ -33,6 +33,7 @@ import {
   Spotlight,
   MoreHorizontal,
   Wallet2,
+  ContactRound,
 } from '@/components/icons';
 import {
   ADMIN_DESKTOP_MENU,
@@ -52,20 +53,21 @@ import { buttonVariants, cn } from '@/components/admin/ui';
 // backing API (this menu is navigation, not the guard).
 //
 // Since 2026-10-18 (founder approved the mock: "Sure", desktop included) the
-// menu is four tabs, Overview, Teams, Emails, More, read from one list
+// menu is five tabs, Overview, Teams, CRM, Emails, More, read from one list
 // (ADMIN_PRIMARY_NAV in lib/admin-sections.ts, tested there):
 //  - Phone (below lg): AdminBottomBar, a floating glass pill with icon and
 //    label, the same pattern as the catalog's BottomBar. It replaced the top
 //    strip of six pills that never fitted 390px (and its scroll-into-view and
 //    edge-fade code from URG-370). The way back to the catalog is the last row
 //    on More.
-//  - Desktop (lg+): AdminNav, the sticky sidebar, the same four rows with the
+//  - Desktop (lg+): AdminNav, the sticky sidebar, the same five rows with the
 //    More count, and "Back to catalog" above them.
 // A page below a tab lights that tab, and AdminBackButton names it.
 
 const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
   overview: LayoutGrid,
   teams: Building2,
+  crm: ContactRound,
   emails: Mail,
   more: MoreHorizontal,
 };
@@ -215,7 +217,7 @@ export function AdminNav() {
 }
 
 /**
- * Phone (below lg): the four tabs as a bottom bar, icon and label, drawn like
+ * Phone (below lg): the five tabs as a bottom bar, icon and label, drawn like
  * the catalog's BottomBar (components/shell/BottomBar.tsx). Static, so it shows
  * at once while a page is still loading.
  */

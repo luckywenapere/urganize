@@ -33,7 +33,7 @@ const pageExists = (href: string) => existsSync(path.join(root, 'app', ...href.s
 
 describe('admin menu', () => {
   it('is exactly Overview, Teams, Emails, More, in that order', () => {
-    expect(ADMIN_PRIMARY_NAV.map((item) => item.label)).toEqual(['Overview', 'Teams', 'Emails', 'More']);
+    expect(ADMIN_PRIMARY_NAV.map((item) => item.label)).toEqual(['Overview', 'Teams', 'CRM', 'Emails', 'More']);
     expect(ADMIN_PRIMARY_NAV[0]).toMatchObject({ href: '/admin', exact: true });
     for (const item of ADMIN_PRIMARY_NAV) expect(pageExists(item.href), item.href).toBe(true);
   });
@@ -69,15 +69,15 @@ describe('dashboards behind More', () => {
   it('lists every dashboard once, Growth merged away', () => {
     expect(new Set(ADMIN_SECTIONS.map((section) => section.key)).size).toBe(ADMIN_SECTIONS.length);
     expect(ADMIN_SECTIONS.map((section) => section.key)).not.toContain('growth');
-    expect(ADMIN_SECTIONS).toHaveLength(28);
+    expect(ADMIN_SECTIONS).toHaveLength(29);
     for (const section of ADMIN_SECTIONS) expect(pageExists(section.href), section.href).toBe(true);
   });
 
-  it('More holds everything not in the tabs: Scoreboard and Metrics in Numbers, Chappi kept, no Teams or Emails', () => {
+  it('More holds everything not in the tabs: Scoreboard and Metrics in Numbers, Chappi kept, no Teams, CRM or Emails', () => {
     expect(ADMIN_MORE_SECTIONS).toHaveLength(26);
     const more = ADMIN_MORE_SECTIONS.map((section) => section.key);
     expect(more).toContain('chappi');
-    for (const key of ['teams', 'emails']) expect(more).not.toContain(key);
+    for (const key of ['teams', 'crm', 'emails']) expect(more).not.toContain(key);
     expect(moreSectionsInGroup('numbers').map((section) => section.key).slice(0, 2)).toEqual(['scoreboard', 'metrics']);
     for (const key of ['onboarding', 'nps', 'feedback', 'issue-reports', 'pitch-payments', 'waitlist', 'interviews', 'urgans']) {
       expect(more).toContain(key);
@@ -229,6 +229,7 @@ describe('the desktop menu (2026-11-12, #1241)', () => {
     expect(ADMIN_DESKTOP_MENU[0].items.map((item) => item.label)).toEqual([
       'Overview',
       'Teams',
+      'CRM',
       'Reports',
       'Applications',
       'Pitch payments',
