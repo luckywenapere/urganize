@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { APP_CURATOR_APPLY_URL, APP_FEEDBACK_URL, APP_LOGIN_URL, WAITLIST_URL } from "./lib/app-urls";
+import { APP_CURATOR_APPLY_URL, APP_ORIGIN, APP_FEEDBACK_URL, APP_LOGIN_URL, WAITLIST_URL } from "./lib/app-urls";
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
       {
         source: "/login",
         destination: APP_LOGIN_URL,
+        permanent: false,
+      },
+      // Short pitch link (#1497). Curators read their link out in videos and
+      // post it on their status, so urganize.app/pitch/<slug> opens the
+      // curator's pitch page in the app. Temporary, like /login.
+      {
+        source: "/pitch/:slug",
+        destination: `${APP_ORIGIN}/pitch/:slug`,
         permanent: false,
       },
       // Old short login link. Needs go.urganize.app added as a domain on this
