@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/tasks-server';
 import { runPitchDailySweep, runPitchWindowSweep } from '@/lib/pitch-payments-server';
 import { runCreditPitchSweep } from '@/lib/pitch-credits-server';
+import { runCreativeSweep } from '@/lib/creative-portal-server';
 
 // Two sweeps, both run by Supabase pg_cron (migration
 // 20260925140000_pitch_payments_cron.sql):
@@ -51,7 +52,10 @@ export async function GET(request: NextRequest) {
     // Pitches paid with credits (URG-345): credits back and a strike when no
     // reply landed in 7 days, plus the one-day reminder.
     const credits = await runCreditPitchSweep(adminClient);
-    return NextResponse.json({ ok: true, task, result, credits });
+    // Creative portal jobs (#1507): unpaid picks back on the list, missed
+    // deliveries refunded, failed refunds retried.
+    const creative = await runCreativeSweep(adminClient);
+    return NextResponse.json({ ok: true, task, result, credits, creative });
   }
   if (task === 'daily') {
     const result = await runPitchDailySweep(adminClient);

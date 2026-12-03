@@ -9,6 +9,7 @@
 // limits).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { Logo } from '@urganize/ui';
 import { Check, Clock, Globe, LinkIcon, ListMusic, MessageSquare, Music, Users } from '@/components/icons';
 import {
@@ -276,6 +277,12 @@ export function CuratorApplyPageClient() {
 
             <p className="mt-6 text-center text-sm text-content-tertiary">
               Already have an invite code? Use your invite link.
+            </p>
+            <p className="mt-2 text-center text-sm text-content-tertiary">
+              Designer, content creator, PR or video?{' '}
+              <Link href="/curator/apply/creative" className="font-medium text-brand underline-offset-2 hover:underline">
+                Apply for paid jobs
+              </Link>
             </p>
           </form>
         )}

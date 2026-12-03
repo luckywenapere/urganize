@@ -172,6 +172,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     description: 'Playlist owners who applied. Approve or decline.',
   },
   {
+    key: 'creative-applications',
+    label: 'Creatives',
+    href: '/admin/creative-applications',
+    group: 'operations',
+    description: 'Creatives who applied for paid jobs. Approve or decline.',
+  },
+  {
     key: 'directory',
     label: 'Directory',
     href: '/admin/directory',
@@ -362,6 +369,7 @@ export const ADMIN_DESKTOP_MENU: AdminMenuGroup[] = [
       { key: 'crm', label: 'CRM', href: '/admin/crm' },
       { key: 'issue-reports', label: 'Reports', href: '/admin/issue-reports', waiting: 'reports' },
       { key: 'curator-applications', label: 'Applications', href: '/admin/curator-applications', waiting: 'curatorApplications' },
+      { key: 'creative-applications', label: 'Creatives', href: '/admin/creative-applications' },
       { key: 'pitch-payments', label: 'Pitch payments', href: '/admin/pitch-payments', waiting: 'pitchPayments' },
       { key: 'emails', label: 'Emails', href: '/admin/emails' },
     ],

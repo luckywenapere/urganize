@@ -60,7 +60,12 @@ export type SceneName =
   // anyone can listen. Fetches for itself and is never cached: it is edited in
   // place, and a stale copy painted over a live publish or take-down is the
   // failure the other editing scenes stay out of the cache for.
-  | 'music';
+  | 'music'
+  // Hire a creative (#1507, 2026-12-03): the team posts paid jobs for the
+  // rollout and pays the creative who picks one. Fetches for itself and is
+  // never cached: it is money, and a job another creative just picked must
+  // never be painted as still open.
+  | 'creatives';
 // What UrgAns did left the rollout (2026-10-29, #849): it lives on the UrgAns
 // page only, so an old ?scene=urgans link opens the rollout as usual.
 
@@ -80,6 +85,7 @@ export const SCENE_NAMES: readonly SceneName[] = [
   'promo',
   'brief',
   'music',
+  'creatives',
 ];
 
 // Inlined at build time, same read every UI gate uses. Both consumers below
@@ -93,6 +99,9 @@ const COVER_ART_ENABLED = process.env.NEXT_PUBLIC_FEATURE_COVER_ART === 'true';
 const TIMELINE_ENABLED = process.env.NEXT_PUBLIC_FEATURE_TIMELINE === 'true';
 const FILES_ENABLED = process.env.NEXT_PUBLIC_FEATURE_FILES === 'true';
 const PITCHING_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true';
+// Creative jobs move money, so they need paid pitching switched on as well.
+const CREATIVE_JOBS_ENABLED =
+  PITCHING_ENABLED && process.env.NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS === 'true';
 const RELEASE_CHAT_ENABLED = process.env.NEXT_PUBLIC_FEATURE_RELEASE_CHAT === 'true';
 const PITCH_KIT_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PITCH_KIT === 'true';
 // Ships ON: unset is on, only "false" switches it off (lib/release-brief-flag.ts).
@@ -183,6 +192,7 @@ export function resolveActiveScene(rawParam: string | null): SceneName | null {
   // promo_channels rows stay.
   if (scene === 'promo') return PITCHING_ENABLED ? 'pitch' : null;
   if (scene === 'brief' && !RELEASE_BRIEF_ENABLED) return null;
+  if (scene === 'creatives' && !CREATIVE_JOBS_ENABLED) return null;
   return scene;
 }
 
@@ -295,7 +305,7 @@ export const SCENE_HARD_EXPIRY_MS: Partial<Record<SceneName, number>> = {
  */
 export type CacheableSceneName = Exclude<
   SceneName,
-  'timeline' | 'activities' | 'pitchkit' | 'distribute' | 'spend' | 'promo' | 'brief' | 'music'
+  'timeline' | 'activities' | 'pitchkit' | 'distribute' | 'spend' | 'promo' | 'brief' | 'music' | 'creatives'
 >;
 
 export const isCacheableScene = (scene: SceneName): scene is CacheableSceneName =>
@@ -306,7 +316,8 @@ export const isCacheableScene = (scene: SceneName): scene is CacheableSceneName 
   scene !== 'spend' &&
   scene !== 'promo' &&
   scene !== 'brief' &&
-  scene !== 'music';
+  scene !== 'music' &&
+  scene !== 'creatives';
 
 /**
  * Which scenes may touch localStorage.
@@ -350,6 +361,8 @@ export const SCENE_PERSISTED: Record<SceneName, boolean> = {
   brief: false,
   // Edited in place; see SceneName.
   music: false,
+  // Money, and live; see SceneName.
+  creatives: false,
 };
 
 /** How many releases' scenes to keep on disk. A manager works a couple of

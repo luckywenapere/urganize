@@ -13,6 +13,7 @@ import {
   resolveCuratorInviteState,
 } from '@/lib/curator-invites';
 import { MAX_CURATOR_DISPLAY_NAME_LENGTH } from '@/lib/pitching';
+import { CREATIVE_APPLICATIONS_TABLE, seedCreativeProfileFromInvite } from '@/lib/creative-portal-server';
 
 // Turning an invite link into a curator account.
 //
@@ -116,7 +117,12 @@ export async function POST(
     .eq('user_id', userId)
     .maybeSingle();
   if (existingProfile?.user_id) {
-    return NextResponse.json({ ok: true, alreadyCurator: true });
+    // A playlist owner who also applied as a creative (#1507) joins with a
+    // creative link: consume it and add the creative side. Anything else is a
+    // resumed flow, reported as success.
+    const creative = await joinCreativeAsExistingMember(adminClient, code, userId);
+    if ('error' in creative) return creative.error;
+    return NextResponse.json({ ok: true, alreadyCurator: true, creative: creative.seeded });
   }
 
   // Does this account already run releases? That decides whether the profiles
@@ -218,6 +224,19 @@ export async function POST(
     }
   }
 
+  // A link minted for an approved creative application (#1507) also makes the
+  // account a creative. Before the curator profile write, so a failure here is
+  // retried through the resume branch above rather than skipped by the
+  // already-a-member return.
+  const creative = await seedCreativeProfileFromInvite(adminClient, String(invite.id), userId);
+  if (creative.error) {
+    console.error('[curator-join] creative profile seed failed:', creative.error);
+    return NextResponse.json(
+      { error: 'Could not finish setting up your account. Try again.' },
+      { status: 500 }
+    );
+  }
+
   // Upsert, not insert: a resumed claim (or two requests racing through the
   // resume branch) must not 500 on the primary key. ignoreDuplicates leaves an
   // existing row alone, so a curator who has since edited their display name
@@ -243,7 +262,71 @@ export async function POST(
     );
   }
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  return NextResponse.json({ ok: true, creative: creative.seeded }, { status: 201 });
+}
+
+/**
+ * An existing portal member opening a creative link. Consumes it in the same
+ * conditional update as a first join, so it stays single use, and only when the
+ * link belongs to an approved creative application. Any other link is left
+ * untouched, so a resumed curator flow still behaves exactly as before.
+ */
+async function joinCreativeAsExistingMember(
+  adminClient: NonNullable<ReturnType<typeof createAdminClient>>,
+  code: string,
+  userId: string
+): Promise<{ error: NextResponse } | { seeded: boolean }> {
+  const { data: invite } = await adminClient
+    .from(CURATOR_INVITES_TABLE)
+    .select(JOIN_INVITE_COLUMNS)
+    .eq('code', code)
+    .maybeSingle();
+  if (!invite) return { seeded: false };
+
+  const { data: application } = await adminClient
+    .from(CREATIVE_APPLICATIONS_TABLE)
+    .select('id')
+    .eq('invite_id', invite.id)
+    .eq('status', 'approved')
+    .maybeSingle();
+  if (!application) return { seeded: false };
+
+  const state = resolveCuratorInviteState(invite);
+  const resuming = canResumeCuratorInviteClaim({
+    state,
+    revokedAt: invite.revoked_at,
+    usedBy: invite.used_by,
+    userId,
+  });
+  if (state !== 'active' && !resuming) {
+    return {
+      error: NextResponse.json({ error: inviteStateMessage(state), status: state }, { status: 409 }),
+    };
+  }
+  if (!resuming) {
+    const { data: consumed } = await adminClient
+      .from(CURATOR_INVITES_TABLE)
+      .update({ used_by: userId, used_at: new Date().toISOString() })
+      .eq('id', invite.id)
+      .is('used_at', null)
+      .is('revoked_at', null)
+      .select('id')
+      .maybeSingle();
+    if (!consumed?.id) {
+      return {
+        error: NextResponse.json({ error: inviteStateMessage('used'), status: 'used' }, { status: 409 }),
+      };
+    }
+  }
+
+  const seeded = await seedCreativeProfileFromInvite(adminClient, String(invite.id), userId);
+  if (seeded.error) {
+    console.error('[curator-join] creative profile seed failed:', seeded.error);
+    return {
+      error: NextResponse.json({ error: 'Could not finish setting up your account. Try again.' }, { status: 500 }),
+    };
+  }
+  return { seeded: seeded.seeded };
 }
 
 function inviteStateMessage(state: string): string {

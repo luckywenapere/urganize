@@ -163,6 +163,9 @@ export const BILLING_EVENT_TYPES = [
   /** A paid checkout did not match its quote, or paid for pitches that were no
    *  longer waiting. No pitch was sent. */
   'pitch_payment_needs_review',
+  // The creative portal (#1507).
+  'creative_payment_needs_review',
+  'creative_refund_failed',
   /** A missed-window refund could not be made. The artist is still owed. */
   'pitch_refund_failed',
   /** The daily Paystack reconcile found a gap. */

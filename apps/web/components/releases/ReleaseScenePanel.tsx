@@ -22,6 +22,7 @@ import { ReleaseChatSection } from '@/components/releases/ReleaseChatSection';
 import { PitchKitSection } from '@/components/releases/PitchKitSection';
 import { DISTRIBUTE_HOLDS_EDITORS, DistributionSection } from '@/components/releases/DistributionSection';
 import { SpendSection } from '@/components/releases/SpendSection';
+import { HireCreativeSection } from '@/components/creative/HireCreativeSection';
 import { MusicSection } from '@/components/releases/MusicSection';
 import { ReleaseBriefScene } from '@/components/releases/ReleaseBriefScene';
 import { BriefIdeaGate } from '@/components/releases/BriefIdeaGate';
@@ -102,6 +103,7 @@ const SCENE_LABELS: Record<SceneName, string> = {
   promo: 'Promo',
   brief: 'Brief',
   music: 'Urganize music',
+  creatives: 'Hire a creative',
 };
 
 type ReleaseScenePanelProps = {
@@ -263,6 +265,7 @@ export function ReleaseScenePanel({
       ) : null}
       {scene === 'coverart' && !editorScene ? <CoverArtSection releaseId={release.id} onToast={onToast} /> : null}
       {scene === 'music' ? <MusicSection releaseId={release.id} onToast={onToast} /> : null}
+      {scene === 'creatives' ? <HireCreativeSection releaseId={release.id} onToast={onToast} /> : null}
       {scene === 'files' ? <AssetSection releaseId={release.id} onToast={onToast} /> : null}
       {scene === 'pitch' ? (
         <PitchScene release={release} onToast={onToast} />

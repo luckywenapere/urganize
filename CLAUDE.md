@@ -681,3 +681,7 @@ Founder: "make each task open its own page, just like the way Linear is" (mock a
 ## Songs you pick and pitch (2026-12-03, v1.305.0, #1501)
 
 One song object: a `record_songs` row (project, rollout or both); its audio is `song_files`, one row per version. Send to curators picks a song instead of taking a pasted link; a song that is out sends the rollout's Altlink smart link (Oyin, 3 Dec). Do not add a second song table. See `docs/notes/2026-12-03-pitch-pick-song.md`.
+
+## The creative portal (2026-12-03, #1507, dark until paid pitches are on)
+
+Marketing people apply and are approved like curators, then pick paid requests a team posts for a rollout. One Paystack payment splits at once (Urganize keeps 20%); a job not delivered two days after its due date is refunded and the creative's share is taken back from their next job. First to pick gets it. A creative is a curator-portal member plus a `creative_profiles` row and reuses the curator's bank details. Jobs and money ride `isPitchPaymentsEnabled()`, which is off in production. See `docs/notes/2026-12-03-creative-portal.md`.

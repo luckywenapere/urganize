@@ -34,6 +34,7 @@ import {
   MoreHorizontal,
   Wallet2,
   ContactRound,
+  Briefcase,
 } from '@/components/icons';
 import {
   ADMIN_DESKTOP_MENU,
@@ -85,6 +86,7 @@ export const ADMIN_SECTION_ICONS: Record<string, typeof LayoutDashboard> = {
   notifications: BellRing,
   'curator-invites': ListMusic,
   'curator-applications': Inbox,
+  'creative-applications': Briefcase,
   'pitch-payments': PiggyBank,
   referrals: Link2,
   'issue-reports': Bug,

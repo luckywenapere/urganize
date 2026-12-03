@@ -67,6 +67,19 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.307.0",
+    date: "December 3, 2026",
+    title: "Pay for a pitch, and hire creatives for your rollout",
+    tag: "Pitching",
+    highlights: [
+      "Some curators now take paid pitches. You pay once and they promise to listen and reply in time. If they miss it, you get your money back.",
+      "Need cover art, content, PR, a video, ads or influencers? Open Hire a creative in your rollout menu and post what you need with your budget.",
+      "The first creative to pick your job gets it. You pay, they send the work, and you approve it or ask for changes.",
+      "If the work does not come two days after the due date, you get your money back.",
+      "Designers, content creators and other creatives can apply to take paid jobs.",
+    ],
+  },
+  {
     version: "1.306.0",
     date: "December 3, 2026",
     title: "Open the team chat from any rollout or project",
