@@ -1025,7 +1025,7 @@ export default function OnboardingPage() {
     const deskInput = 'lg:h-[46px] lg:border-content-tertiary lg:bg-bg-surface lg:text-[14px]';
     return (
       <SignupSplitFrame>
-        <div className="animate-fade-in md:rounded-2xl md:border md:border-stroke-control md:bg-bg-surface md:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="animate-fade-in rounded-2xl border border-stroke-control bg-bg-surface app-glass-until-lg p-5 md:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
           <h1 className="text-balance font-display text-[30px] font-normal leading-[1.12] tracking-[-0.012em] md:text-[34px] lg:text-[40px] lg:leading-[46px]">
             Create your account
           </h1>

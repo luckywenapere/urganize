@@ -13,14 +13,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MUSIC_KIND_LABELS,
-  MUSIC_OUT_WHEN_OPTIONS,
   MUSIC_STAGES,
   NEW_PROJECT_HEADING,
   defaultMusicForm,
-  describeMusicBlocker,
-  isEarlyStage,
-  kindsForStage,
-  musicPromise,
   type MusicForm,
   type TeamSummary,
   type TeamWhoFor,
@@ -29,6 +24,7 @@ import { lagosToday } from '@/lib/next-records';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { clearPendingImports, readPendingImports } from '@/lib/artist-import/pending';
 import { FirstProjectStill } from './FirstProjectStill';
+import { ProjectSteps } from './ProjectSteps';
 import { OnboardingArtistImportStep } from './OnboardingArtistImportStep';
 import {
   AccountChip,
@@ -41,7 +37,6 @@ import {
   errorTextClass,
   hintClass,
   icons,
-  initialsOf,
   inputClass,
   labelClass,
   primaryButtonClass,
@@ -215,7 +210,7 @@ export function NewProjectScreen({
   selectedTeamId,
   onSelectTeam,
   joined,
-  whoFor,
+  whoFor: _whoFor,
   submit,
   onSubmit,
   onSkip,
@@ -273,42 +268,12 @@ export function NewProjectScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const set = (patch: Partial<MusicForm>) => setForm((current) => ({ ...current, ...patch }));
-  const blocker = describeMusicBlocker(form, today);
   const busy = submit.kind === 'busy';
-  const stage = MUSIC_STAGES.find((item) => item.value === form.stage) ?? null;
-  const kinds = kindsForStage(form.stage);
-  const suggestions = (team?.artists ?? []).filter(
-    (artist) => artist.name.toLowerCase() !== form.artist.trim().toLowerCase()
-  );
+  const suggestions = (team?.artists ?? []).map((artist) => artist.name);
   const teamName = team?.name || 'your team';
   const showTeamMenu = writableTeams.length >= 2;
   const isOwnTeam = Boolean(team?.isOwn);
-
-  const pickStage = (value: MusicForm['stage']) => {
-    setForm((current) => ({
-      ...current,
-      stage: value,
-      kind: value && !isEarlyStage(value) && current.kind === 'unsure' ? 'single' : current.kind,
-    }));
-  };
-
-  const previewTitle = form.name.trim() || 'Untitled';
-  let previewStatus = '';
-  if (form.stage) {
-    if (isEarlyStage(form.stage)) previewStatus = `${stage?.stamp} · in the making`;
-    else if (form.stage === 'ready') previewStatus = `Ready · ${form.noDate || !form.date ? 'no date yet' : `out ${formatDay(form.date)}`}`;
-    else {
-      const when =
-        form.outWhen === 'day' && form.outDay
-          ? formatDay(form.outDay)
-          : (MUSIC_OUT_WHEN_OPTIONS.find((option) => option.value === form.outWhen)?.label ?? 'when?').toLowerCase();
-      previewStatus = `Out · ${when}`;
-    }
-  }
-
-  const buttonLabel =
-    submit.kind === 'busy' ? submit.label : submit.kind === 'offline' ? 'Try again' : 'Add it';
+  const showingTeamWork = joined && (team?.rolloutCount ?? 0) > 0;
 
   const teamPicker = showTeamMenu ? (
     <span className="relative inline-block">
@@ -376,222 +341,6 @@ export function NewProjectScreen({
     </>
   );
 
-  const stageField = (
-    <div className="mt-3.5">
-      <span className={labelClass} id="music-stage-label">
-        Where is it now?
-      </span>
-      {stage ? (
-        <div className="flex min-h-[52px] items-center gap-3 rounded-xl border border-brand bg-bg-base py-2 pl-3.5 pr-2">
-          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-content-inverse" />
-          </span>
-          <span className="flex-1 font-semibold">{stage.label}</span>
-          <button
-            type="button"
-            onClick={() => pickStage(null)}
-            className="min-h-11 px-3 text-sm text-content-secondary underline underline-offset-[3px]"
-          >
-            Change
-          </button>
-        </div>
-      ) : (
-        <div role="radiogroup" aria-labelledby="music-stage-label" className="relative grid gap-1.5">
-          <span aria-hidden="true" className="absolute bottom-6 left-[23px] top-6 w-[1.5px] bg-stroke-control" />
-          {MUSIC_STAGES.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="radio"
-              aria-checked={false}
-              onClick={() => pickStage(item.value)}
-              className="relative flex min-h-12 w-full items-center gap-3 rounded-xl py-2 pl-3.5 pr-3 text-left transition-colors duration-fast hover:bg-bg-hover"
-            >
-              <span aria-hidden="true" className="relative z-[1] h-5 w-5 shrink-0 rounded-full border-[1.5px] border-stroke-control bg-bg-surface" />
-              <span className="flex-1 text-[15px] font-medium">
-                {item.label}
-                <small className="block text-[12.5px] font-normal text-content-secondary">{item.line}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-
-  const pastDay = form.stage === 'ready' && !form.noDate && /^\d{4}-\d{2}-\d{2}$/.test(form.date) && form.date < today;
-
-  const rest = form.stage ? (
-    <div className="animate-fade-in">
-      <label className="mt-4 block">
-        <span className={labelClass}>Artist</span>
-        <input
-          type="text"
-          value={form.artist}
-          onChange={(event) => set({ artist: event.target.value.slice(0, 120) })}
-          placeholder="Artist name"
-          autoComplete="off"
-          className={inputClass}
-        />
-        <span className={hintClass}>{whoFor === 'artist' ? 'Your artist name.' : 'You, or the artist you manage.'}</span>
-      </label>
-      {suggestions.length ? (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {suggestions.slice(0, 6).map((artist) => (
-            <button key={artist.id} type="button" onClick={() => set({ artist: artist.name })} className={chipClass(false)}>
-              {artist.name}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <div role="radiogroup" aria-label="What is it?" className="mt-4">
-        <span className={labelClass}>What is it?</span>
-        <div className="flex flex-wrap gap-2">
-          {kinds.map((kind) => (
-            <button key={kind} type="button" role="radio" aria-checked={form.kind === kind} onClick={() => set({ kind })} className={chipClass(form.kind === kind)}>
-              {MUSIC_KIND_LABELS[kind]}
-            </button>
-          ))}
-        </div>
-      </div>
-      <label className="mt-4 block">
-        <span className={labelClass}>
-          Name <span className="font-normal text-content-tertiary">(optional)</span>
-        </span>
-        <input
-          type="text"
-          value={form.name}
-          onChange={(event) => set({ name: event.target.value.slice(0, 140) })}
-          placeholder="Untitled"
-          autoComplete="off"
-          className={inputClass}
-        />
-        <span className={hintClass}>A working title is fine.</span>
-      </label>
-      {form.stage === 'ready' ? (
-        <div role="radiogroup" aria-label="Release day" className="mt-4">
-          <span className={labelClass}>Release day</span>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" role="radio" aria-checked={form.noDate} onClick={() => set({ noDate: true })} className={chipClass(form.noDate)}>
-              No date yet
-            </button>
-            <button type="button" role="radio" aria-checked={!form.noDate} onClick={() => set({ noDate: false })} className={chipClass(!form.noDate)}>
-              Pick a day
-            </button>
-          </div>
-          {form.noDate ? null : (
-            <input
-              type="date"
-              aria-label="Release day"
-              min={today}
-              value={form.date}
-              onChange={(event) => set({ date: event.target.value })}
-              className={`${inputClass} mt-2.5 animate-fade-in`}
-            />
-          )}
-          {pastDay ? (
-            <p className="mt-1.5 text-[13px] text-status-warning">
-              That day has passed.{' '}
-              <button type="button" onClick={() => pickStage('out')} className="underline underline-offset-[3px]">
-                Pick Already out instead?
-              </button>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-      {form.stage === 'out' ? (
-        <div role="radiogroup" aria-label="When did it come out?" className="mt-4">
-          <span className={labelClass}>When did it come out?</span>
-          <div className="flex flex-wrap gap-2">
-            {MUSIC_OUT_WHEN_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={form.outWhen === option.value}
-                onClick={() => set({ outWhen: option.value })}
-                className={chipClass(form.outWhen === option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          {form.outWhen === 'day' ? (
-            <input
-              type="date"
-              aria-label="Day it came out"
-              max={today}
-              value={form.outDay}
-              onChange={(event) => set({ outDay: event.target.value })}
-              className={`${inputClass} mt-2.5 animate-fade-in`}
-            />
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  ) : null;
-
-  const preview = form.stage ? (
-    <div className="mt-[18px] rounded-xl border border-dashed border-stroke-control p-3">
-      <p className="mb-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-content-tertiary">How it shows on Home</p>
-      <div className="flex items-center gap-3 rounded-xl border border-stroke-control bg-bg-surface p-3">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-bg-hover text-base font-semibold text-content-secondary">
-          {initialsOf(form.artist || '?')}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate font-display text-[19px] font-normal leading-tight">{previewTitle}</p>
-          <p className="mt-0.5 truncate text-[13px] text-content-secondary">
-            {form.artist.trim() || 'Artist'} · {form.kind === 'unsure' ? 'Kind not set' : MUSIC_KIND_LABELS[form.kind]}
-          </p>
-          <p className="mt-1.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-content-tertiary">
-            {/* The stage word in brand green, the rest quiet, like the catalogue stamps. */}
-            <span className="text-brand">{previewStatus.split(' · ')[0]}</span>
-            {previewStatus.includes(' · ') ? ` · ${previewStatus.split(' · ').slice(1).join(' · ')}` : ''}
-          </p>
-        </div>
-      </div>
-    </div>
-  ) : null;
-
-  const musicForm = (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!blocker && !busy) onSubmit(form);
-      }}
-      className="px-4 pb-4"
-    >
-      {stageField}
-      {rest}
-      {preview}
-      {/* On a phone, Add it stays pinned to the bottom once the form is long. */}
-      <div className="sticky bottom-0 z-[5] -mx-4 -mb-4 mt-4 bg-gradient-to-b from-transparent to-bg-surface to-[14px] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 md:static md:m-0 md:mt-4 md:bg-none md:p-0">
-        <button type="submit" disabled={Boolean(blocker) || busy} aria-describedby="music-blocker" className={primaryButtonClass}>
-          {buttonLabel}
-        </button>
-        {submit.kind === 'offline' ? (
-          <p role="alert" className="mt-2 text-center text-[13px] text-status-error">
-            No connection. Your answers are saved. Tap Try again.
-          </p>
-        ) : null}
-        {submit.kind === 'error' ? (
-          <p role="alert" className="mt-2 text-center text-[13px] text-status-error">
-            {submit.message}
-          </p>
-        ) : null}
-        {/* One line under the button, so the pinned bar stays short on a phone:
-            what is missing while something is, then what the button promises. */}
-        <p
-          id="music-blocker"
-          aria-live="polite"
-          className={`mt-2 min-h-5 text-balance text-center text-[13px] ${blocker ? 'text-content-secondary' : 'text-content-tertiary'}`}
-        >
-          {blocker || musicPromise(form)}
-        </p>
-      </div>
-    </form>
-  );
-
   const rollouts =
     joined && team && team.rollouts.length ? (
       <div className={`${surfaceClass} mb-2.5 overflow-clip`}>
@@ -624,31 +373,18 @@ export function NewProjectScreen({
     <>
       {rollouts}
       <div className={`${surfaceClass} overflow-clip`}>
-        {formOpen ? (
-          <>
-            <div className="flex min-h-16 items-center gap-3 px-3.5 py-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand text-content-inverse">{icons.plus}</span>
-              <span>
-                <span className="block text-[15px] font-semibold">{CARD_COPY.project.title}</span>
-                <span className="block text-[13px] text-content-secondary">{CARD_COPY.project.line}</span>
-              </span>
-            </div>
-            {musicForm}
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setFormOpen(true)}
-            className="flex min-h-16 w-full items-center gap-3 px-3.5 py-3 text-left hover:bg-bg-hover"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand text-content-inverse">{icons.plus}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold">{CARD_COPY.project.title}</span>
-              <span className="block text-[13px] text-content-secondary">{CARD_COPY.project.line}</span>
-            </span>
-            {icons.chevron}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setFormOpen(true)}
+          className="flex min-h-16 w-full items-center gap-3 px-3.5 py-3 text-left hover:bg-bg-hover"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand text-content-inverse">{icons.plus}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">{CARD_COPY.project.title}</span>
+            <span className="block text-[13px] text-content-secondary">{CARD_COPY.project.line}</span>
+          </span>
+          {icons.chevron}
+        </button>
       </div>
       {/* The artist import saves into your own team, so it shows there only. */}
       {isOwnTeam ? (
@@ -686,9 +422,71 @@ export function NewProjectScreen({
     </>
   );
 
+  const openImport = () => {
+    captureAnalyticsEvent({ name: 'onboarding_import_opened', properties: {} });
+    setSheet('import');
+  };
+  const openInvite = () => {
+    captureAnalyticsEvent({ name: 'onboarding_invite_opened', properties: {} });
+    setSheet('invite');
+  };
+  const canInvite = Boolean(team && (team.role === 'owner' || team.role === 'admin'));
+
+  // One question per screen (#1512). The rest of this screen (the team's work
+  // for someone who joined, the cards) shows only while the steps are closed.
+  const steps = (
+    <ProjectSteps
+      form={form}
+      onChange={setForm}
+      today={today}
+      myName={account.name}
+      artistSuggestions={suggestions}
+      teamLine={
+        showingTeamWork ? (
+          <>Add it to {teamPicker}.</>
+        ) : (
+          <>
+            Add it to {teamPicker}, or{' '}
+            <button type="button" onClick={onAskInvite} className={textLinkClass}>
+              ask someone to invite you
+            </button>
+            .
+          </>
+        )
+      }
+      firstScreenExtras={
+        <div className="mt-5 grid gap-2 text-center text-sm">
+          {imported ? <p role="status" className="text-brand">{imported}</p> : null}
+          {invited ? <p role="status" className="text-brand">Invite sent to {invited}</p> : null}
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {isOwnTeam ? (
+              <button type="button" onClick={openImport} className={`${textLinkClass} text-content-secondary`}>
+                Bring in released music
+              </button>
+            ) : null}
+            {canInvite ? (
+              <button type="button" onClick={openInvite} className={`${textLinkClass} text-content-secondary`}>
+                Invite your team
+              </button>
+            ) : null}
+            <button type="button" onClick={onSkip} className={`${textLinkClass} text-content-secondary`}>
+              {joined ? 'Go to Home' : 'Skip for now'}
+            </button>
+          </p>
+        </div>
+      }
+      footer={<AccountChip place="end" name={account.name} email={account.email} onLogout={account.onLogout} logoutLabel="Log out" />}
+      submit={submit}
+      onSubmit={(next) => {
+        if (!busy) onSubmit(next);
+      }}
+      onExit={showingTeamWork ? () => setFormOpen(false) : undefined}
+    />
+  );
+
   return (
     <>
-      <Split left={left} right={right} />
+      {formOpen ? steps : <Split left={left} right={right} />}
       <Sheet open={sheet === 'import'} onClose={() => setSheet(null)} labelledBy="import-sheet-title">
         <h2 id="import-sheet-title" className="pr-9 font-display text-2xl font-normal">
           Bring in released music

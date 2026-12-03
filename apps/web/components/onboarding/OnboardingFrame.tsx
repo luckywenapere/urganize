@@ -34,7 +34,8 @@ export const inputClass =
 export const labelClass = 'mb-1.5 block text-[13.5px] font-semibold text-content-primary';
 export const hintClass = 'mt-1.5 block text-[13px] text-content-tertiary';
 export const errorTextClass = 'mt-1.5 block text-[13px] text-status-error';
-export const surfaceClass = 'rounded-2xl border border-stroke-control bg-bg-surface';
+// app-glass: the 60% glass card from Home when the wallpaper is on (#1512).
+export const surfaceClass = 'rounded-2xl border border-stroke-control bg-bg-surface app-glass';
 
 export function chipClass(selected: boolean): string {
   return `motion-press inline-flex min-h-11 items-center rounded-full border px-4 text-sm text-content-primary transition-colors duration-fast ease-standard ${
@@ -181,12 +182,17 @@ export function AccountChip({
   email: string;
   onLogout: () => void;
   logoutLabel?: string;
-  place: 'top' | 'bottom';
+  /** top: beside the heading on a computer. bottom: under the cards on a phone. end: under one column, every width. */
+  place: 'top' | 'bottom' | 'end';
 }) {
   return (
     <div
       className={`min-w-0 items-center gap-2.5 text-[13.5px] text-content-secondary ${
-        place === 'top' ? 'mt-5 hidden md:flex' : 'mt-7 flex border-t border-stroke-control pt-4 md:hidden'
+        place === 'top'
+          ? 'mt-5 hidden md:flex'
+          : place === 'end'
+            ? 'mt-6 flex border-t border-stroke-control pt-4'
+            : 'mt-7 flex border-t border-stroke-control pt-4 md:hidden'
       }`}
     >
       <MyFace size={32} fallback={<Avatar name={name || email} />} />

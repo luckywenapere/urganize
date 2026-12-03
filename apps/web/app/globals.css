@@ -4222,6 +4222,29 @@ html[data-app-shell][data-wallpaper] .app-glass {
 html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass {
   background-color: rgba(13, 18, 14, 0.5);
 }
+/* The same glass at some widths only (#1512, sign-in and onboarding). A card
+   that turns into a bare column on a computer cannot use .app-glass: the rule
+   above outranks its lg:bg-transparent. */
+@media (max-width: 1023.98px) {
+  html[data-app-shell][data-wallpaper] .app-glass-until-lg {
+    background-color: rgb(var(--color-bg-surface) / 0.6);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass-until-lg {
+    background-color: rgba(13, 18, 14, 0.5);
+  }
+}
+@media (min-width: 768px) {
+  html[data-app-shell][data-wallpaper] .app-glass-from-md {
+    background-color: rgb(var(--color-bg-surface) / 0.6);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass-from-md {
+    background-color: rgba(13, 18, 14, 0.5);
+  }
+}
 
 /* ── Urganize Music: the analog touches (#1364, docs/mocks/music-v2) ─────────
    A record turns only while its song plays (.music-spin is added then), and

@@ -235,14 +235,26 @@ export function PushPermissionPrompt() {
           </span>
           <div className="min-w-0 flex-1">
             <p id="push-prompt-title" className="text-sm font-semibold text-content-primary">
-              {mode === 'blocked' ? 'Your notifications are off' : 'Never miss a deadline'}
+              {mode === 'blocked' ? 'Your notifications are off' : 'Know before something slips'}
             </p>
-            <p className="mt-1 text-sm leading-6 text-content-secondary">
+            {mode === 'blocked' ? null : (
+              // The alert they would get, before the ask (#1512): a browser
+              // asks only once, ever, so the ask comes with a reason to say yes.
+              <div className="mt-2.5 rounded-xl border border-stroke-default bg-bg-base p-2.5" aria-label="Example notification">
+                <p className="flex items-center justify-between text-[11px] text-content-tertiary">
+                  <span>Urganize</span>
+                  <span className="font-mono">now</span>
+                </p>
+                <p className="mt-0.5 text-[13px] font-semibold text-content-primary">Cover art is due tomorrow</p>
+                <p className="text-[12.5px] text-content-secondary">An example of what you would get</p>
+              </div>
+            )}
+            <p className="mt-2 text-sm leading-6 text-content-secondary">
               {mode === 'blocked'
                 ? native
                   ? 'Urganize cannot reach you on this phone. Turn on notifications for Urganize in your phone settings so you know when work is due.'
                   : 'Your browser is blocking notifications from Urganize. Allow them in your browser’s site settings so you know when work is due.'
-                : 'Turn on notifications and Urganize will tell you when an activity is due or a teammate hands you work.'}
+                : 'Only when something is due or a teammate hands you work. Nothing else.'}
             </p>
           </div>
           <button

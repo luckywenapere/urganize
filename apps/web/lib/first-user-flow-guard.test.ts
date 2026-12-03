@@ -47,7 +47,8 @@ describe('onboarding', () => {
   const page = code('app/onboarding/OnboardingPageClient.tsx');
 
   it('asks for the artist on New project and sends it with the rollout (#854)', () => {
-    const screen = code('components/onboarding/NewProjectScreen.tsx');
+    // The artist has its own screen since #1512 (one question per screen).
+    const screen = code('components/onboarding/ProjectSteps.tsx');
     expect(screen).toContain('<span className={labelClass}>Artist</span>');
     expect(page).toContain('artistName: submission.artistName');
   });

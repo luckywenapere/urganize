@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.308.0",
+    date: "December 3, 2026",
+    title: "A calmer start for new accounts",
+    tag: "App",
+    highlights: [
+      "Setting up your first project now asks one question per screen. Tap an answer and it moves on.",
+      "Before we build your plan, you see how many things there are to do before your release day.",
+      "Sign-in and the first screens now use the same wallpaper as the rest of the app.",
+      "The notifications card shows an example alert before it asks.",
+    ],
+  },
+  {
     version: "1.307.0",
     date: "December 3, 2026",
     title: "Pay for a pitch, and hire creatives for your rollout",

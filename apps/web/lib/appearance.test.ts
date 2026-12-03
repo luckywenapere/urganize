@@ -80,11 +80,13 @@ describe('resolveAppearance', () => {
 describe('wallpaperForEveryone', () => {
   it('is true on Urganize Music only', () => {
     for (const path of ['/music', '/music/collection', '/music/search']) expect(wallpaperForEveryone(path)).toBe(true);
-    for (const path of ['/', '/musical', '/dashboard', '/auth', '/feedbacks', '/settings/feedback']) expect(wallpaperForEveryone(path)).toBe(false);
+    for (const path of ['/', '/musical', '/dashboard', '/authors', '/onboardings', '/feedbacks', '/settings/feedback']) expect(wallpaperForEveryone(path)).toBe(false);
     for (const path of ['/feedback', '/feedback/']) expect(wallpaperForEveryone(path)).toBe(true);
     // The song a curator was pitched (#1501).
     for (const path of ['/song/abc123', '/song']) expect(wallpaperForEveryone(path)).toBe(true);
     expect(wallpaperForEveryone('/songs')).toBe(false);
+    // Sign-in and onboarding (#1512).
+    for (const path of ['/auth', '/auth/', '/auth/forgot-password', '/onboarding', '/onboarding/']) expect(wallpaperForEveryone(path)).toBe(true);
   });
 });
 
@@ -162,10 +164,16 @@ describe('APPEARANCE_BOOT_SCRIPT', () => {
   }
 
   it('marks the app shell only on app pages for someone signed in', () => {
-    expect(run({ stored: null, hour: 9, systemLight: true, path: '/auth', signedIn: true }).attrs['data-app-shell']).toBeUndefined();
+    expect(run({ stored: null, hour: 9, systemLight: true, path: '/pricing', signedIn: true }).attrs['data-app-shell']).toBeUndefined();
     expect(run({ stored: null, hour: 9, systemLight: true, path: '/dashboard', signedIn: false }).attrs['data-app-shell']).toBeUndefined();
     // The theme still applies everywhere.
     expect(run({ stored: null, hour: 14, systemLight: true, path: '/auth', signedIn: false }).dataset.theme).toBe('dark');
+  });
+
+  it('marks sign-in and onboarding for everyone, signed in or not (#1512)', () => {
+    for (const path of ['/auth', '/auth/forgot-password', '/onboarding']) {
+      expect(run({ stored: null, hour: 9, systemLight: true, path, signedIn: false }).attrs['data-app-shell']).toBe('1');
+    }
   });
 
   it('marks Urganize Music for everyone, signed in or not (#1364)', () => {
