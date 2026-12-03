@@ -5,10 +5,10 @@
 // only: the page (app/onboarding/OnboardingPageClient.tsx) owns the calls,
 // the checking for invites and where each button goes.
 
+import { ProjectStepsSkeleton } from './ProjectSteps';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   MAX_TEAM_NAME_LENGTH,
-  NEW_PROJECT_HEADING,
   askInviteMessage,
   describeTeamBlocker,
   inviteRoleLabel,
@@ -37,8 +37,6 @@ import {
   textLinkClass,
 } from './OnboardingFrame';
 import { AccountPhotoRow } from './AccountPhotoRow';
-import { FirstProjectStillSkeleton } from './FirstProjectStill';
-import { NewProjectCardsSkeleton } from './NewProjectScreen';
 
 type Account = { name: string; email: string; onLogout: () => void };
 
@@ -81,22 +79,13 @@ export function TeamLoadingScreen({ account, leaving = false }: { account: Accou
       />
     );
   }
+  // The first New project screen as blocks (#1512): the same top, heading and
+  // five cards, so the page does not jump when the invite check answers.
   return (
-    <Split
-      left={
-        <>
-          <Heading>{NEW_PROJECT_HEADING}</Heading>
-          <Lede>Checking for invites to {account.email}.</Lede>
-          <AccountChip place="top" name={account.name} email={account.email} onLogout={account.onLogout} logoutLabel="Log out" />
-          <FirstProjectStillSkeleton />
-        </>
-      }
-      right={
-        <>
-          <NewProjectCardsSkeleton label="Checking for invites" />
-          <AccountChip place="bottom" name={account.name} email={account.email} onLogout={account.onLogout} logoutLabel="Log out" />
-        </>
-      }
+    <ProjectStepsSkeleton
+      label="Checking for invites"
+      line={<>Checking for invites to {account.email}.</>}
+      footer={<AccountChip place="end" name={account.name} email={account.email} onLogout={account.onLogout} logoutLabel="Log out" />}
     />
   );
 }

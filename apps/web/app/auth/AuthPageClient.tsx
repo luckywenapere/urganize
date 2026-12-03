@@ -548,7 +548,7 @@ export default function AuthPage() {
               </p>
 
               {/* A card on a phone; on a computer the form sits on the page. */}
-              <div className="auth-card-enter mt-7 w-full max-w-[418px] rounded-2xl border border-stroke-default bg-bg-surface p-5 text-left shadow-[0_1px_2px_rgba(26,22,17,0.04),0_8px_24px_rgba(26,22,17,0.06)] lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none" data-wait-hydrate>
+              <div className="auth-card-enter mt-7 w-full max-w-[418px] rounded-2xl border border-stroke-default bg-bg-surface app-glass-until-lg p-5 text-left shadow-[0_1px_2px_rgba(26,22,17,0.04),0_8px_24px_rgba(26,22,17,0.06)] lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none" data-wait-hydrate>
                 {inviteOnly ? (
                   <InviteOnlyNotice
                     onSignIn={() => {
