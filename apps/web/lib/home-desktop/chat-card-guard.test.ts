@@ -23,7 +23,9 @@ describe('Home chat card', () => {
     expect(card).toContain('setSendInputOnOpen(true)');
     expect(card).toContain('setPendingAttachments(files)');
     expect(card).toContain('markArrivingFromHome()');
-    expect(card).toContain('router.push(assistantHref(releaseId))');
+    // With team chats on (#1483) a rollout's chat is the team's, so a question
+    // from Home goes to the private Assistant chat instead.
+    expect(card).toContain('router.push(assistantHref(toRolloutChat))');
     // The chat is put on screen before the message goes in.
     expect(card.indexOf('showRolloutSession(releaseId)')).toBeLessThan(card.indexOf('setSendInputOnOpen(true)'));
     expect(card.indexOf('showMain()')).toBeLessThan(card.indexOf('setSendInputOnOpen(true)'));

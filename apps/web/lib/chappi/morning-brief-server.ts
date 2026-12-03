@@ -14,6 +14,8 @@
 //
 // The brief is NOT charged to anyone's credits: nobody asked for it.
 
+import { isTeamChatOn } from '@/lib/team-chat';
+import { loadRolloutUnread } from '@/lib/team-chat-server';
 import { randomUUID } from 'node:crypto';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { isAiConfigured } from '@/lib/ai/provider';
@@ -211,6 +213,14 @@ export async function writeMorningBrief(
     }
     if (!question) prefs = (await readBriefPrefs(admin, userId)) ?? prefs;
 
+    // Unread team chats (#1483). A read that fails leaves the line out.
+    const unread = isTeamChatOn()
+      ? await loadRolloutUnread(admin, user, commandCenter.releases.map((release) => release.id)).catch(() => ({}))
+      : {};
+    const teamChats = commandCenter.releases
+      .filter((release) => (unread as Record<string, number>)[release.id])
+      .map((release) => ({ releaseId: release.id, title: release.title, unread: (unread as Record<string, number>)[release.id] }));
+
     const facts = buildMorningBrief({
       userId,
       firstName: home.header.firstName || firstNameFrom(null),
@@ -226,6 +236,7 @@ export async function writeMorningBrief(
       now,
       prefs,
       question,
+      teamChats,
     });
     const brief = applyBriefWording(facts, await wordBrief(admin, facts, userId, null));
 

@@ -54,6 +54,22 @@ import { usageFromError, type UsageLogContext } from '@/lib/ai/usage-log';
 import { recordRequestUsage } from '@/lib/ai/usage-log-server';
 import { recordLimitHit } from '@/lib/seats-server';
 import { CHAPPI_HISTORY_LIMIT } from '@/lib/chappi/conversation-history';
+import { mentionsUrgAns, parseTeamChatRoom, teamChatPrompt, type TeamChatRoom } from '@/lib/team-chat';
+import {
+  TEAM_CHAT_TABLE,
+  insertChangeMessage,
+  insertUrgansMessage,
+  isTeamChatEnabled,
+  loadTeamChatHistory,
+  loadTeamChatRow,
+  moveChangeStatus,
+  pingTeamChat,
+  resolveTeamChatRoom,
+  storedChangeAction,
+  type TeamChatRoomInfo,
+} from '@/lib/team-chat-server';
+import { chatNameFor } from '@/lib/release-chat-server';
+import { loadProfilesByIds } from '@/lib/tasks-server';
 
 // Same budget rationale as the plan routes: the agent's tool rounds +
 // model latency must fit inside Vercel's function ceiling, so the loop is
@@ -126,6 +142,23 @@ function parseConfirmedAction(raw: unknown): ChappiConfirmedAction | null {
   };
 }
 
+/**
+ * A turn in a team chat (#1483): `room` names the rollout or project chat, and
+ * either `messageId` (the asker's saved question, which must tag @UrgAns) or
+ * `changeId` (a change card the asker is saying yes to). In a room the
+ * conversation is read from the database, never taken from the request.
+ */
+function parseRoomRequest(raw: unknown): { room: TeamChatRoom; messageId: string | null; changeId: string | null } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = (raw as { room?: unknown }).room;
+  if (!value || typeof value !== 'object') return null;
+  const { kind, id, messageId, changeId } = value as Record<string, unknown>;
+  const room = parseTeamChatRoom(kind, id);
+  if (!room) return null;
+  const uuid = (input: unknown) => parseTeamChatRoom('rollout', input)?.id ?? null;
+  return { room, messageId: uuid(messageId), changeId: uuid(changeId) };
+}
+
 export async function POST(request: NextRequest) {
   if (!isChappiEnabled()) {
     return NextResponse.json({ error: 'Not found.' }, { status: 404 });
@@ -148,12 +181,42 @@ export async function POST(request: NextRequest) {
   if (consentRefusal) return consentRefusal;
 
   const body = await request.json().catch(() => null);
-  const messages = parseMessages(body);
+
+  // Team chat mode. Everything that differs from a private chat is decided
+  // here: who may ask, what UrgAns reads, and which change may be said yes to.
+  const roomRequest = parseRoomRequest(body);
+  let roomInfo: TeamChatRoomInfo | null = null;
+  let roomChangeAction: ChappiConfirmedAction | null = null;
+  let askerName = 'A teammate';
+  if (body && typeof body === 'object' && 'room' in body) {
+    if (!isTeamChatEnabled() || !roomRequest) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+    const resolved = await resolveTeamChatRoom(auth.adminClient, auth.user, roomRequest.room);
+    if ('error' in resolved) return resolved.error;
+    roomInfo = resolved.info;
+    askerName = chatNameFor((await loadProfilesByIds(auth.adminClient, [auth.user.id])).get(auth.user.id)) || askerName;
+    if (roomRequest.changeId) {
+      const row = await loadTeamChatRow(auth.adminClient, roomInfo.room, roomRequest.changeId);
+      const action = row ? storedChangeAction(row) : null;
+      if (!row || !action || row.kind !== 'change') return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+      if (row.asked_by !== auth.user.id) {
+        return NextResponse.json({ error: 'Only the person who asked can say yes to this.' }, { status: 403 });
+      }
+      roomChangeAction = action;
+    } else {
+      const row = roomRequest.messageId ? await loadTeamChatRow(auth.adminClient, roomInfo.room, roomRequest.messageId) : null;
+      if (!row || row.deleted_at || row.author_kind !== 'person' || row.user_id !== auth.user.id || !mentionsUrgAns(row.content)) {
+        return NextResponse.json({ error: 'Tag @AI in your message to ask it.' }, { status: 400 });
+      }
+    }
+  }
+
+  const messages = roomInfo ? await loadTeamChatHistory(auth.adminClient, roomInfo.room).catch(() => []) : parseMessages(body);
   if (messages.length === 0) {
     return NextResponse.json({ error: 'A non-empty messages array is required.' }, { status: 400 });
   }
 
-  const confirmedAction = parseConfirmedAction(body);
+  // In a room, the action is the one stored on the change card, never one sent.
+  const confirmedAction = roomInfo ? roomChangeAction : parseConfirmedAction(body);
   // Only confirmation-gated tools may travel the approve path. Without this,
   // it would be a second, unguarded way to invoke ANY tool by name — the model
   // loop's own validation is bypassed here by design, so the gate has to be
@@ -181,10 +244,14 @@ export async function POST(request: NextRequest) {
     // For the action log: a voice call reaches this route in-process with this
     // header (app/api/urgans/voice/tool); everything else is a typed turn.
     if (request.headers.get('x-urgans-surface') === 'voice') ctx.audit = { source: 'voice' };
-    const releaseScope = parseReleaseScope(body);
+    const releaseScope = roomInfo
+      ? roomInfo.room.kind === 'rollout'
+        ? { id: roomInfo.room.id, title: roomInfo.title }
+        : null
+      : parseReleaseScope(body);
     // The UrgAns box on a record page files into that record (next record v2).
     // The id is advice from the page's address; recordScopePrompt checks it.
-    const recordScopeId = parseRecordScope(body);
+    const recordScopeId = roomInfo ? (roomInfo.room.kind === 'project' ? roomInfo.room.id : null) : parseRecordScope(body);
     const recordLine = recordScopeId ? await recordScopePrompt(ctx, recordScopeId).catch(() => null) : null;
     const built = await buildChappiSystemPrompt(ctx);
     let system = built.prompt;
@@ -212,14 +279,48 @@ export async function POST(request: NextRequest) {
     if (releaseScope) {
       system += `\n\nThe user has scoped this conversation to the rollout "${releaseScope.title}" (rollout id: ${releaseScope.id}). Unless they clearly name a different rollout, interpret questions and actions as being about this rollout and pass its id to tools. If the id doesn't resolve, say so instead of guessing.`;
     }
+    if (roomInfo) system += `\n\n${teamChatPrompt({ room: roomInfo.room, title: roomInfo.title, askerName })}`;
 
     if (confirmedAction) {
+      // In a room, the card moves from waiting to done first, and only for its
+      // asker: zero rows means it was already answered (or another tap got
+      // there first), so the change never runs twice.
+      if (roomInfo && roomRequest?.changeId) {
+        const moved = await moveChangeStatus(auth.adminClient, roomInfo.room, {
+          messageId: roomRequest.changeId,
+          userId: auth.user.id,
+          from: 'pending',
+          to: 'confirmed',
+        });
+        if (!moved) return NextResponse.json({ error: 'This was already answered.' }, { status: 409 });
+      }
       // The user clicked Approve. Run exactly this one tool — full per-tool
       // validation (ownership, flags, dependency gates) still applies inside
       // executeToolCall — then let the model write the closing line.
-      const result = await executeToolCall(ctx, confirmedAction.toolName, confirmedAction.args, {
-        confirmed: true,
-      });
+      let result: Awaited<ReturnType<typeof executeToolCall>>;
+      try {
+        result = await executeToolCall(ctx, confirmedAction.toolName, confirmedAction.args, {
+          confirmed: true,
+        });
+      } catch (error) {
+        // A card already marked yes must not read "done" when the change threw.
+        if (roomInfo && roomRequest?.changeId) {
+          await auth.adminClient
+            .from(TEAM_CHAT_TABLE)
+            .update({ change_status: 'failed' })
+            .eq('id', roomRequest.changeId)
+            .eq('change_status', 'confirmed');
+          await pingTeamChat(roomInfo.room);
+        }
+        throw error;
+      }
+      if (roomInfo && roomRequest?.changeId && !result.ok) {
+        await auth.adminClient
+          .from(TEAM_CHAT_TABLE)
+          .update({ change_status: 'failed' })
+          .eq('id', roomRequest.changeId)
+          .eq('change_status', 'confirmed');
+      }
       const closing = await closeConfirmedAction({
         system,
         messages: messages.slice(-MAX_MESSAGES),
@@ -228,13 +329,24 @@ export async function POST(request: NextRequest) {
         // Undefined unless the router is live, so this is the call it always was.
         routing: planCloseoutRouting(),
       });
+      const closingReply = closing || result.summary;
+      let teamChat: { replyId: string | null; changeId: string | null } | undefined;
+      if (roomInfo) {
+        const replyId = await insertUrgansMessage(auth.adminClient, roomInfo.room, {
+          content: closingReply,
+          answeringUserId: auth.user.id,
+        }).catch(() => null);
+        teamChat = { replyId, changeId: roomRequest?.changeId ?? null };
+        await pingTeamChat(roomInfo.room);
+      }
       return NextResponse.json({
         mode: 'agent',
         // The action already ran; never let a model failure hide its outcome.
-        reply: closing || result.summary,
+        reply: closingReply,
         clientActions: result.ok ? (result.clientAction ? [result.clientAction] : [{ type: 'refresh' }]) : [],
         pendingConfirmation: null,
         briefSections: built.briefSections,
+        ...(teamChat ? { teamChat } : {}),
       } satisfies ChappiResponse);
     }
 
@@ -436,13 +548,39 @@ export async function POST(request: NextRequest) {
         });
       }
 
+      // In a room the answer is saved for the whole team, and a change UrgAns
+      // offered is stored with its action so only the asker can say yes to it.
+      let teamChat: { replyId: string | null; changeId: string | null } | undefined;
+      if (roomInfo) {
+        const replyId = await insertUrgansMessage(auth.adminClient, roomInfo.room, {
+          content: reply,
+          answeringUserId: auth.user.id,
+        }).catch((error) => {
+          console.error('[team-chat] could not save the reply', error instanceof Error ? error.message : error);
+          return null;
+        });
+        const changeId = pendingConfirmation
+          ? await insertChangeMessage(auth.adminClient, roomInfo.room, {
+              askedBy: auth.user.id,
+              pending: pendingConfirmation,
+            }).catch((error) => {
+              console.error('[team-chat] could not save the change', error instanceof Error ? error.message : error);
+              return null;
+            })
+          : null;
+        teamChat = { replyId, changeId };
+        await pingTeamChat(roomInfo.room);
+      }
+
       return {
         mode: 'agent',
         reply,
         clientActions,
-        pendingConfirmation,
+        // In a room the change card is the saved row, answered by its id.
+        pendingConfirmation: roomInfo ? null : pendingConfirmation,
         briefSections: built.briefSections,
         ...(playbookCards.length ? { playbookCards } : {}),
+        ...(teamChat ? { teamChat } : {}),
       } satisfies ChappiResponse;
     };
 

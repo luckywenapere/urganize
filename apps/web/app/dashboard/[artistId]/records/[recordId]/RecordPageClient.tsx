@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Check, MoreHorizontal, Plus, X } from '@/components/icons';
+import { ArrowLeft, Check, MessageCircle, MoreHorizontal, Plus, X } from '@/components/icons';
+import { isTeamChatOn } from '@/lib/team-chat';
+import { useProjectChatStore } from '@/stores/useProjectChatStore';
 import { CoverTile, DateBlock, Sheet, StageBars } from '@/components/records/RecordParts';
 import { ProjectTasksCard } from '@/components/records/ProjectTasksCard';
 import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
@@ -493,6 +495,7 @@ export default function RecordPageClient() {
   const artists = useArtistRosterStore((state) => state.artists);
   const loadRoster = useArtistRosterStore((state) => state.load);
   const openIntake = usePlannerStore((state) => state.openIntake);
+  const openProjectChat = useProjectChatStore((state) => state.open);
 
   const [record, setRecord] = useState<NextRecord | null>(null);
   const [missing, setMissing] = useState(false);
@@ -517,6 +520,18 @@ export default function RecordPageClient() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const adopt = useCallback((next: NextRecord) => setRecord(next), []);
+
+  // A team chat notification links here with ?chat=1 (#1483): open the chat
+  // once the project has loaded, then drop the flag so a reload does not.
+  const loadedId = record?.id ?? null;
+  useEffect(() => {
+    if (!loadedId || !isTeamChatOn()) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('chat') !== '1') return;
+    openProjectChat(loadedId, 'team');
+    url.searchParams.delete('chat');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [loadedId, openProjectChat]);
 
   useEffect(() => {
     if (!ARTIST_PAGE_ENABLED) {
@@ -900,6 +915,16 @@ export default function RecordPageClient() {
         {/* The ⋯ menu sits right beside the button; the reason line runs under both. */}
         <div className="flex max-w-[300px] shrink-0 flex-col items-end text-right">
           <div className="flex items-center gap-2">
+            {isTeamChatOn() ? (
+              <button
+                type="button"
+                onClick={() => openProjectChat(record.id, 'team')}
+                className="motion-focus motion-press inline-flex h-9 items-center gap-1.5 rounded-full border border-stroke-strong px-3.5 text-sm font-medium text-content-primary transition-colors hover:bg-bg-hover"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                Team chat
+              </button>
+            ) : null}
             {moreMenu(
               'motion-focus motion-press grid h-9 w-9 place-items-center rounded-full border border-stroke-strong text-content-primary transition-colors hover:bg-bg-hover',
               'grid h-full w-full place-items-center rounded-full'
@@ -943,6 +968,18 @@ export default function RecordPageClient() {
           <h1 className="line-clamp-2 font-display text-[28px] font-normal leading-[1.1] text-white">{record.title}</h1>
         </div>
       </section>
+
+      {isTeamChatOn() ? (
+        <button
+          type="button"
+          onClick={() => openProjectChat(record.id, 'team')}
+          className="motion-focus motion-press flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-stroke-default bg-bg-surface app-glass px-3.5 text-left text-sm font-medium text-content-primary lg:hidden"
+        >
+          <MessageCircle className="h-4 w-4 text-brand" aria-hidden />
+          <span className="flex-1">Team chat</span>
+          <span className="text-xs font-normal text-content-tertiary">Everyone on this project</span>
+        </button>
+      ) : null}
 
       <p className="pt-1 text-sm text-content-primary lg:hidden">
         {status.main}

@@ -422,6 +422,10 @@ export type ChappiResponse =
       /** Playbook cards that were in this turn's instructions (#1448). Shown
        *  under the answer as "From the Urganize playbook". Absent when none. */
       playbookCards?: PlaybookSource[];
+      /** A turn in a team chat (#1483): the saved reply and, when UrgAns
+       *  offered a change, the saved change card. The screen reads the room
+       *  again rather than adding these itself. */
+      teamChat?: { replyId: string | null; changeId: string | null };
     }
   | {
       mode: 'deterministic';

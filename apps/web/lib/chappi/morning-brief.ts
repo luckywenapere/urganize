@@ -10,6 +10,7 @@
 // the opening line and pick which item to do first (applyBriefWording), and a
 // brief without AI is complete on its own.
 
+import { teamChatBriefLine, teamChatPath } from '@/lib/team-chat';
 import {
   briefBecauseLine,
   briefSectionOrder,
@@ -115,6 +116,9 @@ export type BriefInput = {
   prefs?: BriefPrefs;
   /** Today's question, picked by pickBriefQuestion. */
   question?: BriefQuestion | null;
+  /** Unread team chat messages per rollout (#1483). A plain message sends no
+   *  push, so this line is where people learn the team said something. */
+  teamChats?: ReadonlyArray<{ releaseId: string; title: string; unread: number }>;
 };
 
 // ── Lagos calendar ────────────────────────────────────────────────────────
@@ -258,6 +262,15 @@ export function buildMorningBrief(input: BriefInput): MorningBrief {
         ...(task.releaseId ? { href: `/dashboard?release=${task.releaseId}` } : {}),
       };
     });
+
+  // Unread team chats lead "Since yesterday" (#1483).
+  const chats = (input.teamChats ?? []).filter((room) => room.unread > 0);
+  const chatLine = teamChatBriefLine(chats);
+  if (chatLine) {
+    const busiest = [...chats].sort((a, b) => b.unread - a.unread)[0];
+    changed.unshift({ text: clip(chatLine, MAX_TEXT), tone: 'plain', href: teamChatPath({ kind: 'rollout', id: busiest.releaseId }) });
+    if (changed.length > BRIEF_SECTION_LIMIT) changed.pop();
+  }
 
   // Coming up: release days in the next two weeks.
   const soon = input.releases
