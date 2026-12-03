@@ -1,3 +1,4 @@
+import type { SongFileSummary } from '@/lib/songs/rules';
 // The next record (2026-10-27, founder approved the mocks): a record still
 // being made, under the artist in Catalogue. Pure rules here; reads and writes
 // in lib/next-records-server.ts. See docs/notes/2026-10-27-next-record.md.
@@ -52,7 +53,14 @@ export const MAX_PERSON_ROLE = 40;
 export const MAX_SESSION_PEOPLE = 12;
 export const DEFAULT_RECORD_TITLE = 'Untitled';
 
-export type RecordSong = { id: string; title: string; stage: SongStage; position: number };
+export type RecordSong = {
+  id: string;
+  title: string;
+  stage: SongStage;
+  position: number;
+  /** The newest uploaded version (#1501), so the project page can play it. */
+  file?: SongFileSummary | null;
+};
 
 export type SessionPerson = { personId: string | null; name: string; role: string };
 

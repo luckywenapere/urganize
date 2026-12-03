@@ -5,8 +5,8 @@
 // NEXT_PUBLIC_FEATURE_PITCH_CREDITS is on.
 //
 // One screen: a grouped list of curators (check circle, small face, name,
-// playlist, and the price trailing: "100" credits or "Free"), the song link and
-// note once something is picked, and one translucent bar with the single accent
+// playlist, and the price trailing: "100" credits or "Free"), the song (picked
+// or uploaded, #1501) and note once something is picked, and one translucent bar with the single accent
 // action "Send to N" and, under it, the balance in outcomes ("300 credits · 560
 // left, enough for 5 pitches"). Short on credits, the button becomes "Top up
 // and send" and a sheet offers the smallest pack that covers the gap; after
@@ -24,8 +24,6 @@ import {
   MAX_PITCH_NOTE_LENGTH,
   PITCH_PLATFORMS,
   PITCH_PLATFORM_LABELS,
-  SONG_LINK_PLACEHOLDER_SHORT,
-  isValidSongUrl,
 } from '@/lib/pitching';
 import { pitchNoteFromStory } from '@/lib/release-epk';
 import { DialogPanel } from '@/components/shared/DialogPanel';
@@ -49,7 +47,6 @@ import {
   SENDING_AFTER_TOP_UP,
   SENT_NOTE,
   SENT_NOTE_FREE,
-  SONG_LINK_FIRST,
   TOP_UP_AND_SEND,
   TOP_UP_ON_THE_WEB,
   TOP_UP_UNAVAILABLE,
@@ -81,6 +78,7 @@ import {
   type SendBody,
 } from '@/lib/pitch-credits-client';
 import { CuratorFace } from './CuratorFace';
+import { ADD_YOUR_SONG, PitchSongField, type PitchSongChoice } from './PitchSongField';
 import { CuratorRows, PitchDeskGrid, SummaryCard } from './PitchDeskParts';
 import { pitchSummary } from '@/lib/pitch-summary';
 import { currentShareOrigin } from '@/lib/app-hosts';
@@ -159,13 +157,13 @@ export function CreditPitchPicker({
   const [credits, setCredits] = useState<PitchCredits | null>(null);
   const [platform, setPlatform] = useState<PitchPlatform | ''>('');
   const [selected, setSelected] = useState<string[]>([]);
-  const [songUrl, setSongUrl] = useState('');
+  const [songChoice, setSongChoice] = useState<PitchSongChoice | null>(null);
   const attachKit = Boolean(kitUrl || kitReady);
   const origin = currentShareOrigin();
   const room = noteRoom(attachKit ? kitUrl || longestKitUrl(origin) : null, MAX_PITCH_NOTE_LENGTH);
   const [note, setNote] = useState('');
   const [noteTouched, setNoteTouched] = useState(false);
-  const [linkError, setLinkError] = useState('');
+  const [songError, setSongError] = useState('');
   const [error, setError] = useState('');
   const [banner, setBanner] = useState<Banner>(null);
   const [sending, setSending] = useState(false);
@@ -173,7 +171,11 @@ export function CreditPitchPicker({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const requestIdRef = useRef<string>('');
-  const linkRef = useRef<HTMLInputElement>(null);
+  const songRef = useRef<HTMLDivElement>(null);
+  const pickSong = useCallback((choice: PitchSongChoice) => {
+    setSongChoice(choice);
+    if (choice.ready) setSongError('');
+  }, []);
   const curatorFilter = (curatorSlug || '').trim();
 
   // The note starts from the kit's story, until the person types their own.
@@ -251,8 +253,11 @@ export function CreditPitchPicker({
     return {
       releaseId,
       playlistIds: picked.map((playlist) => playlist.id),
-      songTitle: songTitle.trim(),
-      songUrl: songUrl.trim(),
+      songTitle: (songChoice?.title || songTitle).trim(),
+      // A picked song: the server decides the link (the song's page, or the
+      // smart link once it is out). With no song on an out rollout, the smart link.
+      songUrl: songChoice?.smartLinkUrl || '',
+      ...(songChoice?.songId ? { songId: songChoice.songId } : {}),
       note: noteWithKit(noteValue, link, MAX_PITCH_NOTE_LENGTH),
       requestId: requestIdRef.current,
     };
@@ -280,10 +285,9 @@ export function CreditPitchPicker({
       setError('This rollout needs a title first.');
       return;
     }
-    if (!isValidSongUrl(songUrl)) {
-      setLinkError(SONG_LINK_FIRST);
-      linkRef.current?.focus();
-      linkRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!songChoice?.ready) {
+      setSongError(songChoice?.problem || ADD_YOUR_SONG);
+      songRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (short > 0) {
@@ -323,7 +327,6 @@ export function CreditPitchPicker({
 
     // The selection comes back either way: it is never lost.
     setSelected(pending.playlistIds.filter((id) => playlists.some((playlist) => playlist.id === id)));
-    setSongUrl(pending.songUrl);
     setNote(pending.note);
     setNoteTouched(true);
     requestIdRef.current = pending.requestId;
@@ -378,23 +381,10 @@ export function CreditPitchPicker({
   const songFields =
     picked.length > 0 && !sent ? (
       <div className={`overflow-hidden rounded-2xl bg-bg-surface ${desk ? 'border border-stroke-default' : 'mt-4'}`}>
-        <label className="block px-4 pt-3">
-          <span className="block text-[13px] text-content-primary/55">Song link</span>
-          <input
-            ref={linkRef}
-            type="url"
-            inputMode="url"
-            value={songUrl}
-            onChange={(event) => {
-              setSongUrl(event.target.value);
-              setLinkError('');
-            }}
-            placeholder={SONG_LINK_PLACEHOLDER_SHORT}
-            aria-invalid={Boolean(linkError)}
-            className="h-11 w-full bg-transparent text-base text-content-primary placeholder:text-content-tertiary focus:outline-none sm:text-[15px]"
-          />
-        </label>
-        {linkError ? <p className="px-4 pb-1 text-[13px] text-status-error">{linkError}</p> : null}
+        <div ref={songRef}>
+          <PitchSongField releaseId={releaseId} rolloutTitle={songTitle} onChange={pickSong} desk={desk} />
+        </div>
+        {songError ? <p className="px-4 pb-2 text-[13px] text-status-error">{songError}</p> : null}
         <label className="ml-4 block border-t border-content-primary/10 pr-4 pt-3">
           <span className="block text-[13px] text-content-primary/55">Note</span>
           <textarea

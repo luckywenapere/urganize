@@ -21,6 +21,7 @@ import {
   type SongStage,
 } from '@/lib/next-records';
 import { checklistSeedRows, furthestSongStage } from '@/lib/song-checklist';
+import { newestFiles } from '@/lib/songs/server';
 import {
   pickRecordAsk,
   pickSessionToCheck,
@@ -270,6 +271,11 @@ async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: stri
       })
   );
 
+  const songFiles = await newestFiles(
+    admin,
+    ((songs.data ?? []) as Row[]).map((song) => text(song.id))
+  );
+
   const today = lagosToday();
   const byId = new Map(
     ((records.data ?? []) as Row[]).map((row) => {
@@ -281,6 +287,7 @@ async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: stri
           title: text(song.title),
           stage: text(song.stage) as SongStage,
           position: Number(song.position) || 0,
+          file: songFiles.get(text(song.id)) ?? null,
         }));
       const recordSessions: RecordSession[] = sessionRows
         .filter((s) => text(s.record_id) === id)
