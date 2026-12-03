@@ -303,7 +303,7 @@ export default function ForAiArtistsPage() {
         </SectionShell>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

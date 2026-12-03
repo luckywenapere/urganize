@@ -311,7 +311,7 @@ export default function FeaturesPage() {
         </ScrollReveal>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

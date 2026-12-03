@@ -287,7 +287,7 @@ export default function WhyUrganizePage() {
         </ScrollReveal>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }
