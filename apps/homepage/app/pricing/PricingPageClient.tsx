@@ -184,7 +184,7 @@ export function PricingPageClient() {
         )}
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

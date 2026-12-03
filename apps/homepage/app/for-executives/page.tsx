@@ -300,7 +300,7 @@ export default function ForExecutivesPage() {
         </SectionShell>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

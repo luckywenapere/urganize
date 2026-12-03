@@ -107,7 +107,7 @@ export default function Home() {
           <FinalCTASection />
         </main>
 
-        <MarketingFooter />
+        <MarketingFooter closingCta={false} />
         <MobileStickyCta />
         <script
           type="application/ld+json"

@@ -45,7 +45,7 @@ export default function InterviewPage() {
         </SectionShell>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

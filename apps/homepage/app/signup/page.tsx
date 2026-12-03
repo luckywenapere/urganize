@@ -162,7 +162,7 @@ export default function SignupPage() {
         </div>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

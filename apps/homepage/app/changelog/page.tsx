@@ -317,7 +317,7 @@ export default function ChangelogPage() {
         </div>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

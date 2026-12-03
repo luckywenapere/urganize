@@ -258,7 +258,7 @@ export default function ForCuratorsPage() {
         </SectionShell>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

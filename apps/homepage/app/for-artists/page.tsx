@@ -261,7 +261,7 @@ export default function ForArtistsPage() {
         </SectionShell>
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter closingCta={false} />
     </div>
   );
 }

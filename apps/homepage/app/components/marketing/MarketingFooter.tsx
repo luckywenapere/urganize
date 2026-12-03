@@ -61,53 +61,59 @@ const EYEBROW = "font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(
 
 // One footer for every marketing page: a closing card with the one ask, then
 // the brand, the link columns, and the last line.
-export function MarketingFooter() {
+export function MarketingFooter({ closingCta = true }: { closingCta?: boolean }) {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="pt-10 sm:pt-16">
       <div className="mx-auto max-w-[84rem] px-5 sm:px-8 lg:px-10">
         {/* CLOSING CARD: says what Urganize is and gives the one button, so
-            nobody reaches the bottom with nowhere to go. */}
-        <div className="relative overflow-hidden rounded-2xl border border-[color:var(--marketing-border)] bg-[var(--marketing-surface)] p-6 sm:p-10">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[var(--marketing-accent)] opacity-10 blur-3xl"
-          />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <div>
-              <p className={EYEBROW}>Your next release</p>
-              <h2 className="mt-3 text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--marketing-text)] sm:text-[2.1rem]">
-                {SHORT_LINE}
-              </h2>
-              <p className="mt-3 max-w-[38ch] text-[0.95rem] leading-relaxed text-[var(--marketing-text-muted)]">
-                Add a release, get the plan, and your team knows what to do and when.
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-col items-stretch gap-3 lg:items-end">
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <a
-                  href={PRIMARY_CTA.href}
-                  data-track="start_trial_click"
-                  data-location="footer"
-                  className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--marketing-primary)] px-5 text-sm font-medium text-[var(--marketing-primary-text)] shadow transition-colors hover:bg-[var(--marketing-primary-hover)]"
-                >
-                  {PRIMARY_CTA.label}
-                  <ArrowRight aria-hidden className="size-4" />
-                </a>
-                <Link
-                  href="/pricing"
-                  className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-[color:var(--marketing-border-strong)] px-5 text-sm font-medium text-[var(--marketing-text)] transition-colors hover:bg-[var(--marketing-surface-muted)]"
-                >
-                  See pricing
-                </Link>
+            nobody reaches the bottom with nowhere to go. Pages that already
+            end with their own sign-up block pass closingCta={false}, so no
+            page shows the same ask twice in a row (founder call, 3 Dec). */}
+        {closingCta ? (
+          <div className="relative overflow-hidden rounded-2xl border border-[color:var(--marketing-border)] bg-[var(--marketing-surface)] p-6 sm:p-10">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[var(--marketing-accent)] opacity-10 blur-3xl"
+            />
+            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+              <div>
+                <p className={EYEBROW}>Your next release</p>
+                <h2 className="mt-3 text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--marketing-text)] sm:text-[2.1rem]">
+                  {SHORT_LINE}
+                </h2>
+                <p className="mt-3 max-w-[38ch] text-[0.95rem] leading-relaxed text-[var(--marketing-text-muted)]">
+                  Add a release, get the plan, and your team knows what to do and when.
+                </p>
               </div>
-              <p className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--marketing-text-subtle)] lg:text-right">
-                {PRIMARY_CTA.hint}
-              </p>
+              <div className="flex shrink-0 flex-col items-stretch gap-3 lg:items-end">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <a
+                    href={PRIMARY_CTA.href}
+                    data-track="start_trial_click"
+                    data-location="footer"
+                    className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--marketing-primary)] px-5 text-sm font-medium text-[var(--marketing-primary-text)] shadow transition-colors hover:bg-[var(--marketing-primary-hover)]"
+                  >
+                    {PRIMARY_CTA.label}
+                    <ArrowRight aria-hidden className="size-4" />
+                  </a>
+                  <Link
+                    href="/pricing"
+                    className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full border border-[color:var(--marketing-border-strong)] px-5 text-sm font-medium text-[var(--marketing-text)] transition-colors hover:bg-[var(--marketing-surface-muted)]"
+                  >
+                    See pricing
+                  </Link>
+                </div>
+                <p className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--marketing-text-subtle)] lg:text-right">
+                  {PRIMARY_CTA.hint}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div aria-hidden className="h-px w-full bg-[var(--marketing-border)]" />
+        )}
 
         {/* BRAND + LINKS */}
         <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-[1.3fr_2.7fr] lg:gap-16">
