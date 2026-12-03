@@ -30,6 +30,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { cn } from '@/lib/utils';
 import type { ExecutionRelease } from '@/lib/execution-types';
 import { displayReleaseTitle } from '@/types/releases';
+import { ArtistTeamChats, type ArtistChatRoom } from '@/components/team-chat/ArtistTeamChats';
 import { SmartLinkBox, useReleaseSmartLink } from '@/components/releases/SmartLinkBox';
 import { copyText } from '@/lib/share-file';
 import { ARTIST_BRAND_ATTR, artistBrandCss, resolveArtistBrandTheme } from '@/lib/artist-brand-theme';
@@ -389,6 +390,15 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
   // What is already out through a rollout, so the streaming copy of the same
   // song is not listed again under Out now.
   const outRollouts = useMemo(() => [...buckets.live, ...buckets.past], [buckets]);
+  // Every chat this artist's team has (#1504): rollouts first, then projects in the making, then what is out.
+  const chatRooms = useMemo<ArtistChatRoom[]>(
+    () => [
+      ...buckets.planned.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Rollout' })),
+      ...(records ?? []).map((record) => ({ kind: 'project' as const, id: record.id, title: record.title, label: 'In the making' })),
+      ...outRollouts.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Out now' })),
+    ],
+    [buckets, records, outRollouts]
+  );
   const today = lagosToday();
   const upNext = useMemo(
     () => artistUpNext({ buckets, records: records ?? [], tasks, today }),
@@ -621,6 +631,7 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
             </button>
           </div>
         </div>
+        <ArtistTeamChats artistName={artist.name} rooms={chatRooms} />
       </header>
       <VerificationBanner
         artistId={artist.id}

@@ -13,6 +13,8 @@ import { TasksPanel } from './TasksPanel';
 import { RolloutTabs } from './RolloutTabs';
 import { PlanMenuPillDock } from './PlanMenuPill';
 import { BriefEntryButton } from './BriefEntry';
+import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
+import { displayReleaseTitle } from '@/types/releases';
 import { usePlanMenuFold } from '@/stores/usePlanMenuFold';
 import type { ReleaseCardData } from './catalogue-types';
 import type { RolloutMenuDialogInput } from './useRolloutMenuActions';
@@ -249,6 +251,8 @@ export function WorkspaceDesktopFocused({
           <ReleaseDeliveredMark total={tasksTotal} done={tasksDone} />
         </div>
       ) : null}
+      {/* The team chat (#1504): opens beside the plan, so you can talk and tick off tasks together. */}
+      <TeamChatButton room={{ kind: 'rollout', id: scopedRelease.id }} title={displayReleaseTitle(card.release.title)} variant="pill" className="h-[34px]" />
       {/* The brief's door (#902): on the line that never folds, so it is there
           the whole way down the plan. */}
       {planBuilt ? (

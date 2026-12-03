@@ -4258,3 +4258,14 @@ html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass {
 .music-ticks-lit {
   background-image: repeating-linear-gradient(90deg, rgb(var(--color-brand)) 0 1.5px, transparent 1.5px 8px);
 }
+
+/* An open team chat on a computer (#1504): a 420px card fixed 24px from the
+   right edge. The page makes room so the plan beside it stays in view. The
+   frame is centred at 1440px, so on a wide screen part of the room is already
+   empty margin. The id outranks the main element's own lg:px-8. */
+@media (min-width: 1024px) {
+  #main-content.team-chat-push {
+    padding-right: max(2rem, calc(420px + 3rem - max(0px, (100vw - 1440px) / 2)));
+    transition: padding-right 200ms ease;
+  }
+}

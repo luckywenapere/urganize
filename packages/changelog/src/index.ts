@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.306.0",
+    date: "December 3, 2026",
+    title: "Open the team chat from any rollout or project",
+    tag: "Team",
+    highlights: [
+      "Every rollout and project has a Team chat button at the top. A number shows new messages.",
+      "On a computer the chat opens beside the plan, so you can talk and tick off tasks together.",
+      "The Team chat button on an artist page lists all that artist's chats.",
+      "Each message shows who wrote it. If one does not send, tap it to try again.",
+    ],
+  },
+  {
     version: "1.305.0",
     date: "December 3, 2026",
     title: "Pick your song when you pitch",

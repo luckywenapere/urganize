@@ -12,6 +12,8 @@ import {
   parseTeamChatRoom,
   teamChatBriefLine,
   teamChatPath,
+  teamChatPreview,
+  orderTeamChatRooms,
   teamChatRoomKey,
   teamChatTopic,
   withUrgAnsTag,
@@ -58,7 +60,7 @@ describe('rooms', () => {
   });
 
   it('links a rollout to its chat and a project to its page with the chat open', () => {
-    expect(teamChatPath({ kind: 'rollout', id: R })).toBe(`/dashboard/sessions?release=${R}`);
+    expect(teamChatPath({ kind: 'rollout', id: R })).toBe(`/dashboard?release=${R}&chat=1`);
     expect(teamChatPath({ kind: 'project', id: R }, 'artist-1')).toBe(`/dashboard/artist-1/records/${R}?chat=1`);
     expect(teamChatPath({ kind: 'project', id: R })).toBe('/dashboard/artists');
   });
@@ -261,5 +263,43 @@ describe('the change card foot', () => {
     expect(changeFootLine({ changeStatus: 'confirmed', askedBy: TOBI, askedByName: 'Tobi' }, KEMI)).toBe('Tobi said yes. Done in the plan.');
     expect(changeFootLine({ changeStatus: 'declined', askedBy: TOBI, askedByName: 'Tobi' }, TOBI)).toBe('You said not now.');
     expect(changeFootLine({ changeStatus: 'failed', askedBy: TOBI, askedByName: 'Tobi' }, KEMI)).toBe('This change could not be made.');
+  });
+});
+
+describe('teamChatPreview', () => {
+  const me = 'user-1';
+  it('names who said it, You for your own, AI for the AI', () => {
+    expect(teamChatPreview({ author_kind: 'person', user_id: 'user-2', kind: 'text', content: 'Mix is back.' }, { userId: me, authorName: 'Tobi' })).toBe('Tobi: Mix is back.');
+    expect(teamChatPreview({ author_kind: 'person', user_id: me, kind: 'text', content: 'On it' }, { userId: me, authorName: 'Kemi' })).toBe('You: On it');
+    expect(teamChatPreview({ author_kind: 'urgans', user_id: null, kind: 'text', content: 'Three things left.' }, { userId: me, authorName: null })).toBe('AI: Three things left.');
+  });
+  it('reads a change card as the AI offering one', () => {
+    expect(teamChatPreview({ author_kind: 'urgans', user_id: null, kind: 'change', content: '' }, { userId: me, authorName: null })).toBe('AI offered a change to the plan.');
+  });
+  it('folds lines and cuts long messages', () => {
+    const long = teamChatPreview({ author_kind: 'person', user_id: 'user-2', kind: 'text', content: `line one\n\nline two ${'word '.repeat(40)}` }, { userId: me, authorName: 'Tobi' });
+    expect(long.startsWith('Tobi: line one line two')).toBe(true);
+    expect(long.length).toBeLessThanOrEqual(90);
+    expect(long.endsWith('…')).toBe(true);
+  });
+  it('falls back when the name is unknown', () => {
+    expect(teamChatPreview({ author_kind: 'person', user_id: 'user-9', kind: 'text', content: 'Hi' }, { userId: me, authorName: null })).toBe('Someone: Hi');
+  });
+});
+
+describe('orderTeamChatRooms', () => {
+  const a = { kind: 'rollout' as const, id: 'a' };
+  const b = { kind: 'project' as const, id: 'b' };
+  const c = { kind: 'rollout' as const, id: 'c' };
+  const d = { kind: 'rollout' as const, id: 'd' };
+  it('puts the newest talk first and quiet chats after, in their own order', () => {
+    const summaries = {
+      'project:b': { unread: 0, last: { text: 'x', at: '2026-12-01T10:00:00Z' } },
+      'rollout:d': { unread: 2, last: { text: 'y', at: '2026-12-03T10:00:00Z' } },
+    };
+    expect(orderTeamChatRooms([a, b, c, d], summaries).map((room) => room.id)).toEqual(['d', 'b', 'a', 'c']);
+  });
+  it('keeps the order when nothing has been said', () => {
+    expect(orderTeamChatRooms([c, a], {}).map((room) => room.id)).toEqual(['c', 'a']);
   });
 });
