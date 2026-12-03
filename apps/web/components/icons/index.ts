@@ -120,6 +120,10 @@ export {
   // Urganize music (2026-11-21): the player's skip buttons, and the artist's
   // take-it-down and replace-the-file rows.
   Eye, EyeOff, Replace, SkipBack, SkipForward,
+  // The team CRM in Admin (#1485): its menu row, the box, the board's tiles.
+  ContactRound, ClipboardPaste, AlarmClock, MessagesSquare,
+  Presentation, UserRoundCheck, Merge, Tag, User, Shapes, MicVocal, Briefcase, Truck, CircleDashed,
+  Compass, ListOrdered, MessageSquareText, TrendingDown, TriangleAlert, HeartPulse,
   // The team chat (#1483): a change waiting for a yes.
   Hourglass,
 } from 'lucide-react';

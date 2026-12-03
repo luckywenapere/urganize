@@ -1,6 +1,6 @@
 ---
 name: urganize-mocks
-description: How to build an Urganize mock (any screen, flow or page shown to Oyin for a yes before code). Use whenever a session makes or changes a mock, a mockup, a design option or a screen preview for Urganize, including "mock it first", "show me a mock", "design this", or any new Urganize feature (mocks come before code). Holds the house look (DM Sans like the logo, the real wordmark, the wallpaper, 60% glass cards, shadcn/ui), the starter kit, and the checks to run before showing it.
+description: How to build an Urganize mock (any screen, flow or page shown to Oyin for a yes before code). Use whenever a session makes or changes a mock, a mockup, a design option or a screen preview for Urganize, including "mock it first", "show me a mock", "design this", or any new Urganize feature (mocks come before code). Holds the house look (DM Sans like the logo, the real wordmark, the wallpaper, 60% glass cards, shadcn/ui), the starter kit, and the checks to run before showing it. Never start from docs/mocks/song-to-review or any mock from before 15 Nov 2026.
 ---
 
 # Urganize mocks
@@ -52,14 +52,16 @@ No hype. Names and numbers are made up and the mock says so.
 
 ## The kit
 
-Start from `docs/mocks/feedback-form/build.js` (current reference; it already
-does points 1 to 6). Copy it into `docs/mocks/<slug>/`, keep the primitives and
+Start from `docs/mocks/feedback-form/build.js` or `docs/mocks/founder-crm/build.js`
+(the approved references; both already do points 1 to 6; founder-crm has the
+Admin shell, phone and computer, and puts the wallpapers inside `mock.html`). Copy it into `docs/mocks/<slug>/`, keep the primitives and
 the `<style>`/wallpaper/logo blocks, and replace the screens. Setup once in the
 folder: `npm i --no-save tailwindcss@3.4.17 lucide-static@0.460.0`, then
 `node build.js`. Delete the generated `src.html`, `in.css`, `out.css`,
 `tailwind.config.js` and any `package.json` before committing; commit only
-`build.js` and `mock.html`. (`docs/mocks/song-to-review/build.js` is older and
-uses the retired fonts: do not start from it.)
+`build.js` and `mock.html`. **Never start from `docs/mocks/song-to-review/build.js` or any mock dated
+before 15 Nov 2026** (founder call, 3 Dec 2026): they use retired fonts, flat
+backgrounds and solid cards.
 
 ## What every mock page contains
 

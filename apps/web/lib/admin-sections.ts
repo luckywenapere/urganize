@@ -2,8 +2,8 @@
 // (iteration 4, 2026-10-09; slimmed 2026-10-18, URG-369; bottom bar on phone
 // 2026-10-18, founder approved the mock: "Sure").
 //
-// THE MENU is four tabs, in this order: Overview, Teams, Emails, More
-// (ADMIN_PRIMARY_NAV). The phone draws them as a bottom bar with icon and
+// THE MENU is five tabs, in this order: Overview, Teams, CRM, Emails, More
+// (ADMIN_PRIMARY_NAV; CRM added 2026-12-03, #1485). The phone draws them as a bottom bar with icon and
 // label (AdminNav, like the catalog's BottomBar); the desktop sidebar draws
 // the same list, so the two cannot drift. Everything else sits behind More,
 // which opens /admin/more: the full list, grouped, with Runway on top.
@@ -100,6 +100,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     href: '/admin/teams',
     group: 'operations',
     description: 'Trials and deals. Extend, comp or mark paid.',
+  },
+  {
+    key: 'crm',
+    label: 'CRM',
+    href: '/admin/crm',
+    group: 'operations',
+    description: 'Leads, investors, partners and press, from notes.',
   },
   {
     key: 'self-serve',
@@ -254,6 +261,7 @@ export type AdminNavEntry = { key: string; label: string; href: string; exact?: 
 export const ADMIN_PRIMARY_NAV: AdminNavEntry[] = [
   { key: 'overview', label: 'Overview', href: '/admin', exact: true },
   { key: 'teams', label: 'Teams', href: '/admin/teams' },
+  { key: 'crm', label: 'CRM', href: '/admin/crm' },
   { key: 'emails', label: 'Emails', href: '/admin/emails' },
   { key: 'more', label: 'More', href: '/admin/more' },
 ];
@@ -351,6 +359,7 @@ export const ADMIN_DESKTOP_MENU: AdminMenuGroup[] = [
     items: [
       { key: 'overview', label: 'Overview', href: '/admin', exact: true },
       { key: 'teams', label: 'Teams', href: '/admin/teams' },
+      { key: 'crm', label: 'CRM', href: '/admin/crm' },
       { key: 'issue-reports', label: 'Reports', href: '/admin/issue-reports', waiting: 'reports' },
       { key: 'curator-applications', label: 'Applications', href: '/admin/curator-applications', waiting: 'curatorApplications' },
       { key: 'pitch-payments', label: 'Pitch payments', href: '/admin/pitch-payments', waiting: 'pitchPayments' },

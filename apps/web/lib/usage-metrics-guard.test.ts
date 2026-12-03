@@ -80,6 +80,10 @@ describe('who may touch the presence table', () => {
       // time only, scoped to members of the viewer's own team. lib/home/team-presence.ts.
       // The same read, moved into a helper shared with the Home payload (URG-320).
       'lib/home/team-presence-server.ts',
+      // The admin CRM's paying-team health (#1485, 2026-12-03): the newest ping
+      // per team, to say "last active N days ago". Admin-only (verifyAdmin),
+      // read-only, never returns days. loadTeamHealth in lib/crm/server.ts.
+      'lib/crm/server.ts',
     ]);
     const touching = walk(ROOT)
       .map((file) => posix(relative(ROOT, file)))
