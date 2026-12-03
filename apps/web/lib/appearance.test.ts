@@ -82,6 +82,9 @@ describe('wallpaperForEveryone', () => {
     for (const path of ['/music', '/music/collection', '/music/search']) expect(wallpaperForEveryone(path)).toBe(true);
     for (const path of ['/', '/musical', '/dashboard', '/auth', '/feedbacks', '/settings/feedback']) expect(wallpaperForEveryone(path)).toBe(false);
     for (const path of ['/feedback', '/feedback/']) expect(wallpaperForEveryone(path)).toBe(true);
+    // The song a curator was pitched (#1501).
+    for (const path of ['/song/abc123', '/song']) expect(wallpaperForEveryone(path)).toBe(true);
+    expect(wallpaperForEveryone('/songs')).toBe(false);
   });
 });
 

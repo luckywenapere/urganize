@@ -177,6 +177,16 @@ export async function completeRecordRollout(
 
     await carryOverProjectTasks(admin, { workspaceId: team.workspaceId, recordId: record.id, releaseId });
 
+    // The project's songs are now the rollout's songs too (#1501), so Pitch
+    // lists them and an upload in either place is the same song.
+    const songs = await admin
+      .from('record_songs')
+      .update({ release_id: releaseId })
+      .eq('record_id', record.id)
+      .eq('workspace_id', team.workspaceId)
+      .is('release_id', null);
+    if (songs.error) console.error('[next-record] plan saved but the songs did not join the rollout:', songs.error.message);
+
     const people = recordCredits(record);
     if (people.length === 0) return;
     const { data: existing } = await admin

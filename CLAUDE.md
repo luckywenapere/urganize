@@ -677,3 +677,7 @@ Founder: "make each task open its own page, just like the way Linear is" (mock a
 - Quick "New activity" stays a pop-up; after creating, it now lands on the new activity's page.
 
 **Deploy gotcha (2026-12-01):** a deploy needs `[deploy]` in the commit message, and an empty `[deploy]` commit merged with rebase-merge is dropped by GitHub, so nothing deploys (#1470). Put `[deploy]` on a commit that changes something.
+
+## Songs you pick and pitch (2026-12-03, v1.305.0, #1501)
+
+One song object: a `record_songs` row (project, rollout or both); its audio is `song_files`, one row per version. Send to curators picks a song instead of taking a pasted link; a song that is out sends the rollout's Altlink smart link (Oyin, 3 Dec). Do not add a second song table. See `docs/notes/2026-12-03-pitch-pick-song.md`.

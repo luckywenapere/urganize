@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { listReleaseSongs } from '@/lib/songs/server';
+import { decidePitchSong, isSongOut } from '@/lib/songs/rules';
+import { loadLiveSmartLinkUrl } from '@/lib/altlink/server';
+import { APP_ORIGIN } from '@/lib/app-hosts';
 import {
   CURATOR_PLAYLISTS_TABLE,
   PITCHES_TABLE,
@@ -86,11 +91,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 400 });
   }
 
-  const song = parsePitchSongFields(payload);
-  if ('error' in song) return song.error;
-
   const visible = await ensureReleaseVisible(auth.adminClient, releaseId, auth.user);
   if ('error' in visible) return visible.error;
+
+  // A picked song (#1501): the server decides what the curator gets, never the
+  // client. Not out yet: the page that plays the newest version. Out: the
+  // rollout's smart link. The old typed link stays for the AI's pitch tool.
+  if (typeof payload.songId === 'string' && payload.songId) {
+    const picked = await resolvePickedSong(auth.adminClient, releaseId, payload.songId);
+    if ('error' in picked) return picked.error;
+    payload = { ...payload, songTitle: picked.songTitle, songUrl: picked.songUrl };
+  }
+
+  const song = parsePitchSongFields(payload);
+  if ('error' in song) return song.error;
 
   // The tier is read here only to decide the guards; the database function
   // reads it again under a lock for the charge.
@@ -333,4 +347,27 @@ async function sendFreeBeforeMigration(input: {
     },
     { status: 201 }
   );
+}
+
+async function resolvePickedSong(
+  admin: SupabaseClient,
+  releaseId: string,
+  songId: string
+): Promise<{ error: NextResponse } | { songTitle: string; songUrl: string }> {
+  const songs = await listReleaseSongs(admin, releaseId);
+  if (!songs) return { error: NextResponse.json({ error: 'Could not load the songs.' }, { status: 500 }) };
+  const picked = songs.find((entry) => entry.id === songId);
+  if (!picked) return { error: NextResponse.json({ error: 'That song is not on this rollout.' }, { status: 404 }) };
+  const { data } = await admin.from('releases').select('release_date').eq('id', releaseId).maybeSingle();
+  const out = isSongOut((data as { release_date?: string | null } | null)?.release_date ?? null, Date.now());
+  const decision = decidePitchSong({
+    out,
+    smartLinkUrl: out ? await loadLiveSmartLinkUrl(admin, releaseId) : null,
+    file: picked.file,
+    origin: APP_ORIGIN,
+  });
+  if (!decision.ok) {
+    return { error: NextResponse.json({ error: decision.error, code: decision.code }, { status: 409 }) };
+  }
+  return { songTitle: picked.title, songUrl: decision.songUrl };
 }

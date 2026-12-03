@@ -42,6 +42,8 @@ export type SendBody = {
   playlistIds: string[];
   songTitle: string;
   songUrl: string;
+  /** The picked song (#1501). When set, the server decides the link. */
+  songId?: string;
   note: string;
   requestId: string;
 };

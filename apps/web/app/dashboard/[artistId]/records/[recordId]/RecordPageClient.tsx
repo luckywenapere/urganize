@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Check, MessageCircle, MoreHorizontal, Plus, X } from '@/components/icons';
+import { ArrowLeft, Check, MessageCircle, MoreHorizontal, Plus, Upload, X } from '@/components/icons';
 import { isTeamChatOn } from '@/lib/team-chat';
 import { useProjectChatStore } from '@/stores/useProjectChatStore';
+import { SongPlayer } from '@/components/songs/SongPlayer';
+import { SongUploadSheet, streamSrc } from '@/components/songs/SongSheets';
 import { CoverTile, DateBlock, Sheet, StageBars } from '@/components/records/RecordParts';
 import { ProjectTasksCard } from '@/components/records/ProjectTasksCard';
 import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
@@ -515,6 +517,8 @@ export default function RecordPageClient() {
   /** The release day picked in the sheet; null means "pick it in the planner". */
   const [releaseDay, setReleaseDay] = useState<string | null>(null);
   const [editingSong, setEditingSong] = useState<RecordSong | null>(null);
+  /** The song whose audio is being uploaded (#1501). */
+  const [uploadingSong, setUploadingSong] = useState<RecordSong | null>(null);
   const [songName, setSongName] = useState('');
   const [cropping, setCropping] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -1074,6 +1078,20 @@ export default function RecordPageClient() {
                   <span className="w-[18px] shrink-0 tabular-nums text-content-tertiary lg:w-6 lg:text-content-secondary">{index + 1}</span>
                   <span className="truncate lg:font-semibold">{song.title}</span>
                 </button>
+                {/* Play and Upload (#1501): the same song a pitch sends. */}
+                {song.file ? (
+                  <SongPlayer src={streamSrc(song.file)} title={song.title} durationSeconds={song.file.durationSeconds} />
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Upload ${song.title}`}
+                    title="Upload the song"
+                    onClick={() => setUploadingSong(song)}
+                    className="motion-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-content-secondary hover:bg-content-primary/[0.05] hover:text-content-primary"
+                  >
+                    <Upload className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
                 <StageBars title={song.title} stage={song.stage} disabled={busy} onPick={(stage) => moveStage(song, stage)} />
               </li>
             ))}
@@ -1529,6 +1547,21 @@ export default function RecordPageClient() {
         </Sheet>
       ) : null}
 
+      {uploadingSong ? (
+        <SongUploadSheet
+          initialTitle={uploadingSong.title}
+          titleEditable={false}
+          songId={uploadingSong.id}
+          createSong={async () => ({ error: 'Add the song to the tracklist first.' })}
+          onUploaded={(songId, file) => {
+            setRecord((current) =>
+              current ? { ...current, songs: current.songs.map((entry) => (entry.id === songId ? { ...entry, file } : entry)) } : current
+            );
+            setUploadingSong(null);
+          }}
+          onClose={() => setUploadingSong(null)}
+        />
+      ) : null}
       {cropping ? (
         <PhotoCropDialog file={cropping} name={record.title} onCancel={() => setCropping(null)} onConfirm={(file) => void uploadCover(file)} />
       ) : null}

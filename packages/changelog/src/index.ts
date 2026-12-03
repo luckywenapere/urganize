@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.305.0",
+    date: "December 3, 2026",
+    title: "Pick your song when you pitch",
+    tag: "Pitching",
+    highlights: [
+      "Send to curators no longer asks for a link. Pick the song from your rollout, or upload it right there.",
+      "Curators play your song on its own page. They can listen but not download it.",
+      "Once your song is out, pitches send your smart link instead.",
+      "You can play and upload songs on your project page too.",
+    ],
+  },
+  {
     version: "1.304.0",
     date: "December 3, 2026",
     title: "One team chat for each rollout and project",
