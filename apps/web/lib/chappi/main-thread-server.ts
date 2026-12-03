@@ -4,7 +4,10 @@
 // person made before is folded in as an earlier page of that chat (the row
 // keeps its id and its time, gains thread_key 'main_archive', and its messages
 // are headed by a divider with the old title and date). Rollout and project
-// chats are left exactly where they are.
+// chats are left exactly where they are, until team chats (#1483): with
+// NEXT_PUBLIC_FEATURE_TEAM_CHAT on, a rollout's or project's chat is the
+// team's shared one, so each person's private rollout and project chats are
+// folded in too, read only, headed by the rollout's or project's name.
 //
 // A copy of every row is written to urgans_conversations_folded BEFORE it is
 // changed, so nothing is ever lost. Idempotent: a folded row is no longer a
@@ -43,25 +46,32 @@ async function loadKeepIds(
   userId: string,
   releaseOwnerIds: readonly string[],
   workspaceIds: readonly string[]
-): Promise<Set<string> | null> {
-  const keep = new Set<string>();
+): Promise<Map<string, string> | null> {
+  // chat id -> what its divider says once folded.
+  const keep = new Map<string, string>();
   if (releaseOwnerIds.length > 0) {
-    const { data, error } = await admin.from('releases').select('id').in('owner_user_id', [...releaseOwnerIds]);
+    const { data, error } = await admin.from('releases').select('id,title').in('owner_user_id', [...releaseOwnerIds]);
     if (error) return null;
     for (const row of (data ?? []) as Row[]) {
       const id = rolloutSessionIdFor(userId, String(row.id));
-      if (id) keep.add(id);
+      if (id) keep.set(id, scopedChatTitle('rollout', row.title));
     }
   }
   if (workspaceIds.length > 0) {
-    const { data, error } = await admin.from('next_records').select('id').in('workspace_id', [...workspaceIds]);
+    const { data, error } = await admin.from('next_records').select('id,title').in('workspace_id', [...workspaceIds]);
     if (error) return null;
     for (const row of (data ?? []) as Row[]) {
       const id = projectSessionIdFor(userId, String(row.id));
-      if (id) keep.add(id);
+      if (id) keep.set(id, scopedChatTitle('project', row.title));
     }
   }
   return keep;
+}
+
+/** "Your chat about Lagos Rain (rollout)": the divider over a folded rollout or project chat. */
+export function scopedChatTitle(kind: 'rollout' | 'project', title: unknown): string {
+  const name = String(title ?? '').trim() || (kind === 'rollout' ? 'a rollout' : 'a project');
+  return `Your chat about ${name} (${kind})`;
 }
 
 export type FoldResult = { folded: number };
@@ -74,7 +84,8 @@ export type FoldResult = { folded: number };
 export async function foldLooseSessions(
   admin: SupabaseClient,
   userId: string,
-  access: { releaseOwnerIds: readonly string[]; workspaceIds: readonly string[] }
+  access: { releaseOwnerIds: readonly string[]; workspaceIds: readonly string[] },
+  options: { foldScoped?: boolean } = {}
 ): Promise<FoldResult> {
   try {
     const { data, error } = await admin
@@ -87,8 +98,10 @@ export async function foldLooseSessions(
     if (error || !data || data.length === 0) return { folded: 0 };
     const rows = data as Row[];
 
-    const keep = await loadKeepIds(admin, userId, access.releaseOwnerIds, access.workspaceIds);
-    if (!keep) return { folded: 0 };
+    const scoped = await loadKeepIds(admin, userId, access.releaseOwnerIds, access.workspaceIds);
+    if (!scoped) return { folded: 0 };
+    // With team chats on, nothing is kept: rollout and project chats fold too.
+    const keep: ReadonlySet<string> = options.foldScoped ? new Set<string>() : new Set(scoped.keys());
     const loose = new Set(
       looseSessionIds(
         rows.map((row) => ({ id: String(row.id), threadKey: (row.thread_key as string | null) ?? null })),
@@ -122,7 +135,7 @@ export async function foldLooseSessions(
 
       const messages = foldedSessionMessages({
         id,
-        title: String(row.title ?? ''),
+        title: scoped.get(id) ?? String(row.title ?? ''),
         lastMessageAt: String(row.last_message_at ?? row.created_at ?? new Date().toISOString()),
         messages: storedMessages(row.messages),
       });

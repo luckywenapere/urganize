@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.304.0",
+    date: "December 3, 2026",
+    title: "One team chat for each rollout and project",
+    tag: "Team",
+    highlights: [
+      "Each rollout and project now has one chat for the whole team. Everyone on it sees the same messages, live.",
+      "Tag @AI or tap Ask AI to bring the AI in. If it offers to change the plan, only the person who asked can say yes.",
+      "Tag @Name or @everyone to notify people. Other messages show as new in the list and in your morning brief.",
+      "Your old private chats about a rollout or project are now earlier pages of your Assistant chat.",
+    ],
+  },
+  {
     version: "1.303.3",
     date: "December 3, 2026",
     tag: "App",

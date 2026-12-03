@@ -18,8 +18,13 @@ import { prefetchChat, showRolloutSession, useChappiHistoryStore } from '@/store
 import { shouldBackgroundPrefetch } from '@/lib/connection';
 import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useSessionsViewStore } from '@/stores/useSessionsViewStore';
+import { TeamChat } from '@/components/team-chat/TeamChat';
+import { useRolloutUnread } from '@/components/team-chat/useRolloutUnread';
+import { isTeamChatOn } from '@/lib/team-chat';
 
-const HISTORY_ENABLED = isChappiHistoryEnabled();
+// One shared chat per rollout (#1483). Off brings back each person's private one.
+const TEAM_CHAT = isTeamChatOn();
+const HISTORY_ENABLED = isChappiHistoryEnabled() && !TEAM_CHAT;
 
 const typeLabel = (release: ExecutionRelease) =>
   release.releaseType === 'ep' ? 'EP' : release.releaseType === 'album' ? 'Album' : 'Single';
@@ -91,6 +96,11 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
       setReadyFor(null);
       return;
     }
+    // A team chat reads its own room; the private chat store is not involved.
+    if (TEAM_CHAT) {
+      setReadyFor(releaseId);
+      return;
+    }
     let live = true;
     setReadyFor(null);
     void showRolloutSession(releaseId).then(() => {
@@ -133,6 +143,11 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
     for (const id of toPrefetch.split(',')) prefetchChat(id);
   }, [active, releaseId, toPrefetch]);
 
+  const { unread, clear: clearUnread } = useRolloutUnread(TEAM_CHAT ? releases.map((entry) => entry.id) : []);
+  useEffect(() => {
+    if (releaseId) clearUnread(releaseId);
+  }, [releaseId, clearUnread]);
+
   const title = release ? displayReleaseTitle(release.title) : 'Session';
   const sessionView = releaseId ? (
       <div className="swipe-urgans flex h-full min-h-0 flex-col px-5">
@@ -150,8 +165,14 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
             {release ? <p className="text-xs text-content-tertiary">{typeLabel(release)} · {release.artistName}</p> : null}
           </div>
         </div>
-        <div className="swipe-urgans-body min-h-0 flex-1 pt-3">
-          {active ? (
+        <div className={`swipe-urgans-body ${TEAM_CHAT ? 'team-chat-body' : ''} min-h-0 flex-1 pt-3`}>
+          {active && TEAM_CHAT ? (
+            <ErrorBoundary name="swipe-team-chat" onError={reportBoundaryError}>
+              <div className="flex h-full min-h-0 flex-col">
+                <TeamChat key={releaseId} room={{ kind: 'rollout', id: releaseId }} title={title} />
+              </div>
+            </ErrorBoundary>
+          ) : active ? (
             <ErrorBoundary name="swipe-sessions-conversation" onError={reportBoundaryError}>
               <ChappiConversation
                 onNewRelease={() => setCreateOpen(true)}
@@ -172,7 +193,9 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
 
   const listView = (
     <div className="swipe-page mx-auto w-full max-w-[40rem] px-5">
-      <p className="mb-1 mt-3 text-sm text-content-secondary">One chat for each rollout.</p>
+      <p className="mb-1 mt-3 text-sm text-content-secondary">
+        {TEAM_CHAT ? 'One team chat for each rollout. Everyone on the rollout sees it.' : 'One chat for each rollout.'}
+      </p>
       {rows.length === 0 ? (
         <p className="mt-6 text-sm text-content-secondary">No rollouts yet. Plan one and its chat shows here.</p>
       ) : (
@@ -190,9 +213,14 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
                     {displayReleaseTitle(entry.title)}
                   </span>
                   <span className="block truncate text-[13px] text-content-tertiary">
-                    {typeLabel(entry)} · {last ? `Last message ${formatRelativeTime(last)}` : 'No messages yet'}
+                    {TEAM_CHAT
+                      ? `${typeLabel(entry)}${entry.artistName ? ` · ${entry.artistName}` : ''}${unread[entry.id] ? ` · ${unread[entry.id]} new` : ''}`
+                      : `${typeLabel(entry)} · ${last ? `Last message ${formatRelativeTime(last)}` : 'No messages yet'}`}
                   </span>
                 </span>
+                {TEAM_CHAT && unread[entry.id] ? (
+                  <span className="size-2.5 shrink-0 rounded-full bg-brand" aria-label="New messages" />
+                ) : null}
                 <ChevronRight className="h-[18px] w-[18px] shrink-0 text-content-primary/35" aria-hidden="true" />
               </button>
             </li>

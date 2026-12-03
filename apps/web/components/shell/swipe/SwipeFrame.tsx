@@ -28,6 +28,7 @@ import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
 import { useNeedsYouStore } from '@/stores/useNeedsYouStore';
 import { useChappiStore } from '@/stores/useChappiStore';
 import { showProjectSession, showRolloutSession } from '@/stores/useChappiHistoryStore';
+import { isTeamChatOn } from '@/lib/team-chat';
 import { useProjectChatStore } from '@/stores/useProjectChatStore';
 import { useSessionsViewStore, whenSessionReady } from '@/stores/useSessionsViewStore';
 import { useReleaseStore } from '@/stores/useReleaseStore';
@@ -157,6 +158,8 @@ export function SwipeFrame({
           {CHAPPI_ENABLED &&
           tab !== 'settings' &&
           !(tab === 'sessions' && !sessionOpen) &&
+          // An open rollout's team chat (#1483) has its own box.
+          !(tab === 'sessions' && sessionOpen && isTeamChatOn()) &&
           !(tab === 'artists' && homeAsksFirst) ? (
             <SwipeComposer onUrgAns={tab === 'urgans' || tab === 'sessions'} sessionOpen={tab === 'sessions'} />
           ) : null}
@@ -279,7 +282,10 @@ function PageComposer() {
         // A rollout page talks to that rollout's own session (Nov 2, 2026):
         // the message is handed to it, the Sessions tab opens on it, and a
         // brief pill offers the way straight back to this page.
-        if (releaseId && !recordId) {
+        // With team chats on (#1483), the page's box is your private AI chat:
+        // it falls through to Main below, scoped to the rollout. The rollout's
+        // chat is the team's, opened from the Rollouts tab.
+        if (releaseId && !recordId && !isTeamChatOn()) {
           const rollout = useReleaseStore.getState().releases.find((release) => release.id === releaseId);
           const returnTo = `${window.location.pathname}${window.location.search}`;
           void showRolloutSession(releaseId).then(() => {
@@ -301,14 +307,16 @@ function PageComposer() {
         // #1074, mock screen 6): the message goes to the project's own chat in
         // a sheet over the page (ProjectChatSheet), not to the AI tab.
         if (recordId) {
-          void showProjectSession(recordId).then(() => {
+          // With team chats on (#1483), your private AI chat is Main, scoped
+          // to the project; the sheet's team mode is the project's shared chat.
+          void (isTeamChatOn() ? showMain() : showProjectSession(recordId)).then(() => {
             const store = useChappiStore.getState();
             store.setInput(text);
             store.setPendingAttachments(files);
             store.setScopedReleaseId(null);
             store.setScopedRecordId(recordId);
             store.setSendInputOnOpen(true);
-            useProjectChatStore.getState().open(recordId);
+            useProjectChatStore.getState().open(recordId, 'ai');
           });
           return;
         }

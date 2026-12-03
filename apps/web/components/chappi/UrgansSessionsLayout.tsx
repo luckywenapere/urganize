@@ -6,6 +6,9 @@ import { ErrorBoundary } from '@/components/app/ErrorBoundary';
 import { ChappiConversation } from '@/components/chappi/ChappiConversation';
 import { InviteTeamBanner } from '@/components/chappi/InviteTeamBanner';
 import { UrgansActivityView } from '@/components/urgans-activity/UrgansActivityView';
+import { TeamChat } from '@/components/team-chat/TeamChat';
+import { useRolloutUnread } from '@/components/team-chat/useRolloutUnread';
+import { isTeamChatOn } from '@/lib/team-chat';
 import { showMain } from '@/components/shell/swipe/main-thread';
 import { Cover } from '@/components/shell/swipe/SessionsPane';
 import { reportBoundaryError } from '@/lib/report-boundary-error';
@@ -33,6 +36,10 @@ import {
 } from '@/stores/useChappiHistoryStore';
 
 const HISTORY_ENABLED = isChappiHistoryEnabled();
+// One shared chat per rollout (#1483). Off brings back the private ones.
+const TEAM_CHAT = isTeamChatOn();
+// The rollout column shows when either kind of rollout chat exists.
+const ROLLOUT_CHATS = HISTORY_ENABLED || TEAM_CHAT;
 
 const typeLabel = (release: ExecutionRelease) =>
   release.releaseType === 'ep' ? 'EP' : release.releaseType === 'album' ? 'Album' : 'Single';
@@ -52,8 +59,9 @@ type ChatRow = { id: string; release: ExecutionRelease; last: string | null; rel
  * purpose, because since #1207 the general chat never resets and old sessions
  * were folded into it as earlier pages.
  *
- * No unread dot: nothing records when a person last read a chat, so the app
- * cannot know what is new.
+ * Since #1483 a rollout's chat is the team's shared chat (TeamChat), with an
+ * unread dot from team_chat_reads. The private rollout chats come back only
+ * with NEXT_PUBLIC_FEATURE_TEAM_CHAT=false.
  *
  * The file keeps its name so every import stays put. Sized by
  * .home-split-height, which leaves room for the top bar.
@@ -77,7 +85,7 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
 
   // A rollout that is gone, or that this person cannot see, opens the general
   // chat instead of an empty half.
-  const openRelease = HISTORY_ENABLED && requestedId ? releases.find((entry) => entry.id === requestedId) ?? null : null;
+  const openRelease = ROLLOUT_CHATS && requestedId ? releases.find((entry) => entry.id === requestedId) ?? null : null;
   const openId = openRelease?.id ?? null;
 
   // Every saved chat is needed to tell when each rollout's chat was last used,
@@ -96,6 +104,8 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
     let live = true;
     const view = useSessionsViewStore.getState();
     view.setReadyFor(null);
+    // A team chat reads its own room; the private chat store is not involved.
+    if (openId && TEAM_CHAT) return;
     if (openId) {
       useChappiStore.getState().setScopedReleaseId(openId);
       view.setPinnedScope(true);
@@ -153,6 +163,10 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
     [releases, lastById, userId]
   );
   const shown = shownRolloutChats(rows, { expanded, openId });
+  const { unread, clear: clearUnread } = useRolloutUnread(TEAM_CHAT ? releases.map((entry) => entry.id) : []);
+  useEffect(() => {
+    if (openId) clearUnread(openId);
+  }, [openId, clearUnread]);
 
   // Read the top few used rollout chats ahead of a click, never on Data Saver
   // or a slow link (as the Rollouts list did).
@@ -163,7 +177,7 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
     .filter((id): id is string => Boolean(id))
     .join(',');
   useEffect(() => {
-    if (!HISTORY_ENABLED || !toPrefetch || !shouldBackgroundPrefetch()) return;
+    if (!HISTORY_ENABLED || TEAM_CHAT || !toPrefetch || !shouldBackgroundPrefetch()) return;
     for (const id of toPrefetch.split(',')) prefetchChat(id);
   }, [toPrefetch]);
 
@@ -198,9 +212,11 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
           detail="All your artists and rollouts"
         />
 
-        {HISTORY_ENABLED ? (
+        {ROLLOUT_CHATS ? (
           <>
-            <p className="px-2 pb-1.5 pt-3.5 text-xs font-semibold text-content-secondary">Rollout chats</p>
+            <p className="px-2 pb-1.5 pt-3.5 text-xs font-semibold text-content-secondary">
+              {TEAM_CHAT ? 'Team chats' : 'Rollout chats'}
+            </p>
             {rows.length === 0 ? (
               <div className="px-2">
                 <p className="text-[13px] text-content-secondary">No rollouts yet. Plan one and its chat shows here.</p>
@@ -222,9 +238,14 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
                       onClick={() => select(row.id)}
                       icon={<Cover release={row.release} size={32} />}
                       title={displayReleaseTitle(row.release.title)}
-                      detail={`${row.release.artistName ? `${row.release.artistName} · ` : ''}${
-                        row.last ? `Last message ${formatRelativeTime(row.last)}` : 'No messages yet'
-                      }`}
+                      detail={
+                        TEAM_CHAT
+                          ? `${row.release.artistName || typeLabel(row.release)}${unread[row.id] ? ` · ${unread[row.id]} new` : ''}`
+                          : `${row.release.artistName ? `${row.release.artistName} · ` : ''}${
+                              row.last ? `Last message ${formatRelativeTime(row.last)}` : 'No messages yet'
+                            }`
+                      }
+                      dot={TEAM_CHAT && Boolean(unread[row.id]) && row.id !== openId}
                     />
                   </li>
                 ))}
@@ -251,7 +272,9 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
             <span className="text-content-secondary">
               {' · '}
               {openRelease
-                ? `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. This chat stays on this rollout.`
+                ? TEAM_CHAT
+                  ? `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. Everyone on this rollout sees this chat.`
+                  : `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. This chat stays on this rollout.`
                 : 'AI can see all your artists and rollouts'}
             </span>
           </p>
@@ -279,9 +302,15 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
         ) : null}
         {/* Hidden, never unmounted, while "What AI did" shows: a reply on
             its way lives in it. A new chat remounts it, as switching tabs did. */}
-        <div className={`min-h-0 flex-1 px-6 pb-4 pt-3 ${showActivity && !openRelease ? 'hidden' : ''}`}>
+        <div
+          className={`min-h-0 flex-1 px-6 pb-4 pt-3 ${showActivity && !openRelease ? 'hidden' : ''} ${
+            openRelease && TEAM_CHAT ? 'flex flex-col' : ''
+          }`}
+        >
           <ErrorBoundary name="urgans-conversation" onError={reportBoundaryError} fallback={null}>
-            {openRelease && openTitle ? (
+            {openRelease && openTitle && TEAM_CHAT ? (
+              <TeamChat key={openRelease.id} room={{ kind: 'rollout', id: openRelease.id }} title={openTitle} />
+            ) : openRelease && openTitle ? (
               <ChappiConversation
                 key={openRelease.id}
                 onNewRelease={onNewRelease}
@@ -318,12 +347,15 @@ function ChatItem({
   icon,
   title,
   detail,
+  dot = false,
 }: {
   active: boolean;
   onClick: () => void;
   icon: React.ReactNode;
   title: string;
   detail: string;
+  /** New team chat messages since this person last read it. */
+  dot?: boolean;
 }) {
   return (
     <button
@@ -339,6 +371,7 @@ function ChatItem({
         <span className="block truncate text-sm font-semibold text-content-primary">{title}</span>
         <span className="block truncate text-xs text-content-secondary">{detail}</span>
       </span>
+      {dot ? <span className="size-2 shrink-0 rounded-full bg-brand" aria-label="New messages" /> : null}
     </button>
   );
 }

@@ -120,4 +120,6 @@ export {
   // Urganize music (2026-11-21): the player's skip buttons, and the artist's
   // take-it-down and replace-the-file rows.
   Eye, EyeOff, Replace, SkipBack, SkipForward,
+  // The team chat (#1483): a change waiting for a yes.
+  Hourglass,
 } from 'lucide-react';

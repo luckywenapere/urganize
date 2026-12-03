@@ -3807,6 +3807,13 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   }
 }
 
+/* A rollout's team chat (#1483) has its own box, so the shared one is hidden
+   and the transcript only clears the phone's home bar. */
+.swipe-urgans-body.team-chat-body,
+:root[data-swipe-nav][data-keyboard-open='true'] .swipe-urgans-body.team-chat-body {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 /* Toasts and prompts clear the box (no bottom bar to sit above). */
 :root[data-swipe-nav='tab'][data-home-dock] .mobile-nav-raise,
 :root[data-swipe-nav='tab'][data-home-dock] .mobile-nav-raise-card {

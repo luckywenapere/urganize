@@ -5,15 +5,22 @@ import { useChappiStore } from '@/stores/useChappiStore';
 // 6): which project's conversation is open over its page, or none. Opened by
 // the page's box when it sends, so the conversation stays on the page instead
 // of moving to the AI tab.
+// Since #1483 the sheet has two modes: 'team', the project's shared team chat
+// (the Team chat button, and ?chat=1 from a notification), and 'ai', your
+// private AI chat about the project (the page's box).
+export type ProjectChatMode = 'team' | 'ai';
+
 type ProjectChatState = {
   openRecordId: string | null;
-  open: (recordId: string) => void;
+  mode: ProjectChatMode;
+  open: (recordId: string, mode?: ProjectChatMode) => void;
   close: () => void;
 };
 
 export const useProjectChatStore = create<ProjectChatState>((set, get) => ({
   openRecordId: null,
-  open: (recordId) => set({ openRecordId: recordId }),
+  mode: 'ai',
+  open: (recordId, mode = 'ai') => set({ openRecordId: recordId, mode }),
   close: () => {
     const recordId = get().openRecordId;
     set({ openRecordId: null });

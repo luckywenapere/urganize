@@ -286,3 +286,40 @@ describe('the brief follows the answers (#1314)', () => {
     expect(morningBriefText(brief)).toContain("Today's question");
   });
 });
+
+describe('team chats in the brief (#1483)', () => {
+  it('leads Since yesterday with the unread team chats, linking the busiest', async () => {
+    const { buildMorningBrief } = await import('./morning-brief');
+    const brief = buildMorningBrief({
+      userId: 'u1',
+      firstName: 'Tobi',
+      tasks: [],
+      releases: [],
+      since: new Date('2026-12-02T07:00:00Z'),
+      now: new Date('2026-12-03T07:00:00Z'),
+      teamChats: [
+        { releaseId: '11111111-2222-4333-8444-555555555555', title: 'Sunday Sessions EP', unread: 1 },
+        { releaseId: '99999999-2222-4333-8444-555555555555', title: 'Lagos Rain', unread: 3 },
+      ],
+    });
+    expect(brief.changed[0]).toEqual({
+      text: '3 new messages in Lagos Rain and 1 in Sunday Sessions EP.',
+      tone: 'plain',
+      href: '/dashboard/sessions?release=99999999-2222-4333-8444-555555555555',
+    });
+  });
+
+  it('says nothing about chats when none are unread', async () => {
+    const { buildMorningBrief } = await import('./morning-brief');
+    const brief = buildMorningBrief({
+      userId: 'u1',
+      firstName: 'Tobi',
+      tasks: [],
+      releases: [],
+      since: new Date('2026-12-02T07:00:00Z'),
+      now: new Date('2026-12-03T07:00:00Z'),
+      teamChats: [{ releaseId: '11111111-2222-4333-8444-555555555555', title: 'Lagos Rain', unread: 0 }],
+    });
+    expect(brief.changed).toEqual([]);
+  });
+});

@@ -55,6 +55,7 @@ import {
 import { URGANS_HREF } from '@/lib/shell-nav';
 import { useChappiStore } from '@/stores/useChappiStore';
 import { showRolloutSession } from '@/stores/useChappiHistoryStore';
+import { isTeamChatOn } from '@/lib/team-chat';
 import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useShellStore } from '@/stores/useShellStore';
 import { displayReleaseTitle } from '@/types/releases';
@@ -217,7 +218,9 @@ export function HomeChatCard({
     // Put the chat it belongs to on screen first, so the Assistant sends into
     // that chat and not whichever one was open last (PageComposer's order).
     try {
-      if (releaseId) await showRolloutSession(releaseId);
+      // With team chats on (#1483) a rollout's chat is the team's, so a
+      // question from Home stays private: Main, scoped to the rollout.
+      if (releaseId && !isTeamChatOn()) await showRolloutSession(releaseId);
       else await showMain();
     } catch {
       // The Assistant opens the right chat from its address anyway.
@@ -232,9 +235,10 @@ export function HomeChatCard({
     if (!prefersReducedMotion()) markArrivingFromHome();
     // On a phone the chat sits in the next swipe tab: glide there, as the
     // pinned box did, rather than pushing a page over the pager.
-    const go = phone && !releaseId ? useSwipeNavStore.getState().go : null;
+    const toRolloutChat = releaseId && !isTeamChatOn() ? releaseId : null;
+    const go = phone && !toRolloutChat ? useSwipeNavStore.getState().go : null;
     if (go) go('urgans');
-    else router.push(assistantHref(releaseId));
+    else router.push(assistantHref(toRolloutChat));
   };
   useEffect(() => {
     sendSpokenRef.current = (spoken) => void send(spoken, aboutId, 'box');
