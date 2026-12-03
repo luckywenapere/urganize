@@ -139,6 +139,11 @@ export const RELEASE_MENU_ORDER = [
   // because it is the same job (getting the song in front of people), for the
   // places that are not playlists. No usage data yet; a reasoned placement.
   'promo',
+  // Hire a creative (#1507, 2026-12-03): paid jobs for designers, content,
+  // PR, video, ads and influencers. Beside Pitch and Promo because it is the
+  // same job (getting the music in front of people) done by someone you pay.
+  // No usage data yet; a reasoned placement.
+  'creatives',
   // Release spend (2026-10-09). Near Distribute: money goes out all along a
   // rollout (promo, playlists, design, video), but it is recorded in a sitting
   // after the fact and the Distribute step is where the biggest single payment
@@ -275,6 +280,7 @@ const GROUP_BY_KEY: Record<ReleaseMenuKey, RolloutMenuGroupKey> = {
   pitch: 'promote',
   pitchkit: 'promote',
   promo: 'promote',
+  creatives: 'promote',
   share: 'promote',
   capture: 'promote',
   'release-date': 'manage',

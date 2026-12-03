@@ -1151,7 +1151,10 @@ export type PitchPaymentAlertKind =
   | 'pitch_refund_failed'
   | 'pitch_reconcile_mismatch'
   | 'pitch_recovery_unmatched'
-  | 'curator_inbox_paused';
+  | 'curator_inbox_paused'
+  // The creative portal (#1507) shares this alert path.
+  | 'creative_payment_needs_review'
+  | 'creative_refund_failed';
 
 /**
  * A pitch payment problem that needs the founder. Written to the billing ledger

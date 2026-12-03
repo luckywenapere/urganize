@@ -25,8 +25,7 @@ import {
   Trash2,
   Users,
   Wallet2,
-  type LucideProps,
-} from '@/components/icons';
+  type LucideProps, Briefcase } from '@/components/icons';
 import type { ReleaseMenuKey } from '@/lib/release-menu';
 import { isPlanView, pickPlanView, recallPlanView } from '@/lib/plan-view';
 import { useNarrowPortrait } from '@/lib/use-narrow-portrait';
@@ -64,6 +63,8 @@ const ICONS: Record<ReleaseMenuKey, ComponentType<LucideProps>> = {
   pitchkit: Newspaper,
   // Radio, blogs and communities: a loudhailer, not the Pitch radio mark.
   promo: Megaphone,
+  // Hire a creative (#1507): the people who do the work, a case.
+  creatives: Briefcase,
   metadata: ClipboardList,
   // Their own mark is a globe ("upload once, distribute everywhere").
   distribute: Globe,

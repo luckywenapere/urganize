@@ -38,7 +38,8 @@ export type SignOutResetId =
   | 'needs-you'
   | 'notes'
   | 'home-layout'
-  | 'settings-desk-counts';
+  | 'settings-desk-counts'
+  | 'creative-jobs';
 
 /**
  * The order resets run in. Order matters in one place: the chat history
@@ -69,6 +70,7 @@ export const SIGN_OUT_RESET_ORDER: readonly SignOutResetId[] = [
   'notes',
   'home-layout',
   'settings-desk-counts',
+  'creative-jobs',
 ];
 
 const resets = new Map<SignOutResetId, () => void>();

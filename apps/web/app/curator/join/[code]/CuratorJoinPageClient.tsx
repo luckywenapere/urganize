@@ -113,6 +113,7 @@ export function CuratorJoinPageClient({
   const [confirmation, setConfirmation] = useState<{ email: string; sentAt: number; firstName: string } | null>(null);
 
   const resumeStartedRef = useRef(false);
+  const creativeJoinRef = useRef(false);
 
   // Always false for the first paint so the server and the initial client render
   // agree, then the mount effect applies the real answer — the same pattern
@@ -205,10 +206,13 @@ export function CuratorJoinPageClient({
           },
           body: JSON.stringify(displayName ? { displayName } : {}),
         });
-        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        const payload = (await response.json().catch(() => ({}))) as { error?: string; creative?: boolean };
         if (!response.ok) {
           return { ok: false, message: payload.error || 'Could not use this link.' };
         }
+        // A link from an approved creative application (#1507) opens the jobs
+        // list instead of the pitch inbox.
+        if (payload.creative) creativeJoinRef.current = true;
         return { ok: true };
       } catch (acceptError) {
         return { ok: false, message: errorMessage(acceptError, 'Could not use this link.') };
@@ -227,6 +231,11 @@ export function CuratorJoinPageClient({
       await useAuthStore.getState().checkAuth({ force: true });
     } catch {
       // A failed refresh is not fatal: /curator re-checks on mount.
+    }
+    if (creativeJoinRef.current) {
+      setSuccessMessage('You are in. Opening your jobs.');
+      router.replace('/curator/requests');
+      return;
     }
     setSuccessMessage('You are in. Opening your pitches.');
     router.replace(CURATOR_HOME_PATH);

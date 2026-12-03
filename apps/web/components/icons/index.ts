@@ -126,4 +126,6 @@ export {
   Compass, ListOrdered, MessageSquareText, TrendingDown, TriangleAlert, HeartPulse,
   // The team chat (#1483): a change waiting for a yes.
   Hourglass,
+  // The creative portal (#1507): kinds of work, and the Jobs tab.
+  Clapperboard, Video,
 } from 'lucide-react';

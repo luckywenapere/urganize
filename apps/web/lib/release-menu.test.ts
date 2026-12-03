@@ -33,6 +33,7 @@ describe('RELEASE_MENU_ORDER', () => {
       'pitch',
       'pitchkit',
       'promo',
+      'creatives',
       'spend',
       'note',
       'share',

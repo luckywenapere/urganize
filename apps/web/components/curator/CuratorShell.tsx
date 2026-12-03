@@ -26,6 +26,7 @@ import { supabase } from '@/lib/supabase/client';
 import { HOME_PATH } from '@/lib/home-path';
 import { isPitchPaymentsEnabled } from '@/lib/pitch-payments';
 import { useCuratorStore } from '@/stores/useCuratorStore';
+import { useCreativeStore } from '@/stores/useCreativeStore';
 import { waitingCount } from '@/lib/curator-desk';
 import { AppWallpaperMark } from '@/components/app/AppWallpaper';
 import { CuratorTopBar, type CuratorTab } from '@/components/curator/CuratorTopBar';
@@ -42,6 +43,12 @@ const TABS: ReadonlyArray<CuratorTab> = [
   { href: '/curator/playlists', label: 'Playlists' },
   ...(PAYMENTS_ENABLED ? [{ href: '/curator/earnings', label: 'Earnings' }] : []),
   { href: '/curator/profile', label: 'Profile' },
+];
+
+// The creative's tabs (#1507). Only for an account with a creative profile.
+const CREATIVE_TABS: ReadonlyArray<CuratorTab> = [
+  { href: '/curator/requests', label: 'Jobs' },
+  { href: '/curator/jobs', label: 'My jobs' },
 ];
 
 export function CuratorShell({ children }: { children: ReactNode }) {
@@ -65,13 +72,21 @@ export function CuratorShell({ children }: { children: ReactNode }) {
   const loadPitches = useCuratorStore((state) => state.loadPitches);
   const loadProfile = useCuratorStore((state) => state.loadProfile);
   const waiting = useMemo(() => waitingCount(pitches), [pitches]);
+  // A creative (#1507) gets two more tabs, first: the open jobs and their own.
+  const creative = useCreativeStore((state) => state.me);
+  const loadCreative = useCreativeStore((state) => state.loadMe);
+  const tabs = useMemo<ReadonlyArray<CuratorTab>>(
+    () => (creative && creative.jobsEnabled ? [...CREATIVE_TABS, ...TABS] : TABS),
+    [creative]
+  );
   const isCuratorReady = isAuthenticated && hasCuratorProfile === true;
 
   useEffect(() => {
     if (!isCuratorReady) return;
     void loadPitches();
     void loadProfile();
-  }, [isCuratorReady, loadPitches, loadProfile]);
+    void loadCreative();
+  }, [isCuratorReady, loadPitches, loadProfile, loadCreative]);
 
   useEffect(() => {
     if (!PITCHING_ENABLED) {
@@ -132,7 +147,7 @@ export function CuratorShell({ children }: { children: ReactNode }) {
       <AppWallpaperMark />
       {isCurator ? (
         <CuratorTopBar
-          tabs={TABS}
+          tabs={tabs}
           waiting={waiting}
           displayName={curatorProfile?.displayName || user?.name || ''}
           teamAction={

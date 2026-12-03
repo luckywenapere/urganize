@@ -50,6 +50,8 @@ export type RolloutMenuFlags = {
   pitching: boolean;
   /** The release pitch kit scene (NEXT_PUBLIC_FEATURE_PITCH_KIT). */
   pitchKit: boolean;
+  /** Hire a creative (#1507): pitching AND paid pitching, since jobs move money. */
+  creatives?: boolean;
   metadata: boolean;
   notes: boolean;
   coverArt: boolean;
@@ -203,6 +205,7 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
     // hidden everywhere (2026-10-30, #920): no row, whatever the flags say.
     flags.pitching ? scene('pitch', 'Pitch this!') : null,
     !flags.pitching && flags.pitchKit ? scene('pitchkit', 'Build your pitch kit') : null,
+    flags.creatives ? scene('creatives', 'Hire a creative') : null,
     // Track spend is cut (Oct 16, 2026 brief, URG-319): no row, whatever
     // showSpend says. The spend lines stay in release_spend.
     input.showSpend && !SPEND_CUT ? scene('spend', 'Track spend') : null,

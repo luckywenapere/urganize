@@ -51,6 +51,8 @@ import { settleExtraRelease } from '@/lib/distribution-limits-server';
 import { isCreditsReference } from '@/lib/credits/purchase';
 import { settleCreditsPurchase } from '@/lib/credits/purchase-server';
 import { handlePitchChargeEvent, handlePitchRefundEvent } from '@/lib/pitch-payments-server';
+import { isCreativeReference } from '@/lib/creative-portal';
+import { handleCreativeChargeEvent, handleCreativeRefundEvent } from '@/lib/creative-portal-server';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Paystack webhook — recurring billing edition.
@@ -1425,6 +1427,25 @@ async function handlePitchRefund(event: string, payload: PaystackWebhookPayload)
   return NextResponse.json(result.body, { status: result.status });
 }
 
+// ─── creative portal jobs (#1507) ────────────────────────────────────────────
+
+async function handleCreativeCharge(payload: PaystackWebhookPayload) {
+  const admin = createAdminClient();
+  if (!admin) {
+    console.error('[paystack-webhook] Missing Supabase env vars for a creative job charge');
+    return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });
+  }
+  const result = await handleCreativeChargeEvent(admin, (payload.data || {}) as Record<string, unknown>);
+  return NextResponse.json(result.body, { status: result.status });
+}
+
+async function handleCreativeRefund(event: string, payload: PaystackWebhookPayload) {
+  const admin = createAdminClient();
+  if (!admin) return ack({ event });
+  const result = await handleCreativeRefundEvent(admin, event, (payload.data || {}) as Record<string, unknown>);
+  return NextResponse.json(result.body, { status: result.status });
+}
+
 // ─── UrgAns credit purchases ─────────────────────────────────────────────────
 //
 // A credit pack checkout carries a reference that starts with
@@ -1522,6 +1543,20 @@ export async function POST(req: NextRequest) {
 
   if (event === 'charge.success' && isPitchPaymentReference(payload.data?.reference)) {
     return handlePitchCharge(payload);
+  }
+  // Creative portal jobs (#1507): routed on their own reference prefix, before
+  // anything else reads them, and never behind a flag (a job somebody paid for
+  // must settle, and its refund land, whatever is switched on).
+  if (event === 'charge.success' && isCreativeReference(payload.data?.reference)) {
+    return handleCreativeCharge(payload);
+  }
+  if (
+    event.startsWith('refund.') &&
+    isCreativeReference(
+      (payload.data as Record<string, unknown> | undefined)?.transaction_reference ?? payload.data?.reference
+    )
+  ) {
+    return handleCreativeRefund(event, payload);
   }
   if (event === 'charge.success' && isCreditsReference(payload.data?.reference)) {
     return handleCreditsCharge(payload);

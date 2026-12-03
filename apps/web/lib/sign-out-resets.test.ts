@@ -38,6 +38,7 @@ const REGISTRANTS: Record<SignOutResetId, string> = {
   notes: 'stores/useNotesStore.ts',
   'home-layout': 'stores/useHomeLayoutStore.ts',
   'settings-desk-counts': 'components/settings/desk/useDeskCounts.ts',
+  'creative-jobs': 'stores/useCreativeStore.ts',
 };
 
 describe('sign-out reset registry', () => {
