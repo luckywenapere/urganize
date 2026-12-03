@@ -263,3 +263,13 @@ Connection requests from 5 Nov: 3 of 18 accepted so far, 2 of them replied (Afol
 **Waiting for Oyin to let them in:** Mila Verney, Ramzy Ben Salem, Emmanuel David.
 
 **Skipped (8):** IfeOluwa Akinwumi (manages Micheal Anderson a.k.a Vhersatyle; artist not confirmed by search, draft not approved). Gregg Miller (said they do it all in house). Kwao Richard (closed with "OK, I will"; Nov 8 DM said "try Urganize free", correction drafted, not sent). Emmanuel Agyei Baffoe (closed with "Sure thing"; Nov 18 DM called him "Pablo", name to correct). Hannah Perron (closed with "Likewise"). Vaishali Rathode (agency pitch). Diana Josh (charges USD 199 to feature, asked for email; not answered). LinkedIn Talent Solutions (automated offer).
+
+**First DMs sent (3), each approved by Oyin and confirmed in thread:** Mark Bawden (artist manager, Dust on the Antics tour; liked his tour post), Karim Ennaas (CEO and founder, Empire City Music Group, Morocco; liked his post on record labels evolving), Wendy Verwey Bekker (African music industry, master and publishing rights; her recent activity was reposts only, so no like).
+
+**Held (1):** Frank McCulloch (ex-A&R Island Records, MD of Elite Events NZ, manages Bad Kangaroo). His Big Al post was liked. The compose box opened showing text that was not typed in this run, so nothing was sent. Oyin to check the thread before any message goes to him.
+
+**Liked, not messaged (1):** Zach Skedzuhn (Blush Hill Management). He already has a thread with Oyin from 8:56 AM, so no DM was sent.
+
+**Skipped, already messaged by Oyin (5):** Kay Agyemang, Jabulani Matarise, Angel Jackson, Nomthandazo Zulu, and Zach Skedzuhn (above).
+
+**Skipped, not ICP (1):** Patrick-Ola Oyeyiola (Music Business Executive at EMPIRE; EMPIRE is a distributor, which the skill excludes).
