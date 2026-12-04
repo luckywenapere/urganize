@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ADMIN_NAV_ITEMS } from '@/components/admin/AdminNav';
 import { SecuritySection } from '@/components/settings/SecuritySection';
 import { DataExportSection } from '@/components/settings/DataExportSection';
+import { CookiesSection } from '@/components/settings/CookiesSection';
 import { LeaveTeamSection } from '@/components/settings/LeaveTeamSection';
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection';
 import { TeamBriefSection } from '@/components/settings/TeamBriefSection';
@@ -343,6 +344,7 @@ export function SecurityRows({ openSection }: { openSection?: string | null }) {
           ...(DATA_EXPORT_ENABLED
             ? [{ key: 'export', label: 'Download your data', render: () => <DataExportSection /> }]
             : []),
+          { key: 'cookies', label: 'Cookies', render: () => <CookiesSection /> },
         ],
         [
           ...(isOwner === false

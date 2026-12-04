@@ -1,11 +1,14 @@
 import { readHeroVariant } from "@/lib/hero-variant";
+import { subscribeConsent, whenConsentDecided } from "@/lib/consent";
 
 const posthogToken = process.env.NEXT_PUBLIC_POSTHOG_TOKEN;
 
-function initPostHog() {
+async function initPostHog() {
   if (!posthogToken) {
     return;
   }
+  // Nothing loads until this browser says yes (Linear URG-22).
+  if (!(await whenConsentDecided())) return;
 
   void import("posthog-js").then(({ default: posthog }) => {
     posthog.init(posthogToken, {
@@ -17,13 +20,18 @@ function initPostHog() {
     // property, so funnels break down by it without a new event.
     const heroVariant = readHeroVariant();
     if (heroVariant) posthog.register({ hero_variant: heroVariant });
+    // Said no later, from the footer's Cookie settings: stop sending.
+    subscribeConsent((choice) => {
+      if (choice === "rejected") posthog.opt_out_capturing();
+      else if (choice === "accepted" && posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
+    });
   });
 }
 
 if (posthogToken) {
   if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(initPostHog, { timeout: 4000 });
+    window.requestIdleCallback(() => void initPostHog(), { timeout: 4000 });
   } else {
-    setTimeout(initPostHog, 1500);
+    setTimeout(() => void initPostHog(), 1500);
   }
 }

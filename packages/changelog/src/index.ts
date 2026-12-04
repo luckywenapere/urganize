@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.312.0",
+    date: "December 4, 2026",
+    title: "You choose about cookies",
+    tag: "App",
+    listed: false,
+    highlights: [
+      "We now ask before using cookies to see how you use Urganize. Nothing loads until you choose.",
+      "You can change your answer any time in Settings, under Cookies.",
+      "Screen recordings we use to fix problems now hide everything you type.",
+    ],
+  },
+  {
     version: "1.311.1",
     date: "December 4, 2026",
     title: "A kinder caption for curator promo kits",

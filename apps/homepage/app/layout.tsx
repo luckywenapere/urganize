@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { LANDING_DESCRIPTION, LANDING_TITLE, ORGANIZATION_ID } from "@/lib/seo";
 import { PRICING_TIER_ORDER, getTier, getTierPrice } from "@urganize/pricing";
@@ -9,6 +8,7 @@ import CursorRefresher from "./components/CursorRefresher";
 import { Analytics } from "@vercel/analytics/next";
 import { LandingAnalytics } from "./components/landing/LandingAnalytics";
 import { homeFontVariables } from "./components/landing/home-fonts";
+import { CookieConsent } from "./components/consent/CookieConsent";
 
 const SITE_URL = "https://urganize.app";
 const LEGAL_NAME = "Urganize Technologies Limited";
@@ -319,18 +319,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-X4PX21EV8K"
-          strategy="afterInteractive"
-        />
-        <Script id="urganize-ga" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-X4PX21EV8K');
-          `}
-        </Script>
+        {/* Google Analytics loads from CookieConsent, only after Accept
+            (Linear URG-22). It used to load here on every visit. */}
+        <CookieConsent />
         <CursorRefresher />
         <Suspense>
           <FormbricksProvider />

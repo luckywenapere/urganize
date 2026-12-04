@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type formbricksType from "@formbricks/js";
+import { whenConsentDecided } from "@/lib/consent";
 
 // Survey widget. Mounted in the root layout, so it is on EVERY page — which is
 // exactly why it must not be a static import: `import formbricks from
@@ -40,9 +41,13 @@ export default function FormbricksProvider() {
   const isLoadedRef = useRef(false);
 
   useEffect(() => {
+    // Surveys set cookies too, so they wait for a yes (Linear URG-22).
     const start = () => {
-      void loadFormbricks().then(() => {
-        isLoadedRef.current = true;
+      void whenConsentDecided().then((accepted) => {
+        if (!accepted) return;
+        void loadFormbricks().then(() => {
+          isLoadedRef.current = true;
+        });
       });
     };
 
