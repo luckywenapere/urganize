@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.310.1",
+    date: "December 4, 2026",
+    listed: false,
+    highlights: [
+      "Genre, subgenre and language in your release details are now picked from a list, so the stores get a value they know.",
+      "Adding a credit to a song no longer runs off the edge of your phone screen.",
+      "Dropdown lists now match the light or dark look you chose.",
+    ],
+  },
+  {
     version: "1.310.0",
     date: "December 4, 2026",
     title: "A promo kit for playlist owners",
