@@ -73,7 +73,7 @@ const KIND_LINES: Record<MusicKind, string> = {
 };
 
 /** One column, centred; a 60% glass card around it from a tablet up. */
-const SHELL_CLASS =
+export const SHELL_CLASS =
   'mx-auto flex w-full max-w-[520px] animate-fade-in flex-col md:rounded-2xl md:border md:border-stroke-control md:bg-bg-surface app-glass-from-md md:p-8';
 
 export type StepsSubmit =
@@ -133,7 +133,8 @@ export function PickCard({
 }: {
   Icon: LucideIcon;
   label: string;
-  line: string;
+  /** Optional: choices are labels only since 4 Dec 2026. */
+  line?: string;
   selected: boolean;
   onPick: () => void;
 }) {
@@ -157,7 +158,7 @@ export function PickCard({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15.5px] font-semibold text-content-primary">{label}</span>
-        <span className="block text-[13px] text-content-secondary">{line}</span>
+        {line ? <span className="block text-[13px] text-content-secondary">{line}</span> : null}
       </span>
       {selected ? (
         <Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
@@ -513,7 +514,7 @@ export function ProjectSteps({
   );
 }
 
-function BuildingScreen({ lines, footer }: { lines: string[]; footer?: ReactNode }) {
+export function BuildingScreen({ lines, footer, title = 'Building your plan' }: { lines: string[]; footer?: ReactNode; title?: string }) {
   // The save runs once; each line ticks over on its own so the wait reads as
   // work done for them. The last line stays open until the page moves on.
   const [done, setDone] = useState(0);
@@ -526,7 +527,7 @@ function BuildingScreen({ lines, footer }: { lines: string[]; footer?: ReactNode
     <div className={SHELL_CLASS} aria-busy="true">
       <div className="flex min-h-[calc(100dvh-9rem)] flex-col justify-center md:min-h-0">
         <div className={`${surfaceClass} p-6 md:border-0 md:bg-transparent md:p-0`}>
-          <h1 className="font-display text-[24px] font-bold tracking-[-0.02em] text-content-primary">Building your plan</h1>
+          <h1 className="font-display text-[24px] font-bold tracking-[-0.02em] text-content-primary">{title}</h1>
           <ul className="mt-5 grid gap-4" aria-live="polite">
             {lines.map((text, position) => {
               const state = position < done ? 'done' : position === done ? 'running' : 'waiting';
