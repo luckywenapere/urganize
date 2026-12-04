@@ -466,3 +466,19 @@ export function pickBetweenReleases(
   }
   return { reviewDue, inPreProduction, between };
 }
+
+// ---------------------------------------------------------------------------
+// The card's one sentence (#1527)
+// ---------------------------------------------------------------------------
+
+/** The one sentence under the title. Pure so the copy is easy to read in one place. */
+export function reviewSummaryLine(review: Pick<ReleaseReviewView, 'thin' | 'numbers' | 'slipped'>): string {
+  if (review.thin) return 'Most of the work happened outside Urganize, so there is nothing to count.';
+  const { done, total, late } = review.numbers;
+  const doneLine =
+    done === total ? (total === 1 ? 'The one activity is done.' : `All ${total} activities done.`) : `${done} of ${total} activities done.`;
+  if (late === 0) return `${doneLine} Nothing ran late.`;
+  const example = review.slipped[0]?.title;
+  const lateLine = `${late} ran late`;
+  return example ? `${doneLine} ${lateLine}, including ${example}.` : `${doneLine} ${lateLine}.`;
+}
