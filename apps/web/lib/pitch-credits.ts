@@ -169,7 +169,16 @@ export function daysLeft(dueIso: string | null | undefined, now: Date = new Date
 
 const n = (value: number): string => Math.trunc(value).toLocaleString('en');
 
-export const PITCH_CREDITS_SUBTITLE = 'A listen and a written reply in 7 days, or your credits back.';
+/**
+ * The line under "Send it to curators". Only a pitch paid with credits carries
+ * a reply deadline (and its refund), so the 7-day promise is made only when a
+ * curator on the list charges. Every curator was free when this was written
+ * (#1524), and promising them a deadline was untrue.
+ */
+export const pitchCreditsSubtitle = (anyCuratorCharges: boolean): string =>
+  anyCuratorCharges
+    ? 'Curators who charge credits listen and write back in 7 days, or your credits come back.'
+    : 'Pick curators and send your song. Their answers land in Sent.';
 
 export const sendButtonLabel = (count: number): string => `Send to ${count}`;
 export const TOP_UP_AND_SEND = 'Top up and send';

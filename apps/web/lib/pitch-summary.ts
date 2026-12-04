@@ -58,6 +58,15 @@ export const PICK_PROMISE = `No reply in ${CREDIT_PITCH_REPLY_DAYS} days and the
 export const NOTHING_PICKED_LINE = 'Tick curators on the left to see what it costs.';
 export const FREE_PICKS_LINE = 'Free curators cost nothing. Their replies land in Sent.';
 
+/**
+ * The line under the pitch summary. The 7-day promise belongs to paid picks
+ * only; with nothing picked there is nothing to promise yet (#1524).
+ */
+export function pickPromise(count: number, total: number): string | null {
+  if (total > 0) return PICK_PROMISE;
+  return count > 0 ? FREE_PICKS_LINE : null;
+}
+
 /** "Sent 3 Nov", in Lagos time. */
 export function sentDayLabel(iso: string): string {
   const date = new Date(iso);

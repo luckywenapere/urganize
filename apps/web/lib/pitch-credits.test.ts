@@ -120,8 +120,16 @@ describe('copy', () => {
     expect(trayFootnote(0, 860)).toBe('Free · 860 credits left');
   });
 
+  it('promises a reply deadline only when a curator charges', () => {
+    // A free pitch has no reply deadline, so the line above the list must not
+    // promise one when every curator on it is free (#1524).
+    expect(copy.pitchCreditsSubtitle(false)).not.toMatch(/7 days|credits/);
+    expect(copy.pitchCreditsSubtitle(false)).toBe('Pick curators and send your song. Their answers land in Sent.');
+    expect(copy.pitchCreditsSubtitle(true)).toMatch(/charge/);
+  });
+
   it('matches the approved mocks', () => {
-    expect(copy.PITCH_CREDITS_SUBTITLE).toBe('A listen and a written reply in 7 days, or your credits back.');
+    expect(copy.pitchCreditsSubtitle(true)).toBe('Curators who charge credits listen and write back in 7 days, or your credits come back.');
     expect(copy.sendButtonLabel(3)).toBe('Send to 3');
     expect(topUpLead(180, 3)).toBe('You need 180 more. Your 3 pitches send once you pay.');
     expect(sentReceipt(300, 260)).toBe('−300 credits · 260 left');
