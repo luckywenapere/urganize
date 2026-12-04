@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.310.3",
+    date: "December 4, 2026",
+    title: "A shorter review after a release",
+    tag: "Rollouts",
+    highlights: [
+      "The review after a release is now short: one line on how it went, one optional question, and Done. It no longer asks you to start the next one.",
+    ],
+  },
+  {
     version: "1.310.2",
     date: "December 4, 2026",
     title: "Clearer pitch promises",

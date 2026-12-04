@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  reviewSummaryLine,
   THIN_TRACKING_PROMPT,
   buildReleaseReviewView,
   isReviewDue,
@@ -157,5 +158,22 @@ describe('pickBetweenReleases', () => {
       NOW
     );
     expect(state.between).toBe(true);
+  });
+});
+
+describe('reviewSummaryLine (#1527)', () => {
+  const base = { thin: false, numbers: { total: 23, done: 23, onTime: 17, late: 6 }, slipped: [] as { taskId: string; title: string; note: string }[] };
+  it('says all done, how many ran late, and names one', () => {
+    expect(reviewSummaryLine({ ...base, slipped: [{ taskId: 't', title: 'Finalize split sheet signatures', note: '42 days late' }] }))
+      .toBe('All 23 activities done. 6 ran late, including Finalize split sheet signatures.');
+  });
+  it('counts partial progress and says when nothing ran late', () => {
+    expect(reviewSummaryLine({ ...base, numbers: { total: 10, done: 7, onTime: 7, late: 0 } })).toBe('7 of 10 activities done. Nothing ran late.');
+  });
+  it('uses the singular for one activity', () => {
+    expect(reviewSummaryLine({ ...base, numbers: { total: 1, done: 1, onTime: 1, late: 0 } })).toBe('The one activity is done. Nothing ran late.');
+  });
+  it('shows no numbers for a thinly tracked rollout', () => {
+    expect(reviewSummaryLine({ ...base, thin: true })).toMatch(/outside Urganize/);
   });
 });
