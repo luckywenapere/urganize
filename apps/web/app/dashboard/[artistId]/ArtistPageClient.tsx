@@ -1,5 +1,6 @@
 'use client';
 
+import { StartNextSheet } from '@/components/between-releases/StartNextSheet';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -62,6 +63,9 @@ const primaryButton =
   'motion-focus motion-press inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full bg-brand px-2.5 text-[13px] font-semibold text-content-inverse transition-colors hover:bg-brand-hover disabled:opacity-50 sm:px-4';
 const ghostButton =
   'motion-focus motion-press inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full border border-stroke-strong px-2.5 text-[13px] font-semibold text-content-primary transition-colors hover:bg-bg-hover sm:px-4';
+// "New project" in the Projects card's corner (#1389).
+const smallOutlineButton =
+  'motion-focus motion-press inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-stroke-strong px-3.5 text-[13px] font-semibold text-content-primary transition-colors hover:bg-bg-hover sm:min-h-9';
 // "Copy link" on an Out now row, desktop only.
 const copyLinkButton =
   'motion-focus motion-press hidden h-8 shrink-0 items-center gap-1.5 rounded-full border border-stroke-strong px-3.5 text-[13px] font-medium text-content-primary transition-colors hover:bg-bg-hover lg:inline-flex';
@@ -159,42 +163,27 @@ function RecordStack() {
   );
 }
 
-/** One stop on the Music line. The lit stop is where the artist is now. */
-function Stage({
-  label,
-  count,
-  tone,
-  last = false,
-  children,
-}: {
-  label: string;
-  count: number;
-  tone: 'lit' | 'done' | 'idle';
-  last?: boolean;
-  children: React.ReactNode;
-}) {
-  const dot =
-    tone === 'lit'
-      ? 'border-brand bg-brand ring-4 ring-brand/10'
-      : tone === 'done'
-        ? 'border-content-primary bg-content-primary'
-        : 'border-content-tertiary bg-bg-base';
+
+/** A plain plus: the icon set's Plus draws a sparkle. */
+function Plus({ className }: { className?: string }) {
   return (
-    // lg: each stage is its own card; the rail that joins the stops is a phone thing.
-    <li className="relative pl-7 lg:rounded-2xl lg:border lg:border-stroke-default lg:bg-bg-surface lg:px-5 lg:pb-3 lg:pl-11 lg:pt-[18px]">
-      {last ? null : <span aria-hidden className="absolute bottom-0 left-[6px] top-[22px] w-[1.5px] bg-stroke-strong lg:hidden" />}
-      <span
-        aria-hidden
-        className={`absolute left-0 top-[5px] h-[13px] w-[13px] rounded-full border-[1.5px] lg:left-5 lg:top-[19px] ${dot}`}
-      />
-      {/* font-sans: the global heading rule would set the display serif, which
-          has one weight and goes smudgy in faux bold. */}
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+/** One group in the Projects card: a small label, then its rows. */
+function ProjectGroup({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
+  return (
+    <div className="mt-3 border-t border-stroke-default pt-3 first-of-type:mt-2">
+      {/* font-sans: the global heading rule would set the display face. */}
       <h3 className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-content-secondary">
         {label}
         {count > 0 ? <span className="ml-1.5 font-normal text-content-tertiary">{count}</span> : null}
       </h3>
-      <div className={`mt-2 lg:-ml-6 lg:mt-3 lg:border-t lg:border-stroke-default lg:pb-0 lg:pt-2 ${last ? '' : 'pb-6'}`}>{children}</div>
-    </li>
+      <div className="mt-2">{children}</div>
+    </div>
   );
 }
 
@@ -249,7 +238,7 @@ function UpNextCard({
   } else if (next.kind === 'record') {
     const { record } = next;
     href = projectHref(artistId, record.id);
-    cta = 'Open record';
+    cta = 'Open project';
     if (record.status === 'idea') {
       // An idea nobody has started making (2026-11-04, mock screen 1). Checked
       // before the steps: songs still at Idea would otherwise read "Finish".
@@ -272,14 +261,14 @@ function UpNextCard({
     // The ask that lived on Home (2026-10-27) moved here when Home went
     // (2026-11-04, #1074): a week after the newest release, ask what is next.
     title = `What's next for ${artistName}?`;
-    line = `${displayReleaseTitle(whatsNext.releaseTitle)} has been out ${plural(whatsNext.daysOut, 'day')}. Start the next record.`;
+    line = `${displayReleaseTitle(whatsNext.releaseTitle)} has been out ${plural(whatsNext.daysOut, 'day')}. Start the next project.`;
     action = onStart;
-    cta = 'New record';
+    cta = 'New project';
   } else {
-    title = 'Start the next record';
+    title = 'Start the next project';
     line = 'Keep the songs, sessions and people in one place, not in your head.';
     action = onStart;
-    cta = 'New record';
+    cta = 'New project';
   }
 
   // shadcn/ui Card (components/ui/card.tsx, added with `shadcn add`; Oyin's
@@ -357,7 +346,8 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
   const loadCommandCenter = useReleaseStore((state) => state.loadCommandCenter);
   const tasks = useTaskStore((state) => state.tasks);
   const openCreateForArtist = useShellStore((state) => state.openCreateForArtist);
-  const { records: allRecords, starting, error: recordError, start: startRecord } = useArtistRecords(artistId);
+  const { records: allRecords, starting, error: recordError } = useArtistRecords(artistId);
+  const [showNewProject, setShowNewProject] = useState(false);
   const [catalogueCount, setCatalogueCount] = useState<number | null>(null);
   // undefined until the catalogue's first read answers; null = no profile linked.
   const [streamingProfile, setStreamingProfile] = useState<CatalogueProfile | null | undefined>(undefined);
@@ -394,8 +384,8 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
   const chatRooms = useMemo<ArtistChatRoom[]>(
     () => [
       ...buckets.planned.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Rollout' })),
-      ...(records ?? []).map((record) => ({ kind: 'project' as const, id: record.id, title: record.title, label: 'In the making' })),
-      ...outRollouts.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Out now' })),
+      ...(records ?? []).map((record) => ({ kind: 'project' as const, id: record.id, title: record.title, label: 'Now' })),
+      ...outRollouts.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Out' })),
     ],
     [buckets, records, outRollouts]
   );
@@ -480,9 +470,27 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
               <div className="mt-6 grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6">
                 <div className="space-y-4">
                   <div className="h-[88px] animate-pulse rounded-2xl bg-bg-surface" />
-                  <div className="h-24 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                  <div className="h-28 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                  <div className="h-40 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  {/* The Projects card (#1389): a heading and button, then Now and Out rows. */}
+                  <div className="rounded-2xl border border-stroke-default bg-bg-surface px-5 pb-4 pt-3">
+                    <div className="flex items-center justify-between">
+                      <div className="h-6 w-24 animate-pulse rounded bg-bg-base/60" />
+                      <div className="h-9 w-32 animate-pulse rounded-full bg-bg-base/60" />
+                    </div>
+                    {[2, 3].map((rows, group) => (
+                      <div key={group} className="mt-3 border-t border-stroke-default pt-3">
+                        <div className="h-3 w-12 animate-pulse rounded bg-bg-base/60" />
+                        {Array.from({ length: rows }, (_, row) => (
+                          <div key={row} className="mt-3 flex items-center gap-3">
+                            <div className="h-12 w-12 animate-pulse rounded-[10px] bg-bg-base/60" />
+                            <div className="flex-1 space-y-2">
+                              <div className="h-4 w-40 animate-pulse rounded bg-bg-base/60" />
+                              <div className="h-3 w-56 animate-pulse rounded bg-bg-base/60" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <div className="h-64 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
               </div>
@@ -495,9 +503,9 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
     );
   }
 
-  const newRecord = () => {
+  const newProject = () => {
     act('new_record');
-    void startRecord();
+    setShowNewProject(true);
   };
   const findOnStreaming = () => openAddArtist({ query: artist.name, artistId: artist.id, artistName: artist.name });
   const planRollout = () => {
@@ -621,10 +629,10 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
             {artist.name}
             {verification.status === 'verified' ? <VerifiedMark size="lg" className="ml-2 align-middle" /> : null}
           </FitOneLine>
-          {/* New record first: between releases the next record is the work (founder, 2026-10-29). */}
+          {/* New project first: between releases the next project is the work (founder, 2026-10-29; #1389). */}
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
-            <button type="button" onClick={newRecord} disabled={starting} className={primaryButton}>
-              {starting ? 'Starting…' : 'New record'}
+            <button type="button" onClick={newProject} className={primaryButton}>
+              New project
             </button>
             <button type="button" onClick={planRollout} className={ghostButton}>
               Plan a rollout
@@ -658,51 +666,46 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
               artistName={artist.name}
               whatsNext={whatsNext}
               starting={starting}
-              onStart={newRecord}
+              onStart={newProject}
               onPlan={planRollout}
               onOpen={() => act('up_next')}
             />
           )}
 
-          <section aria-labelledby="music-title" className="mt-8 lg:mt-4">
-            {/* lg: the three stage cards say it; the heading stays for screen readers. */}
-            <div className="flex items-baseline justify-between gap-3 lg:sr-only">
-              <h2 id="music-title" className="font-display text-[22px] text-content-primary">
-                Music
+          {/* Projects (#1389, mock screen 1): everything this artist is working on,
+              then what is out. One list replaces In the making, Rolling out and
+              Out now (founder, 4 Dec 2026). */}
+          <section
+            aria-labelledby="projects-title"
+            className="mt-8 rounded-2xl border border-stroke-default bg-bg-surface px-4 pb-4 pt-3 lg:mt-4 lg:px-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="projects-title" className="font-display text-[20px] text-content-primary">
+                Projects
               </h2>
+              <button type="button" onClick={newProject} className={smallOutlineButton}>
+                <Plus className="h-4 w-4" aria-hidden />
+                New project
+              </button>
             </div>
-            <ol className="mt-4 lg:mt-0 lg:space-y-4">
-              <Stage
-                label="In the making"
-                count={records?.length ?? 0}
-                tone={rolling.length === 0 && records && records.length > 0 ? 'lit' : 'idle'}
-              >
-                {records === null ? (
-                  <div className="h-14 animate-pulse rounded-xl bg-bg-surface" aria-busy="true" />
-                ) : records.length === 0 ? (
-                  <Quiet>
-                    Nothing in the making.
-                    <button type="button" onClick={newRecord} disabled={starting} className={inlineLink}>
-                      New record
-                    </button>
-                  </Quiet>
-                ) : (
-                  <RecordRows artistId={artist.id} records={records} />
-                )}
-              </Stage>
 
-              <Stage label="Rolling out" count={rolling.length} tone={rolling.length > 0 ? 'lit' : 'idle'}>
-                {rolling.length === 0 ? (
-                  <Quiet>
-                    Nothing rolling out.
-                    <button type="button" onClick={planRollout} className={inlineLink}>
-                      Plan one
-                    </button>
-                  </Quiet>
-                ) : (
-                  <ul className="space-y-0.5">{rolling.map((release) => releaseRow(release, true))}</ul>
-                )}
-                {coverNotice ? (
+            <ProjectGroup label="Now" count={(records?.length ?? 0) + rolling.length}>
+              {records === null && rolling.length === 0 ? (
+                <div className="h-14 animate-pulse rounded-xl bg-bg-base/60" aria-busy="true" />
+              ) : (records?.length ?? 0) + rolling.length === 0 ? (
+                <Quiet>
+                  Nothing on the go.
+                  <button type="button" onClick={newProject} className={inlineLink}>
+                    Start a project
+                  </button>
+                </Quiet>
+              ) : (
+                <>
+                  {records && records.length > 0 ? <RecordRows artistId={artist.id} records={records} /> : null}
+                  {rolling.length > 0 ? <ul className="space-y-0.5">{rolling.map((release) => releaseRow(release, true))}</ul> : null}
+                </>
+              )}
+              {coverNotice ? (
                   <p
                     role="status"
                     className={`mt-2 text-xs ${coverNotice.tone === 'error' ? 'text-status-error' : 'text-content-secondary'}`}
@@ -710,9 +713,9 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
                     {coverNotice.message}
                   </p>
                 ) : null}
-              </Stage>
+            </ProjectGroup>
 
-              <Stage label="Out now" count={outCount} tone={outCount > 0 ? 'done' : 'idle'} last>
+            <ProjectGroup label="Out" count={outCount}>
                 {buckets.live.length + buckets.past.length > 0 ? (
                   <ul className="space-y-0.5">
                     {buckets.live.map((release) => (
@@ -776,11 +779,18 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
                     </button>
                   </div>
                 ) : null}
-              </Stage>
-            </ol>
+            </ProjectGroup>
           </section>
 
           <FeedbackProjectsSection artistId={artist.id} artistName={artist.name} />
+          {showNewProject ? (
+            <StartNextSheet
+              defaultArtistId={artist.id}
+              source="artist_page"
+              onClose={() => setShowNewProject(false)}
+              onRelease={(id) => openCreateForArtist(id)}
+            />
+          ) : null}
         </div>
 
         {/* The right column, desktop only (mock notes 1 and 6): this artist's

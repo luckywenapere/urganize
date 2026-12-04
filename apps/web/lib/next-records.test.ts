@@ -226,3 +226,30 @@ describe('dates', () => {
     expect(isCalendarDate('31/10/2026')).toBe(false);
   });
 });
+
+describe('project types on create and patch (#1389)', () => {
+  const SONG_ID = '2f8a6c1e-4b7d-4e2a-9c3b-1d5e7f9a0b2c';
+  it('lets the type decide the status', () => {
+    const idea = parseRecordCreate({ title: 'X', type: 'idea' });
+    expect('value' in idea && idea.value).toMatchObject({ type: 'idea', status: 'idea' });
+    const video = parseRecordCreate({ title: 'X', type: 'video', status: 'idea' });
+    expect('value' in video && video.value).toMatchObject({ type: 'video', status: 'making' });
+  });
+  it('keeps the old meaning when no type is sent', () => {
+    const r = parseRecordCreate({ status: 'idea' });
+    expect('value' in r && r.value.type).toBeUndefined();
+    expect('value' in r && r.value.status).toBe('idea');
+  });
+  it('refuses an unknown type and a bad song link', () => {
+    expect('error' in parseRecordCreate({ type: 'release' })).toBe(true);
+    expect('error' in parseRecordCreate({ type: 'video', linkedProjectId: 'nope' })).toBe(true);
+    const ok = parseRecordCreate({ type: 'video', linkedProjectId: SONG_ID });
+    expect('value' in ok && ok.value.linkedProjectId).toBe(SONG_ID);
+  });
+  it('turns into any type but idea', () => {
+    const r = parseRecordPatch({ type: 'deal' });
+    expect('value' in r && r.value.type).toBe('deal');
+    expect('error' in parseRecordPatch({ type: 'idea' })).toBe(true);
+    expect('error' in parseRecordPatch({ type: 'show' })).toBe(true);
+  });
+});
