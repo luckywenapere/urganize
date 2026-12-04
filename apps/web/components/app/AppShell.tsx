@@ -147,6 +147,12 @@ const SoloLimitSheet = dynamic(
   () => import('@/components/billing/SoloLimitSheet').then((m) => m.SoloLimitSheet),
   { ssr: false }
 );
+// The cookie question (Linear URG-22). Client-only: it reads this browser's
+// stored answer, which the server cannot see.
+const CookieConsentBanner = dynamic(
+  () => import('@/components/app/CookieConsentBanner').then((m) => m.CookieConsentBanner),
+  { ssr: false }
+);
 const PushPermissionPrompt = dynamic(
   () => import('@/components/app/PushPermissionPrompt').then((m) => m.PushPermissionPrompt),
   { ssr: false }
@@ -683,6 +689,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {PUSH_PROMPT_ENABLED && isAuthenticated && !isAuthLoading && showWorkspaceChrome ? (
         <PushPermissionPrompt />
       ) : null}
+      {/* On every page, public ones included, because that is where the
+          trackers it guards would load (URG-22). Lifted above the phone tab
+          bar only where the bar is drawn. */}
+      <CookieConsentBanner aboveNavBar={isAuthenticated && !isAuthLoading && showWorkspaceChrome} />
       {/* The guided tour (lib/tours.ts), offered after a plan is approved.
           Same gate again — a tour points at app chrome, so there has to be
           app chrome. It renders nothing until something calls

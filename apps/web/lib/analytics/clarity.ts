@@ -10,9 +10,11 @@
 //   again, signed in or out. A real account on that browser clears the mark.
 
 import { isExcludedFromMetrics } from '@/lib/internal-accounts';
+import { readConsent, subscribeConsent } from '@/lib/consent';
 
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'yzov1zloyv';
 const INTERNAL_BROWSER_KEY = 'urganize.analytics.internal-browser';
+let consentWatchStarted = false;
 
 type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[][] };
 type ClarityWindow = Window & {
@@ -65,6 +67,23 @@ function injectTag() {
 /** Starts Clarity once per page life, after load and idle. */
 export function loadClarity() {
   if (typeof window === 'undefined' || loadRequested) return;
+  // Session recording is not strictly needed, so it waits for a yes (URG-22).
+  // Asked but not answered: start the moment they tap Accept, and stop if
+  // they later switch it off in Settings.
+  if (!consentWatchStarted) {
+    consentWatchStarted = true;
+    subscribeConsent((choice) => {
+      if (choice === 'accepted') loadClarity();
+      if (choice === 'rejected') {
+        const w = window as ClarityWindow;
+        if (w.clarity) {
+          w.clarity('consent', false);
+          w.clarity('stop');
+        }
+      }
+    });
+  }
+  if (readConsent() !== 'accepted') return;
   if (!CLARITY_PROJECT_ID || CLARITY_PROJECT_ID.length < 4) return;
   if (process.env.NODE_ENV !== 'production') return;
   if (isInternalBrowser()) return;

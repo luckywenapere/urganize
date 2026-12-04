@@ -9,6 +9,7 @@ import {
 } from './shared';
 import { isExcludedFromMetrics } from '@/lib/internal-accounts';
 import { identifyClarityUser } from './clarity';
+import { subscribeConsent, whenConsentDecided } from '@/lib/consent';
 
 const ANALYTICS_STORAGE_KEY = 'urganize.analytics.events';
 const ANALYTICS_FEATURES_STORAGE_KEY = 'urganize.analytics.discovered-features';
@@ -140,7 +141,14 @@ function loadBrowserPostHog(): Promise<PostHog | null> {
 
   if (!posthogClientPromise) {
     posthogClientPromise = afterPageLoad()
-      .then(() => import('posthog-js'))
+      // Nothing loads until this browser says yes (NDPA, GAID Art.19). A
+      // Reject, or no answer yet, keeps PostHog off: every capture chains on
+      // this promise, so it waits or drops with it. Linear URG-22.
+      .then(() => whenConsentDecided())
+      .then((accepted) => {
+        if (!accepted) throw new Error('consent');
+        return import('posthog-js');
+      })
       .then((mod) => {
         const client = mod.default;
         // After the import, before init. Exception capture, session replay and
@@ -165,9 +173,11 @@ function loadBrowserPostHog(): Promise<PostHog | null> {
             defaults: '2026-01-30',
             capture_pageviews: false,
             capture_pageleave: true,
+            // Everything people type is hidden in recordings (URG-22). It
+            // used to show all but password and card fields, so legal names,
+            // phone numbers and splits on the public forms were recorded.
             session_recording: {
-              maskAllInputs: false,
-              maskInputAttributes: ['password', 'card', 'cvv', 'ssn'],
+              maskAllInputs: true,
             },
             autocapture: true,
             // Error Tracking (2026-09-03). Unhandled exceptions and promise
@@ -191,6 +201,15 @@ function loadBrowserPostHog(): Promise<PostHog | null> {
             persistence: 'localStorage+cookie',
           } as Parameters<PostHog['init']>[1]
         );
+        // Changed their mind in Settings: stop at once, nothing more is sent.
+        subscribeConsent((choice) => {
+          if (choice === 'rejected') {
+            client.stopSessionRecording?.();
+            client.opt_out_capturing();
+          } else if (choice === 'accepted' && client.has_opted_out_capturing()) {
+            client.opt_in_capturing();
+          }
+        });
         return client;
       })
       .catch(() => {
@@ -304,9 +323,9 @@ export function identifyAnalyticsUser(user: AnalyticsIdentity | null | undefined
   void loadBrowserPostHog().then((client) => {
     // A real account after a test one on the same browser counts again.
     if (client?.has_opted_out_capturing()) client.opt_in_capturing();
+    // The user id only, no email or name (URG-22): PostHog is in the US and
+    // does not need to know who a person is to count what they do.
     client?.identify(user.id, {
-      email: user.email,
-      name: user.name,
       role: user.onboarding_role || user.role,
       created_at: user.created_at,
     });

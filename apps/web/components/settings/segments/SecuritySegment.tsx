@@ -1,6 +1,7 @@
 'use client';
 
 import { memo } from 'react';
+import { CookiesSection } from '../CookiesSection';
 import { DataExportSection } from '../DataExportSection';
 import { AppLockSection } from '../AppLockSection';
 import { DeleteAccountSection } from '../DeleteAccountSection';
@@ -26,6 +27,7 @@ function SecuritySegmentView() {
     <div>
       <SecuritySection />
       <DataExportSection />
+      <CookiesSection />
       {/* Phone app only; renders nothing in a browser. */}
       <AppLockSection />
       <div className="mt-6 border border-status-error/40 bg-status-error/5 p-4 sm:p-5">

@@ -27,6 +27,7 @@ import {
   pushPromptSnoozeKey,
 } from '@/lib/push-prompt';
 import { wasPushAskedInOnboarding } from '@/lib/onboarding-optin';
+import { whenConsentDecided } from '@/lib/consent';
 
 const NATIVE_PUSH_ENABLED = process.env.NEXT_PUBLIC_FEATURE_NATIVE_PUSH === 'true';
 const MOBILE_NAV_ENABLED = process.env.NEXT_PUBLIC_FEATURE_MOBILE_NAV === 'true';
@@ -109,9 +110,13 @@ export function PushPermissionPrompt() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let unsubscribe: (() => void) | undefined;
 
+    // The cookie card owns this corner until it is answered (URG-22), so the
+    // two asks never stack. Either answer releases it.
     const showAfter = (delayMs: number) => {
       timer = setTimeout(() => {
-        if (!cancelled) setIsVisible(true);
+        void whenConsentDecided().then(() => {
+          if (!cancelled) setIsVisible(true);
+        });
       }, delayMs);
     };
 

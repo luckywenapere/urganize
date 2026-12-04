@@ -6,6 +6,7 @@ import { PRIMARY_CTA } from "@/lib/app-urls";
 import { SOCIAL_LINKS } from "@/lib/socials";
 import { BackToTopButton } from "./BackToTopButton";
 import { FooterWallpaperSwitch } from "./FooterWallpaperSwitch";
+import { CookieSettingsLink } from "../consent/CookieSettingsLink";
 
 // Flag-gated (matches app/roadmap/page.tsx's own 404-when-off guard): the
 // footer link only appears once NEXT_PUBLIC_FEATURE_ROADMAP is on, so
@@ -168,6 +169,11 @@ export function MarketingFooter({ closingCta = true }: { closingCta?: boolean })
                       </Link>
                     </li>
                   ))}
+                  {heading === "Legal" ? (
+                    <li>
+                      <CookieSettingsLink />
+                    </li>
+                  ) : null}
                 </ul>
               </div>
             ))}
