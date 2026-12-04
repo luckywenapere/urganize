@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.310.0",
+    date: "December 4, 2026",
+    title: "A promo kit for playlist owners",
+    tag: "App",
+    highlights: [
+      "If you own a playlist, your Profile page now has a promo kit: a video, a story picture and a post picture, made with your name, photo and link.",
+      "Save them, copy the caption and post them where artists follow you, so they pitch you on Urganize instead of in your DMs.",
+    ],
+  },
+  {
     version: "1.309.0",
     date: "December 4, 2026",
     title: "The app feels quicker and clearer",
