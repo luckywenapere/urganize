@@ -57,3 +57,10 @@ export function typeAndStageForNewRecord(
   if (status === 'idea') return { type: 'idea', stage: null };
   return { type: 'song', stage: (songStage && SONG_STAGE_FOR[songStage]) || 'writing' };
 }
+
+/** Type and stage for a project started (or turned into) a given type. A song
+ *  starts at Writing, like a project started "already making it". */
+export function startingTypeAndStage(type: ProjectType, songStage?: string): { type: ProjectType; stage: ProjectStage | null } {
+  if (type === 'song') return typeAndStageForNewRecord('making', songStage);
+  return { type, stage: firstStage(type) };
+}

@@ -489,6 +489,10 @@ function SessionForm({
   );
 }
 
+/** What an idea can turn into today. Music video and Brand deal are added
+ *  when their pages ship (#1389 build steps 4 and 5). */
+const TURN_INTO: ReadonlyArray<readonly ['song', string]> = [['song', 'Song']];
+
 export default function ProjectPageClient() {
   const router = useRouter();
   const params = useParams<{ artistId: string; projectId: string }>();
@@ -1011,6 +1015,29 @@ export default function ProjectPageClient() {
           <p className={`whitespace-pre-line text-sm lg:text-[15px] lg:leading-6 ${record.idea ? 'text-content-primary' : 'text-content-secondary'}`}>
             {record.idea || 'What is this one about? A line is enough.'}
           </p>
+        </Card>
+      ) : null}
+
+      {/* Turn an idea into what it turned out to be (#1389, mock screen 6). Its
+          note, tasks, chat and files stay: they hang off the same project. Music
+          video and Brand deal join this row when their pages are built. */}
+      {record.type === 'idea' && !planned ? (
+        <Card title="Turn this into a" className="lg:col-start-1">
+          <div className="flex flex-wrap gap-2">
+            {TURN_INTO.map(([type, label]) => (
+              <button
+                key={type}
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run(() => patchRecord(record.id, { type }), { record_id: record.id, action: 'turned_into' })
+                }
+                className="motion-focus inline-flex min-h-10 items-center rounded-full border border-stroke-default px-3.5 text-[13px] text-content-primary hover:border-stroke-strong disabled:opacity-50 sm:min-h-9"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </Card>
       ) : null}
 

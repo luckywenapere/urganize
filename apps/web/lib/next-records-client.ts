@@ -1,4 +1,5 @@
 import { getAccessToken } from '@/components/settings/getAccessToken';
+import type { ProjectType } from '@/lib/projects/types';
 import type { NextRecord, RecordSummary, SessionInput, SongStage } from '@/lib/next-records';
 
 // Browser calls for the next record (2026-10-27). Every write answers with the
@@ -39,14 +40,17 @@ export async function fetchArtistRecords(artistId: string): Promise<RecordSummar
 }
 
 // A new project starts at Idea (2026-11-04, #1074): nothing is being made yet.
-export const startRecord = (artistId: string, input: { title?: string; status?: 'idea' | 'making' } = {}) =>
+export const startRecord = (
+  artistId: string,
+  input: { title?: string; status?: 'idea' | 'making'; type?: ProjectType; linkedProjectId?: string | null } = {}
+) =>
   recordCall(`/api/workspace/artists/${artistId}/records`, 'POST', { status: 'idea', ...input });
 
 export const fetchRecord = (recordId: string) => recordCall(`/api/records/${recordId}`, 'GET');
 
 export const patchRecord = (
   recordId: string,
-  patch: Partial<{ title: string; kind: NextRecord['kind']; idea: string; status: 'making' | 'dropped' }>
+  patch: Partial<{ title: string; kind: NextRecord['kind']; idea: string; status: 'making' | 'dropped'; type: Exclude<ProjectType, 'idea'> }>
 ) => recordCall(`/api/records/${recordId}`, 'PATCH', patch);
 
 export const addRecordSong = (recordId: string, title: string) =>

@@ -1,4 +1,4 @@
-import type { ProjectStage, ProjectType } from '@/lib/projects/types';
+import { isProjectType, type ProjectStage, type ProjectType } from '@/lib/projects/types';
 import type { ProjectDetails } from '@/lib/projects/details';
 import type { SongFileSummary } from '@/lib/songs/rules';
 // The next record (2026-10-27, founder approved the mocks): a record still
@@ -111,6 +111,11 @@ export type RecordSummary = {
   coverUrl: string | null;
   /** Idea or Making: the artist page marks an idea. */
   status: RecordStatus;
+  /** What kind of project, its step and its own fields (#1389). Absent on
+   *  copies cached before 4 Dec 2026: read them as a song or an idea. */
+  type?: ProjectType;
+  stage?: ProjectStage | null;
+  details?: ProjectDetails;
   /** The rollout it points at once one is being planned from it, so the artist
    *  page shows the record once (lib/artist-page-data.ts). Absent on old copies. */
   releaseId?: string | null;
@@ -146,9 +151,26 @@ export function isCalendarDate(value: unknown): value is string {
 
 const cleanLine = (value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
 
-export type RecordPatch = Partial<{ title: string; kind: RecordKind | null; idea: string; status: 'making' | 'dropped' }>;
+export type RecordPatch = Partial<{
+  title: string;
+  kind: RecordKind | null;
+  idea: string;
+  status: 'making' | 'dropped';
+  /** Turn an idea into what it turned out to be (#1389). Only from an idea:
+   *  the server checks the stored type with canTurnInto. */
+  type: Exclude<ProjectType, 'idea'>;
+}>;
 
-export type RecordCreate = { title: string; kind: RecordKind | null; idea: string; status: OpenRecordStatus };
+export type RecordCreate = {
+  title: string;
+  kind: RecordKind | null;
+  idea: string;
+  status: OpenRecordStatus;
+  /** What kind of project (#1389). Absent: an idea for status idea, else a song. */
+  type?: ProjectType;
+  /** The song project a video or deal is for, if any. */
+  linkedProjectId?: string | null;
+};
 
 /**
  * POST body: everything optional, so one tap can start an untitled record.
@@ -165,8 +187,24 @@ export function parseRecordCreate(body: unknown): Parsed<RecordCreate> {
   if (input.status !== undefined && input.status !== 'idea' && input.status !== 'making') {
     return { error: 'A project starts as an idea or in the making.' };
   }
-  const status: OpenRecordStatus = input.status === 'idea' ? 'idea' : 'making';
-  return { value: { title, kind: isRecordKind(input.kind) ? input.kind : null, idea, status } };
+  if (input.type !== undefined && !isProjectType(input.type)) return { error: 'Pick what kind of project it is.' };
+  if (input.linkedProjectId !== undefined && input.linkedProjectId !== null && !isUuid(input.linkedProjectId)) {
+    return { error: 'That song was not found.' };
+  }
+  // The type decides the status: an idea starts at Idea, every other kind is
+  // being worked on. A caller from before types (status only) keeps its meaning.
+  const type: ProjectType | undefined = isProjectType(input.type) ? input.type : undefined;
+  const status: OpenRecordStatus = type ? (type === 'idea' ? 'idea' : 'making') : input.status === 'idea' ? 'idea' : 'making';
+  return {
+    value: {
+      title,
+      kind: isRecordKind(input.kind) ? input.kind : null,
+      idea,
+      status,
+      ...(type ? { type } : {}),
+      ...(isUuid(input.linkedProjectId) ? { linkedProjectId: input.linkedProjectId } : {}),
+    },
+  };
 }
 
 export function parseRecordPatch(body: unknown): Parsed<RecordPatch> {
@@ -192,6 +230,10 @@ export function parseRecordPatch(body: unknown): Parsed<RecordPatch> {
     // 'idea' is only ever a starting stage: nothing moves a project back to it.
     if (input.status !== 'making' && input.status !== 'dropped') return { error: 'That status is not allowed here.' };
     patch.status = input.status;
+  }
+  if (has(input, 'type')) {
+    if (!isProjectType(input.type) || input.type === 'idea') return { error: 'Pick what to turn it into.' };
+    patch.type = input.type;
   }
   if (Object.keys(patch).length === 0) return { error: 'Nothing to change.' };
   return { value: patch };
@@ -282,7 +324,8 @@ export function parseSessionInput(body: unknown): Parsed<SessionInput> {
 
 /** "1 of 4 done" and the next planned session, for the artist page row. */
 export function summarizeRecord(
-  record: Pick<NextRecord, 'id' | 'artistId' | 'title' | 'kind' | 'coverColor' | 'coverUrl' | 'status' | 'songs' | 'sessions'> & { releaseId?: string | null },
+  record: Pick<NextRecord, 'id' | 'artistId' | 'title' | 'kind' | 'coverColor' | 'coverUrl' | 'status' | 'songs' | 'sessions'> &
+    Partial<Pick<NextRecord, 'type' | 'stage' | 'details'>> & { releaseId?: string | null },
   today: string
 ): RecordSummary {
   const doneCount = record.songs.filter((song) => song.stage === 'done').length;
@@ -293,6 +336,9 @@ export function summarizeRecord(
     coverColor: recordCoverColor(record),
     coverUrl: record.coverUrl,
     status: record.status,
+    type: record.type ?? (record.status === 'idea' ? 'idea' : 'song'),
+    stage: record.stage ?? null,
+    details: record.details ?? {},
     releaseId: record.releaseId ?? null,
     songCount: record.songs.length,
     doneCount,

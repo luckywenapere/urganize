@@ -10,6 +10,7 @@ import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { projectHref } from '@/lib/artist-page';
 import { DEFAULT_RECORD_TITLE, recordKindLabel, sessionWhen, type RecordSummary } from '@/lib/next-records';
 import { fetchArtistRecords, startRecord } from '@/lib/next-records-client';
+import { projectRowLine, projectTypeLabel } from '@/lib/projects/rows';
 
 // "In the making" on the artist page (2026-10-27, mock screen 2): the records
 // still being made. v2 (next-record-v2 mock): each record is a small cover in
@@ -55,17 +56,23 @@ export function useArtistRecords(artistId: string) {
 
 export const isUntitledRecord = (title: string): boolean => title.trim() === DEFAULT_RECORD_TITLE;
 
+/** A project's rows on the artist page (#1389, mock screen 1): its name, what
+ *  kind it is, and the one line that matters for that kind. A song keeps its
+ *  bar per song. */
 export function RecordRows({ artistId, records }: { artistId: string; records: RecordSummary[] }) {
   return (
     <ul className="space-y-0.5">
       {records.map((record) => {
         const untitled = isUntitledRecord(record.title);
-        const parts = [
-          record.songCount
-            ? `${record.doneCount} of ${record.songCount === 1 ? '1 song' : `${record.songCount} songs`} done`
-            : 'Add the first song',
-          record.nextSession ? `next ${sessionWhen(record.nextSession)}` : null,
-        ].filter(Boolean);
+        const type = record.type ?? (record.status === 'idea' ? 'idea' : 'song');
+        const line = projectRowLine({
+          type,
+          stage: record.stage ?? null,
+          details: record.details ?? {},
+          songCount: record.songCount,
+          doneCount: record.doneCount,
+          nextSession: record.nextSession ? sessionWhen(record.nextSession) : null,
+        });
         return (
           <li key={record.id}>
             <Link
@@ -79,22 +86,19 @@ export function RecordRows({ artistId, records }: { artistId: string; records: R
               )}
               <div className="min-w-0 flex-1">
                 <p className={`truncate text-sm font-semibold ${untitled ? 'text-content-secondary' : 'text-content-primary'}`}>
-                  {untitled ? 'Untitled record' : record.title}
-                  {record.kind ? <span className="font-normal text-content-secondary"> · {recordKindLabel(record.kind)}</span> : null}
+                  {untitled ? 'Untitled project' : record.title}
+                  <span className="font-normal text-content-secondary">
+                    {' '}
+                    · {type === 'song' && record.kind ? recordKindLabel(record.kind) : projectTypeLabel(type)}
+                  </span>
                 </p>
-                <p className="truncate text-[13px] text-content-secondary">{parts.join(' · ')}</p>
-                {record.songCount ? (
+                <p className="truncate text-[13px] text-content-secondary">{line}</p>
+                {type === 'song' && record.songCount ? (
                   <div className="mt-1.5">
                     <DoneBars total={record.songCount} done={record.doneCount} />
                   </div>
                 ) : null}
               </div>
-              {/* An idea nobody has started making yet (2026-11-04, mock screen 1). */}
-              {record.status === 'idea' ? (
-                <span className="shrink-0 rounded-full border border-stroke-control bg-bg-hover px-2 py-0.5 text-[11px] font-semibold text-content-secondary">
-                  Idea
-                </span>
-              ) : null}
               <ChevronRight className="h-4 w-4 shrink-0 text-content-tertiary" aria-hidden />
             </Link>
           </li>

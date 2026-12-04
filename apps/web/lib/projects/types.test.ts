@@ -8,6 +8,7 @@ import {
   stageIndex,
   canTurnInto,
   typeAndStageForNewRecord,
+  startingTypeAndStage,
 } from './types';
 
 describe('project types', () => {
@@ -64,5 +65,15 @@ describe('typeAndStageForNewRecord', () => {
     expect(typeAndStageForNewRecord('making', 'mixing')).toEqual({ type: 'song', stage: 'mixing' });
     expect(typeAndStageForNewRecord('making', 'done')).toEqual({ type: 'song', stage: 'mastered' });
     expect(typeAndStageForNewRecord('making', 'nonsense')).toEqual({ type: 'song', stage: 'writing' });
+  });
+});
+
+describe('startingTypeAndStage', () => {
+  it('starts each type at its first step, a song at Writing', () => {
+    expect(startingTypeAndStage('idea')).toEqual({ type: 'idea', stage: null });
+    expect(startingTypeAndStage('song')).toEqual({ type: 'song', stage: 'writing' });
+    expect(startingTypeAndStage('song', 'mixing')).toEqual({ type: 'song', stage: 'mixing' });
+    expect(startingTypeAndStage('video')).toEqual({ type: 'video', stage: 'treatment' });
+    expect(startingTypeAndStage('deal')).toEqual({ type: 'deal', stage: 'talks' });
   });
 });

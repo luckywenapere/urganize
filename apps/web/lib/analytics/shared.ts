@@ -537,6 +537,7 @@ export interface AnalyticsEventPropertiesMap {
   record_edited: {
     record_id: string;
     action:
+      | 'turned_into'
       | 'song_added'
       | 'song_stage'
       | 'song_removed'
@@ -709,10 +710,11 @@ export interface AnalyticsEventPropertiesMap {
   pre_production_started: {
     source: 'review' | 'home';
   };
-  /** A project started from Start the next one (2026-11-04, #1074). Replaces pre_production_started. */
+  /** A project started from New project (2026-11-04, #1074; types since #1389).
+   *  stage is what it started as; 'release' hands over to the rollout form. */
   project_started: {
-    source: 'review' | 'home';
-    stage: 'idea' | 'making';
+    source: 'review' | 'home' | 'artist_page';
+    stage: 'idea' | 'making' | 'song' | 'release' | 'video' | 'deal';
   };
   /**
    * Self-serve checkout (2026-10-22, lib/self-serve.ts). One shape for the

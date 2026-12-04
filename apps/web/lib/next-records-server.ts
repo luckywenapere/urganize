@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { isProjectType, isStageForType, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
+import { isProjectType, isStageForType, startingTypeAndStage, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
 import { readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
 import { removePhotoObject, signPhotoPath } from '@/lib/profile-photo-server';
@@ -172,8 +172,26 @@ export async function createRecord(
     status?: OpenRecordStatus;
     /** Where the first song is, so the checklist starts ticked up to it. */
     songStage?: SongStage;
+    /** What kind of project (#1389); absent keeps the status-only meaning. */
+    type?: ProjectType;
+    /** The song project a video or deal is for. */
+    linkedProjectId?: string | null;
   }
 ): Promise<RecordsResult<NextRecord>> {
+  // A video or deal "for" a song: only another project of the same artist.
+  let linkedProjectId: string | null = null;
+  if (input.linkedProjectId) {
+    const link = await admin
+      .from(RECORDS_TABLE)
+      .select('id')
+      .eq('id', input.linkedProjectId)
+      .eq('workspace_id', input.workspaceId)
+      .eq('artist_id', input.artistId)
+      .maybeSingle();
+    if (link.error) return fail(500, 'Could not start the project.');
+    if (!link.data) return fail(404, 'That song was not found.');
+    linkedProjectId = input.linkedProjectId;
+  }
   const { data, error } = await admin
     .from(RECORDS_TABLE)
     .insert({
@@ -183,7 +201,8 @@ export async function createRecord(
       kind: input.kind,
       idea: input.idea,
       status: input.status ?? 'making',
-      ...typeAndStageForNewRecord(input.status ?? 'making', input.songStage),
+      ...(input.type ? startingTypeAndStage(input.type, input.songStage) : typeAndStageForNewRecord(input.status ?? 'making', input.songStage)),
+      linked_project_id: linkedProjectId,
       created_by: input.userId,
     })
     .select('id')
@@ -349,6 +368,22 @@ export async function updateRecord(
   recordId: string,
   patch: RecordPatch
 ): Promise<RecordsResult<NextRecord>> {
+  // Turning an idea into another type (#1389): only from an idea, conditional
+  // on the stored type so two taps cannot both land. Tasks, files, chat and
+  // songs hang off the same row, so nothing moves.
+  if (patch.type) {
+    const { type, ...rest } = patch;
+    const turned = await admin
+      .from(RECORDS_TABLE)
+      .update({ ...rest, ...startingTypeAndStage(type), status: 'making', updated_at: new Date().toISOString() })
+      .eq('id', recordId)
+      .eq('workspace_id', workspaceId)
+      .eq('type', 'idea')
+      .select('id');
+    if (turned.error) return fail(500, 'Could not save the project.');
+    if (!turned.data || turned.data.length === 0) return fail(409, 'Only an idea can turn into something else.');
+    return readRecord(admin, workspaceId, recordId);
+  }
   // A project that became a rollout stays planned: a status change never
   // reopens it (2026-11-04, review of #1076). Idea, Making and Dropped can move.
   let query = admin.from(RECORDS_TABLE).update(patch).eq('id', recordId).eq('workspace_id', workspaceId);
