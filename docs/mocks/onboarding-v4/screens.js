@@ -13,7 +13,7 @@ const H = (t, sub = '') => `<h1 class="font-display text-[29px] leading-[1.1]">$
 const Pick = (label, line, { on = false, icon = '', check = false } = {}) =>
   `<div class="flex min-h-[58px] items-center gap-3 rounded-xl border px-4 py-3 ${on ? 'border-primary bg-primary/[.12] ring-1 ring-primary/40' : 'glass-card'}">
     ${icon ? `<span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg ${on ? 'bg-primary text-primary-foreground' : 'bg-card/70 text-foreground'}">${ic(icon, 'size-4')}</span>` : ''}
-    <span class="flex-1"><span class="block text-[15.5px] font-semibold">${label}</span>${line ? `<span class="block text-[13px] text-muted-foreground">${line}</span>` : ''}</span>
+    <span class="flex-1"><span class="block text-[15.5px] font-semibold">${label}</span></span>
     ${check ? `<span class="grid h-5 w-5 shrink-0 place-items-center rounded-md border-[1.5px] ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/30'}">${on ? ic('check', 'size-3') : ''}</span>` : on ? ic('check', 'size-4 text-primary') : ic('chevron-right', 'size-4 text-muted-foreground')}
   </div>`;
 
