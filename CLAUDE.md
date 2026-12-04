@@ -716,3 +716,5 @@ from the private release-assets bucket at `curator/<user_id>/promo/<slug>/`
 - First batch, 4 Dec 2026: Soundwave Spotlight, BLVK RADIODAILY, SoundRise
   Uncovered, Olumayowa Pakman Adeyemi. Lucky Wenapere has no playlist and no
   kit; Loud Culture has not published a page.
+- Merged as bc037ca without `[deploy]` in its message, so it went live with
+  the follow-up commit that carries it. Check the message before merging.
