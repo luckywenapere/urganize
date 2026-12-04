@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   if ('error' in gate) return gate.error;
 
   const { data, error } = await auth.admin
-    .from('feedback_projects')
+    .from('project_feedback')
     .select(PROJECT_COLUMNS)
     .eq('artist_id', artistId)
     .is('deleted_at', null)
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
   if ('error' in gate) return gate.error;
 
   const { data, error } = await auth.admin
-    .from('feedback_projects')
+    .from('project_feedback')
     .insert({
       owner_user_id: gate.artist.ownerUserId || auth.user.id,
       artist_id: artistId,

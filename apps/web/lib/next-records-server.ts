@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isProjectType, isStageForType, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
+import { readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
 import { removePhotoObject, signPhotoPath } from '@/lib/profile-photo-server';
 import {
@@ -36,7 +38,7 @@ import {
 // from the request, and filters on it, so a record on another team reads as
 // one that does not exist. See docs/notes/2026-10-27-next-record.md.
 
-export const RECORDS_TABLE = 'next_records';
+export const RECORDS_TABLE = 'projects';
 export const RECORD_SONGS_TABLE = 'record_songs';
 export const RECORD_SESSIONS_TABLE = 'record_sessions';
 export const RECORD_SESSION_PEOPLE_TABLE = 'record_session_people';
@@ -76,7 +78,7 @@ export async function findTeamArtist(
 export async function startMakingIfIdea(admin: SupabaseClient, workspaceId: string, recordId: string): Promise<void> {
   const { error } = await admin
     .from(RECORDS_TABLE)
-    .update({ status: 'making' })
+    .update({ status: 'making', type: 'song', stage: 'writing' })
     .eq('id', recordId)
     .eq('workspace_id', workspaceId)
     .eq('status', 'idea');
@@ -181,6 +183,7 @@ export async function createRecord(
       kind: input.kind,
       idea: input.idea,
       status: input.status ?? 'making',
+      ...typeAndStageForNewRecord(input.status ?? 'making', input.songStage),
       created_by: input.userId,
     })
     .select('id')
@@ -216,7 +219,7 @@ async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: stri
   const [records, songs, sessions] = await Promise.all([
     admin
       .from(RECORDS_TABLE)
-      .select('id,artist_id,title,kind,idea,status,release_id,cover_path,cover_color,created_at')
+      .select('id,artist_id,title,kind,idea,status,type,stage,details,linked_project_id,release_id,cover_path,cover_color,created_at')
       .eq('workspace_id', workspaceId)
       .in('id', ids),
     admin
@@ -300,6 +303,7 @@ async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: stri
           people: peopleBySession.get(text(s.id)) ?? [],
           songIds: songsBySession.get(text(s.id)) ?? [],
         }));
+      const projectType: ProjectType = isProjectType(row.type) ? row.type : 'song';
       const record: NextRecord = {
         id,
         artistId: text(row.artist_id),
@@ -307,6 +311,10 @@ async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: stri
         kind: (row.kind ? text(row.kind) : null) as RecordKind | null,
         idea: text(row.idea),
         status: text(row.status) as RecordStatus,
+        type: projectType,
+        stage: projectType !== 'idea' && row.stage && isStageForType(projectType, text(row.stage)) ? (text(row.stage) as ProjectStage) : null,
+        details: readProjectDetails(projectType, row.details),
+        linkedProjectId: row.linked_project_id ? text(row.linked_project_id) : null,
         releaseId: row.release_id ? text(row.release_id) : null,
         coverColor: row.cover_color ? text(row.cover_color) : null,
         coverUrl: coverUrls.get(id) ?? null,

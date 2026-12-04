@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
     // artist's projects, a rollout-limited member reaches none.
     if (owner.value.recordId) {
       const recordResult = await adminClient
-        .from('next_records')
+        .from('projects')
         .select('artist_id,status')
         .eq('id', owner.value.recordId)
         .eq('workspace_id', workspaceId)

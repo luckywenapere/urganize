@@ -17,7 +17,7 @@ export const RECORD_CAPTURE_PLACEHOLDER = 'Tell AI what happened…';
 // lib/artist-page.ts). The older /dashboard/artists/... form is still read so a
 // stale link scopes too. Until 4 Nov 2026 only that older form was read, so the
 // box on a project page never knew it was on one.
-const RECORD_PATH = /^\/dashboard\/(?:artists\/)?[^/]+\/records\/([^/?#]+)\/?$/;
+const RECORD_PATH = /^\/dashboard\/(?:artists\/)?[^/]+\/(?:projects|records)\/([^/?#]+)\/?$/;
 
 /** The record id when the page is a record page, else null. */
 export function recordIdFromPath(pathname: string | null | undefined): string | null {

@@ -1374,7 +1374,7 @@ async function loadRecordSummaries(
 ): Promise<Map<string, TaskRecordSummary>> {
   const ids = Array.from(new Set(recordIds.filter(Boolean)));
   if (!ids.length) return new Map();
-  const result = await adminClient.from('next_records').select('id,title,artist_id').in('id', ids);
+  const result = await adminClient.from('projects').select('id,title,artist_id').in('id', ids);
   if (result.error || !Array.isArray(result.data)) {
     if (result.error) console.error('loadRecordSummaries query failed:', result.error);
     return new Map();
@@ -1652,10 +1652,10 @@ export async function ensureTaskAccess(
     }
   }
   // A project's task (4 Nov 2026): an artist-limited member only touches the
-  // tasks of their own artist's projects, read through next_records.
+  // tasks of their own artist's projects, read through projects.
   if (task.record_id && artistScope) {
     const recordResult = await adminClient
-      .from('next_records')
+      .from('projects')
       .select('artist_id')
       .eq('id', task.record_id)
       .maybeSingle();
@@ -2112,7 +2112,7 @@ async function loadTaskProject(
   const id = typeof recordId === 'string' ? recordId : '';
   if (!id) return null;
   try {
-    const result = await adminClient.from('next_records').select('id,artist_id,title').eq('id', id).maybeSingle();
+    const result = await adminClient.from('projects').select('id,artist_id,title').eq('id', id).maybeSingle();
     const row = result.data as { artist_id?: unknown; title?: unknown } | null;
     if (!row) return null;
     return { id, artistId: String(row.artist_id || ''), title: String(row.title || 'Untitled') };

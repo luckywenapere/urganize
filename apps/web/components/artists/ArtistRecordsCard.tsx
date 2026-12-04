@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronRight } from '@/components/icons';
 import { CoverTile, DoneBars } from '@/components/records/RecordParts';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
-import { recordHref } from '@/lib/artist-page';
+import { projectHref } from '@/lib/artist-page';
 import { DEFAULT_RECORD_TITLE, recordKindLabel, sessionWhen, type RecordSummary } from '@/lib/next-records';
 import { fetchArtistRecords, startRecord } from '@/lib/next-records-client';
 
@@ -47,7 +47,7 @@ export function useArtistRecords(artistId: string) {
       return;
     }
     captureAnalyticsEvent({ name: 'record_started', properties: { artist_id: artistId, source: 'artist_page' } });
-    router.push(recordHref(artistId, result.record.id));
+    router.push(projectHref(artistId, result.record.id));
   }, [artistId, router]);
 
   return { records, starting, error, start };
@@ -69,7 +69,7 @@ export function RecordRows({ artistId, records }: { artistId: string; records: R
         return (
           <li key={record.id}>
             <Link
-              href={recordHref(artistId, record.id)}
+              href={projectHref(artistId, record.id)}
               className="motion-focus -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-bg-hover"
             >
               {untitled && !record.coverUrl ? (

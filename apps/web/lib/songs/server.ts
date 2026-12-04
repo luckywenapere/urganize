@@ -79,7 +79,7 @@ export async function newestFiles(admin: SupabaseClient, songIds: string[]): Pro
 export async function listReleaseSongs(admin: SupabaseClient, releaseId: string): Promise<SongSummary[] | null> {
   const [direct, records] = await Promise.all([
     admin.from(SONGS_TABLE).select('id,workspace_id,record_id,release_id,title,stage,position,created_at').eq('release_id', releaseId),
-    admin.from('next_records').select('id').eq('release_id', releaseId),
+    admin.from('projects').select('id').eq('release_id', releaseId),
   ]);
   if (direct.error || records.error) return null;
   const recordIds = ((records.data ?? []) as Row[]).map((row) => text(row.id));
@@ -196,7 +196,7 @@ export async function loadListenSong(admin: SupabaseClient, token: string): Prom
   if (!song) return null;
   let artistId = '';
   if (song.recordId) {
-    const record = await admin.from('next_records').select('artist_id').eq('id', song.recordId).maybeSingle();
+    const record = await admin.from('projects').select('artist_id').eq('id', song.recordId).maybeSingle();
     artistId = text((record.data as Row | null)?.artist_id);
   }
   let artistName = '';

@@ -369,6 +369,11 @@ export const RECORD_TOOLS: ChappiTool[] = [
           artistId: target.artistId,
           title: record.title,
           stage: record.status,
+          // #1389: what kind of project it is, where it is in that kind's own
+          // steps, and its own fields (amounts are whole kobo, typed by the team).
+          type: record.type,
+          typeStage: record.stage,
+          details: record.details,
           idea: record.idea,
           songs: record.songs.map((s) => ({ title: s.title, stage: s.stage })),
           tasks,

@@ -147,7 +147,7 @@ export async function PATCH(request: NextRequest, context: Params) {
   }
   if (Object.keys(update).length === 0) return bad('Nothing to change.');
 
-  const { error } = await gate.admin.from('feedback_projects').update(update).eq('id', projectId);
+  const { error } = await gate.admin.from('project_feedback').update(update).eq('id', projectId);
   if (error) return NextResponse.json({ error: 'Could not save that.' }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
@@ -158,7 +158,7 @@ export async function DELETE(request: NextRequest, context: Params) {
   const gate = await projectGate(request, projectId, true);
   if ('error' in gate) return gate.error;
   const { error } = await gate.admin
-    .from('feedback_projects')
+    .from('project_feedback')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', projectId);
   if (error) return NextResponse.json({ error: 'Could not delete the project.' }, { status: 500 });

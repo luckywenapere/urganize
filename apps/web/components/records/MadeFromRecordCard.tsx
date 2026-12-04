@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from '@/components/icons';
-import { recordHref } from '@/lib/artist-page';
+import { projectHref } from '@/lib/artist-page';
 import { fetchReleaseRecord, type ReleaseRecordLink } from '@/lib/next-records-client';
 
 // "Made from your record" on a rollout (next record v2, mock screen 8): the
@@ -28,7 +28,7 @@ export function MadeFromRecordCard({ releaseId }: { releaseId: string }) {
   if (!link) return null;
   return (
     <Link
-      href={recordHref(link.artistId, link.recordId)}
+      href={projectHref(link.artistId, link.recordId)}
       className="motion-focus flex items-center justify-between gap-3 rounded-[14px] border border-stroke-default bg-bg-surface px-3.5 py-3 transition-colors hover:border-stroke-strong"
     >
       <span className="min-w-0">

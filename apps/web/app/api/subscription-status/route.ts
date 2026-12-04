@@ -130,7 +130,7 @@ async function computeOnboardingSetupRequired(userId: string, supabaseUrl: strin
     let ownsWork = (releaseResult.count ?? 0) > 0;
     if (!ownsWork && ownTeamResult.data?.id) {
       const records = await admin
-        .from('next_records')
+        .from('projects')
         .select('id', { count: 'exact', head: true })
         .eq('workspace_id', ownTeamResult.data.id);
       // An unreadable count is unknown, which fails closed.

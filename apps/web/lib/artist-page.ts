@@ -59,9 +59,11 @@ export function artistIdFromPath(pathname: string | null | undefined): string | 
   }
 }
 
-/** A record in the making, under its artist in Catalogue (2026-10-27). */
-export const recordHref = (artistId: string, recordId: string): string =>
-  `${artistHref(artistId)}/records/${encodeURIComponent(recordId)}`;
+/** A project's page, under its artist (2026-10-27; moved from /records/ to
+ *  /projects/ on 2026-12-04, #1389). The ONE place this path is built: tasks,
+ *  chat, pushes, emails and the assistant all go through it. */
+export const projectHref = (artistId: string, projectId: string): string =>
+  `${artistHref(artistId)}/projects/${encodeURIComponent(projectId)}`;
 
 /** "Oct 2, 2026" from a date-only string, or null for none or junk. Parsed as a
  *  LOCAL date so a release dated the 2nd never shows as the 1st west of UTC. */

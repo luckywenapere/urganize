@@ -11,7 +11,7 @@ import { ARTISTS_HREF } from '@/lib/shell-nav';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { artistUpNext, bucketReleases, whatsNextFor, type ArtistUpNext } from '@/lib/artist-overview';
 import { recordsStillInTheMaking } from '@/lib/artist-page-data';
-import { formatCalendarDate, isArtistPageEnabled, recordHref, releaseHref } from '@/lib/artist-page';
+import { formatCalendarDate, isArtistPageEnabled, projectHref, releaseHref } from '@/lib/artist-page';
 import { RECORD_COVER_COLORS, lagosToday, type RecordSummary } from '@/lib/next-records';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 import { useReleaseStore } from '@/stores/useReleaseStore';
@@ -248,7 +248,7 @@ function UpNextCard({
     href = releaseHref(next.release.id);
   } else if (next.kind === 'record') {
     const { record } = next;
-    href = recordHref(artistId, record.id);
+    href = projectHref(artistId, record.id);
     cta = 'Open record';
     if (record.status === 'idea') {
       // An idea nobody has started making (2026-11-04, mock screen 1). Checked

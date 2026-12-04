@@ -74,7 +74,7 @@ import { captureSignupSourceFromSearch, reportSignupSource } from '@/lib/signup-
 import { reportSourceLinkSignup } from '@/lib/source-links';
 import { isReferralsEnabled } from '@/lib/referrals';
 import { markOnboardingPlannerHandoff, onboardingLandingPath, startFirstSession } from '@/lib/first-session';
-import { recordHref } from '@/lib/artist-page';
+import { projectHref } from '@/lib/artist-page';
 import { lagosToday } from '@/lib/next-records';
 import {
   buildMusicSubmission,
@@ -1069,7 +1069,7 @@ export default function OnboardingPage() {
         // another team lands on Home instead of a page that cannot find it.
         const primary = teamState?.primaryWorkspaceId ?? payload.workspaceId;
         const destination =
-          !primary || primary === payload.workspaceId ? recordHref(payload.artistId, payload.recordId) : HOME_PATH;
+          !primary || primary === payload.workspaceId ? projectHref(payload.artistId, payload.recordId) : HOME_PATH;
         await goHome(destination);
         return;
       }
