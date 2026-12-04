@@ -35,9 +35,8 @@ import {
   sentTitle,
 } from '@/lib/pitch-credits';
 import {
-  FREE_PICKS_LINE,
   NOTHING_PICKED_LINE,
-  PICK_PROMISE,
+  pickPromise,
   creditsAmount,
   curatorsPicked,
   sendToCurators,
@@ -215,7 +214,7 @@ export function SummaryCard({
 
   const { count, lines, total, balance, short } = summary;
   const label = short > 0 ? TOP_UP_AND_SEND : sendToCurators(count);
-  const promise = count === 0 || total > 0 ? PICK_PROMISE : FREE_PICKS_LINE;
+  const promise = pickPromise(count, total);
   const row = 'flex items-baseline justify-between gap-3 border-t border-[#f5f0e6]/[0.14] py-2 first:border-t-0';
 
   return (
@@ -270,7 +269,7 @@ export function SummaryCard({
         {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
         {label}
       </button>
-      <p className={`mt-3 text-xs leading-4 ${ON_INK_SOFT}`}>{promise}</p>
+      {promise ? <p className={`mt-3 text-xs leading-4 ${ON_INK_SOFT}`}>{promise}</p> : null}
     </div>
   );
 }

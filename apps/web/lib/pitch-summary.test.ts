@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   NOTHING_PICKED_LINE,
   PICK_PROMISE,
+  FREE_PICKS_LINE,
+  pickPromise,
   creditsAmount,
   curatorsPicked,
   pitchSummary,
@@ -91,6 +93,12 @@ describe('copy', () => {
       expect(line).not.toMatch(/—/);
     }
     expect(PICK_PROMISE).toBe('No reply in 7 days and the credits come back to you.');
+  });
+
+  it('makes the 7-day promise only when a picked curator charges', () => {
+    expect(pickPromise(0, 0)).toBeNull();
+    expect(pickPromise(2, 0)).toBe(FREE_PICKS_LINE);
+    expect(pickPromise(1, 100)).toBe(PICK_PROMISE);
   });
 
   it('dates a sent pitch', () => {

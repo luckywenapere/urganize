@@ -42,7 +42,7 @@ import {
   NOTHING_SENT_OR_CHARGED,
   PAYMENT_DIDNT_GO_THROUGH,
   PAYSTACK_FOOTNOTE,
-  PITCH_CREDITS_SUBTITLE,
+  pitchCreditsSubtitle,
   PITCH_MORE,
   SENDING_AFTER_TOP_UP,
   SENT_NOTE,
@@ -230,6 +230,11 @@ export function CreditPitchPicker({
   );
   const picked = selected.map((id) => byId.get(id)).filter((entry): entry is BrowsablePlaylist => Boolean(entry));
   const total = selectionTotal(picked.map((playlist) => normalizeCreditPrice(playlist.creditPrice)));
+  // Only a curator who charges carries a reply deadline, so the line above the
+  // list promises one only when one is listed (#1524).
+  const subtitle = pitchCreditsSubtitle(
+    (playlists ?? []).some((playlist) => normalizeCreditPrice(playlist.creditPrice) > 0)
+  );
   const balance = credits?.balance ?? null;
   const short = balance !== null && total > balance ? total - balance : 0;
 
@@ -434,7 +439,7 @@ export function CreditPitchPicker({
               <section aria-label="Send to curators" className="space-y-4">
                 <div>
                   <h2 className="font-display text-[32px] leading-10 text-content-primary">Send it to curators</h2>
-                  <p className="mt-1 text-sm text-content-secondary">{PITCH_CREDITS_SUBTITLE}</p>
+                  <p className="mt-1 text-sm text-content-secondary">{subtitle}</p>
                 </div>
                 {banner ? (
                   <div role="alert" className="rounded-2xl bg-status-error/10 px-4 py-3">
@@ -487,7 +492,7 @@ export function CreditPitchPicker({
   return (
     <section aria-label="Send to curators">
       <h3 className="font-display text-xl text-content-primary">Send to curators</h3>
-      <p className="mt-1 text-sm text-content-primary/55">{PITCH_CREDITS_SUBTITLE}</p>
+      <p className="mt-1 text-sm text-content-primary/55">{subtitle}</p>
 
       <div
         role="radiogroup"

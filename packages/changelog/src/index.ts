@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.310.2",
+    date: "December 4, 2026",
+    title: "Clearer pitch promises",
+    tag: "Pitching",
+    highlights: [
+      "The pitch screen only promises a reply in 7 days when a curator charges credits. Free curators answer in Sent, with no deadline.",
+    ],
+  },
+  {
     version: "1.310.1",
     date: "December 4, 2026",
     listed: false,
