@@ -47,15 +47,15 @@ const s3 = Q(Bar() + Top(37, 3), `${H('What’s going on for them right now?', '
   </div>`,
   Pill('Continue'));
 
-// 4. What's hardest. The answer comes back to them in their words.
+// 4. What's hardest. Their words (how they talk.md), answered back in one line.
 const s4 = Q(Bar() + Top(50, 4), `${H('What’s the hardest part right now?')}
   <div class="mt-5 flex flex-col gap-2">
-    ${Pick('I’m everyone’s reminder', 'I chase people all day', { on: true, icon: 'bell-ring' })}
-    ${Pick('Things live in too many chats', 'WhatsApp, DMs, email, my head', { icon: 'messages-square' })}
-    ${Pick('Knowing what to do next', 'For each artist, this week', { icon: 'compass' })}
-    ${Pick('Keeping several artists moving at once', 'One gets all my time', { icon: 'layers' })}
+    ${Pick('There’s no structure', 'Links everywhere, nothing written down', { on: true, icon: 'layout-list' })}
+    ${Pick('I’m doing everything', 'Shows, promo, money, timelines', { icon: 'user' })}
+    ${Pick('The money and the timeline', 'Promo budget, and dates that slip', { icon: 'wallet' })}
+    ${Pick('Metadata and paperwork get mixed up', 'Credits, splits, songs taken down', { icon: 'file-text' })}
   </div>
-  <div class="mt-4 glass-card rounded-xl p-4 text-[14.5px] leading-relaxed">You stop being the team’s reminder app. Everyone sees what they owe, and by when, without you asking twice.</div>`,
+  <div class="mt-4 glass-card rounded-xl p-4 text-[14.5px] leading-relaxed">Everything goes in one plan, so everyone knows what’s next.</div>`,
   Pill('Continue'));
 
 // 5. One thing coming up per artist. Interactive and skippable.
@@ -130,11 +130,12 @@ const a2 = Q(Bar() + Top(25, 2), `${H('What’s your artist name?', 'As fans kno
   Pill('Continue'));
 const a4 = Q(Bar() + Top(50, 4), `${H('What’s the hardest part right now?')}
   <div class="mt-5 flex flex-col gap-2">
-    ${Pick('Doing it all myself', 'Music, posts, bookings, money', { on: true, icon: 'user' })}
-    ${Pick('Knowing what to do next', 'Between releases it goes quiet', { icon: 'compass' })}
-    ${Pick('Things live in too many chats', 'Producers, DJs, my team', { icon: 'messages-square' })}
+    ${Pick('I’m doing everything myself', 'Music, promo, bookings, money', { on: true, icon: 'user' })}
+    ${Pick('There’s no structure', 'Links everywhere, no plan', { icon: 'layout-list' })}
+    ${Pick('No money for promo', 'I don’t know what to do with what I have', { icon: 'wallet' })}
+    ${Pick('Metadata and paperwork get mixed up', 'Credits, splits, songs taken down', { icon: 'file-text' })}
   </div>
-  <div class="mt-4 glass-card rounded-xl p-4 text-[14.5px] leading-relaxed">Urganize keeps the whole thing in one list, from the next record to the next show, and tells you what’s next.</div>`,
+  <div class="mt-4 glass-card rounded-xl p-4 text-[14.5px] leading-relaxed">One list for all of it, from the next record to the next show. You see what’s next, and who’s doing it.</div>`,
   Pill('Continue'));
 
 const deskWrap = (inner) => `<div class="wp w-full overflow-hidden rounded-xl border border-border text-foreground shadow-2xl">

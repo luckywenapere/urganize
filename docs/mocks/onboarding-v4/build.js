@@ -97,7 +97,7 @@ const Screen = (label, note, body) => `<figure class="flex w-[375px] max-w-full 
 
 const rules = [
   ['It starts with who they are, not a release', 'Page 1: artist, manager or label. Then their roster, then everything going on for them: new music, music out, shows, getting heard, the team. A release is one of five things, not the whole app.', 'Measured: of the 16 who answered who the team is for since 29 Oct, 8 were artists and 8 managers or labels.'],
-  ['They feel seen', 'Page 4 asks what is hardest, in their words (“I’m everyone’s reminder”), and answers it back in one line. Page 6 shows their own roster, with their own artists’ names.', 'Assumed: this is the feeling your message describes. We have one person’s word for it.'],
+  ['They feel seen', 'Page 4 asks what is hardest in the words real Nigerian artists and managers use (“there’s no structure”, “I’m doing everything”, “the money and the timeline”), and answers each back in one line. Page 6 shows their own roster, with their own artists’ names.', 'Measured: these four come from our 200 collected quotes and 2025 surveys, where money is the top pain. Not yet tried on real people.'],
   ['No login screen first', 'Questions first. The account is page 7, “Save your roster”. “Log in” stays as a small link.', 'Measured: today the first screen is the account.'],
   ['8 pages, 3 to play with', 'Add artists as chips (page 2), pick what’s next for each (page 5), tap an artist to see their next steps (page 6). Then the plan switcher on the paywall.', 'Counted: 8 pages, then the app.'],
   ['A loading page, then a plain paywall', 'Page 8 sets up the roster line by line. The paywall shows this week across all their artists, moving, in 3 sentences, with no timer and every price in full.', 'Same 3-day trial with no card, same five plans and prices as today.'],
@@ -190,7 +190,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
       ${Screen('1. Who are you in music?', 'The first thing anyone sees. No sign-in. The hook line, then one tap. This also picks the plans on the paywall.', S.s1)}
       ${Screen('2. Who do you manage?', 'Interactive: add each artist as a chip. A label sees “Which artists are on your roster?”.', S.s2)}
       ${Screen('3. What’s going on right now?', 'Their whole career, five things. Pick all that are true.', S.s3)}
-      ${Screen('4. What’s hardest?', 'Their pain in their words, answered back in one line.', S.s4)}
+      ${Screen('4. What’s hardest?', 'Four answers in their own words. Each gets its own line back: no structure, one plan. Doing everything, each person sees their own jobs. Money and timeline, a plan that fits your budget. Metadata, credits and song details live with each song.', S.s4)}
       ${Screen('5. What’s next for each of them?', 'Interactive: one thing per artist, a show, music out, sessions, a pitch. Skip any.', S.s5)}
       ${Screen('6. Your roster, in one place', 'Interactive: tap an artist and see their next steps. This is their Home.', S.s6)}
       ${Screen('7. Save your roster', 'The account, asked for now, to keep what they set up.', S.s7)}
@@ -204,7 +204,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
     <p class="mb-6 text-[14px] text-zinc-500">Everything else is the same, with “your music” in place of “your roster”.</p>
     <div class="flex flex-wrap justify-center gap-x-8 gap-y-14">
       ${Screen('2. What’s your artist name?', 'One field.', S.a2)}
-      ${Screen('4. What’s hardest?', 'An artist’s pains, not a manager’s.', S.a4)}
+      ${Screen('4. What’s hardest?', 'An artist’s pains in their words. “No money for promo” gets a plan that fits the budget, even zero.', S.a4)}
     </div>
   </section>
 
