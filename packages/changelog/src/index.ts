@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.311.0",
+    date: "December 4, 2026",
+    title: "A new start for new accounts",
+    tag: "Account",
+    highlights: [
+      "New here? Tell us about your artists and what is coming next, and your roster is ready before you sign up.",
+      "Send each artist their own WhatsApp link to join, then pick your plan. Nothing to pay for the first 3 days.",
+    ],
+  },
+  {
     version: "1.310.3",
     date: "December 4, 2026",
     title: "A shorter review after a release",

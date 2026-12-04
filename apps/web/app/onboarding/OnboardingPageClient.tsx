@@ -120,8 +120,41 @@ import {
   clearSavedMusicForm,
   type NewProjectSubmitState,
 } from '@/components/onboarding/NewProjectScreen';
+import { CareerQuestions } from '@/components/onboarding/CareerQuestions';
+import { CareerInviteScreen, type SavedCareerArtist } from '@/components/onboarding/CareerInviteScreen';
+import { CareerPlanScreen } from '@/components/onboarding/CareerPlanScreen';
+import { BuildingScreen, StepTop } from '@/components/onboarding/ProjectSteps';
+import { initialsOf } from '@/components/onboarding/OnboardingFrame';
+import { usePurchasePromptsAllowed } from '@/lib/use-purchase-prompts';
+import { personaForWhoFor } from '@/lib/team-who-for';
+import {
+  CAREER_TOTAL_PAGES,
+  buildCareerSaves,
+  careerLoadingLines,
+  careerPageNumber,
+  careerProgress,
+  clearCareerDraft,
+  cleanName,
+  emptyCareerDraft,
+  readCareerDraft,
+  writeCareerDraft,
+  type CareerDraft,
+} from '@/lib/career-onboarding';
 
-type Screen = 'account' | 'invite_only' | 'check_inbox' | 'team_loading' | 'invites' | 'setup' | 'ask' | 'music' | 'leaving';
+type Screen =
+  | 'account'
+  | 'invite_only'
+  | 'check_inbox'
+  | 'team_loading'
+  | 'invites'
+  | 'setup'
+  | 'ask'
+  | 'music'
+  | 'leaving'
+  // #1516: the roster being saved, then Bring them in, then the plan.
+  | 'career_saving'
+  | 'career_invite'
+  | 'career_plan';
 
 const REFERRAL_FIELD_ENABLED = isReferralsEnabled();
 /** "I'm joining someone's team" is remembered, so closing the app brings them back to the ask. */
@@ -137,6 +170,15 @@ const GOOGLE_STARTED_KEY = 'urganize.onboarding.google';
  */
 const TEAM_CHECK_TIMEOUT_MS = 15000;
 const ONBOARDING_DONE_STEP = 3;
+
+/** Onboarding is finished for this account. Never throws. */
+async function markOnboardingDoneRequest(token: string): Promise<void> {
+  await fetch('/api/user/onboarding', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ onboardingCompleted: true, onboardingStep: ONBOARDING_DONE_STEP }),
+  }).catch(() => undefined);
+}
 
 const isEmailValid = (value: string): boolean => /\S+@\S+\.\S+/.test(value.trim());
 
@@ -229,6 +271,14 @@ export default function OnboardingPage() {
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
   const [submit, setSubmit] = useState<NewProjectSubmitState>({ kind: 'idle' });
 
+  // #1516: the career questions, answered before the account and kept in the
+  // browser (they survive the Google round trip). Storage is cleared as saving
+  // starts, so a reload never saves the same roster twice.
+  const [career, setCareer] = useState<CareerDraft>(() => emptyCareerDraft());
+  const careerRef = useRef<CareerDraft | null>(null);
+  const [savedArtists, setSavedArtists] = useState<SavedCareerArtist[]>([]);
+  const purchasePromptsAllowed = usePurchasePromptsAllowed();
+
   const flowStartedRef = useRef(false);
   const screenRef = useRef<Screen>('account');
   useEffect(() => {
@@ -269,6 +319,11 @@ export default function OnboardingPage() {
         setConfirmation({ email: pending.email, sentAt: pending.sentAt, firstName: pending.firstName || '' });
         setScreen('check_inbox');
       }
+    }
+    const storedCareer = readCareerDraft();
+    if (storedCareer) {
+      setCareer(storedCareer);
+      careerRef.current = storedCareer;
     }
     setHydrated(true);
   }, []);
@@ -318,6 +373,134 @@ export default function OnboardingPage() {
     router.replace('/locked');
     return true;
   }, [router]);
+
+  // ── #1516: save the roster the questions built ─────────────────────────────
+  // Runs once the own team exists. The persona, then each artist in turn: a
+  // rollout for music out (the plan builds from their day), a record for new
+  // music, or just the artist. One at a time, so two saves cannot race to make
+  // the same artist. A failure on one artist does not stop the rest; they can
+  // add it from the app. Then Bring them in.
+  const saveCareer = useCallback(
+    async (draft: CareerDraft, workspaceId: string | null) => {
+      clearCareerDraft();
+      careerRef.current = null;
+      setScreen('career_saving');
+      const startedAt = Date.now();
+      const saves = buildCareerSaves(draft);
+      let failed = 0;
+      let rollouts = 0;
+      let records = 0;
+      try {
+        const token = await getToken();
+        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+        if (draft.who) {
+          await fetch('/api/user/onboarding', {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ onboardingPersona: personaForWhoFor(draft.who) }),
+          }).catch(() => undefined);
+        }
+        for (const save of saves) {
+          try {
+            let response: Response;
+            if (save.kind === 'rollout') {
+              response = await fetch('/api/releases', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                  title: '',
+                  releaseDate: save.releaseDate ?? '',
+                  releaseType: 'single',
+                  artistName: save.artistName,
+                  source: 'onboarding',
+                  plan: 'template',
+                  autoPlan: { readyToday: ['master'], whereStuck: [] },
+                  ...(workspaceId ? { workspaceId } : {}),
+                }),
+              });
+              if (response.ok) rollouts += 1;
+            } else if (save.kind === 'record') {
+              response = await fetch('/api/onboarding/music', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                  workspaceId,
+                  artistId: null,
+                  artistName: save.artistName,
+                  title: 'Untitled',
+                  kind: null,
+                  songTitle: 'Song 1',
+                  songStage: 'recording',
+                }),
+              });
+              if (response.ok) records += 1;
+            } else {
+              response = await fetch('/api/workspace/artists', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ name: save.artistName }),
+              });
+              // Already on the roster counts as saved; a plan limit does not.
+              if (response.status === 409) {
+                const payload = (await response.json().catch(() => ({}))) as { limitKey?: string };
+                if (!payload.limitKey) continue;
+              }
+            }
+            if (!response.ok) failed += 1;
+          } catch {
+            failed += 1;
+          }
+        }
+        // The roster as saved, so each invite link is for the right artist.
+        let roster: Array<{ id: string; name: string }> = [];
+        try {
+          const listed = await fetch('/api/workspace/artists', {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          });
+          if (listed.ok) roster = ((await listed.json()) as { artists?: Array<{ id: string; name: string }> }).artists ?? [];
+        } catch {
+          // Invites can still go to the team.
+        }
+        setSavedArtists(
+          draft.artists
+            .map((artist) => ({ ...artist, name: cleanName(artist.name) }))
+            .filter((artist) => artist.name)
+            .map((artist) => ({
+              ...artist,
+              artistId: roster.find((row) => row.name.toLowerCase() === artist.name.toLowerCase())?.id ?? null,
+            }))
+        );
+        await markOnboardingDoneRequest(token);
+        clearSavedMusicForm(useAuthStore.getState().user?.id ?? '');
+      } catch {
+        failed = saves.length;
+      }
+      track({
+        name: 'onboarding_career_saved',
+        properties: { who: draft.who ?? '', artists: saves.length, rollouts, records, failed },
+      });
+      // The lines read as work being done: a moment for them even when the saves are quick.
+      const minimum = careerLoadingLines(draft).length * 900;
+      const waited = Date.now() - startedAt;
+      if (waited < minimum) await new Promise((resolve) => window.setTimeout(resolve, minimum - waited));
+      setScreen('career_invite');
+    },
+    [getToken]
+  );
+
+  /** The own team is ready: save the answered roster, or open New project as before. */
+  const openMusicOrCareer = useCallback(
+    (workspaceId: string | null) => {
+      const draft = careerRef.current;
+      if (draft?.done && draft.artists.length) {
+        void saveCareer(draft, workspaceId);
+        return;
+      }
+      setScreen('music');
+    },
+    [saveCareer]
+  );
 
   // The team, made for them (#1412, 27 Nov 2026). There is no "Set up your
   // team" step: the server names the team "{First name}'s Team" and the
@@ -369,14 +552,14 @@ export default function OnboardingPage() {
         setSelectedTeamId(workspaceId);
         setJoinedRole(null);
         if (await sendToPlansIfUnpaid()) return;
-        setScreen('music');
+        openMusicOrCareer(workspaceId);
       } catch (error) {
         setTeamError(isNetworkError(error) ? 'No connection. Try again.' : errorMessage(error, 'Could not make your team.'));
         track({ name: 'onboarding_team_viewed', properties: { invites: 0, state: 'make_failed' } });
         setScreen('setup');
       }
     },
-    [fetchTeamState, getToken, router, sendToPlansIfUnpaid]
+    [fetchTeamState, getToken, openMusicOrCareer, router, sendToPlansIfUnpaid]
   );
 
   const showScreenFor = useCallback(
@@ -394,7 +577,9 @@ export default function OnboardingPage() {
       if (next === 'music') {
         setSelectedTeamId((current) => current ?? state.ownTeam?.workspaceId ?? state.teams[0]?.workspaceId ?? null);
         void sendToPlansIfUnpaid().then((sent) => {
-          if (!sent) setScreen('music');
+          if (sent) return;
+          if (state.ownTeam) openMusicOrCareer(state.ownTeam.workspaceId);
+          else setScreen('music');
         });
         return;
       }
@@ -411,7 +596,7 @@ export default function OnboardingPage() {
       if (next === 'ask') setAskStartedAt(Date.now());
       setScreen(next);
     },
-    [goHome, makeTeam, router, sendToPlansIfUnpaid]
+    [goHome, makeTeam, openMusicOrCareer, router, sendToPlansIfUnpaid]
   );
 
   /** Signed in: the closed sign-up check, then where they stand. */
@@ -732,7 +917,7 @@ export default function OnboardingPage() {
       setSelectedTeamId(payload.workspaceId);
       setJoinedRole(null);
       if (await sendToPlansIfUnpaid()) return;
-      setScreen('music');
+      openMusicOrCareer(payload.workspaceId);
     } catch (error) {
       setTeamError(isNetworkError(error) ? 'No connection. Try again.' : errorMessage(error, 'Could not make your team.'));
     }
@@ -742,6 +927,9 @@ export default function OnboardingPage() {
   const afterJoin = async (result: { workspaceId: string; role: TeamRole }, teamName: string, via: 'pending' | 'link' | 'waited') => {
     track({ name: 'onboarding_team_joined', properties: { via, role: result.role } });
     writeLastChoice(null);
+    // Joined someone else's team: the roster answers were about their own.
+    clearCareerDraft();
+    careerRef.current = null;
     const token = await getToken().catch(() => '');
     if (token) await reportNewTeam(token);
     if (decideAfterJoin(result.role) === 'music') {
@@ -835,13 +1023,7 @@ export default function OnboardingPage() {
   };
 
   // ── S4 actions ────────────────────────────────────────────────────────────
-  const markOnboardingDone = async (token: string) => {
-    await fetch('/api/user/onboarding', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ onboardingCompleted: true, onboardingStep: ONBOARDING_DONE_STEP }),
-    }).catch(() => undefined);
-  };
+  const markOnboardingDone = markOnboardingDoneRequest;
 
   const teams = teamState?.teams ?? [];
   const selectedTeam = teams.find((team) => team.workspaceId === selectedTeamId) ?? null;
@@ -1018,6 +1200,38 @@ export default function OnboardingPage() {
     );
   }
 
+  // #1516: questions first, the account after (docs/mocks/onboarding-v4).
+  if (screen === 'account' && !career.done && !isAuthenticated) {
+    return (
+      <OnboardingFrame narrow>
+        <CareerQuestions
+          draft={career}
+          today={lagosToday()}
+          onChange={(next) => {
+            setCareer(next);
+            careerRef.current = next;
+            writeCareerDraft(next);
+          }}
+          onDone={(next) => {
+            setCareer(next);
+            careerRef.current = next;
+            writeCareerDraft(next);
+            track({
+              name: 'onboarding_career_answered',
+              properties: {
+                who: next.who ?? '',
+                artists: next.artists.length,
+                going: next.going.join(','),
+                hardest: next.hardest ?? '',
+                next: next.artists.map((artist) => artist.next).join(','),
+              },
+            });
+          }}
+        />
+      </OnboardingFrame>
+    );
+  }
+
   if (screen === 'account') {
     const takenEmail = encodeURIComponent(email.trim().toLowerCase());
     // On a computer (#1229): the form sits on the page, fields are outlined
@@ -1026,12 +1240,48 @@ export default function OnboardingPage() {
     return (
       <SignupSplitFrame>
         <div className="animate-fade-in rounded-2xl border border-stroke-control bg-bg-surface app-glass-until-lg p-5 md:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
-          <h1 className="text-balance font-display text-[30px] font-normal leading-[1.12] tracking-[-0.012em] md:text-[34px] lg:text-[40px] lg:leading-[46px]">
-            Create your account
-          </h1>
-          <p className="mt-2 text-[15px] text-content-secondary">
-            <span className="lg:hidden">One plan for you and your team. </span>It takes a minute.
-          </p>
+          {career.done ? (
+            <>
+              <StepTop
+                pct={careerProgress('save')}
+                count={`${careerPageNumber('save')}/${CAREER_TOTAL_PAGES}`}
+                onBack={() => {
+                  const next: CareerDraft = { ...career, done: false, step: 'roster' };
+                  setCareer(next);
+                  careerRef.current = next;
+                  writeCareerDraft(next);
+                }}
+              />
+              <h1 className="text-balance font-display text-[30px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[34px] lg:text-[40px] lg:leading-[46px]">
+                {career.who === 'artist' ? 'Save your music' : 'Save your roster'}
+              </h1>
+              <p className="mt-2 text-[15px] text-content-secondary">So it’s here tomorrow, and your team can join you.</p>
+              <div className="mt-5 flex items-center gap-3 rounded-xl border border-stroke-control bg-bg-surface app-glass p-3.5">
+                <span className="flex -space-x-2" aria-hidden="true">
+                  {career.artists.slice(0, 3).map((artist) => (
+                    <span
+                      key={artist.name}
+                      className="grid h-8 w-8 place-items-center rounded-full bg-brand/15 text-[11px] font-semibold text-brand ring-2 ring-bg-surface"
+                    >
+                      {initialsOf(artist.name)}
+                    </span>
+                  ))}
+                </span>
+                <span className="min-w-0 text-[13.5px] text-content-secondary">
+                  {career.artists.map((artist) => cleanName(artist.name)).join(', ')}
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="text-balance font-display text-[30px] font-normal leading-[1.12] tracking-[-0.012em] md:text-[34px] lg:text-[40px] lg:leading-[46px]">
+                Create your account
+              </h1>
+              <p className="mt-2 text-[15px] text-content-secondary">
+                <span className="lg:hidden">One plan for you and your team. </span>It takes a minute.
+              </p>
+            </>
+          )}
 
           {/* Signing up needs JavaScript. Say so instead of a button that does nothing. */}
           <noscript>
@@ -1164,7 +1414,7 @@ export default function OnboardingPage() {
                 aria-describedby="account-blocker"
                 className={`${primaryButtonClass} lg:bg-content-primary lg:text-[14px] lg:text-bg-base lg:hover:bg-content-primary/90 lg:disabled:bg-bg-hover lg:disabled:text-content-secondary`}
               >
-                {creating ? 'Creating your account…' : 'Create account'}
+                {creating ? (career.done ? 'Saving your roster…' : 'Creating your account…') : career.done ? 'Save it' : 'Create account'}
               </button>
               <p id="account-blocker" className="mt-2 min-h-5 text-center text-[13px] text-content-secondary">
                 {accountTouched ? accountBlocker : ''}
@@ -1190,6 +1440,41 @@ export default function OnboardingPage() {
   }
 
   const frameName = displayName || accountEmail;
+
+  if (screen === 'career_saving') {
+    return (
+      <OnboardingFrame name={frameName} narrow>
+        <BuildingScreen
+          title={career.who === 'artist' ? 'Setting up your music' : 'Setting up your roster'}
+          lines={careerLoadingLines(career)}
+        />
+      </OnboardingFrame>
+    );
+  }
+
+  if (screen === 'career_invite') {
+    return (
+      <OnboardingFrame name={frameName} narrow>
+        <CareerInviteScreen
+          artists={savedArtists}
+          solo={career.who === 'artist'}
+          getToken={getToken}
+          onDone={() => {
+            if (purchasePromptsAllowed) setScreen('career_plan');
+            else void goHome();
+          }}
+        />
+      </OnboardingFrame>
+    );
+  }
+
+  if (screen === 'career_plan') {
+    return (
+      <OnboardingFrame name={frameName} narrow>
+        <CareerPlanScreen draft={career} today={lagosToday()} onDone={() => void goHome()} />
+      </OnboardingFrame>
+    );
+  }
 
   if (screen === 'team_loading' || screen === 'leaving' || (screen === 'music' && !teamState)) {
     return (

@@ -120,6 +120,11 @@ export interface AnalyticsEventPropertiesMap {
     seconds_since_start?: number;
   };
   onboarding_music_skipped: { seconds_since_start?: number };
+  // #1516: the career questions before the account, the invites and the plan picked.
+  onboarding_career_answered: { who: string; artists: number; going: string; hardest: string; next: string; seconds_since_start?: number };
+  onboarding_career_saved: { who: string; artists: number; rollouts: number; records: number; failed: number; seconds_since_start?: number };
+  onboarding_invite_sent: { channel: 'whatsapp' | 'copy'; scoped: boolean };
+  onboarding_plan_chosen: { tier: string; interval: string; tab: string };
   onboarding_import_opened: { seconds_since_start?: number };
   onboarding_invite_opened: { seconds_since_start?: number };
   onboarding_trial_sheet_viewed: { tier_shown: string; ios: boolean };

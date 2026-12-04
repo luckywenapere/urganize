@@ -4356,3 +4356,31 @@ select optgroup {
   background-color: rgb(var(--color-bg-elevated));
   color: rgb(var(--color-text-primary));
 }
+
+/* Onboarding line drawings (components/onboarding/CareerArt.tsx, #1516).
+   Half strength, slow, and still for anyone who turns motion off. They sit in
+   the space above the button and never over a question. */
+.career-art { opacity: 0.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .career-ring { transform-box: view-box; transform-origin: 140px 60px; animation: career-ripple 7.5s ease-out infinite both; }
+  .career-ring-2 { animation-delay: 2.5s; }
+  .career-ring-3 { animation-delay: 5s; }
+  .career-bob { animation: career-bob 6s ease-in-out infinite; }
+  .career-wave { animation: career-drift 10s linear infinite; }
+  .career-wave-2 { animation-duration: 13s; }
+  .career-wave-3 { animation-duration: 16s; }
+  .career-draw { stroke-dasharray: 420; animation: career-draw 2.4s ease-out both; }
+}
+@keyframes career-ripple { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(6); opacity: 0; } }
+@keyframes career-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes career-drift { from { transform: translateX(0); } to { transform: translateX(-70px); } }
+@keyframes career-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+/* The plan page's "Up next" card ticks each step over in turn. */
+.career-tick { transform: scale(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .career-tick { animation: career-tick 6s ease-out infinite both; }
+  .career-tick-1 { animation-delay: 1s; }
+  .career-tick-2 { animation-delay: 2s; }
+}
+@media (prefers-reduced-motion: reduce) { .career-tick { transform: none; opacity: 0; } }
+@keyframes career-tick { 0%, 25% { transform: scale(0); } 35%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
