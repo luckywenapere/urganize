@@ -95,6 +95,15 @@
     box-sizing: border-box;
   }
 
+  /* No bounce past the top or bottom (issue #1539). The header is fixed, so
+     an overscroll slid the page away from it and showed an empty band under
+     it. overscroll-behavior is a gesture rule, not an overflow property, so it
+     does not break position: sticky the way overflow on html does. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   html {
     scroll-behavior: smooth;
     background: var(--marketing-bg);
