@@ -98,6 +98,12 @@ Object.assign(env, {
   CRON_SECRET: 'local-test-cron-secret',
   URGANIZE_LOCAL_TEST: '1',
 });
+// VIDEO_AI=1: point the assistant at the local stand-in model
+// (tools/promo-kit/ai-standin.mjs), so a promo kit video can show a pitch made
+// by asking, with no real AI key and no spend.
+if (process.env.VIDEO_AI === '1') Object.assign(env, {
+  CHAPPI_API_KEY: 'local-standin', CHAPPI_API_BASE: 'http://127.0.0.1:4555/v1', CHAPPI_MODEL: 'openai/gpt-4o-mini',
+});
 
 // 3. Feature flags. Most flags are read as `=== 'true'` and are switched on in
 // the Vercel production env, which this repo cannot read; with them unset the

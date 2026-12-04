@@ -51,3 +51,6 @@ backups/
 
 # Claude Code per-machine settings (permissions, etc.). Local-only.
 .claude/settings.local.json
+
+# Promo kit maker scratch files (tools/promo-kit, issue #1526)
+tools/promo-kit/.work/

@@ -33,8 +33,8 @@ describe('curator promo kit', () => {
 
   it('writes a caption that names the curator and carries the link', () => {
     const caption = promoKitCaption('Soundwave Spotlight', 'soundwave-spotlight');
-    expect(caption).toContain('Stop sending your songs to our DM.');
-    expect(caption).toContain('Pitch Soundwave Spotlight on Urganize');
+    expect(caption).toContain('No need to email us or DM us again.');
+    expect(caption).toContain('Send your song and your EPK to Soundwave Spotlight through our link on Urganize.');
     expect(caption).toContain('urganize.app/pitch/soundwave-spotlight');
   });
 
@@ -42,7 +42,7 @@ describe('curator promo kit', () => {
     // A free pitch has no reply deadline, and every kit is made once, so the
     // caption must stay true whatever the curator charges later.
     const caption = promoKitCaption('BLVK RADIODAILY', 'blvk-radiodaily');
-    expect(caption).not.toMatch(/7 days|credits|refund|money back|every song/i);
+    expect(caption).not.toMatch(/7 days|credits|refund|money back|every song|anything/i);
     expect(caption).not.toContain('—');
   });
 
