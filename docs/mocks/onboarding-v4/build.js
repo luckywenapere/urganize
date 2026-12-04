@@ -99,7 +99,9 @@ const rules = [
   ['It starts with who they are, not a release', 'Page 1: artist, manager or label. Then their roster, then everything going on for them: new music, music out, shows, getting heard, the team. A release is one of five things, not the whole app.', 'Measured: of the 16 who answered who the team is for since 29 Oct, 8 were artists and 8 managers or labels.'],
   ['They feel seen', 'Page 4 asks what is hardest in the words real Nigerian artists and managers use (“there’s no structure”, “I’m doing everything”, “the money and the timeline”), and answers each back in one line. Page 6 shows their own roster, with their own artists’ names.', 'Measured: these four come from our 200 collected quotes and 2025 surveys, where money is the top pain. Not yet tried on real people.'],
   ['No login screen first', 'Questions first. The account is page 7, “Save your roster”. “Log in” stays as a small link.', 'Measured: today the first screen is the account.'],
-  ['8 pages, 3 to play with', 'Add artists as chips (page 2), pick what’s next for each (page 5), tap an artist to see their next steps (page 6). Then the plan switcher on the paywall.', 'Counted: 8 pages, then the app.'],
+  ['9 pages, 3 to play with', 'Add artists as chips (page 2), pick what’s next for each (page 5), tap an artist to see their next steps (page 6). Then the plan switcher on the paywall.', 'Counted: 9 pages and the loading page, then the app. His rule is 5 to 10.'],
+  ['They bring their people in (page 8)', 'After the account, each artist on the roster gets a link on WhatsApp, already written: “Kanmi, I’ve put your show and the next record here. Your jobs are in it.” Every invite is a new person in Urganize, seeing their own jobs. This is how it spreads.', 'Built on what exists: invite links and WhatsApp sharing are already in the app. Measured: no numbers yet on how many invites get sent.'],
+  ['Slight illustrations that calm, never distract', 'One thin line drawing per page, in brand green at half strength, in the empty space above the button. Each says the page in a picture: rings for a career spreading, people joined by a line, a tangle coming out straight. They move slowly, and stop for people who turn motion off.', 'No mascot (it was removed from the app). No pictures inside the cards, so nothing competes with the question.'],
   ['A loading page, then a plain paywall', 'Page 8 sets up the roster line by line. The paywall shows this week across all their artists, moving, in 3 sentences, with no timer and every price in full.', 'Same 3-day trial with no card, same five plans and prices as today.'],
 ];
 const kept = [
@@ -111,6 +113,7 @@ const kept = [
 const asks = [
   ['Is this the feeling you mean?', 'The person who messaged you: which onboarding did he see, and what did he say made him feel seen? If you can paste his words, I will match them.'],
   ['Yes or no on this flow.', 'If yes, I build it and walk it on the test app before it goes live. It replaces the release questions that went live in v1.308.0.'],
+  ['The invite page sits after the account and before the paywall.', 'Yes (recommended: they invite while they are proud of what they made, and the paywall then says their team joins on the plan), or move it after the paywall?'],
   ['Every artist on the roster becomes a real artist in the app on page 7.', 'Yes (recommended), or only the first one, with the rest added later?'],
 ];
 const Box = (inner) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">${inner}</div>`;
@@ -162,7 +165,17 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
 .motion .dot { animation: tick 6s ease-out infinite both }
 .motion .r1 .dot { animation-delay:.9s } .motion .r2 .dot { animation-delay:1.8s }
 .motion .toast { animation: toast 6s ease-out infinite both }
-@media (prefers-reduced-motion: reduce) { .motion * { animation:none!important } }
+.art { opacity:.5 }
+.ring { transform-origin:140px 60px; animation: ripple 7.5s ease-out infinite both }
+.r1 { animation-delay:2.5s } .r2 { animation-delay:5s }
+@keyframes ripple { 0% { transform:scale(1); opacity:.9 } 100% { transform:scale(6); opacity:0 } }
+.bob { animation: bob 6s ease-in-out infinite }
+@keyframes bob { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-4px) } }
+.wave { animation: drift 10s linear infinite } .w1 { animation-duration:13s } .w2 { animation-duration:16s }
+@keyframes drift { from { transform:translateX(0) } to { transform:translateX(-70px) } }
+.draw:not([stroke-dasharray]) { stroke-dasharray:420; animation: draw 2.4s ease-out both }
+@keyframes draw { from { stroke-dashoffset:420 } to { stroke-dashoffset:0 } }
+@media (prefers-reduced-motion: reduce) { .motion *, .art * { animation:none!important } }
 </style>
 </head>
 <body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
@@ -194,8 +207,9 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
       ${Screen('5. What’s next for each of them?', 'Interactive: one thing per artist, a show, music out, sessions, a pitch. Skip any.', S.s5)}
       ${Screen('6. Your roster, in one place', 'Interactive: tap an artist and see their next steps. This is their Home.', S.s6)}
       ${Screen('7. Save your roster', 'The account, asked for now, to keep what they set up.', S.s7)}
+      ${Screen('8. Bring them in', 'Each artist gets a WhatsApp link, already written. Shown: what Kanmi receives. “Later” skips it.', S.sInvite)}
       ${Screen('Loading', 'Sets up each artist and each thing, line by line.', S.sBuild)}
-      ${Screen('8. Paywall', 'This week across all their artists, moving. 3 sentences. Manager tab already picked. No timer.', S.s8)}
+      ${Screen('9. Paywall', 'This week across all their artists, moving. 3 sentences. Manager tab already picked. No timer.', S.s8)}
     </div>
   </section>
 
