@@ -4345,3 +4345,14 @@ html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass {
     transition: padding-right 200ms ease;
   }
 }
+
+/* Native dropdown lists follow the app's theme (Linear URG-5). The open list
+   of a <select> is drawn by the browser, and on Windows it painted dark text
+   on a dark list (or light on light) whenever the stored theme and the
+   system theme disagreed. Giving every option the theme's own surface and
+   text colours makes the list match the page in both themes. */
+select option,
+select optgroup {
+  background-color: rgb(var(--color-bg-elevated));
+  color: rgb(var(--color-text-primary));
+}

@@ -229,42 +229,47 @@ export function SongSheet({
           ) : (
             <div className="mt-2 space-y-2">
               {credits.map((credit, i) => (
-                <div key={i} className="flex gap-2">
+                // Two lines, not one (Linear URG-5): name, role, split and
+                // remove side by side squeezed the name past the sheet's edge
+                // on a phone. The name gets the whole first line.
+                <div key={i} className="space-y-2 border-b border-stroke-default pb-3 last:border-b-0">
                   <input
                     value={credit.name}
                     onChange={(e) => setCredit(i, { name: e.target.value })}
                     placeholder="Name"
                     aria-label="Name"
-                    className={`${FIELD} min-w-0 flex-[2]`}
+                    className={FIELD}
                   />
-                  <select
-                    value={credit.roles[0] ?? 'songwriter'}
-                    onChange={(e) => setCredit(i, { roles: [e.target.value] })}
-                    aria-label="Role"
-                    className={`${FIELD} min-w-0 flex-[1.4] bg-bg-elevated px-2`}
-                  >
-                    {ROLE_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    value={credit.masterSplit ?? ''}
-                    onChange={(e) => setCredit(i, { masterSplit: e.target.value === '' ? null : Number(e.target.value) })}
-                    inputMode="decimal"
-                    placeholder="%"
-                    aria-label="Master split, percent"
-                    className={`${FIELD} w-16 flex-none px-2 text-right`}
-                  />
-                  <button
-                    type="button"
-                    aria-label="Remove this credit"
-                    onClick={() => setCredits((list) => list.filter((_, j) => j !== i))}
-                    className="motion-focus px-1 text-content-tertiary hover:text-status-error"
-                  >
-                    ×
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={credit.roles[0] ?? 'songwriter'}
+                      onChange={(e) => setCredit(i, { roles: [e.target.value] })}
+                      aria-label="Role"
+                      className={`${FIELD} min-w-0 flex-1 bg-bg-elevated px-2`}
+                    >
+                      {ROLE_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      value={credit.masterSplit ?? ''}
+                      onChange={(e) => setCredit(i, { masterSplit: e.target.value === '' ? null : Number(e.target.value) })}
+                      inputMode="decimal"
+                      placeholder="%"
+                      aria-label="Master split, percent"
+                      className={`${FIELD} w-16 flex-none px-2 text-right`}
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove this credit"
+                      onClick={() => setCredits((list) => list.filter((_, j) => j !== i))}
+                      className="motion-focus grid h-[46px] w-10 flex-none place-items-center text-content-tertiary hover:text-status-error"
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
               ))}
               <button

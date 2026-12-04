@@ -33,6 +33,7 @@ import {
   creditsCsvFileName,
 } from '@/lib/credit-submissions-csv';
 import { shareOrDownloadTextFile } from '@/lib/share-file';
+import { MUSIC_GENRES, MUSIC_LANGUAGES, dropdownChoices } from '@/lib/music-catalog';
 import { HelpTip } from '@/components/shared/HelpTip';
 import { HELP_COPY, type HelpKey } from '@/lib/help-copy';
 import { useSceneData } from './useSceneData';
@@ -634,7 +635,7 @@ export function MetadataSection({
     const field = (
       key: Exclude<keyof MetadataFormState, 'explicit' | 'lyrics'>,
       label: string,
-      options: { note?: string; help?: HelpKey; fieldKey?: MetadataFixField; placeholder?: string } = {}
+      options: { note?: string; help?: HelpKey; fieldKey?: MetadataFixField; placeholder?: string; choices?: readonly string[] } = {}
     ) => (
       <DeskField
         label={label}
@@ -642,6 +643,7 @@ export function MetadataSection({
         help={options.help}
         fieldKey={options.fieldKey}
         placeholder={options.placeholder}
+        choices={options.choices}
         value={form[key]}
         onChange={set(key)}
         missingHint={missing.has(key as DetailsFieldKey) ? REQUIRED_DETAILS[key as DetailsFieldKey] : undefined}
@@ -687,9 +689,9 @@ export function MetadataSection({
           'The song',
           fields(
             <>
-              {field('genre', 'Genre', { help: 'metadata.field.genre', fieldKey: 'genre' })}
-              {field('subgenre', 'Subgenre', { help: 'metadata.field.subgenre' })}
-              {field('language', 'Language', { help: 'metadata.field.language', fieldKey: 'language' })}
+              {field('genre', 'Genre', { help: 'metadata.field.genre', fieldKey: 'genre', choices: MUSIC_GENRES })}
+              {field('subgenre', 'Subgenre', { help: 'metadata.field.subgenre', choices: MUSIC_GENRES })}
+              {field('language', 'Language', { help: 'metadata.field.language', fieldKey: 'language', choices: MUSIC_LANGUAGES })}
               {field('featuredArtists', 'Featured artist', { note: 'If any', fieldKey: 'featured_artists' })}
               <fieldset className="col-span-2" aria-describedby={missing.has('explicit') ? 'metadata-explicit-hint' : undefined}>
                 <legend className="text-[13px] font-semibold text-content-primary">
@@ -1060,12 +1062,14 @@ export function MetadataSection({
                       label="Genre"
                       help="metadata.field.genre"
                       fieldKey="genre"
+                      choices={MUSIC_GENRES}
                       value={form.genre}
                       onChange={(v) => editForm((f) => ({ ...f, genre: v }))}
                     />
                     <Field
                       label="Subgenre"
                       help="metadata.field.subgenre"
+                      choices={MUSIC_GENRES}
                       value={form.subgenre}
                       onChange={(v) => editForm((f) => ({ ...f, subgenre: v }))}
                     />
@@ -1073,6 +1077,7 @@ export function MetadataSection({
                       label="Language"
                       help="metadata.field.language"
                       fieldKey="language"
+                      choices={MUSIC_LANGUAGES}
                       value={form.language}
                       onChange={(v) => editForm((f) => ({ ...f, language: v }))}
                     />
@@ -1474,6 +1479,7 @@ function DeskField({
   help,
   fieldKey,
   missingHint,
+  choices,
 }: {
   label: string;
   note?: string;
@@ -1483,6 +1489,8 @@ function DeskField({
   help?: HelpKey;
   fieldKey?: MetadataFixField;
   missingHint?: string;
+  /** A fixed list to pick from (genre, language). Renders a dropdown. */
+  choices?: readonly string[];
 }) {
   const generatedId = useId();
   const inputId = fieldKey ? metadataFieldElementId(fieldKey) : generatedId;
@@ -1501,16 +1509,28 @@ function DeskField({
         </span>
         {note ? <span className="shrink-0 text-[13px] text-content-tertiary">{note}</span> : null}
       </div>
-      <input
-        id={inputId}
-        type="text"
-        value={value}
-        placeholder={placeholder}
-        aria-invalid={missingHint ? true : undefined}
-        aria-describedby={describedBy}
-        onChange={(event) => onChange(event.target.value)}
-        className={`${DESK_INPUT} h-[42px] ${missingHint ? 'border-2 border-status-error px-[11px]' : DESK_INPUT_BORDER}`}
-      />
+      {choices ? (
+        <ChoiceSelect
+          id={inputId}
+          choices={choices}
+          value={value}
+          onChange={onChange}
+          invalid={Boolean(missingHint)}
+          describedBy={describedBy}
+          className={`${DESK_INPUT} h-[42px] ${missingHint ? 'border-2 border-status-error px-[11px]' : DESK_INPUT_BORDER}`}
+        />
+      ) : (
+        <input
+          id={inputId}
+          type="text"
+          value={value}
+          placeholder={placeholder}
+          aria-invalid={missingHint ? true : undefined}
+          aria-describedby={describedBy}
+          onChange={(event) => onChange(event.target.value)}
+          className={`${DESK_INPUT} h-[42px] ${missingHint ? 'border-2 border-status-error px-[11px]' : DESK_INPUT_BORDER}`}
+        />
+      )}
       {missingHint ? (
         <p id={missingId} className="mt-1.5 text-xs font-semibold text-status-error">
           {missingHint}
@@ -1525,6 +1545,46 @@ function DeskField({
   );
 }
 
+/** The dropdown behind genre, subgenre and language (Linear URG-6). A saved
+ * value that is not on the list is kept as an extra option, so opening the form
+ * never clears it. */
+function ChoiceSelect({
+  id,
+  choices,
+  value,
+  onChange,
+  invalid,
+  describedBy,
+  className,
+}: {
+  id: string;
+  choices: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+  invalid?: boolean;
+  describedBy?: string;
+  className: string;
+}) {
+  const { options, selected } = dropdownChoices(choices, value);
+  return (
+    <select
+      id={id}
+      value={selected}
+      aria-invalid={invalid ? true : undefined}
+      aria-describedby={describedBy}
+      onChange={(event) => onChange(event.target.value)}
+      className={className}
+    >
+      <option value="">Choose one</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 function Field({
   label,
   value,
@@ -1533,11 +1593,14 @@ function Field({
   labelAction,
   help,
   fieldKey,
+  choices,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** A fixed list to pick from (genre, language). Renders a dropdown. */
+  choices?: readonly string[];
   labelAction?: React.ReactNode;
   /** The explanation of what this field wants, offered behind a pullout beside
    * the label rather than printed under the input (founder ask, 2026-09-08).
@@ -1561,7 +1624,18 @@ function Field({
   const inputId = fieldKey ? metadataFieldElementId(fieldKey) : generatedId;
   const hintId = `${inputId}-hint`;
   const helpText = help ? HELP_COPY[help].text : null;
-  const input = (
+  const fieldClass =
+    'mt-1 w-full border border-stroke-control bg-bg-elevated px-3 py-2 text-sm text-content-primary outline-none focus:border-brand';
+  const input = choices ? (
+    <ChoiceSelect
+      id={inputId}
+      choices={choices}
+      value={value}
+      onChange={onChange}
+      describedBy={helpText ? hintId : undefined}
+      className={fieldClass}
+    />
+  ) : (
     <input
       id={inputId}
       type="text"
@@ -1569,7 +1643,7 @@ function Field({
       placeholder={placeholder}
       aria-describedby={helpText ? hintId : undefined}
       onChange={(event) => onChange(event.target.value)}
-      className="mt-1 w-full border border-stroke-control bg-bg-elevated px-3 py-2 text-sm text-content-primary outline-none focus:border-brand"
+      className={fieldClass}
     />
   );
   const srHint = helpText ? (
