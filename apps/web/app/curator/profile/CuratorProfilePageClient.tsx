@@ -10,6 +10,7 @@ import { Camera, Check } from '@/components/icons';
 import { CuratorShell } from '@/components/curator/CuratorShell';
 import { CuratorLoadError } from '@/components/curator/CuratorLoadError';
 import { CuratorPublicPageSection } from '@/components/curator/CuratorPublicPageSection';
+import { CuratorPromoKitSection } from '@/components/curator/CuratorPromoKitSection';
 import { PublicPageCard } from '@/components/curator/desk/PublicPageCard';
 import { useIsDesktopViewport } from '@/components/workspace/useIsDesktopViewport';
 import { isProfileDirty } from '@/lib/curator-desk';
@@ -336,7 +337,12 @@ export function CuratorProfilePageClient() {
               </div>
             </form>
 
-            {CURATOR_PAGE_ENABLED ? <PublicPageCard displayName={displayName} /> : null}
+            {CURATOR_PAGE_ENABLED ? (
+              <div className="space-y-6">
+                <PublicPageCard displayName={displayName} />
+                <CuratorPromoKitSection />
+              </div>
+            ) : null}
           </div>
         )}
       </CuratorShell>
@@ -401,6 +407,7 @@ export function CuratorProfilePageClient() {
           ) : null}
 
           {CURATOR_PAGE_ENABLED ? <CuratorPublicPageSection /> : null}
+          {CURATOR_PAGE_ENABLED ? <CuratorPromoKitSection /> : null}
 
           <form
             onSubmit={handleSave}
