@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DASHBOARD_SECTIONS, artistHref, artistIdFromPath, recordHref } from './artist-page';
+import { DASHBOARD_SECTIONS, artistHref, artistIdFromPath, projectHref } from './artist-page';
 import { HOME_PATH, isHomeLocation } from './home-path';
 
 // An artist's page sits straight under /dashboard (Oct 30, 2026, founder), so
@@ -30,7 +30,7 @@ describe('artistIdFromPath', () => {
     expect(artistIdFromPath('/dashboard/abc')).toBe('abc');
     expect(artistIdFromPath('/dashboard/abc/records/r1')).toBe('abc');
     expect(artistIdFromPath(artistHref('a/1'))).toBe('a/1');
-    expect(artistIdFromPath(recordHref('a1', 'r1'))).toBe('a1');
+    expect(artistIdFromPath(projectHref('a1', 'r1'))).toBe('a1');
   });
 
   it('is null for Home and for every page of the app', () => {

@@ -489,11 +489,11 @@ function SessionForm({
   );
 }
 
-export default function RecordPageClient() {
+export default function ProjectPageClient() {
   const router = useRouter();
-  const params = useParams<{ artistId: string; recordId: string }>();
+  const params = useParams<{ artistId: string; projectId: string }>();
   const artistId = typeof params?.artistId === 'string' ? params.artistId : '';
-  const recordId = typeof params?.recordId === 'string' ? params.recordId : '';
+  const recordId = typeof params?.projectId === 'string' ? params.projectId : '';
   const authLoading = useAuthStore((state) => state.isLoading);
   const artists = useArtistRosterStore((state) => state.artists);
   const loadRoster = useArtistRosterStore((state) => state.load);

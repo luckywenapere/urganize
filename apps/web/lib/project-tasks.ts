@@ -1,5 +1,5 @@
 import { isUuid } from './next-records';
-import { recordHref } from './artist-page';
+import { projectHref } from './artist-page';
 
 // A task belongs to a rollout or to a project, never both and never neither
 // (tasks_one_owner_check, 4 Nov 2026). The add-a-task route and the AI's
@@ -32,7 +32,7 @@ export function taskHref(input: {
 }): string {
   if (input.releaseId) return `/dashboard?release=${input.releaseId}`;
   if (input.record?.id && input.record.artistId) {
-    return recordHref(input.record.artistId, input.record.id);
+    return projectHref(input.record.artistId, input.record.id);
   }
   return '/dashboard';
 }

@@ -163,7 +163,7 @@ export async function loadOnboardingTeamState(
   let ownsWork = (ownReleases.count ?? 0) > 0;
   if (!ownsWork && ownWorkspace) {
     const records = await admin
-      .from('next_records')
+      .from('projects')
       .select('id', { count: 'exact', head: true })
       .eq('workspace_id', text(ownWorkspace.id));
     ownsWork = (records.count ?? 0) > 0;

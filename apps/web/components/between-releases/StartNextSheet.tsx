@@ -8,7 +8,7 @@ import { X } from '@/components/icons';
 import { DialogPanel } from '@/components/shared/DialogPanel';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { recordHref } from '@/lib/artist-page';
+import { projectHref } from '@/lib/artist-page';
 import { startRecord } from '@/lib/next-records-client';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 
@@ -60,7 +60,7 @@ export function StartNextSheet({
     }
     captureAnalyticsEvent({ name: 'project_started', properties: { source, stage } });
     onClose();
-    router.push(recordHref(artistId, result.record.id));
+    router.push(projectHref(artistId, result.record.id));
   };
 
   if (typeof document === 'undefined') return null;

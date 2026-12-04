@@ -1,3 +1,5 @@
+import type { ProjectStage, ProjectType } from '@/lib/projects/types';
+import type { ProjectDetails } from '@/lib/projects/details';
 import type { SongFileSummary } from '@/lib/songs/rules';
 // The next record (2026-10-27, founder approved the mocks): a record still
 // being made, under the artist in Catalogue. Pure rules here; reads and writes
@@ -81,6 +83,14 @@ export type NextRecord = {
   kind: RecordKind | null;
   idea: string;
   status: RecordStatus;
+  /** What kind of project this is (#1389). Release and Show are not stored as projects. */
+  type: ProjectType;
+  /** Where it is, from its type's own list; null for an idea. */
+  stage: ProjectStage | null;
+  /** The type's own fields, read through lib/projects/details.ts. */
+  details: ProjectDetails;
+  /** Another project this one is for (a video for a song), or null. */
+  linkedProjectId: string | null;
   releaseId: string | null;
   /** The colour the team picked, or null for the artist's own (recordCoverColor). */
   coverColor: string | null;

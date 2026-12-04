@@ -32,7 +32,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pr
     .single();
   if (error || !data) return NextResponse.json({ error: 'Could not make the link.' }, { status: 500 });
   if (gate.project.access === 'team') {
-    await gate.admin.from('feedback_projects').update({ access: 'invite' }).eq('id', projectId);
+    await gate.admin.from('project_feedback').update({ access: 'invite' }).eq('id', projectId);
   }
   const invite = toInviteRow(data);
   return NextResponse.json({ invite: { id: invite.id, token: invite.token, name: invite.recipientName, audience: invite.audience } }, { status: 201 });

@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.312.1",
+    date: "December 4, 2026",
+    highlights: [
+      "Project pages have a new address. Old links still open the right page.",
+    ],
+  },
+  {
     version: "1.312.0",
     date: "December 4, 2026",
     title: "You choose about cookies",

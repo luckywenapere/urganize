@@ -13,6 +13,7 @@
 // - @Name and @everyone notify; a plain message only shows as unread.
 
 import type { ChappiMessage } from '@/lib/chappi/types';
+import { projectHref } from '@/lib/artist-page';
 
 export type TeamChatRoomKind = 'rollout' | 'project';
 
@@ -293,7 +294,7 @@ export function teamChatPath(room: TeamChatRoom, projectArtistId?: string | null
   // Since #1504 a rollout's chat opens on the rollout page itself, beside the plan.
   if (room.kind === 'rollout') return `/dashboard?release=${encodeURIComponent(room.id)}&chat=1`;
   if (!projectArtistId) return '/dashboard/artists';
-  return `/dashboard/${encodeURIComponent(projectArtistId)}/records/${encodeURIComponent(room.id)}?chat=1`;
+  return `${projectHref(projectArtistId, room.id)}?chat=1`;
 }
 
 /**

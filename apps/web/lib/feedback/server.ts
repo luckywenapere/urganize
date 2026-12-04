@@ -237,7 +237,7 @@ export async function ensureProjectAccess(
   const notFound = { error: NextResponse.json({ error: PROJECT_NOT_FOUND }, { status: 404 }) };
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) return notFound;
   const { data, error } = await admin
-    .from('feedback_projects')
+    .from('project_feedback')
     .select(PROJECT_COLUMNS)
     .eq('id', projectId)
     .is('deleted_at', null)
@@ -280,7 +280,7 @@ export async function resolveListenLink(admin: SupabaseClient, token: string): P
     const invite = await admin.from('feedback_invites').select(INVITE_COLUMNS).eq('token', token).maybeSingle();
     if (invite.data) {
       const row = toInviteRow(invite.data);
-      const project = await admin.from('feedback_projects').select(PROJECT_COLUMNS).eq('id', row.projectId).maybeSingle();
+      const project = await admin.from('project_feedback').select(PROJECT_COLUMNS).eq('id', row.projectId).maybeSingle();
       if (!project.data) return null;
       const projectRow = toProjectRow(project.data);
       const open = isLinkOpen({
@@ -292,7 +292,7 @@ export async function resolveListenLink(admin: SupabaseClient, token: string): P
       if (!open) return null;
       return { token, kind: 'person', project: projectRow, invite: row, audience: row.audience };
     }
-    const group = await admin.from('feedback_projects').select(PROJECT_COLUMNS).eq('group_token', token).maybeSingle();
+    const group = await admin.from('project_feedback').select(PROJECT_COLUMNS).eq('group_token', token).maybeSingle();
     if (!group.data) return null;
     const projectRow = toProjectRow(group.data);
     if (!isLinkOpen({ kind: 'group', access: projectRow.access, projectDeleted: Boolean(projectRow.deletedAt) })) {

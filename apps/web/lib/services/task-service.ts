@@ -78,7 +78,7 @@ export async function dropRowsOutsideScope<T>(
   const artistByRecord = new Map<string, string>();
   if (recordNeeded.size) {
     const { data, error } = await adminClient
-      .from('next_records')
+      .from('projects')
       .select('id,artist_id')
       .in('id', Array.from(recordNeeded));
     if (error) throw error;

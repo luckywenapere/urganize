@@ -58,7 +58,7 @@ async function loadKeepIds(
     }
   }
   if (workspaceIds.length > 0) {
-    const { data, error } = await admin.from('next_records').select('id,title').in('workspace_id', [...workspaceIds]);
+    const { data, error } = await admin.from('projects').select('id,title').in('workspace_id', [...workspaceIds]);
     if (error) return null;
     for (const row of (data ?? []) as Row[]) {
       const id = projectSessionIdFor(userId, String(row.id));
