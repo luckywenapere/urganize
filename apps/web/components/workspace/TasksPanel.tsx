@@ -870,11 +870,24 @@ export function TasksPanel({
                 >
                   {rows.length === 0 ? (
                     suggestions.some((item) => item.phase === summary.phase) && !plan.filtering ? null : (
-                      <p className="px-4 py-3 text-xs text-content-tertiary">
-                        {summary.total > 0
-                          ? 'Not on the short list. Show all to see them.'
-                          : 'Nothing planned for this phase yet.'}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+                        <p className="text-xs text-content-tertiary">
+                          {summary.total > 0
+                            ? 'Not on the short list. Show all to see them.'
+                            : 'Nothing planned for this phase yet.'}
+                        </p>
+                        {summary.total === 0 && scopedRelease ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openQuickCreate({ releaseId: scopedRelease.id, source: 'inline', phase: summary.phase })
+                            }
+                            className="motion-press inline-flex h-8 items-center rounded-full border border-stroke-default bg-bg-surface px-3 text-xs font-semibold text-content-primary hover:bg-bg-hover"
+                          >
+                            Add an activity
+                          </button>
+                        ) : null}
+                      </div>
                     )
                   ) : (
                     <>

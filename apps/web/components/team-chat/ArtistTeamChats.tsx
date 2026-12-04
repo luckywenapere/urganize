@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, MessageCircle, X } from '@/components/icons';
 import { DialogPanel } from '@/components/shared/DialogPanel';
+import { RolloutCreateFlow } from '@/components/releases/RolloutCreateFlow';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { getInitials } from '@/lib/tasks';
 import { isTeamChatOn, orderTeamChatRooms, teamChatRoomKey, type TeamChatRoom, type TeamChatRoomSummary } from '@/lib/team-chat';
@@ -21,14 +22,28 @@ function ChatRows({
   summaries,
   loaded,
   onPick,
+  onNew,
 }: {
   rooms: ArtistChatRoom[];
   summaries: Record<string, TeamChatRoomSummary>;
   loaded: boolean;
   onPick: (room: ArtistChatRoom) => void;
+  /** Start a rollout: the one next step when there is nothing to chat in yet. */
+  onNew: () => void;
 }) {
   if (!rooms.length) {
-    return <p className="px-1 py-4 text-sm text-content-secondary">No rollouts or projects yet. Each one gets a team chat.</p>;
+    return (
+      <div className="px-1 py-4">
+        <p className="text-sm text-content-secondary">No rollouts or projects yet. Each one gets a team chat.</p>
+        <button
+          type="button"
+          onClick={onNew}
+          className="motion-focus motion-press mt-3 inline-flex min-h-11 items-center rounded-full border border-stroke-strong px-4 text-sm font-semibold text-content-primary hover:bg-bg-hover"
+        >
+          New rollout
+        </button>
+      </div>
+    );
   }
   return (
     <ul className="flex flex-col">
@@ -78,6 +93,7 @@ function ChatRows({
  */
 export function ArtistTeamChats({ artistName, rooms }: { artistName: string; rooms: ArtistChatRoom[] }) {
   const [open, setOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const openChat = useTeamChatPanelStore((state) => state.open);
   const plain = useMemo(() => rooms.map(({ kind, id }) => ({ kind, id })), [rooms]);
   const { summaries, loaded, clear } = useTeamChatSummaries(plain);
@@ -104,6 +120,10 @@ export function ArtistTeamChats({ artistName, rooms }: { artistName: string; roo
     setOpen(false);
     clear(room);
     openChat({ kind: room.kind, id: room.id, title: room.title });
+  };
+  const startRollout = () => {
+    setOpen(false);
+    setCreateOpen(true);
   };
   const badge = total > 99 ? '99+' : String(total);
   const label = `Team chats${total ? `, ${total} new` : ''}`;
@@ -147,7 +167,7 @@ export function ArtistTeamChats({ artistName, rooms }: { artistName: string; roo
           className="absolute right-0 top-full z-40 mt-2 hidden w-[360px] rounded-xl border border-stroke-default bg-bg-surface p-3 shadow-lg lg:block"
         >
           <p className="px-1 pb-1 text-[13px] font-semibold text-content-secondary">{heading}</p>
-          <ChatRows rooms={rooms} summaries={summaries} loaded={loaded} onPick={pick} />
+          <ChatRows rooms={rooms} summaries={summaries} loaded={loaded} onPick={pick} onNew={startRollout} />
         </div>
       ) : null}
 
@@ -172,12 +192,13 @@ export function ArtistTeamChats({ artistName, rooms }: { artistName: string; roo
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
-                <ChatRows rooms={rooms} summaries={summaries} loaded={loaded} onPick={pick} />
+                <ChatRows rooms={rooms} summaries={summaries} loaded={loaded} onPick={pick} onNew={startRollout} />
               </DialogPanel>
             </div>,
             document.body
           )
         : null}
+      <RolloutCreateFlow open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   );
 }

@@ -48,7 +48,8 @@ export type BridgeRequestType =
   | 'shareText'
   | 'share.readFile'
   | 'share.done'
-  | 'appearance';
+  | 'appearance'
+  | 'haptic';
 
 export const BRIDGE_REQUEST_TYPES: readonly BridgeRequestType[] = [
   'ready',
@@ -65,11 +66,14 @@ export const BRIDGE_REQUEST_TYPES: readonly BridgeRequestType[] = [
   'share.readFile',
   'share.done',
   'appearance',
+  'haptic',
 ];
 
 export type BridgeEventType = 'pushTap' | 'pushToken' | 'shareReceived';
 
 export const BRIDGE_EVENT_TYPES: readonly BridgeEventType[] = ['pushTap', 'pushToken', 'shareReceived'];
+
+export type HapticKind = 'light' | 'success' | 'warning';
 
 export type PushPermission = 'granted' | 'denied' | 'default';
 
@@ -120,6 +124,13 @@ export interface BridgeRequestMap {
   'push.register': { payload: Record<string, never>; result: { token: string } };
   shareFile: { payload: ShareFilePayload; result: { outcome: 'shared' | 'cancelled' } };
   /** Plain text to the share sheet, e.g. a message someone can DM. */
+  /**
+   * A short buzz. `light` for a tap that changes something (a tab, a main
+   * button), `success` for finishing something (an activity, a plan), `warning`
+   * for a refusal. Never on scrolling or typing. Added 2026-12-03 (#1514);
+   * older shells do not list it, so the page simply does not buzz there.
+   */
+  haptic: { payload: { kind: HapticKind }; result: { ok: true } };
   shareText: { payload: { text: string; title?: string }; result: { outcome: 'shared' | 'cancelled' } };
   /**
    * Bring your notes, Android share sheet. The shell holds a shared file and

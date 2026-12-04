@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { VoiceInputValue } from '@/components/chappi/useVoiceInput';
 import { HOLD_DELAY_MS, slidToCancel } from '@/lib/hold-to-talk';
+import { haptic } from '@/lib/haptics';
 
 /**
  * Hold the mic to talk, let go to send, slide left to cancel (2026-11-02,
@@ -79,7 +80,7 @@ export function useHoldToTalk(voice: VoiceInputValue, enabled: boolean) {
       holdingRef.current = true;
       suppressClickRef.current = true;
       setHolding(true);
-      navigator.vibrate?.(10);
+      haptic('light');
       voice.start();
     }, HOLD_DELAY_MS);
     try {

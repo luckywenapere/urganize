@@ -15,6 +15,8 @@ import { StatusBadge } from '@/components/shared/StatusBadge';
 import { TaskCompletionCheckbox } from '@/components/tasks/TaskCompletionCheckbox';
 import { ACTIVITY_GRID_CLASS, plainDueLabel } from '@/lib/activity-columns';
 import { useActivityPageStore } from '@/stores/useActivityPageStore';
+import { recentItemEnterClass } from '@/lib/recent-items';
+import { useState } from 'react';
 
 function AssigneeAvatar({ member, size = 'sm' }: { member: WorkspaceMember; size?: 'sm' | 'md' }) {
   const dim = size === 'sm' ? 'h-[18px] w-[18px] text-[9px]' : 'h-6 w-6 text-[11px]';
@@ -139,6 +141,9 @@ export function TaskRow({ task, onClick, onBlocker, density = 'comfortable', sta
   // The activity you just came back from (#1446) keeps a soft fill for a few
   // seconds, so the list shows where you were.
   const justViewed = useActivityPageStore((s) => s.lastViewedId === task.id);
+  // A row added a moment ago slides in (#1514). Read once on mount, so a list
+  // loading its existing rows never animates and a re-render never replays it.
+  const [enterClass] = useState(() => recentItemEnterClass(task.createdAt));
   const isLocked = task.status === 'locked';
   const isMilestone = isEventMilestone(task);
   // Left-border accent: locked (muted gray, "not ready"), event milestones
@@ -213,7 +218,7 @@ export function TaskRow({ task, onClick, onBlocker, density = 'comfortable', sta
       <div
         className={`group flex items-center gap-3 border-l-4 border-t border-stroke-subtle ${baseBgClass} px-4 py-2.5 transition first:border-t-0 motion-focus ${borderClass} ${hoverClass} ${
           isLocked && !selection?.selected ? 'bg-bg-surface/60' : ''
-        } ${columns ? `lg:py-3 ${ACTIVITY_GRID_CLASS}` : ''}`}
+        } ${columns ? `lg:py-3 ${ACTIVITY_GRID_CLASS}` : ''} ${enterClass}`}
         {...interactionHandlers}
         data-ph-capture-attribute-section="tasks"
       >
@@ -330,7 +335,7 @@ export function TaskRow({ task, onClick, onBlocker, density = 'comfortable', sta
     <div
       className={`group flex min-h-[76px] items-center gap-4 border-l-4 border-t border-stroke-subtle ${baseBgClass} px-4 py-3.5 transition first:border-t-0 motion-focus ${borderClass} ${hoverClass} ${
         isLocked && !selection?.selected ? 'bg-bg-surface/60' : ''
-      }`}
+      } ${enterClass}`}
       {...interactionHandlers}
       data-ph-capture-attribute-section="tasks"
     >

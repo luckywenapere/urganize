@@ -35,6 +35,9 @@
 
 export type { LucideIcon, LucideProps } from 'lucide-react';
 
+/* How a selected nav icon is drawn: filled, so it reads by shape (#1514). */
+export { navIconProps } from './active';
+
 /* House marks — drawn here. */
 export {
   AlertCircle, AlertTriangle, ArrowLeft, BellRing,

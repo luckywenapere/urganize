@@ -1403,7 +1403,7 @@ export function TaskDetailView({
                     onRetry={() => {}}
                     onEdit={onEditComment}
                     onDelete={onDeleteComment}
-                    emptyTitle="No messages yet."
+                    emptyTitle="No messages yet. Say hi to the team below."
                     emptyBody={
                       task.canComment
                         ? 'Coordinate on this activity right here.'

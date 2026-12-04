@@ -38,6 +38,7 @@ import { LockScreen } from './src/LockScreen';
 import { INK, PAPER, OfflineScreen } from './src/OfflineScreen';
 import { getPushPermission, getPushToken, requestPushPermission, watchPush } from './src/push';
 import { shareFile, shareText } from './src/share';
+import { hapticsAvailable, playHaptic } from './src/haptics';
 import { finishShare, readSharedChunk, registerShare } from './src/shareIntent';
 import { useShareIntent } from 'expo-share-intent';
 import { useAppLock } from './src/useAppLock';
@@ -65,7 +66,8 @@ const SHELL_INFO_SCRIPT = buildShellInfoScript({
   platform: Platform.OS === 'ios' ? 'ios' : 'android',
   shellVersion: SHELL_VERSION,
   protocol: BRIDGE_PROTOCOL_VERSION,
-  capabilities: [...BRIDGE_REQUEST_TYPES],
+  // `haptic` only where this binary has the native module: see src/haptics.ts.
+  capabilities: BRIDGE_REQUEST_TYPES.filter((type) => type !== 'haptic' || hapticsAvailable()),
   // So the site's first loading frame is the launch screen exactly: the same
   // ground, and the mark on the same spot (the splash centres it on the whole
   // screen; the webview below sits inside the safe area).
@@ -140,6 +142,10 @@ export default function App() {
           'share.readFile': readSharedChunk,
           'share.done': async ({ id }) => {
             finishShare(id);
+            return { ok: true };
+          },
+          haptic: async ({ kind }) => {
+            await playHaptic(kind);
             return { ok: true };
           },
           appearance: async (payload) => {

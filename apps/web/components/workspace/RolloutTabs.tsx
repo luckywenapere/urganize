@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, MoreHorizontal } from '@/components/icons';
+import { ChevronLeft, ChevronRight, MoreHorizontal, navIconProps } from '@/components/icons';
+import { haptic } from '@/lib/haptics';
 import { sceneRowTarget } from '@/lib/nav-stall';
 import { watchNavigationStall } from '@/lib/nav-stall-watch';
 import { groupRolloutMenu } from '@/lib/release-menu';
@@ -219,7 +220,11 @@ function Tab({ action }: { action: RolloutMenuAction }) {
   const Icon = action.icon;
   const content = (
     <>
-      <Icon className={`h-4 w-4 shrink-0 ${lit ? 'text-brand' : 'text-content-tertiary'}`} aria-hidden="true" />
+      <Icon
+        className={`h-4 w-4 shrink-0 ${lit ? 'text-brand' : 'text-content-tertiary'}`}
+        aria-hidden="true"
+        {...navIconProps(lit)}
+      />
       <span className="whitespace-nowrap">{action.label}</span>
     </>
   );
@@ -239,6 +244,8 @@ function Tab({ action }: { action: RolloutMenuAction }) {
         if (node && lit) node.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
       }}
       onClick={() => {
+        // Switching to a different tab buzzes; the lit one stays quiet.
+        if (!lit && action.isActive !== undefined) haptic('light');
         watchNavigationStall(
           `rollout_menu:${action.key}`,
           sceneRowTarget(window.location.href, action.key, lit)
@@ -273,6 +280,7 @@ function SideRow({ action }: { action: RolloutMenuAction }) {
           action.destructive ? 'text-status-error' : lit ? 'text-brand' : 'text-content-tertiary'
         }`}
         aria-hidden="true"
+        {...navIconProps(lit)}
       />
       <span className="min-w-0 truncate">{action.label}</span>
     </>

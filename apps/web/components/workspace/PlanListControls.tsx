@@ -402,7 +402,16 @@ export function PlanShowAllToggle({
   if (plan.filtering) {
     if (plan.visible.length > 0) return null;
     return (
-      <p className="py-6 text-center text-sm text-content-secondary">No activities match.</p>
+      <div className="flex flex-col items-center gap-3 py-6 text-center">
+        <p className="text-sm text-content-secondary">No activities match.</p>
+        <button
+          type="button"
+          onClick={() => plan.setFilters(EMPTY_PLAN_FILTERS)}
+          className="motion-focus motion-press inline-flex h-9 items-center rounded-full border border-stroke-default bg-bg-surface px-4 text-sm font-medium text-content-primary hover:bg-bg-hover"
+        >
+          Clear filters
+        </button>
+      </div>
     );
   }
   const showAllLink = plan.hiddenCount > 0 && !cancelledOnly;

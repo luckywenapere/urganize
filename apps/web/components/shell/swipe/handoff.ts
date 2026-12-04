@@ -4,6 +4,7 @@ import { springAtRest, springStep } from '@/lib/swipe-nav';
 import { prefersReducedMotion } from '@/lib/home-chat-glide';
 import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
 import { showMain } from './main-thread';
+import { haptic } from '@/lib/haptics';
 
 type CardHandoff = {
   cardId: string;
@@ -35,11 +36,7 @@ export function carryCardToUrgAns(card: HTMLElement | null, handoff: CardHandoff
   const store = useSwipeNavStore.getState();
   const go = store.go;
   void showMain();
-  try {
-    navigator.vibrate?.(8);
-  } catch {
-    // Haptics are a nicety.
-  }
+  haptic('light');
   if (store.handoff?.cardId === handoff.cardId) {
     go?.('urgans');
     return;

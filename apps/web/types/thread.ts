@@ -19,4 +19,6 @@ export type ThreadMessage = {
   authorEmail: string | null;
   authorInitials: string;
   isOwnMessage: boolean;
+  /** Shown before the server has answered (#1514): drawn faded, no edit or delete. */
+  pending?: boolean;
 };

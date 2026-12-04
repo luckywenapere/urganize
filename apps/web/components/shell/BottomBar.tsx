@@ -19,8 +19,10 @@ import {
   Sparkles,
   Users,
   X,
+  navIconProps,
   type LucideProps,
 } from '@/components/icons';
+import { haptic } from '@/lib/haptics';
 import { Logo } from '@urganize/ui';
 import { hasPullReveal, revealListSearch } from '@/components/shared/PullReveal';
 import { useShellStore } from '@/stores/useShellStore';
@@ -154,13 +156,12 @@ export function BottomBar({ showHelp = false }: { showHelp?: boolean }) {
                 <Link
                   href={tab.href}
                   tabIndex={collapsed ? -1 : 0}
-                  onClick={
-                    tab.key === 'catalogue'
-                      ? leaveReleaseForCatalog
-                      : tab.key === 'urgans' && !isActive
-                        ? primeKeyboard
-                        : undefined
-                  }
+                  onClick={() => {
+                    // A tap on a different tab buzzes; the current one stays quiet.
+                    if (!isActive) haptic('light');
+                    if (tab.key === 'catalogue') leaveReleaseForCatalog();
+                    else if (tab.key === 'urgans' && !isActive) primeKeyboard();
+                  }}
                   aria-current={isActive ? 'page' : undefined}
                   data-tour={tab.key === 'catalogue' ? 'nav-catalog' : tab.key === 'urgans' ? 'nav-urgans' : tab.key === 'team' ? 'nav-team' : `shell-mobile-${tab.key}`}
                   className={`motion-focus flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors ${NAV_TIP_TOUCH_CLASS} ${
@@ -170,7 +171,7 @@ export function BottomBar({ showHelp = false }: { showHelp?: boolean }) {
                   {/* Unread notifications show on Artists, where the bell is now
                       (2026-10-29, #876), and only while you are somewhere else. */}
                   <span className="pointer-events-none relative">
-                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" {...navIconProps(isActive)} />
                     {tab.key === 'catalogue' && !isActive && unread > 0 ? (
                       <span aria-hidden="true" className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-brand" />
                     ) : null}
@@ -187,7 +188,10 @@ export function BottomBar({ showHelp = false }: { showHelp?: boolean }) {
             <button
               type="button"
               tabIndex={collapsed ? -1 : 0}
-              onClick={() => setMoreOpen(true)}
+              onClick={() => {
+                if (active !== 'more') haptic('light');
+                setMoreOpen(true);
+              }}
               data-shell-more
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
@@ -200,7 +204,11 @@ export function BottomBar({ showHelp = false }: { showHelp?: boolean }) {
                   ellipsis's three 1px circles, not the button. The button
                   always handled it; this just makes the whole 56px cell the
                   target, so taps and their analytics land on the button. */}
-              <MoreHorizontal className="pointer-events-none h-[18px] w-[18px]" aria-hidden="true" />
+              <MoreHorizontal
+                className="pointer-events-none h-[18px] w-[18px]"
+                aria-hidden="true"
+                {...navIconProps(active === 'more')}
+              />
               More
             </button>
           </li>

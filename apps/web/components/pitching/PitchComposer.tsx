@@ -46,6 +46,7 @@ import { PitchCheckoutPanel } from './PitchCheckoutPanel';
 import { CuratorFace } from './CuratorFace';
 import { usePitchKitStory } from './usePitchKitStory';
 import { pitchNoteFromStory } from '@/lib/release-epk';
+import { haptic } from '@/lib/haptics';
 
 type PitchComposerProps = {
   /** The release this pitch belongs to. Empty disables the whole composer. */
@@ -229,6 +230,7 @@ export function PitchComposer({
       } | null;
       if (!response.ok) throw new Error(payload?.error || 'Could not send the pitch.');
 
+      haptic('success');
       onToast('Pitch sent.', 'success');
       setJustSent({
         name: selectedPlaylists[0]?.curatorName || '',

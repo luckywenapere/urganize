@@ -51,7 +51,7 @@ import { readPersistedState, writePersistedState } from '@/lib/persisted-state';
 import { usePlanMenuFold } from '@/stores/usePlanMenuFold';
 import { useRolloutPhoneChrome } from '@/stores/useRolloutPhoneChrome';
 import { useTaskStore } from '@/stores/useTaskStore';
-import { TASKS_CHANGED_EVENT } from '@/components/tasks/TaskUIProvider';
+import { TASKS_CHANGED_EVENT, useTaskUI } from '@/components/tasks/TaskUIProvider';
 import { BulkSelectBar, SelectBox, SelectToggleButton, isSelectableTask } from '@/components/tasks/BulkSelect';
 
 /**
@@ -254,6 +254,7 @@ export function TimelineScene({
   statusSlot,
   phone = false,
 }: TimelineSceneProps) {
+  const { openQuickCreate } = useTaskUI();
   const phoneSearchOpen = useRolloutPhoneChrome((state) => state.searchOpen);
   const menuFolded = usePlanMenuFold((state) => state.folded);
   const setPhoneSearchOpen = useRolloutPhoneChrome((state) => state.setSearchOpen);
@@ -497,6 +498,15 @@ export function TimelineScene({
       <TimelineEmptyState
         title="No activities yet"
         body="Generate a plan for this rollout and every activity in it lands on this timeline, laid out week by week."
+        action={
+          <button
+            type="button"
+            onClick={() => openQuickCreate({ releaseId: release.id, source: 'inline' })}
+            className="motion-press mt-4 inline-flex h-9 items-center rounded-full bg-content-primary px-4 text-xs font-semibold text-content-inverse hover:opacity-90"
+          >
+            Add an activity
+          </button>
+        }
       />
     );
   }
@@ -1388,12 +1398,13 @@ function TimelineChrome() {
   );
 }
 
-function TimelineEmptyState({ title, body }: { title: string; body: string }) {
+function TimelineEmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
     <div className="mt-8 rounded-xl border border-stroke-subtle bg-bg-surface px-5 py-8 text-center">
       <CalendarClock className="mx-auto h-6 w-6 text-content-tertiary" aria-hidden="true" />
       <h3 className="mt-3 font-display text-sm font-semibold text-content-primary">{title}</h3>
       <p className="mx-auto mt-1 max-w-sm text-xs text-content-secondary">{body}</p>
+      {action}
     </div>
   );
 }
