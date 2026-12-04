@@ -105,7 +105,7 @@ function ThreadMessageRow({
   const [isDeleting, setIsDeleting] = useState(false);
   const [rowError, setRowError] = useState('');
 
-  const canModify = message.isOwnMessage && (onEdit || onDelete);
+  const canModify = message.isOwnMessage && !message.pending && (onEdit || onDelete);
 
   const handleSaveEdit = async () => {
     const trimmed = draft.trim();
@@ -115,12 +115,16 @@ function ThreadMessageRow({
       return;
     }
 
+    // Closed at once (#1514): the thread shows the new words straight away.
+    // If the save fails, the editor opens again with the draft and the reason.
     setIsSaving(true);
     setRowError('');
+    setIsEditing(false);
     try {
       await onEdit?.(message.id, trimmed);
-      setIsEditing(false);
     } catch (err) {
+      setDraft(trimmed);
+      setIsEditing(true);
       setRowError(err instanceof Error ? err.message : 'Could not save the edit.');
     } finally {
       setIsSaving(false);
@@ -141,7 +145,7 @@ function ThreadMessageRow({
   };
 
   return (
-    <li className="flex gap-3">
+    <li className={`flex gap-3 transition-opacity ${message.pending ? 'opacity-60' : ''}`} aria-busy={message.pending || undefined}>
       <div
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bg-elevated text-xs font-semibold text-content-secondary"
         aria-hidden="true"
@@ -151,7 +155,9 @@ function ThreadMessageRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="text-sm font-semibold text-content-primary">{message.authorName}</span>
-          <span className="text-xs text-content-tertiary">{formatRelativeTime(message.createdAt)}</span>
+          <span className="text-xs text-content-tertiary">
+            {message.pending ? 'Sending…' : formatRelativeTime(message.createdAt)}
+          </span>
           {message.editedAt ? <span className="text-xs text-content-tertiary">(edited)</span> : null}
         </div>
 

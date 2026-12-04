@@ -46,6 +46,7 @@ import { V2_OUT_DATE_TITLE, V2_STEP_TITLES, v2StepBlocker, visibleV2Steps, type 
 import type { PlanV2, PlanV2Task } from '@/lib/planner-v2/plan';
 import type { PlanV2FallbackReason, PlanV2Source } from '@/lib/planner-v2/write-plan';
 import { relativeWhenLabel } from '@/lib/planner-v2/when';
+import { haptic } from '@/lib/haptics';
 
 /**
  * Plan with UrgAns v2 (2026-10-26, founder approved mock planner-mock.png).
@@ -521,6 +522,7 @@ export function PlannerV2Modal() {
         return;
       }
       clearStored();
+      haptic('success');
       captureAnalyticsEvent(
         createPostHogEvent('planner_plan_created', {
           source: intakePayload?.source ?? 'chip',

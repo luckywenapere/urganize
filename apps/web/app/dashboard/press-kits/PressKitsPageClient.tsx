@@ -7,6 +7,7 @@ import { ArrowRight, Newspaper } from '@/components/icons';
 import { useAuthStore } from '@/lib/auth-store';
 import { usePressKitsStore } from '@/stores/usePressKitsStore';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
+import { useShellStore } from '@/stores/useShellStore';
 import { ProfileFace } from '@/components/shared/ProfileFace';
 import type { PressKit } from '@/types/press-kits';
 
@@ -30,6 +31,7 @@ const stateClass = (state: PressKit['state']): string => {
 export default function PressKitsPageClient() {
   const router = useRouter();
   const authLoading = useAuthStore((state) => state.isLoading);
+  const openAddArtist = useShellStore((state) => state.openAddArtist);
 
   // The roster lives in a cache-first store rather than in this component, so
   // returning to the tab paints the last known list instead of three pulsing
@@ -104,8 +106,15 @@ export default function PressKitsPageClient() {
           <Newspaper className="mx-auto h-6 w-6 text-content-tertiary" aria-hidden />
           <p className="mt-3 text-sm font-semibold text-content-primary">No artists yet</p>
           <p className="mt-1 text-sm text-content-secondary">
-            Add an artist in Settings and their press kit starts here.
+            Add an artist and their press kit starts here.
           </p>
+          <button
+            type="button"
+            onClick={() => openAddArtist()}
+            className="motion-focus motion-press mt-4 inline-flex h-10 items-center rounded-full bg-content-primary px-5 text-sm font-semibold text-content-inverse hover:opacity-90"
+          >
+            Add an artist
+          </button>
         </div>
       ) : (
         <ul className="space-y-3">

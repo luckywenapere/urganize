@@ -3,7 +3,9 @@
 import { registerSignOutReset } from '@/lib/sign-out-resets';
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase/client';
-import type { OpportunityView } from '@/lib/opportunities';
+import { parseOpportunityCreate, parseOpportunityPatch, type OpportunityView } from '@/lib/opportunities';
+import { haptic } from '@/lib/haptics';
+import { makeTempId, pickFields, removeRow, restoreRow, revertFields, swapTempRow, takeRow } from '@/lib/optimistic';
 
 /** What a form sends. Loose on purpose: the server validates and parses every field. */
 type OpportunityInput = Record<string, unknown>;
@@ -106,17 +108,38 @@ export const useOpportunitiesStore = create<OpportunitiesStore>((set, get) => ({
   create: async (input) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Shown at once (#1514): a stand-in row joins the list if the input is one
+    // the server will take, swapped for the saved row or taken out on failure.
+    const parsed = parseOpportunityCreate(input);
+    const tempId = makeTempId('pending-opportunity');
+    if ('value' in parsed) {
+      const nowIso = new Date().toISOString();
+      const pending: OpportunityView = { ...parsed.value, id: tempId, createdAt: nowIso, updatedAt: nowIso };
+      set((state) => ({ opportunities: [pending, ...state.opportunities] }));
+    }
+    const dropPending = () => {
+      set((state) => ({ opportunities: removeRow(state.opportunities, tempId) }));
+      haptic('warning');
+    };
     try {
       const response = await fetch('/api/opportunities', {
         method: 'POST',
         headers,
         body: JSON.stringify(input),
       });
-      if (!response.ok) return { error: await readError(response, 'Could not add that opportunity.') };
+      if (!response.ok) {
+        dropPending();
+        return { error: await readError(response, 'Could not add that opportunity.') };
+      }
       const body = (await response.json()) as { opportunity: OpportunityView };
-      set((state) => ({ opportunities: [body.opportunity, ...state.opportunities] }));
+      set((state) => ({
+        opportunities: state.opportunities.some((item) => item.id === tempId)
+          ? swapTempRow(state.opportunities, tempId, body.opportunity)
+          : [body.opportunity, ...removeRow(state.opportunities, body.opportunity.id)],
+      }));
       return null;
     } catch {
+      dropPending();
       return { error: OFFLINE };
     }
   },
@@ -124,19 +147,42 @@ export const useOpportunitiesStore = create<OpportunitiesStore>((set, get) => ({
   update: async (id, patch) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Shown at once (#1514). On a refusal only this edit's fields go back,
+    // and only where nothing newer has changed them.
+    const parsedPatch = parseOpportunityPatch(patch);
+    const applied: Partial<OpportunityView> = 'value' in parsedPatch ? parsedPatch.value : {};
+    const target = get().opportunities.find((item) => item.id === id);
+    const before = target ? pickFields(target, applied) : null;
+    if (before) {
+      set((state) => ({
+        opportunities: state.opportunities.map((item) => (item.id === id ? { ...item, ...applied } : item)),
+      }));
+    }
+    const rollback = () => {
+      if (before) {
+        set((state) => ({
+          opportunities: state.opportunities.map((item) => (item.id === id ? revertFields(item, before, applied) : item)),
+        }));
+      }
+      haptic('warning');
+    };
     try {
       const response = await fetch(`/api/opportunities/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers,
         body: JSON.stringify(patch),
       });
-      if (!response.ok) return { error: await readError(response, 'Could not save that.') };
+      if (!response.ok) {
+        rollback();
+        return { error: await readError(response, 'Could not save that.') };
+      }
       const body = (await response.json()) as { opportunity: OpportunityView };
       set((state) => ({
         opportunities: state.opportunities.map((item) => (item.id === id ? body.opportunity : item)),
       }));
       return null;
     } catch {
+      rollback();
       return { error: OFFLINE };
     }
   },
@@ -144,15 +190,28 @@ export const useOpportunitiesStore = create<OpportunitiesStore>((set, get) => ({
   remove: async (id) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Gone at once (#1514); a refusal puts it back where it was.
+    const taken = takeRow(get().opportunities, id);
+    set((state) => ({ opportunities: removeRow(state.opportunities, id) }));
+    const rollback = () => {
+      if (taken.removed) {
+        const removed = taken.removed;
+        set((state) => ({ opportunities: restoreRow(state.opportunities, removed, taken.index) }));
+      }
+      haptic('warning');
+    };
     try {
       const response = await fetch(`/api/opportunities/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers,
       });
-      if (!response.ok) return { error: await readError(response, 'Could not remove that opportunity.') };
-      set((state) => ({ opportunities: state.opportunities.filter((item) => item.id !== id) }));
+      if (!response.ok) {
+        rollback();
+        return { error: await readError(response, 'Could not remove that opportunity.') };
+      }
       return null;
     } catch {
+      rollback();
       return { error: OFFLINE };
     }
   },

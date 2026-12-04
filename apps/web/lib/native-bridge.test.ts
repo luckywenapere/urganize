@@ -473,6 +473,7 @@ describe('createShellDispatcher (the shell side)', () => {
       'share.readFile': async () => ({ data: '', next: null }),
       'share.done': async () => ({ ok: true }),
       appearance: async () => ({ ok: true }),
+      haptic: async () => ({ ok: true }),
       ...overrides,
     };
   }

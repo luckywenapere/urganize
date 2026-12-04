@@ -9,6 +9,7 @@ import {
   Mic,
   NotebookPen,
   Users,
+  navIconProps,
   type LucideProps,
 } from '@/components/icons';
 import { leaveReleaseForCatalog } from '@/lib/catalog-intent';
@@ -121,7 +122,7 @@ export function Sidebar(_props: SidebarProps = {}) {
                     }`}
                   >
                     {Icon ? (
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                      <Icon className="h-5 w-5" aria-hidden="true" {...navIconProps(Boolean(page.active))} />
                     ) : (
                       <span className="text-sm font-semibold">{page.label.charAt(0)}</span>
                     )}

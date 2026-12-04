@@ -4,7 +4,9 @@ import { registerSignOutReset } from '@/lib/sign-out-resets';
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase/client';
 import type { DuplicateFlagView, InteractionView, RelationshipView } from '@/lib/relationships-server';
-import type { RelationshipPatch } from '@/lib/relationships';
+import { parseRelationshipCreate, parseRelationshipPatch, type RelationshipPatch } from '@/lib/relationships';
+import { haptic } from '@/lib/haptics';
+import { makeTempId, pickFields, removeRow, restoreRow, revertFields, swapTempRow, takeRow } from '@/lib/optimistic';
 import type { VouchView, WorkedTogetherRow } from '@/lib/vouches';
 
 /**
@@ -158,22 +160,64 @@ export const useRelationshipsStore = create<RelationshipsStore>((set, get) => ({
   create: async (input) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Shown at once (#1514): a stand-in row joins the list before the request,
+    // if the input is one the server will take. The reload after a save is the
+    // reconciliation; a refusal takes the stand-in out again.
+    const parsed = parseRelationshipCreate(input);
+    const tempId = makeTempId('pending-person');
+    if ('value' in parsed) {
+      const nowIso = new Date().toISOString();
+      const pending: RelationshipView = {
+        ...parsed.value,
+        company: parsed.value.company ?? '',
+        personId: tempId,
+        relationshipId: tempId,
+        source: 'manual',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        claimed: false,
+        avatarUrl: null,
+        profile: null,
+      };
+      set((state) => ({ relationships: [pending, ...state.relationships] }));
+    }
+    const dropPending = () => {
+      set((state) => ({ relationships: removeRow(state.relationships, tempId, 'personId') }));
+      haptic('warning');
+    };
     try {
       const response = await fetch('/api/relationships', {
         method: 'POST',
         headers,
         body: JSON.stringify(input),
       });
-      if (!response.ok) return { error: await readError(response, 'Could not add that contact.') };
+      if (!response.ok) {
+        dropPending();
+        return { error: await readError(response, 'Could not add that contact.') };
+      }
       const body = (await response.json()) as {
         personId: string;
         created: boolean;
         alreadyKnown: boolean;
         flagged: number;
       };
+      set((state) => {
+        const pending = state.relationships.find((item) => item.personId === tempId);
+        return pending
+          ? {
+              relationships: swapTempRow(
+                state.relationships,
+                tempId,
+                { ...pending, personId: body.personId },
+                'personId'
+              ),
+            }
+          : {};
+      });
       await get().load({ force: true });
       return body;
     } catch {
+      dropPending();
       return { error: OFFLINE };
     }
   },
@@ -181,13 +225,37 @@ export const useRelationshipsStore = create<RelationshipsStore>((set, get) => ({
   update: async (personId, patch) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Shown at once (#1514). On a refusal only this edit's fields go back,
+    // and only where nothing newer has changed them.
+    const parsedPatch = parseRelationshipPatch(patch);
+    const applied: Partial<RelationshipView> = 'value' in parsedPatch ? parsedPatch.value : {};
+    const target = get().relationships.find((item) => item.personId === personId);
+    const before = target ? pickFields(target, applied) : null;
+    if (before) {
+      set((state) => ({
+        relationships: state.relationships.map((item) => (item.personId === personId ? { ...item, ...applied } : item)),
+      }));
+    }
+    const rollback = () => {
+      if (before) {
+        set((state) => ({
+          relationships: state.relationships.map((item) =>
+            item.personId === personId ? revertFields(item, before, applied) : item
+          ),
+        }));
+      }
+      haptic('warning');
+    };
     try {
       const response = await fetch(`/api/relationships/${encodeURIComponent(personId)}`, {
         method: 'PATCH',
         headers,
         body: JSON.stringify(patch),
       });
-      if (!response.ok) return { error: await readError(response, 'Could not save that.') };
+      if (!response.ok) {
+        rollback();
+        return { error: await readError(response, 'Could not save that.') };
+      }
       const body = (await response.json()) as { relationship: RelationshipView };
       set((state) => ({
         relationships: state.relationships.map((item) =>
@@ -196,6 +264,7 @@ export const useRelationshipsStore = create<RelationshipsStore>((set, get) => ({
       }));
       return null;
     } catch {
+      rollback();
       return { error: OFFLINE };
     }
   },
@@ -203,19 +272,35 @@ export const useRelationshipsStore = create<RelationshipsStore>((set, get) => ({
   remove: async (personId) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Gone at once (#1514), with the flags about them (the server drops those
+    // too). A refusal puts the contact and its flags back where they were.
+    const taken = takeRow(get().relationships, personId, 'personId');
+    const droppedFlags = get().flags.filter((flag) => flag.a.personId === personId || flag.b.personId === personId);
+    set((state) => ({
+      relationships: removeRow(state.relationships, personId, 'personId'),
+      flags: state.flags.filter((flag) => flag.a.personId !== personId && flag.b.personId !== personId),
+    }));
+    const rollback = () => {
+      set((state) => ({
+        relationships: taken.removed
+          ? restoreRow(state.relationships, taken.removed, taken.index, 'personId')
+          : state.relationships,
+        flags: [...state.flags, ...droppedFlags.filter((flag) => !state.flags.some((item) => item.id === flag.id))],
+      }));
+      haptic('warning');
+    };
     try {
       const response = await fetch(`/api/relationships/${encodeURIComponent(personId)}`, {
         method: 'DELETE',
         headers,
       });
-      if (!response.ok) return { error: await readError(response, 'Could not remove that contact.') };
-      set((state) => ({
-        relationships: state.relationships.filter((item) => item.personId !== personId),
-        // The server drops flags about a removed contact; mirror it.
-        flags: state.flags.filter((flag) => flag.a.personId !== personId && flag.b.personId !== personId),
-      }));
+      if (!response.ok) {
+        rollback();
+        return { error: await readError(response, 'Could not remove that contact.') };
+      }
       return null;
     } catch {
+      rollback();
       return { error: OFFLINE };
     }
   },
@@ -254,18 +339,34 @@ export const useRelationshipsStore = create<RelationshipsStore>((set, get) => ({
   logInteraction: async (personId, text) => {
     const headers = await authHeaders();
     if (!headers) return { error: SIGNED_OUT };
+    // Shown at once (#1514): the line joins the log before the request and is
+    // swapped for the saved one, or taken out again if the save fails.
+    const tempId = makeTempId('pending-interaction');
+    const pending: InteractionView = { id: tempId, body: text.trim(), happenedAt: new Date().toISOString() };
+    set((state) => ({
+      interactions: { ...state.interactions, [personId]: [pending, ...(state.interactions[personId] ?? [])] },
+    }));
+    const dropPending = () => {
+      set((state) => ({
+        interactions: { ...state.interactions, [personId]: removeRow(state.interactions[personId] ?? [], tempId) },
+      }));
+      haptic('warning');
+    };
     try {
       const response = await fetch(`/api/relationships/${encodeURIComponent(personId)}/interactions`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ body: text }),
       });
-      if (!response.ok) return { error: await readError(response, 'Could not save that.') };
+      if (!response.ok) {
+        dropPending();
+        return { error: await readError(response, 'Could not save that.') };
+      }
       const body = (await response.json()) as { interaction: InteractionView; lastContactAt: string };
       set((state) => ({
         interactions: {
           ...state.interactions,
-          [personId]: [body.interaction, ...(state.interactions[personId] ?? [])],
+          [personId]: swapTempRow(state.interactions[personId] ?? [], tempId, body.interaction),
         },
         relationships: state.relationships.map((item) =>
           item.personId === personId ? { ...item, lastContactAt: body.lastContactAt } : item
@@ -273,6 +374,7 @@ export const useRelationshipsStore = create<RelationshipsStore>((set, get) => ({
       }));
       return null;
     } catch {
+      dropPending();
       return { error: OFFLINE };
     }
   },

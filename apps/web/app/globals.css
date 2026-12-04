@@ -1736,6 +1736,59 @@ h1, h2, h3, h4 {
   }
 }
 
+/* The tick "pop" (#1514). TaskCompletionCheckbox adds this class only on the
+   change to done: the circle swells a little and settles, and the check mark
+   draws itself along its stroke. Not on reopen, and not on a task that was
+   already done when the list loaded. The dash length (30) is longer than the
+   mark's path in its 24 unit box, so the whole stroke starts hidden. The
+   global reduced-motion rule clamps both to 1ms, so the mark just appears. */
+.task-check-pop {
+  animation: task-check-pop var(--motion-base) var(--motion-out);
+}
+
+.task-check-pop svg path:last-child {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: task-check-draw var(--motion-base) var(--motion-out) forwards;
+}
+
+@keyframes task-check-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes task-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A row added a moment ago slides into its list (#1514): activities and
+   notes. Rows that were already there when the list loaded never get this
+   class (see lib/recent-items.ts), so a full list does not fade in on every
+   visit. Covered by the global reduced-motion clamp. */
+.item-enter {
+  animation: item-enter var(--motion-base) var(--motion-out);
+}
+
+@keyframes item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Slide-up entrance for the Undo toast. Keyed on the store's `tick` so each
    completion gets a fresh enter animation even when a previous toast is
    still visible. Reduced-motion users get the clamp-to-1ms treatment from

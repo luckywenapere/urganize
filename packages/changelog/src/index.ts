@@ -67,6 +67,19 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.309.0",
+    date: "December 4, 2026",
+    title: "The app feels quicker and clearer",
+    tag: "App",
+    highlights: [
+      "The page you are on now shows a filled icon in the menu, so you can tell where you are without relying on colour.",
+      "Ticking off an activity gives a small pop, and new activities and notes slide into place.",
+      "On Android, your phone gives a light buzz when you finish an activity, build a plan or send a pitch. The app version gets this with its next update.",
+      "Edits to activities, chat messages, contacts and opportunities now show the moment you make them. If a save fails, it goes back and tells you.",
+      "More empty screens now have a button for the next step.",
+    ],
+  },
+  {
     version: "1.308.0",
     date: "December 3, 2026",
     title: "A calmer start for new accounts",

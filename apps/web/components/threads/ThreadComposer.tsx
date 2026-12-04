@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Loader2, Send } from '@/components/icons';
+import { haptic } from '@/lib/haptics';
 import {
   EVERYONE_TOKEN,
   filterMentionOptions,
@@ -97,14 +98,19 @@ export function ThreadComposer({ onSend, placeholder, mentionPeople, currentUser
     const trimmed = content.trim();
     if (!trimmed || isSending) return;
 
+    // Cleared at once (#1514): the box empties on tap and the thread shows the
+    // message as sending. If the send fails, the words come back so nothing
+    // typed is lost, unless something new has been typed meanwhile.
     setIsSending(true);
     setError('');
+    setContent('');
+    setMention(null);
     try {
       await onSend(trimmed);
-      setContent('');
-      setMention(null);
     } catch (err) {
+      setContent((current) => (current.trim() ? current : trimmed));
       setError(err instanceof Error ? err.message : 'Could not send the message.');
+      haptic('warning');
     } finally {
       setIsSending(false);
     }

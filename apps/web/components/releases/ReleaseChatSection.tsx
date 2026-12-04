@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '@/lib/auth-store';
 import { chatEmailRecipients, splitMessageForDisplay, type ChatPerson } from '@/lib/chat-mentions';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { useKeyboardViewport } from '@/lib/keyboard-viewport';
 import { isReleaseChatKeyboardMode, releaseChatLayout } from '@/lib/release-chat-layout';
 import { supabase } from '@/lib/supabase/client';
+import { haptic } from '@/lib/haptics';
+import { makeTempId, restoreRow, takeRow } from '@/lib/optimistic';
+import { getInitials } from '@/lib/tasks';
 import { useSceneDataStore } from '@/stores/useSceneDataStore';
 import { ThreadMessageList } from '@/components/threads/ThreadMessageList';
 import { ThreadComposer } from '@/components/threads/ThreadComposer';
@@ -59,6 +62,22 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
     [rawMessages]
   );
 
+  // Messages on their way (#1514): shown at once, faded, and dropped the
+  // moment the server's list lands (which carries the real message) or the
+  // send fails (the composer then puts the words back).
+  const [pendingMessages, setPendingMessages] = useState<ThreadMessage[]>([]);
+  const shownMessages = useMemo(
+    () => (pendingMessages.length ? [...messages, ...pendingMessages] : messages),
+    [messages, pendingMessages]
+  );
+
+  const readMessages = (): ReleaseMessage[] =>
+    useSceneDataStore.getState().getScene(releaseId, 'chat')?.messages ?? [];
+  const writeMessages = (next: ReleaseMessage[]) => {
+    const current = useSceneDataStore.getState().getScene(releaseId, 'chat');
+    setScene(releaseId, 'chat', { messages: next, people: current?.people ?? people });
+  };
+
   const request = async (input: string, init: RequestInit) => {
     const token = await getAccessToken();
     if (!token) {
@@ -82,10 +101,31 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
   };
 
   const handleSend = async (content: string) => {
-    await request(`/api/releases/${releaseId}/messages`, {
-      method: 'POST',
-      body: JSON.stringify({ content }),
-    });
+    const authorName = people.find((person) => person.userId === currentUserId)?.name || 'You';
+    const pending: ThreadMessage = {
+      id: makeTempId('pending-message'),
+      userId: currentUserId ?? '',
+      content,
+      createdAt: new Date().toISOString(),
+      editedAt: null,
+      authorName,
+      authorEmail: null,
+      authorInitials: getInitials(authorName),
+      isOwnMessage: true,
+      pending: true,
+    };
+    setPendingMessages((current) => [...current, pending]);
+    try {
+      await request(`/api/releases/${releaseId}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ content }),
+      });
+    } catch (error) {
+      haptic('warning');
+      throw error;
+    } finally {
+      setPendingMessages((current) => current.filter((message) => message.id !== pending.id));
+    }
     // The server decides from the same text with the same rule, so this says
     // who it is emailing without asking it.
     const { userIds, everyone } = chatEmailRecipients({
@@ -115,15 +155,43 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
       )
     );
 
+  // Edits and deletes show at once (#1514) and are undone if the server
+  // refuses. An edit only puts the old words back if nothing newer has
+  // replaced them; a delete puts the message back where it was.
   const handleEdit = async (messageId: string, content: string) => {
-    await request(`/api/releases/${releaseId}/messages/${messageId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ content }),
-    });
+    const before = readMessages().find((message) => message.id === messageId);
+    if (before) {
+      writeMessages(readMessages().map((message) => (message.id === messageId ? { ...message, content } : message)));
+    }
+    try {
+      await request(`/api/releases/${releaseId}/messages/${messageId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ content }),
+      });
+    } catch (error) {
+      if (before) {
+        writeMessages(
+          readMessages().map((message) =>
+            message.id === messageId && message.content === content ? { ...message, content: before.content } : message
+          )
+        );
+      }
+      haptic('warning');
+      throw error;
+    }
   };
 
   const handleDelete = async (messageId: string) => {
-    await request(`/api/releases/${releaseId}/messages/${messageId}`, { method: 'DELETE' });
+    const taken = takeRow(readMessages(), messageId);
+    if (taken.removed) writeMessages(taken.list);
+    try {
+      await request(`/api/releases/${releaseId}/messages/${messageId}`, { method: 'DELETE' });
+    } catch {
+      if (taken.removed) writeMessages(restoreRow(readMessages(), taken.removed, taken.index));
+      haptic('warning');
+      onToast("Couldn't delete that message. Try again.", 'error');
+      return;
+    }
     onToast('Message deleted.', 'success');
   };
 
@@ -182,7 +250,7 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
   // Newest message in view: on arrival, on every new message, and when the
   // box changes size (the keyboard opening or closing) so the last line is
   // not hidden.
-  const lastMessageId = messages[messages.length - 1]?.id ?? null;
+  const lastMessageId = shownMessages[shownMessages.length - 1]?.id ?? null;
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
@@ -205,13 +273,13 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
           aria-live="polite"
         >
           <ThreadMessageList
-            messages={messages}
+            messages={shownMessages}
             isLoading={isLoading}
             loadError={loadError}
             onRetry={() => void reload()}
             onEdit={handleEdit}
             onDelete={handleDelete}
-            emptyTitle="No messages yet."
+            emptyTitle="No messages yet. Say hi to the team below."
             emptyBody="Start the conversation. Anyone with access to this rollout can see it here."
             renderContent={renderContent}
           />

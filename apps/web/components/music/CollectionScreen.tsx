@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Heart } from '@/components/icons/lucide';
 import { orderBySaved } from '@/lib/music/library';
@@ -55,6 +56,12 @@ export function CollectionScreen() {
           <Heart className="mx-auto h-6 w-6 text-content-secondary" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-content-primary">Nothing here yet</p>
           <p className="mt-1 text-xs text-content-secondary">Tap the heart on a song to keep it here.</p>
+          <Link
+            href="/music"
+            className="motion-focus motion-press mt-4 inline-flex h-10 items-center rounded-full bg-content-primary px-5 text-sm font-semibold text-content-inverse hover:opacity-90"
+          >
+            Find music
+          </Link>
         </div>
       ) : null}
 

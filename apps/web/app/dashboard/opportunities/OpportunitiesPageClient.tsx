@@ -510,9 +510,27 @@ export default function OpportunitiesPageClient() {
           />
         ) : null
       ) : visible.length === 0 ? (
-        <p className="text-sm text-content-secondary">
-          {filtering ? 'No opportunities match.' : 'Nothing open right now.'}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm text-content-secondary">
+            {filtering ? 'No opportunities match.' : 'Nothing open right now.'}
+          </p>
+          <button
+            type="button"
+            onClick={
+              filtering
+                ? () => {
+                    setQuery('');
+                    setKind('');
+                    setArtistId('');
+                    setState('open');
+                  }
+                : openNew
+            }
+            className="motion-focus motion-press inline-flex h-9 items-center rounded-full border border-stroke-default bg-bg-surface px-4 text-sm font-medium text-content-primary hover:bg-bg-hover"
+          >
+            {filtering ? 'Clear filters' : OPPORTUNITIES_EMPTY_COPY.action}
+          </button>
+        </div>
       ) : (
         <ul className="space-y-2">
           {visible.map((item) => {

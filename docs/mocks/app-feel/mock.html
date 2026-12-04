@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Make the app feel better (#1514)</title>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:#f5f0e6; --side:#f0ebe1; --card:#faf5ec; --hover:#ebe6dc;
+    --line:rgba(26,22,17,.09); --line2:rgba(26,22,17,.18); --ctrl:#6e6f69;
+    --text:#1a1611; --sec:#4b4740; --ter:#6a665f; --brand:#14643a; --brand-soft:rgba(20,100,58,.10);
+    --board:#d9d5cc; --board-sec:#4f4a42;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--board); font:14px/1.5 'Instrument Sans',system-ui,sans-serif; color:var(--text); padding:32px 16px 64px; letter-spacing:-.01em; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  h1 { font-family:'Young Serif',serif; font-weight:400; font-size:28px; margin:0 0 6px; }
+  .lead { color:var(--board-sec); max-width:720px; }
+  .sec { margin-top:40px; }
+  .sec h2 { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+  .sec > p { color:var(--board-sec); margin:0 0 14px; max-width:760px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .panel { background:var(--bg); border-radius:16px; padding:20px; box-shadow:0 10px 28px rgba(26,22,17,.08); }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ter); margin-bottom:14px; }
+  .tag.new { color:var(--brand); }
+  /* phone bottom bar */
+  .bar { display:flex; justify-content:space-around; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:8px; }
+  .tab { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 14px; border-radius:14px; color:var(--ter); font-size:11px; }
+  .tab svg { width:22px; height:22px; }
+  .tab.on { background:var(--hover); color:var(--brand); }
+  /* checkbox frames */
+  .frames { display:flex; gap:18px; align-items:center; }
+  .frame { display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; color:var(--ter); }
+  .cb { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--ctrl); display:grid; place-items:center; }
+  .cb.done { background:var(--brand); border-color:var(--brand); }
+  .cb.pop { transform:scale(1.18); }
+  .cb svg { width:13px; height:13px; }
+  .row { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; width:100%; }
+  .row s { color:var(--ter); }
+  /* empty states */
+  .empty { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; text-align:center; }
+  .empty b { display:block; font-size:15px; margin-bottom:4px; }
+  .empty p { color:var(--sec); margin:0 0 14px; font-size:13px; }
+  .btn { display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:10px; font-weight:600; font-size:13.5px; background:var(--brand); color:#f5f0e6; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--ctrl); }
+  .bare { color:var(--ter); font-size:13px; padding:22px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  table { width:100%; border-collapse:collapse; background:var(--bg); border-radius:14px; overflow:hidden; font-size:13px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ter); background:var(--side); }
+  .why { margin-top:10px; font-size:12.5px; color:var(--board-sec); }
+  .note { margin-top:40px; background:var(--bg); border-radius:14px; padding:16px 20px; color:var(--sec); font-size:13px; }
+  @media (max-width:760px) { .pair { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Make the app feel better</h1>
+  <p class="lead">Five changes from Satya's cheatsheet (issue #1514). Only the first three change what you see, so they are drawn here. The last two are behaviour and are described. Nothing else on these screens moves.</p>
+
+  <!-- 1 -->
+  <div class="sec">
+    <h2>1. The selected tab gets a filled icon</h2>
+    <p>Today the selected tab only changes colour. Someone who cannot see green well (about 1 in 12 men) sees four tabs that look the same. A filled icon marks the tab by shape. The same change goes on the desktop side menu and the rollout tabs.</p>
+    <div class="pair">
+      <div class="panel"><div class="tag">Today</div>
+        <div class="bar">
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Music</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Assistant</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/></svg>Team</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</div>
+        </div>
+      </div>
+      <div class="panel"><div class="tag new">After</div>
+        <div class="bar">
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5" fill="#ebe6dc" stroke="none"/></svg><b>Music</b></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Assistant</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/></svg>Team</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="sec">
+    <h2>2. Ticking an activity gives a small pop</h2>
+    <p>Today the circle just changes colour. After: the circle grows a little and the tick draws itself in about 0.2 seconds, then the row leaves as it does now. The phone also gives one firm buzz (point 4). Anyone who has turned off motion in their phone settings gets the colour change only, as today.</p>
+    <div class="panel">
+      <div class="frames">
+        <div class="frame"><div class="cb"></div>tap</div>
+        <div class="frame"><div class="cb done pop"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f0e6" stroke-width="3" stroke-linecap="round"><path d="M5 12l4 4"/></svg></div>0.1 s</div>
+        <div class="frame"><div class="cb done"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f0e6" stroke-width="3" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg></div>0.2 s</div>
+        <div class="row" style="max-width:340px"><div class="cb done"><svg viewBox="0 0 24 24" fill="none" stroke="#f5f0e6" stroke-width="3" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg></div><s>Send the single to the distributor</s></div>
+      </div>
+      <p class="why">New activities you add also slide in gently instead of appearing at once, so you can see where they landed.</p>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="sec">
+    <h2>3. Every empty screen gets one next step</h2>
+    <p>17 empty screens show a line of text and nothing to tap. Each one gets one button that does the obvious next thing. Two shown here; the full list is below. No new pictures: the ones that already work well have none, so this keeps the look.</p>
+    <div class="pair">
+      <div class="panel"><div class="tag">Today: timeline, no activities</div>
+        <div class="bare">No activities yet</div>
+      </div>
+      <div class="panel"><div class="tag new">After</div>
+        <div class="empty"><b>No activities yet</b><p>Add the first thing that needs doing for this rollout.</p><span class="btn">Add an activity</span></div>
+      </div>
+      <div class="panel"><div class="tag">Today: activities filtered to nothing</div>
+        <div class="bare">No activities match.</div>
+      </div>
+      <div class="panel"><div class="tag new">After</div>
+        <div class="empty"><b>No activities match</b><p>Try a different filter.</p><span class="btn ghost">Clear filters</span></div>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+    <table>
+      <tr><th>Screen</th><th>Today</th><th>Button it gets</th></tr>
+      <tr><td>Timeline</td><td>Set a release date first</td><td>Set the release date</td></tr>
+      <tr><td>Timeline</td><td>No activities yet</td><td>Add an activity</td></tr>
+      <tr><td>A plan phase</td><td>Nothing planned for this phase yet.</td><td>Add an activity</td></tr>
+      <tr><td>Activities, filtered</td><td>No activities match.</td><td>Clear filters</td></tr>
+      <tr><td>Opportunities, filtered</td><td>No opportunities match.</td><td>Clear filters</td></tr>
+      <tr><td>Opportunities</td><td>Nothing open right now.</td><td>Post an opportunity</td></tr>
+      <tr><td>Content calendar</td><td>Nothing planned this month yet.</td><td>Plan a post</td></tr>
+      <tr><td>Team chats</td><td>No rollouts or projects yet</td><td>New rollout</td></tr>
+      <tr><td>Assistant chats (phone swipe)</td><td>No rollouts yet</td><td>New rollout</td></tr>
+      <tr><td>Rollout chat and activity chat</td><td>No messages yet.</td><td>Text change only: "Say hi to the team below." (the box is the action)</td></tr>
+      <tr><td>Activity files</td><td>No files yet.</td><td>Add a file</td></tr>
+      <tr><td>Rollout files</td><td>No files attached yet.</td><td>Add a file</td></tr>
+      <tr><td>Press kits</td><td>No artists yet</td><td>Add an artist</td></tr>
+      <tr><td>Music collection</td><td>Nothing here yet</td><td>Add music</td></tr>
+      <tr><td>Hire a creative</td><td>No jobs yet</td><td>Post a job</td></tr>
+      <tr><td>Credits</td><td>Nothing here yet</td><td>Add a credit</td></tr>
+      <tr><td>Home (desktop)</td><td>Nothing planned</td><td>Open your rollouts</td></tr>
+    </table>
+    <p class="why">I will check each button against what that page can really do while building. Where a button has nowhere real to go, I leave the screen as it is and tell you.</p>
+    </div>
+  </div>
+
+  <!-- 4,5 -->
+  <div class="sec">
+    <h2>4. Buzzes on taps that matter (not drawn)</h2>
+    <p>A light buzz when you press a main button or switch tabs. A firm buzz when you finish an activity, approve a plan or send a pitch. Never on scrolling or typing.</p>
+    <table>
+      <tr><th>Where</th><th>Works after this change?</th></tr>
+      <tr><td>Android, in the browser</td><td>Yes, at once.</td></tr>
+      <tr><td>Our Android and iPhone app</td><td>Only after the next app build (it needs a new piece inside the app). Until then the app behaves as today.</td></tr>
+      <tr><td>iPhone, in Safari</td><td>No. Apple does not let websites buzz the phone.</td></tr>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2>5. Saves show at once (not drawn)</h2>
+    <p>These 9 actions wait for the server before the screen changes. After: the screen changes the moment you tap, and goes back with a short message if the save fails.</p>
+    <table>
+      <tr><th>Action</th></tr>
+      <tr><td>Editing an activity's title, notes, due date, owner or phase</td></tr>
+      <tr><td>Adding an activity</td></tr>
+      <tr><td>Deleting an activity</td></tr>
+      <tr><td>Adding a note</td></tr>
+      <tr><td>Sending a message in a rollout or activity chat</td></tr>
+      <tr><td>Editing or deleting a chat message</td></tr>
+      <tr><td>Adding, editing or removing a contact in Relationships</td></tr>
+      <tr><td>Adding, editing or removing an opportunity</td></tr>
+      <tr><td>Logging a contact interaction</td></tr>
+    </table>
+    <p class="why">Deleting, archiving or moving a whole rollout stays as it is: it asks you to confirm first, so a short wait there is fine.</p>
+  </div>
+
+  <div class="note"><b>Left out:</b> new pictures or Chappi on empty screens (no measure says they help, and the empty screens you already like have none). <b>Measured vs guessed:</b> the counts (17 empty screens, 9 waiting saves, 2 existing buzzes) are measured from the code. That these make people stay longer is a guess; we have no click data to prove it.</div>
+</div>
+</body>
+</html>

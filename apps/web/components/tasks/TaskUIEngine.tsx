@@ -41,8 +41,12 @@ import { supabase } from '@/lib/supabase/client';
 import { isNetworkFailure } from '@/lib/offline/network-error';
 import { isBrowserOnline } from '@/lib/offline/status';
 import { enqueue } from '@/lib/offline/queue';
+import { haptic } from '@/lib/haptics';
+import { pickFields, revertFields, restoreRow, swapTempRow, takeRow } from '@/lib/optimistic';
+import { buildPendingTask, optimisticTaskFields } from '@/lib/optimistic-task';
 import { runWhenIdle, shouldBackgroundPrefetch } from '@/lib/connection';
 import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
+import { useToast } from '@/components/shared/ToastProvider';
 import {
   TASKS_CHANGED_EVENT,
   type QuickCreateDefaults,
@@ -272,6 +276,7 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
   const router = useRouter();
   // The activity the URL names, when this is an activity's own page (#1446).
   const pageTaskId = parseActivityPageId(pathname);
+  const { pushToast } = useToast();
   const [activeTaskId, setActiveTaskId] = useState('');
   const [isTaskDrawerOpen, setIsTaskDrawerOpen] = useState(false);
   const [task, setTask] = useState<TaskDetail | null>(null);
@@ -692,6 +697,44 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
       }
     };
 
+    // Every other field (title, notes, date, who, phase, plan key) moves at
+    // once too (#1514). On failure only the fields this edit wrote are put
+    // back, and only where they still hold this edit's value, so a second
+    // edit in flight is never wiped by the first one failing.
+    const appliedFields = optimisticTaskFields(patch, members);
+    const hasAppliedFields = Object.keys(appliedFields).length > 0;
+    const detailBefore = hasAppliedFields && task?.id === activeTaskId ? pickFields<Task>(task, appliedFields) : null;
+    const rowBeforeTask = hasAppliedFields
+      ? useTaskStore.getState().tasks.find((row) => row.id === activeTaskId) ?? null
+      : null;
+    const rowBefore = rowBeforeTask ? pickFields<Task>(rowBeforeTask, appliedFields) : null;
+    if (hasAppliedFields) {
+      if (detailBefore) {
+        setTask((current) =>
+          current && current.id === activeTaskId ? ({ ...current, ...appliedFields } as TaskDetail) : current
+        );
+      }
+      if (rowBefore) {
+        const store = useTaskStore.getState();
+        store.setTasks(store.tasks.map((row) => (row.id === activeTaskId ? { ...row, ...appliedFields } : row)));
+      }
+    }
+    const rollbackFields = () => {
+      if (detailBefore) {
+        setTask((current) =>
+          current && current.id === activeTaskId ? (revertFields<Task>(current, detailBefore, appliedFields) as TaskDetail) : current
+        );
+      }
+      if (rowBefore) {
+        const store = useTaskStore.getState();
+        store.setTasks(
+          store.tasks.map((row) =>
+            row.id === activeTaskId ? (revertFields<Task>(row, rowBefore, appliedFields) as typeof row) : row
+          )
+        );
+      }
+    };
+
     try {
       const payload = await requestJson<TaskDetailPayload>(`/api/tasks/${activeTaskId}`, {
         method: 'PATCH',
@@ -749,10 +792,12 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
       // Undo this patch's optimistic status first, even if a newer patch was
       // issued: the guards above leave anything newer alone.
       rollbackStatus();
+      rollbackFields();
+      haptic('warning');
+      setDrawerError(`Failed to save changes: ${message}`);
       if (!isLatestPatch()) {
         return;
       }
-      setDrawerError(`Failed to save changes: ${message}`);
       if (activeTaskId) {
         try {
           const refreshed = await requestJson<TaskDetailPayload>(`/api/tasks/${activeTaskId}`, {
@@ -786,6 +831,36 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
       dueDate: quickDueDate ? new Date(quickDueDate).toISOString() : null,
     };
 
+    // Shown at once (#1514): the form closes and a stand-in row joins the list
+    // straight away, marked pendingSync so nothing acts on it before the
+    // server answers. Its id is an offline-style id on purpose: if the
+    // connection drops, the same row becomes the offline queue's placeholder.
+    // A refusal takes the row out and reopens the form with what was typed.
+    const formSnapshot = {
+      defaults: quickCreateDefaults,
+      release: quickSelectedRelease,
+      assignee: quickSelectedAssignee,
+      dueDate: quickDueDate,
+      title: quickTitle,
+    };
+    const tempId = generateOfflineTaskId();
+    const pendingRow = buildPendingTask({
+      id: tempId,
+      title: quickCreatePayload.title,
+      releaseId: quickCreatePayload.releaseId,
+      createdBy: useAuthStore.getState().user?.id ?? '',
+      nowIso: new Date().toISOString(),
+      groupId: quickCreatePayload.groupId,
+      assignedToUserId: quickCreatePayload.assignedToUserId,
+      dueDate: quickCreatePayload.dueDate,
+    });
+    closeQuickCreate();
+    {
+      const taskStore = useTaskStore.getState();
+      taskStore.setTasks([...taskStore.tasks, pendingRow as (typeof taskStore.tasks)[number]]);
+    }
+    dispatchTasksChanged();
+
     setIsQuickSaving(true);
     setQuickError('');
     try {
@@ -806,14 +881,15 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
         }),
       });
 
-      closeQuickCreate();
-
-      // Immediate-sync: append the created task to the store so it appears
-      // in the list right away (see the saveTaskPatch note — the changed
-      // event has no listeners anymore, the store is the live channel).
-      if (payload.task) {
+      // Swap the stand-in for the server's row in place (see the saveTaskPatch
+      // note: the store is the live channel the lists read).
+      {
         const taskStore = useTaskStore.getState();
-        taskStore.setTasks([...taskStore.tasks, payload.task as (typeof taskStore.tasks)[number]]);
+        taskStore.setTasks(
+          payload.task
+            ? swapTempRow(taskStore.tasks, tempId, payload.task as (typeof taskStore.tasks)[number])
+            : taskStore.tasks.filter((row) => row.id !== tempId)
+        );
       }
       dispatchTasksChanged();
 
@@ -831,37 +907,7 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
       if (OFFLINE_ENABLED && (isNetworkFailure(error) || !isBrowserOnline())) {
         const userId = await getSessionUserId();
         if (userId) {
-          const offlineId = generateOfflineTaskId();
-          const nowIso = new Date().toISOString();
-          const localTask = {
-            id: offlineId,
-            workspaceId: '',
-            groupId: quickCreatePayload.groupId,
-            releaseId: quickCreatePayload.releaseId,
-            createdBy: userId,
-            assignedToUserId: quickCreatePayload.assignedToUserId,
-            assignedTo: null,
-            title: quickCreatePayload.title,
-            description: null,
-            status: 'todo' as const,
-            priority: 'none' as const,
-            dueDate: quickCreatePayload.dueDate,
-            completedAt: null,
-            position: 0,
-            requirement: null,
-            dependencies: [],
-            state: 'idea' as const,
-            autoGenerated: false,
-            taskType: 'task' as const,
-            templateTaskId: null,
-            compressedRunway: false,
-            durationDays: null,
-            groupName: null,
-            groupColor: null,
-            createdAt: nowIso,
-            updatedAt: nowIso,
-            pendingSync: true,
-          };
+          const offlineId = tempId;
 
           // The queue item's id MUST be the placeholder row's id: sync.ts's
           // onSynced swaps the local row by matching `task.id === item.id`.
@@ -875,20 +921,27 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
             payload: quickCreatePayload,
           });
 
-          closeQuickCreate();
-          const taskStore = useTaskStore.getState();
-          taskStore.setTasks([...taskStore.tasks, localTask as (typeof taskStore.tasks)[number]]);
-          dispatchTasksChanged();
+          // The stand-in row is already in the list; it now waits on the queue.
           return;
         }
       }
 
-      // Keep the modal open with inputs intact and say what went wrong — this
-      // used to fail with zero feedback (try/finally, no catch), the primary
-      // task-creation flow silently doing nothing on a 4xx/5xx/network error.
-      setQuickError(
-        error instanceof Error ? error.message : 'Could not create task. Try again.'
-      );
+      // Refused: take the stand-in row out and reopen the form with what was
+      // typed, saying what went wrong. Nothing typed is lost.
+      {
+        const taskStore = useTaskStore.getState();
+        taskStore.setTasks(taskStore.tasks.filter((row) => row.id !== tempId));
+      }
+      dispatchTasksChanged();
+      haptic('warning');
+      setQuickCreateDefaults(formSnapshot.defaults);
+      setQuickTitle(formSnapshot.title);
+      setQuickSelectedRelease(formSnapshot.release);
+      setQuickReleaseQuery(toReleaseQuery(formSnapshot.release));
+      setQuickSelectedAssignee(formSnapshot.assignee);
+      setQuickDueDate(formSnapshot.dueDate);
+      setQuickError(error instanceof Error ? error.message : "Couldn't save that. Try again.");
+      setIsQuickCreateOpen(true);
     } finally {
       setIsQuickSaving(false);
     }
@@ -899,19 +952,29 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
       return;
     }
 
+    // Gone at once (#1514): the row leaves the list and the pop-up closes in
+    // the same frame. If the server refuses, the row goes back where it was.
     const deletedTaskId = activeTaskId;
-    await requestJson<{ ok: boolean }>(`/api/tasks/${deletedTaskId}`, {
-      method: 'DELETE',
-    });
-
-    // Same immediate-sync rationale as saveTaskPatch: drop the row from the
-    // store so it vanishes from the list the moment the modal closes.
-    const taskStore = useTaskStore.getState();
-    taskStore.setTasks(taskStore.tasks.filter((row) => row.id !== deletedTaskId));
-
+    const taken = takeRow(useTaskStore.getState().tasks, deletedTaskId);
+    useTaskStore.getState().setTasks(taken.list);
     closeTask();
     setTask(null);
     dispatchTasksChanged();
+
+    try {
+      await requestJson<{ ok: boolean }>(`/api/tasks/${deletedTaskId}`, {
+        method: 'DELETE',
+      });
+    } catch (error) {
+      console.error('Task delete failed:', error);
+      if (taken.removed) {
+        const store = useTaskStore.getState();
+        store.setTasks(restoreRow(store.tasks, taken.removed, taken.index));
+        dispatchTasksChanged();
+      }
+      haptic('warning');
+      pushToast("Couldn't delete that activity. Try again.", 'error');
+    }
   };
 
   // Comments were removed from the activity view (founder call,

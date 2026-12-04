@@ -3,7 +3,9 @@
 import { deriveNotePreview, deriveNoteTitle } from '@/lib/notes';
 import { deriveNoteSearchPreview } from '@/lib/note-search';
 import { formatRelativeTime } from '@/lib/relative-time';
+import { recentItemEnterClass } from '@/lib/recent-items';
 import type { Note } from '@/types/notes';
+import { useState } from 'react';
 
 type NoteListRowProps = {
   note: Note;
@@ -36,6 +38,8 @@ export function NoteListRow({
   searchTerms,
   onSelect,
 }: NoteListRowProps) {
+  // A note added a moment ago slides in (#1514); read once on mount.
+  const [enterClass] = useState(() => recentItemEnterClass(note.createdAt));
   const body = draftOverride ?? note.body;
   const title = deriveNoteTitle(body);
   const preview =
@@ -50,7 +54,7 @@ export function NoteListRow({
       aria-current={selected ? 'true' : undefined}
       className={`motion-focus block w-full px-3.5 py-2.5 text-left transition-colors ${
         selected ? 'bg-brand/10' : 'hover:bg-bg-hover'
-      }`}
+      } ${enterClass}`}
     >
       <p
         className={`truncate text-sm font-semibold ${

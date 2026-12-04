@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { Check } from '@/components/icons';
+import { haptic } from '@/lib/haptics';
 import { TASK_DONE_STATUS, TASK_LOCKED_STATUS } from '@/lib/execution-types';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { type TaskStatus } from '@/lib/tasks';
@@ -59,14 +61,37 @@ export function TaskCompletionCheckbox({
   const isLocked = status === TASK_LOCKED_STATUS;
   const taskLabel = taskTitle ? `"${taskTitle}"` : 'task';
 
+  // The tick "pop" (#1514): plays on the change TO done only. Not on reopen,
+  // and not on the first render of a task that was already done, because the
+  // starting status is recorded before any change is looked for. State
+  // adjusted during render, not an effect, so the pop starts on the very
+  // frame the circle fills.
+  const [seenStatus, setSeenStatus] = useState(status);
+  const [popping, setPopping] = useState(false);
+  if (status !== seenStatus) {
+    setSeenStatus(status);
+    setPopping(status === TASK_DONE_STATUS);
+  }
+
+  // The success buzz belongs to a tick this person made here, not to a task
+  // marked done somewhere else. Set on click, spent when the pop starts.
+  const tickedHereRef = useRef(false);
+  useEffect(() => {
+    if (!popping || !tickedHereRef.current) return;
+    tickedHereRef.current = false;
+    haptic('success');
+  }, [popping]);
+
   const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+    tickedHereRef.current = !isDone;
     if (onToggle) {
       await onToggle();
       return;
     }
     const result = await useTaskStore.getState().completeTask(taskId);
     if (!result) {
+      tickedHereRef.current = false;
       const blocker = useTaskStore.getState().error;
       if (blocker) {
         onBlocker?.(blocker);
@@ -109,7 +134,10 @@ export function TaskCompletionCheckbox({
       aria-checked={isDone}
       aria-label={isDone ? `Mark ${taskLabel} incomplete` : `Mark ${taskLabel} complete`}
       onClick={handleClick}
-      className={`hit-44 relative motion-focus grid h-6 w-6 shrink-0 place-items-center rounded-full border transition ${stateClasses} ${className}`}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setPopping(false);
+      }}
+      className={`hit-44 relative motion-focus grid h-6 w-6 shrink-0 place-items-center rounded-full border transition ${stateClasses} ${popping ? 'task-check-pop' : ''} ${className}`}
     >
       <Check className="h-3.5 w-3.5" strokeWidth={3} />
     </button>
