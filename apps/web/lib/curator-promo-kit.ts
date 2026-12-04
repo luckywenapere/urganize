@@ -41,7 +41,7 @@ export function promoKitShortLink(slug: string): string {
  * a kit is made once while prices can change.
  */
 export function promoKitCaption(displayName: string, slug: string): string {
-  return `Stop sending your songs to our DM. Pitch ${displayName} on Urganize and see our answer right in the app. ${promoKitShortLink(slug)}`;
+  return `No need to email us or DM us again. Send your song and your EPK to ${displayName} through our link on Urganize. ${promoKitShortLink(slug)}`;
 }
 
 /** What a downloaded file is called on the curator's phone. */

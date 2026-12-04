@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.311.1",
+    date: "December 4, 2026",
+    title: "A kinder caption for curator promo kits",
+    tag: "Pitching",
+    highlights: [
+      "The caption in your promo kit now says artists no longer need to email or DM you, and can send their song and EPK through your link.",
+    ],
+  },
+  {
     version: "1.311.0",
     date: "December 4, 2026",
     title: "A new start for new accounts",

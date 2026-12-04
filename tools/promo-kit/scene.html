@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=block">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d120e;font-family:'DM Sans',sans-serif;color:#f5f0e6;-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:-200px;background:radial-gradient(70% 45% at 50% 40%,#1d4a2f 0%,#12281b 45%,#0d120e 85%)}
+.abs{position:absolute;left:0;right:0;will-change:transform,opacity}
+.big{text-wrap:balance;font-size:96px;font-weight:700;line-height:1.04;letter-spacing:-.035em;text-align:center;padding:0 90px}
+.mid{font-size:62px;font-weight:600;line-height:1.12;letter-spacing:-.025em;text-align:center;padding:0 110px}
+.sub{font-size:40px;font-weight:500;line-height:1.3;text-align:center;color:rgba(245,240,230,.62);padding:0 120px}
+.w{display:inline-block;will-change:transform,opacity}
+.center{display:flex;justify-content:center}
+/* app pieces, sized like the app at 2.6x */
+.pill{background:#7fd99a;color:#0d120e;font-size:46px;font-weight:600;border-radius:999px;padding:38px 70px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.card{background:#1a241d;border:2px solid rgba(255,255,255,.07);border-radius:40px;box-shadow:0 40px 100px rgba(0,0,0,.45)}
+.row{display:flex;align-items:center;gap:30px;padding:36px 40px}
+.av{width:104px;height:104px;border-radius:50%;flex:none;object-fit:cover}
+.nm{font-size:42px;font-weight:600}
+.meta{font-size:30px;color:rgba(245,240,230,.55);margin-top:4px}
+.chk{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center}
+.cost{margin-left:auto;font-size:34px;color:rgba(245,240,230,.7)}
+.song{width:104px;height:104px;border-radius:22px;flex:none;background:linear-gradient(135deg,#e2a14a,#9a3c2a 60%,#2a1a14)}
+.sep{height:2px;background:rgba(255,255,255,.06);margin:0 40px}
+.chip{display:inline-flex;align-items:center;gap:18px;font-size:34px;font-weight:600;color:#7fd99a;border:2px dashed rgba(127,217,154,.55);border-radius:999px;padding:24px 40px}
+.tap{position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(245,240,230,.35);border:4px solid rgba(245,240,230,.8);pointer-events:none;opacity:0}
+.badge{font-size:28px;font-weight:600;color:#7fd99a;background:rgba(127,217,154,.12);border-radius:999px;padding:8px 22px;margin-left:auto}
+.reply{font-size:46px;line-height:1.36;padding:0 44px 46px}
+.link{white-space:nowrap;font-size:38px;font-weight:600;color:#7fd99a;border:2px solid rgba(127,217,154,.45);border-radius:999px;padding:22px 44px}
+.phone{width:660px;aspect-ratio:980/1558;border-radius:60px;border:12px solid #050806;overflow:hidden;background:#0d120e;box-shadow:0 50px 120px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.06)}
+.scr{width:100%;height:100%}.scr video{width:100%;height:100%;object-fit:cover;display:block}
+.wm{height:.84em;vertical-align:-.06em;margin:0 .12em 0 .22em;filter:brightness(0) invert(94%) sepia(6%) saturate(300%)}
+.made{display:flex;align-items:center;gap:18px;font-size:32px;color:rgba(245,240,230,.6)}
+.made img{width:240px;filter:brightness(0) invert(94%) sepia(6%) saturate(300%);opacity:.85}
+</style>
+<div id="bg"></div>
+
+<!-- 1. hook -->
+<div class="abs big" id="t1" style="top:690px">No need to email us or DM us again.</div>
+<div class="abs" id="who" style="top:560px"><div class="center" style="flex-direction:column;align-items:center;gap:34px">
+  <img class="av" src="{{PHOTO}}" style="width:220px;height:220px;border:6px solid #7fd99a">
+  <div style="font-size:44px;font-weight:600;padding:0 80px;text-align:center">{{NAME}}</div></div></div>
+<div class="abs big" id="t2" style="top:1040px;font-size:72px">Send your song and your EPK through our link.</div>
+
+<!-- 2. tap pitch -->
+<div class="abs mid" id="l1" style="top:250px">Open our link. Tap Pitch.</div>
+<div class="abs center" id="e1a" style="top:370px"><div class="link fit" style="font-size:40px;background:rgba(13,18,14,.5)">urganize.app/pitch/{{SLUG}}</div></div>
+<div class="abs center" id="e1" style="top:520px"><div class="phone"><div class="scr" id="z1"><video id="v1" src="{{TAKES}}/team.mp4" muted preload="auto"></video></div></div></div>
+
+<!-- 3. picked -->
+<div class="abs mid" id="l2" style="top:300px">Send it to us.</div>
+<div class="abs center" id="e2" style="top:470px"><div class="phone"><div class="scr" id="z2"><video id="v2" src="{{TAKES}}/pick.mp4" muted preload="auto"></video></div></div></div>
+
+<!-- 4. pick song -->
+<div class="abs mid" id="l3" style="top:250px">Pick your song.</div>
+<div class="abs sub" id="e3b" style="top:372px;font-size:38px">No song on Urganize yet? Upload it right there.</div>
+<div class="abs center" id="e3" style="top:520px"><div class="phone"><div class="scr"><video id="v3" src="{{TAKES}}/pick.mp4" muted preload="auto"></video></div></div></div>
+
+<!-- 5b. ask chappi -->
+<div class="abs mid" id="l6" style="top:250px">Or just ask Chappi.</div>
+<div class="abs sub" id="l6b" style="top:372px;font-size:38px">Type it. Approve it. Done.</div>
+<div class="abs center" id="e6" style="top:520px"><div class="phone"><div class="scr"><video id="v6" src="{{TAKES}}/ai.mp4" muted preload="auto"></video></div></div></div>
+
+<!-- 6. reply -->
+<div class="abs mid" id="l5" style="top:250px">See our answer in the app.</div>
+<div class="abs center" id="e5" style="top:520px"><div class="phone"><div class="scr" id="z5"><video id="v5" src="{{TAKES}}/answer.mp4" muted preload="auto"></video></div></div></div>
+<div class="abs sub" id="l5b" style="top:372px;font-size:38px">Listened, added or passed, with a note.</div>
+
+<!-- 7. end -->
+<div class="abs" id="end" style="top:560px"><div class="center" style="flex-direction:column;align-items:center;gap:56px;text-align:center">
+  <img class="av" src="{{PHOTO}}" style="width:260px;height:260px;border:6px solid #7fd99a">
+  <div style="font-size:76px;font-weight:700;line-height:1.08;letter-spacing:-.03em;padding:0 100px">Pitch your song to {{NAME}}</div>
+  <div class="link fit">urganize.app/pitch/{{SLUG}}</div>
+  <div class="made">On <img src="{{WORDMARK}}"></div></div></div>
+
+<div class="tap" id="tap"></div>
+
+<script>
+const M={{M}};
+// Shrink a link pill until it fits the frame (long curator links).
+window.fitAll=()=>{for(const e of document.querySelectorAll(".fit")){let f=parseFloat(getComputedStyle(e).fontSize);while(e.offsetWidth>960&&f>20){f-=1;e.style.fontSize=f+"px";}}};
+
+const $=id=>document.getElementById(id);
+const cl=(x)=>Math.max(0,Math.min(1,x));
+const eo=x=>1-Math.pow(1-x,3);
+const ei=x=>x*x*x;
+const back=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// fade/rise in at a (dur d), out at b (dur o)
+function show(el,t,a,b,{d=.55,o=.4,dy=50,sc=0,pop=false}={}){
+  const i=cl((t-a)/d), u=cl((t-(b-o))/o);
+  const ip=pop?back(i):eo(i), up=ei(u);
+  el.style.opacity=(eo(i)*(1-up)).toFixed(3);
+  const y=(1-ip)*dy - up*dy*.6, s=1+(sc?(1-ip)*sc:0)-up*.02;
+  el.style.transform=`translateY(${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  return i;
+}
+function words(el){if(el.dataset.w)return;el.innerHTML=el.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');el.dataset.w=1}
+function showWords(el,t,a,b,{step=.08,dy=60}={}){
+  words(el); el.style.opacity=1;
+  const u=ei(cl((t-(b-.4))/.4));
+  [...el.children].forEach((w,k)=>{const i=eo(cl((t-a-k*step)/.5));w.style.opacity=(i*(1-u)).toFixed(3);w.style.transform=`translateY(${((1-i)*dy-u*30).toFixed(1)}px)`});
+}
+function tick(id,t,a,d=.35){const p=$(id);p.style.strokeDashoffset=(1-eo(cl((t-a)/d))).toFixed(3)}
+function fill(el,t,a){const i=eo(cl((t-a)/.25));el.style.background=`rgba(127,217,154,${i})`;el.style.border=`3px solid rgba(245,240,230,${.35*(1-i)})`}
+function tap(target,t,a){const T=$('tap'),r=target.getBoundingClientRect();const p=cl((t-a)/.55);
+  T.style.left=(r.left+r.width/2-75)+'px';T.style.top=(r.top+r.height/2-75)+'px';
+  T.style.opacity=(p>0&&p<1?(p<.3?p/.3:1-(p-.3)/.7):0).toFixed(3);T.style.transform=`scale(${(.6+.6*eo(p)).toFixed(3)})`;
+  const press=p>0&&p<1?Math.sin(Math.PI*cl(p/.6)):0; return 1-.05*press;}
+const S={
+ t1:[0.15,2.9], who:[2.6,5.4], t2:[3.0,5.4],
+ l1:[5.5,9.4], e1a:[5.8,9.4], e1:[6.0,9.4],
+ l3:[9.5,15.0], e3:[9.7,15.0], e3b:[11.6,15.0],
+ l2:[15.1,21.2], e2:[15.3,21.2],
+ l6:[21.3,30.5], e6:[21.5,30.5], l6b:[22.2,30.5],
+ l5:[30.6,36.5], e5:[30.8,36.5], l5b:[32.4,36.5],
+ end:[36.6,41.6]
+};
+window.DURATION=41.6;
+const cl2=(x,a,b)=>Math.max(a,Math.min(b,x));
+async function seek(v,x){x=+x.toFixed(3);if(v.readyState<1){await Promise.race([new Promise(r=>v.addEventListener('loadeddata',r,{once:true})),new Promise(r=>setTimeout(r,4000))]);}if(Math.abs(v.currentTime-x)<0.001&&v.readyState>=2)return;await Promise.race([new Promise(r=>{v.addEventListener('seeked',r,{once:true});v.currentTime=x;}),new Promise(r=>setTimeout(r,3000))]);}
+function zoom(el,sc,ox,oy){el.style.transformOrigin=ox+'% '+oy+'%';el.style.transform='scale('+sc.toFixed(4)+')';}
+window.render=function(t){
+  $('bg').style.transform=`translate(${(Math.sin(t*.25)*40).toFixed(1)}px,${(Math.cos(t*.2)*50).toFixed(1)}px) scale(1.06)`;
+  showWords($('t1'),t,...S.t1,{step:.1,dy:70});
+  show($('who'),t,...S.who,{pop:true,sc:-.15,dy:20});
+  showWords($('t2'),t,...S.t2);
+  show($('l1'),t,...S.l1); show($('e1a'),t,...S.e1a,{dy:40}); show($('e1'),t,...S.e1,{dy:90,d:.7});
+  const w=[];
+  if(t>5.9&&t<9.5) w.push(seek($('v1'),cl2(M.v1a+(t-6.0),M.v1a,M.v1b)));
+  show($('l3'),t,...S.l3); show($('e3'),t,...S.e3,{dy:90,d:.7}); show($('e3b'),t,...S.e3b);
+  if(t>9.6&&t<15.1) w.push(seek($('v3'),cl2(M.v3a+(t-9.8)*1.15,M.v3a,M.v3b)));
+  show($('l2'),t,...S.l2); show($('e2'),t,...S.e2,{dy:90,d:.7});
+  if(t>15.2&&t<21.3) w.push(seek($('v2'),cl2(M.v2a+(t-15.4)*1.2,M.v2a,M.v2b)));
+  show($('l6'),t,...S.l6); show($('e6'),t,...S.e6,{dy:90,d:.7}); show($('l6b'),t,...S.l6b);
+  if(t>21.4&&t<30.6) w.push(seek($('v6'),cl2(M.v6a+(t-21.6)*1.25,M.v6a,M.v6b)));
+  zoom($('z2'),1,50,50);
+  show($('l5'),t,...S.l5); show($('e5'),t,...S.e5,{dy:90,d:.7});
+  if(t>30.7&&t<36.6) w.push(seek($('v5'),cl2(t-30.7,0,M.v5b)));
+  zoom($('z5'),1,50,50);
+  show($('l5b'),t,...S.l5b);
+  show($('end'),t,...S.end,{d:.8,dy:40,o:.01});
+  return Promise.all(w);
+};
+</script>
