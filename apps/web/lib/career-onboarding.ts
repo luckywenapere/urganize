@@ -267,12 +267,26 @@ export function rosterPreview(draft: CareerDraft, todayYmd: string): RosterEntry
   });
 }
 
+/**
+ * The line under "Here's your roster, in one place." An artist gets none: the
+ * heading already says "in one place" and a second line only repeated it (#1551).
+ */
 export function rosterSummary(draft: CareerDraft): string {
   const count = draft.artists.length;
   const coming = draft.artists.filter((artist) => artist.next !== 'none').length;
-  if (draft.who === 'artist') return coming ? 'Your next thing, in one place.' : 'Your music, in one place.';
+  if (draft.who === 'artist') return '';
   const artists = `${count} ${count === 1 ? 'artist' : 'artists'}`;
   return coming ? `${artists}, ${coming} ${coming === 1 ? 'thing' : 'things'} coming up. Tap a name.` : `${artists}. Tap a name.`;
+}
+
+/**
+ * The line under "Save your music" (#1551). It names whose plan is being saved,
+ * which the row of initials used to show.
+ */
+export function careerSaveLine(draft: CareerDraft): string {
+  const names = draft.artists.map((artist) => cleanName(artist.name)).filter(Boolean);
+  const whose = names.length === 1 ? `${names[0]}’s plan` : names.length > 1 ? `the plan for ${names.length} artists` : 'your plan';
+  return `So ${whose} is here tomorrow, and your team can join you.`;
 }
 
 export type CareerSave =

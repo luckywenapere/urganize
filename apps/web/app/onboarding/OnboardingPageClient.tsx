@@ -123,8 +123,7 @@ import {
 import { CareerQuestions } from '@/components/onboarding/CareerQuestions';
 import { CareerInviteScreen, type SavedCareerArtist } from '@/components/onboarding/CareerInviteScreen';
 import { CareerPlanScreen } from '@/components/onboarding/CareerPlanScreen';
-import { BuildingScreen, StepTop } from '@/components/onboarding/ProjectSteps';
-import { initialsOf } from '@/components/onboarding/OnboardingFrame';
+import { BuildingScreen, SHELL_CLASS, StepHeading, StepTop } from '@/components/onboarding/ProjectSteps';
 import { usePurchasePromptsAllowed } from '@/lib/use-purchase-prompts';
 import { personaForWhoFor } from '@/lib/team-who-for';
 import {
@@ -134,6 +133,7 @@ import {
   careerPageNumber,
   careerProgress,
   clearCareerDraft,
+  careerSaveLine,
   cleanName,
   emptyCareerDraft,
   readCareerDraft,
@@ -1234,13 +1234,22 @@ export default function OnboardingPage() {
 
   if (screen === 'account') {
     const takenEmail = encodeURIComponent(email.trim().toLowerCase());
-    // On a computer (#1229): the form sits on the page, fields are outlined
-    // and labelled in place, and the button is an ink pill like sign-in's.
-    const deskInput = 'lg:h-[46px] lg:border-content-tertiary lg:bg-bg-surface lg:text-[14px]';
-    return (
-      <SignupSplitFrame>
-        <div className="animate-fade-in rounded-2xl border border-stroke-control bg-bg-surface app-glass-until-lg p-5 md:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
-          {career.done ? (
+    // Saving the answers (step 7 of 9) stays in the same centred card as the six
+    // questions before it, with only their progress bar (#1551). Signing up
+    // without them keeps the sign-in page's two halves (#1229), where the form
+    // sits on the page, fields are outlined and the button is an ink pill.
+    const saving = career.done;
+    const lg = (cls: string) => (saving ? '' : cls);
+    const deskInput = lg('lg:h-[46px] lg:border-content-tertiary lg:bg-bg-surface lg:text-[14px]');
+    const card = (
+        <div
+          className={
+            saving
+              ? `${SHELL_CLASS} min-h-[calc(100dvh-7.5rem)] md:min-h-0`
+              : 'animate-fade-in rounded-2xl border border-stroke-control bg-bg-surface app-glass-until-lg p-5 md:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0'
+          }
+        >
+          {saving ? (
             <>
               <StepTop
                 pct={careerProgress('save')}
@@ -1252,25 +1261,7 @@ export default function OnboardingPage() {
                   writeCareerDraft(next);
                 }}
               />
-              <h1 className="text-balance font-display text-[30px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[34px] lg:text-[40px] lg:leading-[46px]">
-                {career.who === 'artist' ? 'Save your music' : 'Save your roster'}
-              </h1>
-              <p className="mt-2 text-[15px] text-content-secondary">So it’s here tomorrow, and your team can join you.</p>
-              <div className="mt-5 flex items-center gap-3 rounded-xl border border-stroke-control bg-bg-surface app-glass p-3.5">
-                <span className="flex -space-x-2" aria-hidden="true">
-                  {career.artists.slice(0, 3).map((artist) => (
-                    <span
-                      key={artist.name}
-                      className="grid h-8 w-8 place-items-center rounded-full bg-brand/15 text-[11px] font-semibold text-brand ring-2 ring-bg-surface"
-                    >
-                      {initialsOf(artist.name)}
-                    </span>
-                  ))}
-                </span>
-                <span className="min-w-0 text-[13.5px] text-content-secondary">
-                  {career.artists.map((artist) => cleanName(artist.name)).join(', ')}
-                </span>
-              </div>
+              <StepHeading id="career-save" title={career.who === 'artist' ? 'Save your music' : 'Save your roster'} line={careerSaveLine(career)} />
             </>
           ) : (
             <>
@@ -1296,14 +1287,14 @@ export default function OnboardingPage() {
             nextPath="/onboarding"
             disabled={googleBusy || creating}
             onBeforeStart={rememberReferral}
-            className={`${secondaryButtonClass} mt-[22px] lg:mt-7 lg:text-[14px]`}
+            className={`${secondaryButtonClass} mt-[22px] ${lg('lg:mt-7 lg:text-[14px]')}`}
             onError={(message) => setAccountError({ kind: 'message', text: message })}
           />
-          <GoogleGate className="mt-[22px] lg:mt-7"><button
+          <GoogleGate className={`mt-[22px] ${lg('lg:mt-7')}`}><button
             type="button"
             onClick={() => void continueWithGoogle()}
             disabled={googleBusy || creating}
-            className={`${secondaryButtonClass} mt-[22px] lg:mt-7 lg:bg-bg-surface lg:text-[14px]`}
+            className={`${secondaryButtonClass} mt-[22px] ${lg('lg:mt-7 lg:bg-bg-surface lg:text-[14px]')}`}
           >
             {googleBusy ? (
               'Opening Google…'
@@ -1412,7 +1403,7 @@ export default function OnboardingPage() {
                 type="submit"
                 disabled={Boolean(accountBlocker) || creating || googleBusy}
                 aria-describedby="account-blocker"
-                className={`${primaryButtonClass} lg:bg-content-primary lg:text-[14px] lg:text-bg-base lg:hover:bg-content-primary/90 lg:disabled:bg-bg-hover lg:disabled:text-content-secondary`}
+                className={`${primaryButtonClass} ${lg('lg:bg-content-primary lg:text-[14px] lg:text-bg-base lg:hover:bg-content-primary/90 lg:disabled:bg-bg-hover lg:disabled:text-content-secondary')}`}
               >
                 {creating ? (career.done ? 'Saving your roster…' : 'Creating your account…') : career.done ? 'Save it' : 'Create account'}
               </button>
@@ -1435,8 +1426,8 @@ export default function OnboardingPage() {
             </a>
           </p>
         </div>
-      </SignupSplitFrame>
     );
+    return saving ? <OnboardingFrame narrow>{card}</OnboardingFrame> : <SignupSplitFrame>{card}</SignupSplitFrame>;
   }
 
   const frameName = displayName || accountEmail;

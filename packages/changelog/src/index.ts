@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.316.2",
+    date: "December 5, 2026",
+    tag: "App",
+    highlights: [
+      "Getting started is calmer. The drawings are gone, the Continue button always stays on screen, and saving your music stays in the same card to the end.",
+    ],
+  },
+  {
     version: "1.316.1",
     date: "December 5, 2026",
     highlights: [
