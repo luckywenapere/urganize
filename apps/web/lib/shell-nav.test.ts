@@ -34,6 +34,7 @@ describe('shell nav', () => {
     expect(buildShellAreas(ALL_ON).map((a) => a.key)).toEqual([
       'catalogue',
       'urgans',
+      'crew',
       'rollouts',
       'relationships',
       'opportunities',
@@ -42,8 +43,9 @@ describe('shell nav', () => {
 
   it('drops Opportunities and parks Relationships while they are paused (Oct 27 and 29, 2026)', () => {
     expect(buildShellAreas(ALL_OFF).map((a) => a.key)).toEqual(['catalogue', 'urgans', 'rollouts']);
-    // Directory alone does not bring the Relationships pill back (#853).
-    expect(buildShellAreas({ ...ALL_OFF, directory: true }).map((a) => a.key)).toEqual(['catalogue', 'urgans', 'rollouts']);
+    // Directory alone does not bring the Relationships pill back (#853), but it
+    // does bring Crew (#1546).
+    expect(buildShellAreas({ ...ALL_OFF, directory: true }).map((a) => a.key)).toEqual(['catalogue', 'urgans', 'crew', 'rollouts']);
     expect(buildMoreItems(buildShellAreas(ALL_OFF)).map((i) => i.key)).toEqual([]);
   });
 
@@ -65,7 +67,7 @@ describe('shell nav', () => {
     // computer's top bar since #1305).
     expect(topBarAreas(areas).find((a) => a.key === 'urgans')?.label).toBe('Ask Chappi');
     expect(areas.find((a) => a.key === 'urgans')?.label).toBe('Ask Chappi');
-    expect(topBarAreas(buildShellAreas(ALL_ON)).map((a) => a.key)).toEqual(['catalogue', 'urgans', 'relationships', 'opportunities']);
+    expect(topBarAreas(buildShellAreas(ALL_ON)).map((a) => a.key)).toEqual(['catalogue', 'urgans', 'crew', 'relationships', 'opportunities']);
     // The phone's bottom bar keeps it.
     expect(buildMobileTabs(areas).map((t) => t.key)).toContain('rollouts');
   });
@@ -197,5 +199,19 @@ describe('shell nav', () => {
     expect(activeMobileTab(areas, '/chappi')).toBe('urgans');
     expect(activeMobileTab(areas, '/plug')).toBe('more');
     expect(activeMobileTab(areas, '/settings')).toBe('more');
+  });
+});
+
+describe('Crew (#1546)', () => {
+  it('is an area when the Directory or pitching is on, and not when both are off', () => {
+    expect(buildShellAreas(ALL_OFF).some((a) => a.key === 'crew')).toBe(false);
+    expect(buildShellAreas({ ...ALL_OFF, pitching: true }).some((a) => a.key === 'crew')).toBe(true);
+  });
+
+  it('has a phone tab, and the tab lights on its page', () => {
+    const areas = buildShellAreas({ ...ALL_OFF, directory: true });
+    expect(buildMobileTabs(areas).map((tab) => tab.key)).toContain('crew');
+    expect(activeMobileTab(areas, '/crew')).toBe('crew');
+    expect(activeShellArea(areas, '/crew')?.key).toBe('crew');
   });
 });

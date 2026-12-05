@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.324.0",
+    date: "December 20, 2026",
+    highlights: [
+      "New: Crew. The people who make rollouts happen in one place: playlist curators, cover art, PR, mixing and mastering, and distribution.",
+      "It shows what your rollout needs and who can help. Open someone to see their work, then ask them or pitch to them.",
+    ],
+  },
+  {
     version: "1.323.1",
     date: "December 20, 2026",
     tag: "App",

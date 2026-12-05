@@ -7,6 +7,7 @@ import {
   isPitchingFeatureEnabled,
   loadCuratorNames,
   loadCuratorPhotoUrls,
+  loadPublishedCuratorSlugs,
   requireTeamUser,
   toBrowsablePlaylist,
 } from '../_shared';
@@ -133,16 +134,17 @@ export async function GET(request: NextRequest) {
   }
 
   const curatorIds = rows.map((row) => String(row.curator_user_id || ''));
-  const [names, photos] = await Promise.all([
+  const [names, photos, slugs] = await Promise.all([
     loadCuratorNames(auth.adminClient, curatorIds),
     loadCuratorPhotoUrls(auth.adminClient, curatorIds),
+    isCuratorPageFeatureEnabled() ? loadPublishedCuratorSlugs(auth.adminClient, curatorIds) : Promise.resolve(new Map<string, string>()),
   ]);
 
   return NextResponse.json({
     playlists: rows.map((row) => {
       const curatorId = String(row.curator_user_id || '');
       const state = states?.get(curatorId);
-      return toBrowsablePlaylist(
+      const playlist = toBrowsablePlaylist(
         row,
         names.get(curatorId) || 'Playlist owner',
         states
@@ -150,6 +152,8 @@ export async function GET(request: NextRequest) {
           : null,
         photos.get(curatorId) || null
       );
+      const slug = slugs.get(curatorId);
+      return slug ? { ...playlist, curatorSlug: slug } : playlist;
     }),
   });
 }

@@ -56,7 +56,7 @@ const PUBLIC_ONLY_PREFIXES = ['/epk/', '/credits/', '/capture/', '/curator', '/l
 // The workspace pages, repeated from lib/workspace-paths.ts (this file cannot
 // import); lib/workspace-paths.test.ts keeps the two lists equal. The site root
 // is not one of them: on urganize.co it is the marketing home (#1615).
-const WORKSPACE_SEGMENTS = ['account', 'activities', 'artistes', 'cancel', 'chappi', 'distro', 'drops', 'fans', 'front-desk', 'funds', 'home', 'moves', 'notes', 'opportunities', 'plug', 'push', 'relationships', 'sessions', 'team', 'trash'];
+const WORKSPACE_SEGMENTS = ['account', 'activities', 'artistes', 'cancel', 'chappi', 'crew', 'distro', 'drops', 'fans', 'front-desk', 'funds', 'home', 'moves', 'notes', 'opportunities', 'plug', 'push', 'relationships', 'sessions', 'team', 'trash'];
 const APP_CHROME_PREFIXES = [...WORKSPACE_SEGMENTS.map((name) => '/' + name), '/settings', '/admin'];
 
 // Room for every nav destination the page warms (see lib/prefetch-routes.ts)

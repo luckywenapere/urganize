@@ -19,6 +19,7 @@ export type ShellAreaKey =
   | 'catalogue'
   | 'team'
   | 'rollouts'
+  | 'crew'
   | 'relationships'
   | 'opportunities'
   | 'audience'
@@ -95,6 +96,8 @@ export function readShellFlags(): ShellFlags {
  *  Artists, so anything still pointing here lands where the menu starts. */
 export const HOME_HREF = '/home';
 export const URGANS_HREF = '/chappi';
+/** Crew (#1546): the people who make rollouts happen. */
+export const CREW_HREF = '/crew';
 /** The rollout chats page (the Rollouts tab). */
 export const ROLLOUT_CHATS_HREF = '/sessions';
 /** /home with ?release=<id> is a rollout. Without it, it was the Rollouts
@@ -210,6 +213,21 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
       subTabs: [],
       isActive: (p) => startsWithPath(p, URGANS_HREF),
     },
+    // Crew (#1546, founder approved docs/mocks/marketplace v4): the people who
+    // make rollouts happen, in one place. It is a window over the Directory and
+    // playlist pitching, so it is here when either is on.
+    ...(flags.directory || flags.pitching
+      ? [
+          {
+            key: 'crew' as const,
+            label: 'Crew',
+            href: CREW_HREF,
+            live: true,
+            subTabs: [],
+            isActive: (p: string) => startsWithPath(p, CREW_HREF),
+          },
+        ]
+      : []),
     // Rollouts took Team's place (Nov 2, 2026, founder approved
     // docs/mocks/desktop-nav): one chat per rollout. Team moved into Settings.
     {
@@ -296,6 +314,10 @@ export function buildMobileTabs(areas?: ShellArea[]): MobileTab[] {
   if (!areas || areas.some((area) => area.key === 'rollouts')) {
     tabs.push({ key: 'rollouts', label: 'Rollouts', href: ROLLOUT_CHATS_HREF, area: 'rollouts' });
   }
+  // Crew (#1546) gets a tab of its own when its area exists.
+  if (areas?.some((area) => area.key === 'crew')) {
+    tabs.push({ key: 'crew', label: 'Crew', href: CREW_HREF, area: 'crew' });
+  }
   return tabs;
 }
 
@@ -314,7 +336,7 @@ export function activeMobileTab(areas: ShellArea[], pathname: string): string {
   if (startsWithPath(pathname, URGANS_HREF)) return 'urgans';
   const area = activeShellArea(areas, pathname);
   if (!area) return 'more';
-  if (area.key === 'catalogue' || area.key === 'rollouts') return area.key;
+  if (area.key === 'catalogue' || area.key === 'rollouts' || area.key === 'crew') return area.key;
   return 'more';
 }
 
