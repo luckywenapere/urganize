@@ -26,6 +26,7 @@ import { InviteOnlyNotice } from '@/components/access/InviteOnlyNotice';
 import { checkEmailAccess, hasPendingAccessIntent, redeemPendingAccess } from '@/lib/access-intent';
 import { isSafeNextPath, normalizeEmail, readPendingConfirmation } from '@/lib/email-confirmation';
 import { CheckInbox } from '@/components/auth/EmailConfirmation';
+import { fieldClass, googleButtonClass, primaryButtonClass } from '@/components/auth/auth-form-classes';
 import { useConfirmationPickup } from '@/components/auth/useConfirmationPickup';
 
 // /auth is the single front door for BOTH sides of the account line. Since
@@ -56,16 +57,6 @@ const LAST_AUTH_EMAIL_KEY = 'urganize.last_auth_email';
 // app/globals.css, cleared here once Supabase confirms there is no session.
 const SESSION_HINT_ATTRIBUTE = 'data-auth-session';
 const normalizeAuthEmail = (value: string) => value.trim().toLowerCase();
-
-// The card's controls: 44px on a phone, 38px from md, 8px corners, so every
-// row of the card is the same height (#1053). From lg the form sits on the
-// page with pill buttons and a 46px outlined field (#1229).
-const googleButtonClass =
-  'flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-bg-hover text-[15px] font-medium text-content-primary transition-colors duration-fast ease-standard hover:bg-bg-active disabled:cursor-not-allowed disabled:opacity-50 md:h-[38px] md:text-[13px] lg:h-12 lg:rounded-full lg:border lg:border-stroke-control lg:bg-bg-surface lg:text-[14px] lg:font-semibold lg:hover:bg-bg-hover';
-const primaryButtonClass =
-  'flex h-11 w-full items-center justify-center rounded-lg bg-brand text-[15px] font-semibold text-content-inverse transition-colors duration-fast ease-standard hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 md:h-[38px] md:text-[13px] lg:mt-2 lg:h-12 lg:rounded-full lg:bg-content-primary lg:text-[14px] lg:text-bg-base lg:hover:bg-content-primary/90';
-const fieldClass =
-  'h-11 w-full rounded-lg border border-stroke-control/40 bg-bg-base px-3 text-base text-content-primary outline-none placeholder:text-content-tertiary focus:border-brand disabled:opacity-60 md:h-[38px] md:text-[13px] lg:h-[46px] lg:rounded-xl lg:border-content-tertiary lg:bg-bg-surface lg:px-3.5 lg:text-[14px] lg:focus:border-brand';
 
 const lookupEmailAccount = async (normalizedEmail: string): Promise<EmailAccountLookup> => {
   try {
@@ -541,7 +532,7 @@ export default function AuthPage() {
               )}
 
               {/* Shown only until the page's JavaScript is running; see the
-                  .getting-ready rules in globals.css. Outside the dimmed card so
+                  .getting-ready rules in globals.css. Outside the waiting card so
                   it stays readable. */}
               <p role="status" className="getting-ready mt-6 w-full max-w-[418px] text-sm text-content-secondary lg:max-w-none">
                 Getting ready. This takes a few seconds on a slow connection.

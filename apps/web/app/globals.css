@@ -3208,6 +3208,17 @@ body:focus-within .keyboard-hint {
 
    Default state is the honest one for a page whose whole job is signing in:
    form shown, loader hidden. Only a positive session hint swaps them. */
+/* #1550: the rollout skeleton in /dashboard's route fallback, which is all
+   the server sends for that static page. Hidden unless the pre-paint script
+   in app/layout.tsx saw ?release= in the URL. */
+.dash-release-first-frame {
+  display: none;
+}
+
+html[data-dash-release='1'] .dash-release-first-frame {
+  display: block;
+}
+
 .auth-session-loader {
   display: none;
 }
@@ -3222,7 +3233,7 @@ html[data-auth-session='1'] .auth-form-shell {
 
 /* Before React is running (#1388). The sign-in form is server rendered, so it is
    on screen before its handlers exist. Until the hydration beacon sets
-   data-hydrated, the card is dimmed and cannot be tapped, and a line says why.
+   data-hydrated, the card cannot be tapped, and a line says why.
    data-js (set by the boot script in lib/cold-load.ts) keeps this away from a
    visitor with JavaScript off, who gets the <noscript> note instead. */
 .getting-ready {
@@ -3233,9 +3244,11 @@ html[data-js]:not([data-hydrated]) .getting-ready {
   display: block;
 }
 
+/* Full strength since #1550: at 55% the card looked switched off for the
+   seconds the app code takes on weak data. It still cannot be tapped, and the
+   Getting ready line above says why. */
 html[data-js]:not([data-hydrated]) [data-wait-hydrate] {
   pointer-events: none;
-  opacity: 0.55;
 }
 
 /* The entry splash (#1365, #1375; components/app/EntrySplash.tsx). Every time
