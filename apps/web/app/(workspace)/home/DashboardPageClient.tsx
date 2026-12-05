@@ -39,6 +39,12 @@ function formatDate(value: string | null): string | null {
 // the artist page keeps the old list, the only list it has.
 export default function DashboardPage() {
   const releaseId = useSearchParams().get('release');
+  // The page is running, so the server's first-frame rollout skeleton (see
+  // app/dashboard/loading.tsx) has done its job. Clear its mark so a later
+  // in-app visit that shows the fallback again never draws a rollout on Home.
+  useEffect(() => {
+    document.documentElement.removeAttribute('data-dash-release');
+  }, []);
   if (WORKSPACE_ENABLED && !releaseId && isArtistPageEnabled()) {
     return <ArtistsPageClient />;
   }

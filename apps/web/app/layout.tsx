@@ -184,6 +184,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: `
               (function () {
                 try {
+                  // #1550: a rollout's first frame. The server cannot see
+                  // ?release= on this static page, so it sends the rollout
+                  // skeleton hidden and this mark shows it before paint.
+                  if (/^\\/home\\/?$/.test(window.location.pathname) && /[?&]release=[^&]/.test(window.location.search)) {
+                    document.documentElement.setAttribute('data-dash-release', '1');
+                  }
                   if (!/^\\/login\\/?$/.test(window.location.pathname)) return;
                   var raw = localStorage.getItem('urganize-auth');
                   if (!raw) return;

@@ -69,10 +69,10 @@ export function HeroSection() {
             Coframe recommendation). The headline names the job, the line
             under it names who it is for, and the 2026-11-09 headline sits
             above as the label. All three are in lib/positioning.ts. */}
-        <p className="hero-fade-in hero-delay-1 mono-label text-balance text-[var(--marketing-accent)]">
+        <p className="mono-label text-balance text-[var(--marketing-accent)]">
           {HERO_EYEBROW}
         </p>
-        <h1 className="hero-fade-in hero-delay-1 mt-6 text-balance text-[2.6rem] leading-[1.05] text-[var(--marketing-text)] sm:text-[3.8rem] lg:text-[4.6rem]">
+        <h1 className="mt-6 text-balance text-[2.6rem] leading-[1.05] text-[var(--marketing-text)] sm:text-[3.8rem] lg:text-[4.6rem]">
           {HERO_LEAD} <span className="block text-[var(--marketing-accent)]">{HERO_ACCENT}</span>
         </h1>
         <p className="hero-fade-in hero-delay-2 mx-auto mt-6 max-w-[40rem] text-balance text-[1.05rem] leading-8 text-[var(--marketing-text-muted)] sm:text-[1.25rem] sm:leading-9">

@@ -318,7 +318,7 @@ html[data-marketing-theme="dark"] .theme-shot-light {
 @keyframes hero-fade-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(8px);
   }
 
   to {
@@ -327,21 +327,26 @@ html[data-marketing-theme="dark"] .theme-shot-light {
   }
 }
 
+/* #1550: on weak mobile data a fade that starts at opacity 0 is the whole
+   first impression. Headings never fade, and the lines under them fade for
+   200ms with no stacked delay, so the hero is complete by 0.25s at most.
+   The hero-delay-* classes stay on the markup so a later tweak is one line. */
 .hero-fade-in {
   opacity: 0;
-  animation: hero-fade-up 0.6s ease forwards;
+  animation: hero-fade-up 200ms ease-out forwards;
 }
 
-.hero-delay-1 {
-  animation-delay: 0.2s;
+h1.hero-fade-in,
+.hero-fade-in:has(> h1) {
+  opacity: 1;
+  animation: none;
+  transform: none;
 }
 
-.hero-delay-2 {
-  animation-delay: 0.4s;
-}
-
+.hero-delay-1,
+.hero-delay-2,
 .hero-delay-3 {
-  animation-delay: 0.6s;
+  animation-delay: 0ms;
 }
 
 ::-webkit-scrollbar {

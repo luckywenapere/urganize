@@ -376,20 +376,5 @@ export function PitchDeskGrid({ left, right }: { left: ReactNode; right: ReactNo
   );
 }
 
-/** The whole page while it first loads; mirrored in WorkspaceSkeleton. */
-export function PitchDeskSkeleton() {
-  return (
-    <div className="mx-auto mt-6 grid w-full max-w-[1120px] grid-cols-[minmax(0,1fr)_340px] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]" aria-hidden="true">
-      <div className="space-y-4">
-        <span className="block h-10 w-72 animate-pulse rounded-lg bg-bg-elevated" />
-        <span className="block h-4 w-96 animate-pulse rounded-md bg-bg-elevated" />
-        <span className="block h-[280px] w-full animate-pulse rounded-2xl bg-bg-elevated" />
-        <span className="block h-[120px] w-full animate-pulse rounded-2xl bg-bg-elevated" />
-      </div>
-      <div className="space-y-4">
-        <span className="block h-[220px] w-full animate-pulse rounded-2xl bg-bg-elevated" />
-        <span className="block h-[180px] w-full animate-pulse rounded-2xl bg-bg-elevated" />
-      </div>
-    </div>
-  );
-}
+/** The whole page while it first loads: one copy in components/loading, shared with WorkspaceSkeleton (#1550). */
+export { PitchDeskSkeleton } from '@/components/loading/PitchDeskSkeleton';

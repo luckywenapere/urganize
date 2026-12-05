@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.325.2",
+    date: "December 22, 2026",
+    tag: "App",
+    highlights: [
+      "A drop shows its outline straight away while it loads, instead of an empty screen.",
+      "Forgot password looks like the sign-in page now, and shows at once.",
+    ],
+  },
+  {
     version: "1.325.1",
     date: "December 22, 2026",
     title: "Your fan page shows every store",

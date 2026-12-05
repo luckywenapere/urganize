@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { usePageBarCrumbSlot, usePageBarEndSlot } from '@/components/shell/PageBar';
 import { SkeletonBlock } from './SkeletonBlock';
+import { PitchDeskSkeleton } from './PitchDeskSkeleton';
 import { ACTIVITY_GRID_CLASS } from '@/lib/activity-columns';
 import { useKnownReleaseCount } from './known-counts';
 import {
@@ -81,7 +82,28 @@ export function WorkspaceSkeleton() {
   // effect, so SSR renders the catalog shape and the swap lands with the
   // count — same tradeoff every other count-aware skeleton here makes.
   const isFocused = Boolean(searchParams.get(SCOPE_PARAM)) || knownCount === 1;
+  return <WorkspaceSkeletonBody panelBody={panelBody} isFocused={isFocused} knownCount={knownCount} />;
+}
 
+/**
+ * The skeleton itself, with no URL read, so the dashboard's route fallback can
+ * draw the rollout shape in the server's first frame (#1550), where
+ * useSearchParams is not allowed. WorkspaceSkeleton feeds it the same values
+ * from the URL once the app is running, so the two frames are identical.
+ */
+export function WorkspaceSkeletonBody({
+  panelBody,
+  isFocused,
+  knownCount = 0,
+  pageBar = true,
+}: {
+  panelBody: PanelBody;
+  isFocused: boolean;
+  knownCount?: number;
+  /** Fill the shell's page bar slots too. Off in the route fallback, which is
+   *  in the HTML even when it is hidden, so it must never reach outside itself. */
+  pageBar?: boolean;
+}) {
   return (
     <div
       className="flex min-h-full flex-col text-content-primary lg:block"
@@ -102,7 +124,7 @@ export function WorkspaceSkeleton() {
                 <MobileFocusedSkeleton panelBody={panelBody} />
               </section>
               <section className="hidden lg:block">
-                <DesktopFocusedSkeleton panelBody={panelBody} />
+                <DesktopFocusedSkeleton panelBody={panelBody} pageBar={pageBar} />
               </section>
             </>
           ) : (
@@ -315,7 +337,7 @@ function MobileFocusedSkeleton({ panelBody }: { panelBody: PanelBody }) {
  * Its top is the real page's two lines since Nov 10, 2026 (#1179): the page
  * bar line, then the tab row with the plan's tools at its right end.
  */
-function DesktopFocusedSkeleton({ panelBody }: { panelBody: PanelBody }) {
+function DesktopFocusedSkeleton({ panelBody, pageBar = true }: { panelBody: PanelBody; pageBar?: boolean }) {
   // The New activity button is only there while the main view is showing, the
   // real component's own rule. A named scene has taken the panel otherwise.
   const showNewActivity = panelBody === 'timeline' || panelBody === 'activities';
@@ -323,8 +345,8 @@ function DesktopFocusedSkeleton({ panelBody }: { panelBody: PanelBody }) {
   // shell's page bar, so its placeholders portal into the same two slots the
   // real crumb and actions do; until this they were drawn in the page as a
   // back button and a progress strip the real page stopped having in October.
-  const crumbSlot = usePageBarCrumbSlot(true);
-  const endSlot = usePageBarEndSlot(true);
+  const crumbSlot = usePageBarCrumbSlot(pageBar);
+  const endSlot = usePageBarEndSlot(pageBar);
   return (
     <div className="flex h-[calc(100dvh-9.25rem-1px)] min-h-[24rem] flex-col gap-4">
       {/* Line one: Home > the rollout's name, the artist and the status on the
@@ -517,25 +539,10 @@ function BriefDeskBodySkeleton() {
 }
 
 /** The desktop Pitch tab: heading, curators, editors left; the summary card
- *  and the kit checklist right. Mirrors PitchDeskSkeleton in PitchDeskParts. */
+ *  and the kit checklist right. The shared PitchDeskSkeleton, so the scene and
+ *  this frame are the same (#1550). */
 function PitchDeskBodySkeleton() {
-  return (
-    <div
-      className="mx-auto mt-6 hidden w-full max-w-[1120px] grid-cols-[minmax(0,1fr)_340px] items-start gap-6 lg:grid xl:grid-cols-[minmax(0,1fr)_360px]"
-      aria-hidden="true"
-    >
-      <div className="space-y-4">
-        <SkeletonBlock className="h-10 w-72 rounded-lg" />
-        <SkeletonBlock className="h-4 w-96 rounded-md" />
-        <SkeletonBlock className="h-[280px] w-full rounded-2xl" />
-        <SkeletonBlock className="h-[120px] w-full rounded-2xl" />
-      </div>
-      <div className="space-y-4">
-        <SkeletonBlock className="h-[220px] w-full rounded-2xl" />
-        <SkeletonBlock className="h-[180px] w-full rounded-2xl" />
-      </div>
-    </div>
-  );
+  return <PitchDeskSkeleton className="hidden lg:grid" />;
 }
 
 function TimelineBodySkeleton() {

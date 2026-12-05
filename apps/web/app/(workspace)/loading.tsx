@@ -1,8 +1,9 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { WorkspaceSkeleton } from '@/components/loading/WorkspaceSkeleton';
+import { WorkspaceSkeleton, WorkspaceSkeletonBody } from '@/components/loading/WorkspaceSkeleton';
 import { isArtistPageEnabled } from '@/lib/artist-page';
+import { resolvePanelBody } from '@/lib/scene-cache';
 
 /**
  * Route-segment Suspense fallback for /home.
@@ -16,11 +17,25 @@ import { isArtistPageEnabled } from '@/lib/artist-page';
  * Since Oct 30, 2026 /home without ?release= is the artist list, which
  * draws its own skeleton, so the workspace shape would be a wrong first frame
  * there. It reads only the path (useSearchParams in a fallback fails the
- * static build), so /home draws nothing here either way: a rollout
- * renders its own ONE skeleton too (WorkspaceView).
+ * static build).
+ *
+ * A rollout (/home?release=…) used to get nothing here, and this fallback
+ * is all the server sends for /home, so a weak connection saw an empty
+ * wallpaper until the app code arrived (#1550: about 610 KB). Now the rollout
+ * skeleton is always in the HTML, hidden by CSS unless the pre-paint script in
+ * app/layout.tsx marked <html> with data-dash-release because the URL has
+ * ?release=. DashboardPageClient clears the mark once the page is running, so
+ * a later in-app visit to Home never shows it.
  */
 export default function DashboardLoading() {
   const pathname = usePathname();
-  if ((pathname === '/home' || pathname === '/artistes') && isArtistPageEnabled()) return null;
+  if ((pathname === '/home' || pathname === '/artistes') && isArtistPageEnabled()) {
+    if (pathname !== '/home') return null;
+    return (
+      <div className="dash-release-first-frame">
+        <WorkspaceSkeletonBody panelBody={resolvePanelBody(null)} isFocused pageBar={false} />
+      </div>
+    );
+  }
   return <WorkspaceSkeleton />;
 }
