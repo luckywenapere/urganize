@@ -1,5 +1,5 @@
 import { getAccessToken } from '@/components/settings/getAccessToken';
-import type { ProjectType } from '@/lib/projects/types';
+import type { ProjectStage, ProjectType } from '@/lib/projects/types';
 import type { NextRecord, RecordSummary, SessionInput, SongStage } from '@/lib/next-records';
 
 // Browser calls for the next record (2026-10-27). Every write answers with the
@@ -50,7 +50,17 @@ export const fetchRecord = (recordId: string) => recordCall(`/api/records/${reco
 
 export const patchRecord = (
   recordId: string,
-  patch: Partial<{ title: string; kind: NextRecord['kind']; idea: string; status: 'making' | 'dropped'; type: Exclude<ProjectType, 'idea'> }>
+  patch: Partial<{
+    title: string;
+    kind: NextRecord['kind'];
+    idea: string;
+    status: 'making' | 'dropped';
+    type: Exclude<ProjectType, 'idea'>;
+    /** The project's own step (#1389); the server checks it fits the type. */
+    stage: ProjectStage;
+    /** The type's own fields: a value sets one, null clears it. */
+    details: Record<string, string | number | null>;
+  }>
 ) => recordCall(`/api/records/${recordId}`, 'PATCH', patch);
 
 export const addRecordSong = (recordId: string, title: string) =>

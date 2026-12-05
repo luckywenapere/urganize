@@ -86,6 +86,18 @@ describe('parseRecordPatch', () => {
   it('refuses a body with nothing to change', () => {
     expect(parseRecordPatch({ other: 1 })).toHaveProperty('error');
   });
+  it('passes a step and details on for the server to check against the type', () => {
+    expect(parseRecordPatch({ stage: 'mixing' })).toEqual({ value: { stage: 'mixing' } });
+    expect(parseRecordPatch({ details: { bpm: 114 } })).toEqual({ value: { details: { bpm: 114 } } });
+  });
+  it('refuses an empty step and details that are not an object', () => {
+    expect(parseRecordPatch({ stage: '' })).toHaveProperty('error');
+    expect(parseRecordPatch({ details: [1] })).toHaveProperty('error');
+    expect(parseRecordPatch({ details: null })).toHaveProperty('error');
+  });
+  it('never turns a project and sets its step in one go', () => {
+    expect(parseRecordPatch({ type: 'song', stage: 'mixing' })).toHaveProperty('error');
+  });
 });
 
 describe('songs', () => {

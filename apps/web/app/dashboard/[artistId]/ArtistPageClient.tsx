@@ -36,7 +36,6 @@ import { SmartLinkBox, useReleaseSmartLink } from '@/components/releases/SmartLi
 import { copyText } from '@/lib/share-file';
 import { ARTIST_BRAND_ATTR, artistBrandCss, resolveArtistBrandTheme } from '@/lib/artist-brand-theme';
 import { isBrandColorsEnabled } from '@/lib/social-share-colors';
-import { FeedbackProjectsSection } from '@/components/feedback/FeedbackProjectsSection';
 
 // The artist page, redesigned 2026-10-29 (#866, founder approved
 // docs/mocks/artist-page/mock.html). The one thing to do next, then all of their music on
@@ -782,7 +781,6 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
             </ProjectGroup>
           </section>
 
-          <FeedbackProjectsSection artistId={artist.id} artistName={artist.name} />
           {showNewProject ? (
             <StartNextSheet
               defaultArtistId={artist.id}

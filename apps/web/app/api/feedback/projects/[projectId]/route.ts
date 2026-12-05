@@ -112,6 +112,7 @@ export async function GET(request: NextRequest, context: Params) {
       groupAudience: project.groupAudience,
       groupToken: canWrite ? project.groupToken : null,
       groupListeners,
+      projectId: project.projectId,
     },
     tracks: trackList,
     invites: canWrite ? invites : invites.map((invite) => ({ ...invite, token: '' })),

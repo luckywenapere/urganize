@@ -11,6 +11,13 @@ import { CoverTile, DateBlock, Sheet, StageBars } from '@/components/records/Rec
 import { ProjectTasksCard } from '@/components/records/ProjectTasksCard';
 import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
+import { FactTile, FeedbackCard, SongStageTrack } from '@/components/projects/SongParts';
+import { feedbackApi } from '@/lib/feedback/client';
+import { countNewSince } from '@/lib/feedback/share';
+import { readSeen } from '@/lib/feedback/seen';
+import { formatClock } from '@/lib/feedback/rules';
+import { feedbackLine, splitsLine, tempoAndKey } from '@/lib/projects/rows';
+import type { ProjectStage } from '@/lib/projects/types';
 import { useTeamChatPanelStore } from '@/stores/useTeamChatPanelStore';
 import { fetchProjectTasks } from '@/lib/project-tasks-client';
 import { isTaskClosed } from '@/types/tasks';
@@ -161,7 +168,7 @@ function UseRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-type SheetName = 'menu' | 'rename' | 'cover' | 'kind' | 'drop' | 'plan' | 'idea' | null;
+type SheetName = 'menu' | 'rename' | 'cover' | 'kind' | 'drop' | 'plan' | 'idea' | 'tempo' | 'splits' | null;
 
 /**
  * Where the project stands on a phone (2026-11-11, #1143, mock screen 1.2):
@@ -524,6 +531,10 @@ export default function ProjectPageClient() {
   /** The song whose audio is being uploaded (#1501). */
   const [uploadingSong, setUploadingSong] = useState<RecordSong | null>(null);
   const [songName, setSongName] = useState('');
+  /** The tempo and key or splits sheet's fields (#1389), as typed. */
+  const [facts, setFacts] = useState({ bpm: '', key: '', signed: '', total: '' });
+  /** Share is opening (or making) the project's feedback link. */
+  const [sharing, setSharing] = useState(false);
   const [cropping, setCropping] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -607,7 +618,17 @@ export default function ProjectPageClient() {
           <p className="text-sm text-content-secondary">We could not find that project on your team.</p>
         ) : (
           <>
-            <div className="h-[190px] animate-pulse rounded-2xl bg-bg-surface lg:hidden" aria-busy="true" />
+            {/* Phone: the cover, then a song's steps, its two facts and Get
+                feedback (#1389), the shape most projects load into. */}
+            <div className="space-y-3 lg:hidden" aria-busy="true">
+              <div className="h-[190px] animate-pulse rounded-2xl bg-bg-surface" />
+              <div className="h-[68px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+                <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+              </div>
+              <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+            </div>
             {/* lg: the page's own shape, a square cover beside the name, then two columns. */}
             <div className="hidden lg:block" aria-busy="true">
               <div className="flex items-center gap-6">
@@ -618,6 +639,17 @@ export default function ProjectPageClient() {
                   <div className="h-4 w-56 animate-pulse rounded bg-bg-surface" />
                 </div>
                 <div className="h-9 w-36 animate-pulse rounded-full bg-bg-surface" />
+              </div>
+              {/* The song's steps and facts on the left, Get feedback on the right (#1389). */}
+              <div className="mt-4 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
+                <div className="space-y-4">
+                  <div className="h-[76px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="h-[66px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                    <div className="h-[66px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  </div>
+                </div>
+                <div className="h-[76px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
               </div>
               <div className="mt-4 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
                 <div className="space-y-4">
@@ -834,6 +866,62 @@ export default function ProjectPageClient() {
   const hasTasks = isOpenRecord(record.status);
   const eyebrow = [artistName, record.kind ? recordKindLabel(record.kind) : null].filter(Boolean).join(' · ');
 
+  // A song project's own top half (#1389, mock screens 3 and 7): its five
+  // steps replace the Song, Rollout, Out line while it is being made. Get
+  // feedback sits on songs and ideas that are still open.
+  const open = isOpenRecord(record.status);
+  const songTop = record.type === 'song' && open;
+  const showFeedback = (record.type === 'song' || record.type === 'idea') && open;
+  const leadSong = record.songs.find((song) => song.file) ?? null;
+  // Read on the client after the project loaded, so no server copy to match.
+  const feedback = record.feedback ?? null;
+  const newNotes = feedback ? countNewSince(feedback.times, readSeen()[feedback.id] ?? null) : 0;
+
+  const openFacts = (which: 'tempo' | 'splits') => {
+    const d = record.details;
+    setFacts({
+      bpm: typeof d.bpm === 'number' ? String(d.bpm) : '',
+      key: typeof d.music_key === 'string' ? d.music_key : '',
+      signed: typeof d.split_signed === 'number' ? String(d.split_signed) : '',
+      total: typeof d.split_total === 'number' ? String(d.split_total) : '',
+    });
+    setSheetError('');
+    setSheet(which);
+  };
+  /** A typed whole number, null for an empty field, or undefined for anything
+   *  else (JSON would turn NaN into null and quietly clear the field). */
+  const wholeOrNull = (value: string): number | null | undefined => {
+    const typed = value.trim();
+    if (typed === '') return null;
+    return /^\d+$/.test(typed) ? Number(typed) : undefined;
+  };
+  const saveFacts = (details: Record<string, string | number | null | undefined>) => {
+    if (Object.values(details).some((value) => value === undefined)) {
+      setSheetError('Use whole numbers, like 114.');
+      return;
+    }
+    void run(() => patchRecord(record.id, { details: details as Record<string, string | number | null> }), {
+      record_id: record.id,
+      action: 'song_facts',
+    }).then((ok) => {
+      if (ok) setSheet(null);
+    });
+  };
+  const moveProjectStage = (stage: string) =>
+    void run(() => patchRecord(record.id, { stage: stage as ProjectStage }), { record_id: record.id, action: 'project_stage' });
+  const share = async () => {
+    setSharing(true);
+    setError('');
+    try {
+      const feedbackId = await feedbackApi.forProject(record.artistId, record.id);
+      captureAnalyticsEvent({ name: 'record_edited', properties: { record_id: record.id, action: 'shared' } });
+      router.push(`/dashboard/${record.artistId}/feedback/${feedbackId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not open the link. Try again.');
+      setSharing(false);
+    }
+  };
+
   // The ⋯ menu, drawn once for the phone's cover and once for the desktop
   // header; whichever the screen hides is display:none, backdrop included.
   const moreMenu = (buttonClass: string, bubbleClass: string) => (
@@ -922,7 +1010,7 @@ export default function ProjectPageClient() {
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="truncate text-sm font-medium text-content-secondary">{eyebrow}</p> : null}
           <h1 className="mb-3 mt-0.5 line-clamp-2 font-display text-4xl font-normal leading-[44px] text-content-primary">{record.title}</h1>
-          {record.status !== 'dropped' ? <StageSteps status={record.status} /> : null}
+          {record.status !== 'dropped' && !songTop ? <StageSteps status={record.status} /> : null}
           {/* The song count sits on the tracklist here, so only the next session is said. */}
           {status.next ? <p className="mt-2 text-[13px] text-status-warning first-letter:uppercase">{status.next}</p> : null}
         </div>
@@ -984,7 +1072,49 @@ export default function ProjectPageClient() {
         ) : null}
       </p>
 
-      {record.status !== 'dropped' ? <StageLine status={record.status} /> : null}
+      {record.status !== 'dropped' && !songTop ? <StageLine status={record.status} /> : null}
+
+      {/* The song's top half and Get feedback (#1389, mock screens 3, 6 and 7).
+          Same two columns as the cards below, so the edges line up on a
+          computer: the song on the left, feedback on the right. */}
+      {songTop || showFeedback ? (
+        <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-x-6 lg:space-y-0">
+          {songTop ? (
+            <div className="space-y-3 lg:space-y-4">
+              {leadSong?.file ? (
+                <section className="flex items-center gap-3 rounded-[14px] border border-stroke-default bg-bg-surface px-3.5 py-2.5 lg:rounded-2xl lg:px-5">
+                  <SongPlayer src={streamSrc(leadSong.file)} title={leadSong.title} durationSeconds={leadSong.file.durationSeconds} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-content-primary">{leadSong.title}</p>
+                    <p className="text-[13px] text-content-secondary">
+                      Version {leadSong.file.versionNumber}
+                      {leadSong.file.durationSeconds ? (
+                        <>
+                          {' · '}
+                          <span className="tabular-nums">{formatClock(leadSong.file.durationSeconds)}</span>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                </section>
+              ) : null}
+              <SongStageTrack stage={record.stage} disabled={busy} onPick={moveProjectStage} />
+              <div className="grid grid-cols-2 gap-3 lg:gap-4">
+                <FactTile label="Tempo and key" value={tempoAndKey(record.details)} empty="Add" onEdit={() => openFacts('tempo')} />
+                <FactTile label="Splits" value={splitsLine(record.details)} empty="Add" onEdit={() => openFacts('splits')} />
+              </div>
+            </div>
+          ) : null}
+          {showFeedback ? (
+            <FeedbackCard
+              line={feedbackLine(feedback ? { trackCount: feedback.trackCount, listened: feedback.listened, newNotes } : null)}
+              busy={sharing}
+              onShare={() => void share()}
+              className={songTop ? 'lg:col-start-2' : 'lg:col-start-1'}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       {/* lg (#1190, mock note 1): two columns. The cards stay in the phone's
           order in the page; on a computer the idea, the songs and the sessions
@@ -1441,6 +1571,110 @@ export default function ProjectPageClient() {
             ) : null}
             <div className="mt-3 space-y-2">
               <button type="submit" disabled={busy || !renameTo.trim()} className={greenButton}>
+                Save
+              </button>
+              <button type="button" onClick={closeSheet} disabled={busy} className={outlineButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Sheet>
+      ) : null}
+
+      {/* Tempo and key, and splits (#1389): what a producer asks first. Empty
+          clears a field; the server checks the numbers. */}
+      {sheet === 'tempo' ? (
+        <Sheet label="Tempo and key" onClose={closeSheet}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveFacts({ bpm: wholeOrNull(facts.bpm), music_key: facts.key.trim() || null });
+            }}
+          >
+            <h2 className="font-display text-xl text-content-primary">Tempo and key</h2>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Tempo (BPM)</span>
+                <input
+                  autoFocus
+                  inputMode="numeric"
+                  value={facts.bpm}
+                  maxLength={3}
+                  placeholder="114"
+                  onChange={(event) => setFacts((f) => ({ ...f, bpm: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Key</span>
+                <input
+                  value={facts.key}
+                  maxLength={16}
+                  placeholder="F# minor"
+                  onChange={(event) => setFacts((f) => ({ ...f, key: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+            </div>
+            {sheetError ? (
+              <p role="alert" className="mt-2 text-sm text-status-error">
+                {sheetError}
+              </p>
+            ) : null}
+            <div className="mt-3 space-y-2">
+              <button type="submit" disabled={busy} className={greenButton}>
+                Save
+              </button>
+              <button type="button" onClick={closeSheet} disabled={busy} className={outlineButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Sheet>
+      ) : null}
+
+      {sheet === 'splits' ? (
+        <Sheet label="Splits" onClose={closeSheet}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveFacts({ split_signed: wholeOrNull(facts.signed), split_total: wholeOrNull(facts.total) });
+            }}
+          >
+            <h2 className="font-display text-xl text-content-primary">Splits</h2>
+            <p className="mt-1 text-[13px] text-content-secondary">Who is on the split, and how many have signed.</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">People on it</span>
+                <input
+                  autoFocus
+                  inputMode="numeric"
+                  value={facts.total}
+                  maxLength={2}
+                  placeholder="3"
+                  onChange={(event) => setFacts((f) => ({ ...f, total: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Signed</span>
+                <input
+                  inputMode="numeric"
+                  value={facts.signed}
+                  maxLength={2}
+                  placeholder="2"
+                  onChange={(event) => setFacts((f) => ({ ...f, signed: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+            </div>
+            {sheetError ? (
+              <p role="alert" className="mt-2 text-sm text-status-error">
+                {sheetError}
+              </p>
+            ) : null}
+            <div className="mt-3 space-y-2">
+              <button type="submit" disabled={busy} className={greenButton}>
                 Save
               </button>
               <button type="button" onClick={closeSheet} disabled={busy} className={outlineButton}>
