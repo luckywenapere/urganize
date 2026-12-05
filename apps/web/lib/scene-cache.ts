@@ -100,8 +100,9 @@ const TIMELINE_ENABLED = process.env.NEXT_PUBLIC_FEATURE_TIMELINE === 'true';
 const FILES_ENABLED = process.env.NEXT_PUBLIC_FEATURE_FILES === 'true';
 const PITCHING_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true';
 // Creative jobs move money, so they need paid pitching switched on as well.
+// Creative jobs (#1507): their own switch, on wherever pitching is on.
 const CREATIVE_JOBS_ENABLED =
-  PITCHING_ENABLED && process.env.NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS === 'true';
+  PITCHING_ENABLED && process.env.NEXT_PUBLIC_FEATURE_CREATIVE_JOBS !== 'false';
 const RELEASE_CHAT_ENABLED = process.env.NEXT_PUBLIC_FEATURE_RELEASE_CHAT === 'true';
 const PITCH_KIT_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PITCH_KIT === 'true';
 // Ships ON: unset is on, only "false" switches it off (lib/release-brief-flag.ts).

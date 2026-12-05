@@ -682,11 +682,9 @@ Founder: "make each task open its own page, just like the way Linear is" (mock a
 
 One song object: a `record_songs` row (project, rollout or both); its audio is `song_files`, one row per version. Send to curators picks a song instead of taking a pasted link; a song that is out sends the rollout's Altlink smart link (Oyin, 3 Dec). Do not add a second song table. See `docs/notes/2026-12-03-pitch-pick-song.md`.
 
-## The creative portal (2026-12-03, #1507, dark until paid pitches are on)
+## The creative portal (2026-12-03, #1507; jobs live 2026-12-04, v1.314.0)
 
-Marketing people apply and are approved like curators, then pick paid requests a team posts for a rollout. One Paystack payment splits at once (Urganize keeps 20%); a job not delivered two days after its due date is refunded and the creative's share is taken back from their next job. First to pick gets it. A creative is a curator-portal member plus a `creative_profiles` row and reuses the curator's bank details. Jobs and money ride `isPitchPaymentsEnabled()`, which is off in production. See `docs/notes/2026-12-03-creative-portal.md`.
-
----
+Marketing people apply and are approved like curators, then pick paid requests a team posts for a rollout. One Paystack payment splits at once (Urganize keeps 20%); a job not delivered two days after its due date is refunded and the creative's share is taken back from their next job. First to pick gets it. A creative is a curator-portal member plus a `creative_profiles` row and reuses the curator's bank details, which they add on My jobs. **Jobs have their own switch, `isCreativeJobsEnabled()` in `lib/creative-portal.ts`: on wherever pitching is on, `NEXT_PUBLIC_FEATURE_CREATIVE_JOBS=false` turns them off.** They were first tied to paid pitches, which are cut and forced off in `next.config.js` (URG-319), so they could never go live; a guard test now fails if creative code reads the paid pitch switch. See `docs/notes/2026-12-03-creative-portal.md`.
 
 ## Curator promo kits (2026-12-04, v1.310.0, #1503)
 

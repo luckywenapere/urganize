@@ -127,6 +127,11 @@ export function loadCuratorEarnings() {
   return call<CuratorEarnings>('/api/curator/earnings');
 }
 
+/** The current bank account alone, for a creative's My jobs page (#1507). */
+export function loadPayoutAccount() {
+  return call<{ account: CuratorPayoutAccount | null }>('/api/curator/payouts/account');
+}
+
 export function loadPayoutBanks() {
   return call<{ banks: PaystackBank[] }>('/api/curator/payouts/banks');
 }

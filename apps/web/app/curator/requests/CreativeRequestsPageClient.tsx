@@ -97,7 +97,7 @@ export function CreativeRequestsPageClient() {
                 <p className="font-medium text-content-primary">Add your bank details first</p>
                 <p className="mt-0.5 text-content-secondary">
                   We send your money straight to your bank, so you need it set up before you pick a job.{' '}
-                  <Link href="/curator/earnings" className="font-medium text-brand underline-offset-2 hover:underline">
+                  <Link href="/curator/jobs#bank" className="font-medium text-brand underline-offset-2 hover:underline">
                     Add bank details
                   </Link>
                 </p>

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isPayoutSetupEnabled } from '@/lib/creative-portal';
 import { flagOffResponse, requireCuratorUser } from '../../_shared';
-import { isPitchPaymentsEnabled } from '@/lib/pitch-payments';
 import { getNigerianBanks } from '@/lib/pitch-payments-server';
 
 /** Nigerian banks a curator can be paid into, from Paystack, cached daily. */
 export async function GET(request: NextRequest) {
-  if (!isPitchPaymentsEnabled()) return flagOffResponse();
+  if (!isPayoutSetupEnabled()) return flagOffResponse();
 
   const auth = await requireCuratorUser(request);
   if ('error' in auth) return auth.error;

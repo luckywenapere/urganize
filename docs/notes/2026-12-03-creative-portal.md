@@ -42,11 +42,19 @@ Urganize keeps 20%.
 ## Gates
 
 - Applying and the admin review: `NEXT_PUBLIC_FEATURE_PITCHING` (on).
-- Jobs and money, both sides: `isPitchPaymentsEnabled()`, which is
-  `PITCHING && PITCH_PAYMENTS`. **PITCH_PAYMENTS is off in production** (checked
-  3 Dec: `/api/curator/earnings` answers "Not found."), so the jobs, the team's
-  "Hire a creative" rollout menu row and every payment path are dark at merge.
-  No new flag.
+- Jobs, both sides: `isCreativeJobsEnabled()` in `lib/creative-portal.ts`. On
+  wherever pitching is on; `NEXT_PUBLIC_FEATURE_CREATIVE_JOBS=false` turns them
+  off. Live since 4 Dec (v1.314.0).
+- **Why not the paid pitch switch:** jobs first rode `isPitchPaymentsEnabled()`.
+  Paid pitches were cut on 16 Oct (URG-319) and replaced with credits for
+  replies (19 Oct); the cut is forced in `next.config.js` through
+  `lib/cut-features.json`, which outranks Vercel. So jobs could never go live,
+  and a Vercel setting for paid pitches does nothing. A guard test in
+  `lib/creative-portal.test.ts` fails if creative code reads that switch again.
+- The bank routes (`/api/curator/payouts/{account,banks,resolve}`) open when
+  either paid pitches or creative jobs are on (`isPayoutSetupEnabled()`). The
+  bank card is `components/curator/PayoutAccountSection.tsx`, shared by the
+  curator Earnings page (cut) and the creative's My jobs page.
 
 ## Tables (`20261203150000_creative_portal.sql`, applied 3 Dec)
 
@@ -75,12 +83,8 @@ and write is a service-role route).
   entry for now; the Services tab's "Marketing and PR" row should point here
   when it is built.
 
-## To switch it on
+## Still to try
 
-1. Ask Paystack to confirm a dynamic split with a subaccount behaves as
-   expected (the same question pitch payments already has open).
-2. Set `NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS=true` with a commit that rebuilds
-   `apps/web`. This turns on paid pitches **and** creative jobs together.
-3. Changelog entry and version bump at the flip, not at merge.
-4. Try it end to end: apply as a creative, approve, join, add bank details,
-   post a request from a rollout, pick it, pay, deliver, approve.
+Nothing has gone through real Paystack yet. Apply as a creative, approve, join,
+add bank details on My jobs, post a request from a rollout, pick it, pay,
+deliver, approve.

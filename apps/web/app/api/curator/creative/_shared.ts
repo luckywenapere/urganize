@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireCuratorUser } from '@/app/api/curator/_shared';
-import { isPitchPaymentsEnabled } from '@/lib/pitch-payments';
+import { isCreativeJobsEnabled as creativeJobsSwitch } from '@/lib/creative-portal';
 import { loadCreativeProfile, type CreativeProfile } from '@/lib/creative-portal-server';
 
 // Auth for the creative side of the portal (issue #1507). A creative is a
@@ -10,7 +10,7 @@ import { loadCreativeProfile, type CreativeProfile } from '@/lib/creative-portal
 
 export const creativeFlagOff = () => NextResponse.json({ error: 'Not found.' }, { status: 404 });
 
-export const isCreativeJobsEnabled = (): boolean => isPitchPaymentsEnabled();
+export const isCreativeJobsEnabled = (): boolean => creativeJobsSwitch();
 
 export async function requireCreativeUser(request: NextRequest) {
   const auth = await requireCuratorUser(request);

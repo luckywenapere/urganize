@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.314.0",
+    date: "December 4, 2026",
+    title: "Hire creatives for your rollout",
+    tag: "Pitching",
+    highlights: [
+      "Need cover art, content, PR, a video, ads or influencers? Open Hire a creative in your rollout menu and post what you need with your budget.",
+      "The first creative to pick your job gets it. You pay, they send the work, and you approve it or ask for changes.",
+      "If the work does not come two days after the due date, you get your money back.",
+      "Creatives add their bank details on My jobs, and their share goes straight to their bank.",
+    ],
+  },
+  {
     version: "1.313.0",
     date: "December 4, 2026",
     highlights: [
@@ -178,13 +190,9 @@ export const changelog: Release[] = [
   {
     version: "1.307.0",
     date: "December 3, 2026",
-    title: "Pay for a pitch, and hire creatives for your rollout",
+    title: "Creatives can apply for paid jobs",
     tag: "Pitching",
     highlights: [
-      "Some curators now take paid pitches. You pay once and they promise to listen and reply in time. If they miss it, you get your money back.",
-      "Need cover art, content, PR, a video, ads or influencers? Open Hire a creative in your rollout menu and post what you need with your budget.",
-      "The first creative to pick your job gets it. You pay, they send the work, and you approve it or ask for changes.",
-      "If the work does not come two days after the due date, you get your money back.",
       "Designers, content creators and other creatives can apply to take paid jobs.",
     ],
   },

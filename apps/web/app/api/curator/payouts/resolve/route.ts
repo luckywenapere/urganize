@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isPayoutSetupEnabled } from '@/lib/creative-portal';
 import { flagOffResponse, requireCuratorUser } from '../../_shared';
 import { consumeResolveAttempt, findBank } from '../_shared';
-import { isPitchPaymentsEnabled, isValidNubanAccountNumber } from '@/lib/pitch-payments';
+import { isValidNubanAccountNumber } from '@/lib/pitch-payments';
 import { resolvePaystackAccount } from '@/lib/paystack-server';
 
 /**
@@ -11,7 +12,7 @@ import { resolvePaystackAccount } from '@/lib/paystack-server';
  * unlimited (see consumeResolveAttempt).
  */
 export async function POST(request: NextRequest) {
-  if (!isPitchPaymentsEnabled()) return flagOffResponse();
+  if (!isPayoutSetupEnabled()) return flagOffResponse();
 
   const auth = await requireCuratorUser(request);
   if ('error' in auth) return auth.error;
