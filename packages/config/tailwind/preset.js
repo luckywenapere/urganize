@@ -79,13 +79,30 @@ const preset = {
         // a consumer that never defines the variables.
         sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         display: ["var(--font-display)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        // DM Mono carries the Brand Bible's "catalog" metadata voice —
-        // dates, statuses, counts, IDs. Resolves through --font-mono
-        // (bound in apps/web/app/globals.css to next/font's DM Mono),
-        // same pattern as sans/display above.
-        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"]
+        // DM Mono is retired (2026-12-05, #1555): --font-mono is bound to
+        // DM Sans in apps/web/app/globals.css, and .font-mono there adds
+        // tabular figures so numbers still line up. Kept as a name so the
+        // existing font-mono call sites keep working while they move off it.
+        mono: ["var(--font-mono)", "-apple-system", "BlinkMacSystemFont", "sans-serif"]
       },
       fontSize: {
+        // The type scale (2026-12-05, #1555, mock docs/mocks/type-scale).
+        // Five sizes for the app, 11px the smallest, plus one display size
+        // for the marketing hero. New code uses these names; the older
+        // names below stay until each screen moves over.
+        // lib/type-scale-guard.test.ts (apps/web) fails on any new size
+        // that is not on this scale.
+        label: ["11px", { lineHeight: "16px" }],
+        small: ["13px", { lineHeight: "20px" }],
+        body: ["15px", { lineHeight: "24px" }],
+        section: ["20px", { lineHeight: "28px", letterSpacing: "-0.01em" }],
+        // Page title: 28px on a phone, 36px from the sm breakpoint up
+        // (use `text-title-phone sm:text-title`).
+        "title-phone": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em" }],
+        title: ["36px", { lineHeight: "44px", letterSpacing: "-0.02em" }],
+        // Marketing hero only: 40px on a phone, 64px on a computer.
+        "display-phone": ["40px", { lineHeight: "44px", letterSpacing: "-0.03em" }],
+        display: ["64px", { lineHeight: "68px", letterSpacing: "-0.03em" }],
         xs: ["11px", { lineHeight: "16px" }],
         sm: ["13px", { lineHeight: "20px" }],
         base: ["14px", { lineHeight: "22px" }],

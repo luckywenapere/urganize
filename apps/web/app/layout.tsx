@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { DM_Sans, DM_Mono } from 'next/font/google';
+import { DM_Sans } from 'next/font/google';
 import { AppShell } from '@/components/app/AppShell';
 import { CursorRefresher } from '@/components/app/CursorRefresher';
 import { EntrySplash } from '@/components/app/EntrySplash';
@@ -19,26 +19,16 @@ import './globals.css';
 // uses the Urganize logo's family since 2026-11-15 (founder approved, #1307):
 // DM Sans is the body/UI face (--font-sans) and, in bold with slightly tight
 // tracking, the display face for headlines and big numbers (--font-display);
-// DM Mono carries the "catalog" metadata voice: dates, statuses, counts, IDs
-// (--font-mono). Instrument Sans, Young Serif and Space Mono are retired;
-// globals.css binds all three variables below.
+// --font-mono points at DM Sans too since 2026-12-05 (#1555): one font, and
+// numbers line up with tabular figures instead of a second face. Instrument
+// Sans, Young Serif, Space Mono and DM Mono are retired; globals.css binds all
+// three variables below.
 //
 // DM Sans is a variable font, so one file covers 400 to 700.
 const dmSans = DM_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-dm-sans',
-});
-const dmMono = DM_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  display: 'swap',
-  // Not preloaded (2026-10-11): the mono face only dresses dates, counts and
-  // statuses inside the workspace. /auth never uses it, but a preload hint
-  // made every first visit fetch both weights before sign-in. It still loads
-  // on demand (display: swap) wherever --font-mono is used.
-  preload: false,
-  variable: '--font-dm-mono',
 });
 
 const appName = 'Urganize';
@@ -151,7 +141,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       suppressHydrationWarning
       data-theme="dark"
-      className={`dark ${TEXTILE_ENABLED ? 'urg-textile ' : ''}${dmSans.variable} ${dmMono.variable}`}
+      className={`dark ${TEXTILE_ENABLED ? 'urg-textile ' : ''}${dmSans.variable}`}
     >
       <head>
         {/* First, so a sign-in link that lands on the old host moves to the

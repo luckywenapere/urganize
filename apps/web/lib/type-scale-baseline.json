@@ -1,0 +1,1602 @@
+{
+  "app/add-card/AddCardPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/admin/AdminHubClient.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "app/admin/artist-verification/ArtistVerificationAdminPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/admin/billing/BillingMarginAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/chappi/page.tsx": {
+    "size": 1,
+    "mono": 4
+  },
+  "app/admin/claims/ClaimsAdminPageClient.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "app/admin/creative-applications/CreativeApplicationsAdminPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/admin/crm/check/CheckPageClient.tsx": {
+    "size": 0,
+    "mono": 3
+  },
+  "app/admin/crm/company/[companyId]/CompanyPageClient.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "app/admin/crm/CrmPageClient.tsx": {
+    "size": 2,
+    "mono": 11
+  },
+  "app/admin/crm/p/[personId]/PersonPageClient.tsx": {
+    "size": 1,
+    "mono": 6
+  },
+  "app/admin/crm/settings/SettingsPageClient.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "app/admin/crm/week/WeekPageClient.tsx": {
+    "size": 9,
+    "mono": 6
+  },
+  "app/admin/curator-applications/CuratorApplicationsAdminPageClient.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "app/admin/curator-invites/CuratorInvitesAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 4
+  },
+  "app/admin/directory/DirectoryAdminPageClient.tsx": {
+    "size": 7,
+    "mono": 0
+  },
+  "app/admin/emails/EmailsAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/emails/new/ComposeEmailPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/emails/sequence/SequencePageClient.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "app/admin/featured/FeaturedAdminPageClient.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "app/admin/feedback/FeedbackAdminPageClient.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "app/admin/interviews/InterviewsAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "app/admin/issue-reports/IssueReportsAdminPageClient.tsx": {
+    "size": 3,
+    "mono": 2
+  },
+  "app/admin/metrics/MetricsAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/more/MoreAdminPageClient.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "app/admin/notifications/NotificationsPageClient.tsx": {
+    "size": 3,
+    "mono": 4
+  },
+  "app/admin/nps/NpsAdminPageClient.tsx": {
+    "size": 0,
+    "mono": 3
+  },
+  "app/admin/onboarding/OnboardingAdminPageClient.tsx": {
+    "size": 0,
+    "mono": 3
+  },
+  "app/admin/pitch-payments/PitchPaymentsAdminPageClient.tsx": {
+    "size": 7,
+    "mono": 1
+  },
+  "app/admin/playbooks/PlaybooksAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/profile-funnel/ProfileFunnelAdminPageClient.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "app/admin/promo-channels/PromoChannelsAdminPageClient.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "app/admin/referrals/ReferralsAdminPageClient.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "app/admin/scoreboard/ScoreboardAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/seeding/SeedingAdminPageClient.tsx": {
+    "size": 3,
+    "mono": 4
+  },
+  "app/admin/self-serve/SelfServeAdminPageClient.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "app/admin/source-links/SourceLinksAdminPageClient.tsx": {
+    "size": 2,
+    "mono": 11
+  },
+  "app/admin/teams/TeamNoticesPanel.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/admin/urgans/UrgansAdminPageClient.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "app/admin/waitlist/WaitlistAdminPageClient.tsx": {
+    "size": 1,
+    "mono": 5
+  },
+  "app/auth/AuthPageClient.tsx": {
+    "size": 6,
+    "mono": 0
+  },
+  "app/auth/forgot-password/page.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/auth/reset-password/page.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "app/brief/[token]/BriefBoardDesktop.tsx": {
+    "size": 13,
+    "mono": 0
+  },
+  "app/brief/[token]/page.tsx": {
+    "size": 6,
+    "mono": 4
+  },
+  "app/brief/invite/[token]/page.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "app/capture/[token]/page.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "app/checkout/CheckoutPageClient.tsx": {
+    "size": 20,
+    "mono": 11
+  },
+  "app/checkout/welcome/WelcomePageClient.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "app/credits/[token]/page.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "app/curator/apply/creative/CreativeApplyPageClient.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "app/curator/apply/CuratorApplyPageClient.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "app/curator/CuratorInboxPageClient.tsx": {
+    "size": 2,
+    "mono": 3
+  },
+  "app/curator/earnings/CuratorEarningsPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/curator/jobs/CreativeMyJobsPageClient.tsx": {
+    "size": 7,
+    "mono": 1
+  },
+  "app/curator/join/[code]/CuratorJoinPageClient.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "app/curator/playlists/CuratorPlaylistsPageClient.tsx": {
+    "size": 2,
+    "mono": 2
+  },
+  "app/curator/profile/CuratorProfilePageClient.tsx": {
+    "size": 5,
+    "mono": 1
+  },
+  "app/curator/requests/CreativeRequestsPageClient.tsx": {
+    "size": 9,
+    "mono": 0
+  },
+  "app/dashboard/[artistId]/ArtistPageClient.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "app/dashboard/[artistId]/feedback/[projectId]/[trackId]/ReportPageClient.tsx": {
+    "size": 19,
+    "mono": 3
+  },
+  "app/dashboard/[artistId]/feedback/[projectId]/ProjectPageClient.tsx": {
+    "size": 26,
+    "mono": 2
+  },
+  "app/dashboard/[artistId]/projects/[projectId]/ProjectPageClient.tsx": {
+    "size": 11,
+    "mono": 0
+  },
+  "app/dashboard/artists/ArtistsPageClient.tsx": {
+    "size": 6,
+    "mono": 0
+  },
+  "app/dashboard/credits/CreditsPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/dashboard/DashboardPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/dashboard/directory/DirectoryPageClient.tsx": {
+    "size": 4,
+    "mono": 2
+  },
+  "app/dashboard/distribute/[releaseId]/DistributeReleaseClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/dashboard/distribute/DistributePageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/dashboard/home/HomePageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/dashboard/opportunities/OpportunitiesPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/dashboard/pitching/paid/PitchPaidPageClient.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "app/dashboard/press-kits/[artistId]/PressKitPageClient.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "app/dashboard/press-kits/PressKitsPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/dashboard/relationships/[personId]/RelationshipPageClient.tsx": {
+    "size": 2,
+    "mono": 3
+  },
+  "app/dashboard/relationships/PersonFace.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/dashboard/relationships/RelationshipsPageClient.tsx": {
+    "size": 2,
+    "mono": 2
+  },
+  "app/dashboard/team/TeamPageClient.tsx": {
+    "size": 18,
+    "mono": 2
+  },
+  "app/dashboard/trash/TrashPageClient.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "app/dayzero/callback/DayzeroCallbackClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/epk/[token]/page.tsx": {
+    "size": 3,
+    "mono": 9
+  },
+  "app/error.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "app/feedback/FeedbackPageClient.tsx": {
+    "size": 5,
+    "mono": 1
+  },
+  "app/invite/accept/InviteAcceptPageClient.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "app/k/[slug]/KitActions.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "app/k/[slug]/page.tsx": {
+    "size": 9,
+    "mono": 11
+  },
+  "app/listen/[token]/ListenerClient.tsx": {
+    "size": 23,
+    "mono": 2
+  },
+  "app/locked/LockedPageClient.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/locked/urgans/UrgansHubClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/not-found.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "app/oauth/authorize/AuthorizePageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/onboarding/OnboardingPageClient.tsx": {
+    "size": 6,
+    "mono": 0
+  },
+  "app/p/[slug]/page.tsx": {
+    "size": 3,
+    "mono": 2
+  },
+  "app/payment/callback/page.tsx": {
+    "size": 10,
+    "mono": 0
+  },
+  "app/pitch/[slug]/page.tsx": {
+    "size": 9,
+    "mono": 3
+  },
+  "app/r/[code]/FriendLinkClient.tsx": {
+    "size": 7,
+    "mono": 0
+  },
+  "app/redeem/RedeemPageClient.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "app/song/[token]/SongListenClient.tsx": {
+    "size": 4,
+    "mono": 1
+  },
+  "app/start-trial/StartTrialPageClient.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "app/start/[code]/StartInviteClient.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "app/unsubscribe/page.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "app/welcome/[token]/WelcomeClaimClient.tsx": {
+    "size": 2,
+    "mono": 2
+  },
+  "components/access/HeldAccountScreen.tsx": {
+    "size": 11,
+    "mono": 0
+  },
+  "components/access/InviteOnlyNotice.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/admin/ActiveBySidePanel.tsx": {
+    "size": 5,
+    "mono": 8
+  },
+  "components/admin/AdminBarChart.tsx": {
+    "size": 2,
+    "mono": 2
+  },
+  "components/admin/AdminNav.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/admin/AdminOverviewView.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/admin/ChurnPanel.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/admin/CockpitTrends.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/admin/crm/AppUsersCard.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/admin/crm/bits.tsx": {
+    "size": 7,
+    "mono": 0
+  },
+  "components/admin/crm/CrmBox.tsx": {
+    "size": 0,
+    "mono": 3
+  },
+  "components/admin/crm/FollowupList.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "components/admin/crm/PayingTeams.tsx": {
+    "size": 2,
+    "mono": 4
+  },
+  "components/admin/crm/RoundCard.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "components/admin/DirectoryGrowthPanel.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/admin/DirectoryTilePanel.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/admin/FunnelStrip.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/admin/GrowthSections.tsx": {
+    "size": 1,
+    "mono": 4
+  },
+  "components/admin/LetInPanel.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/admin/MetricsView.tsx": {
+    "size": 4,
+    "mono": 14
+  },
+  "components/admin/PersonaSplitPanel.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/admin/RunwayPanel.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/admin/ScoreboardView.tsx": {
+    "size": 5,
+    "mono": 2
+  },
+  "components/admin/Sheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/admin/ui.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/admin/UrgansPanel.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/ai/AiConsentSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/app/InviteGate.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/app/PushPermissionPrompt.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/app/WhatsNewModal.tsx": {
+    "size": 4,
+    "mono": 2
+  },
+  "components/app/WhatsNewStills.tsx": {
+    "size": 5,
+    "mono": 1
+  },
+  "components/artists/AddArtistDialog.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/artists/ArtistCatalogueCard.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/artists/ArtistListParts.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/artists/ArtistTasksCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/artists/DuplicateArtistsPrompt.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/artists/FirstArtistDesk.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/artists/ImportParts.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/artists/StreamingLinkPrompt.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/artists/VerifyArtistSheet.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/auth/AuthPageSections.tsx": {
+    "size": 6,
+    "mono": 0
+  },
+  "components/auth/EmailConfirmation.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/between-releases/ReleaseReview.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/between-releases/StartNextSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/billing/CancelFlow.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/billing/PlanCards.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/billing/PlanPicture.tsx": {
+    "size": 8,
+    "mono": 0
+  },
+  "components/billing/SoloLimitSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/billing/TeamWall.tsx": {
+    "size": 8,
+    "mono": 1
+  },
+  "components/billing/TierPlanPicker.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/billing/WallCreditsOffer.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/capture/CaptureLeadForm.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/chappi/BriefAttribution.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/chappi/ChappiBriefCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/chappi/ChappiConfirmationCard.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "components/chappi/ChappiConversation.tsx": {
+    "size": 10,
+    "mono": 1
+  },
+  "components/chappi/ChappiIdeasCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/chappi/ChappiRecapCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/chappi/ChappiScopePicker.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/chappi/PlaybookAttribution.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/chappi/voice/VoiceConfirmCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/chappi/voice/VoiceSheet.tsx": {
+    "size": 6,
+    "mono": 0
+  },
+  "components/content-calendar/AgendaList.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/content-calendar/CalendarScene.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/content-calendar/MonthGrid.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/content-calendar/PostModal.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/creative/HireCreativeSection.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/credits/CreditCap.tsx": {
+    "size": 3,
+    "mono": 3
+  },
+  "components/credits/CreditSubmissionForm.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/curator/CuratorPageCta.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/curator/CuratorPublicPageSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/curator/CuratorTopBar.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/curator/desk/EarningsDesk.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/curator/desk/PitchInboxDesk.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/curator/desk/PlaylistsDesk.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/directory/BioDraftCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/directory/DirectoryDesk.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/directory/DirectoryEmptyState.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/directory/DirectoryInvites.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/directory/WorkRequestSheet.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/home-desktop/HomeChatCard.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/home-desktop/HomeCustomise.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home-desktop/HomeDesktop.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/home-desktop/HomeTaskCards.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home-desktop/HomeTeamRow.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/ChappiSpeaksCard.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/home/FirstDaysCard.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/home/FocusTaskCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/HomeAskBar.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/home/HomeDistributeCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/HomeHeaderRow.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/ManagerNewView.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/OnboardingBar.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/OutNowCards.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/RecordAskCard.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/home/RolloutOfferCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/RolloutsStack.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/home/SpendCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/TodayPostCard.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/home/UpNextCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/home/v2/HomeFour.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/home/v2/HomeRow.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/home/v2/OneThing.tsx": {
+    "size": 4,
+    "mono": 1
+  },
+  "components/loading/HomeSkeleton.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/mcp/McpConnectionsSection.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "components/music/MusicMenuSheet.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/music/MusicShell.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/music/MusicUploadSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/music/parts.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/music/PlayerBar.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/music/SearchScreen.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/music/SongsScreen.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/music/Vinyl.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/notes/import/BringNotesDialog.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/notes/NoteDeleteDialog.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/notes/NoteEditor.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/notes/NoteListRow.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/notes/NoteReleasePicker.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/notes/NotesList.tsx": {
+    "size": 4,
+    "mono": 1
+  },
+  "components/onboarding/AccountPhotoRow.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/onboarding/CareerInviteScreen.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/onboarding/CareerPlanScreen.tsx": {
+    "size": 5,
+    "mono": 2
+  },
+  "components/onboarding/CareerQuestions.tsx": {
+    "size": 10,
+    "mono": 0
+  },
+  "components/onboarding/FirstProjectStill.tsx": {
+    "size": 6,
+    "mono": 2
+  },
+  "components/onboarding/InvitePhotoStep.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/onboarding/NewProjectScreen.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/onboarding/OnboardingArtistImportStep.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/onboarding/OnboardingFrame.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/onboarding/OnboardingTeamScreens.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/onboarding/OnboardingTrialSheet.tsx": {
+    "size": 3,
+    "mono": 2
+  },
+  "components/onboarding/ProjectSteps.tsx": {
+    "size": 11,
+    "mono": 2
+  },
+  "components/opportunities/GrantProfileCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/people/ClaimWizard.tsx": {
+    "size": 12,
+    "mono": 3
+  },
+  "components/people/DeskProfile.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/people/ProfileActions.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/people/ProfileGrowthFooter.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/people/RemovalForm.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/people/ShareProfileLink.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/people/ShareStoryButton.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/people/UnclaimedActions.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/people/UnclaimedProfileView.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/pitching/CreditAnswers.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/pitching/CreditPitchPicker.tsx": {
+    "size": 7,
+    "mono": 0
+  },
+  "components/pitching/CuratorPicker.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/pitching/EditorialPitchSection.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/pitching/PitchCheckoutPanel.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/pitching/PitchComposer.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/pitching/PitchDeskParts.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/pitching/PitchPayments.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "components/pitching/PitchScene.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/pitching/PitchSongField.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/pitching/SentPitchRow.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/planner/AutoPlanCard.tsx": {
+    "size": 2,
+    "mono": 3
+  },
+  "components/planner/intake-steps.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/planner/PlanBuiltBanner.tsx": {
+    "size": 2,
+    "mono": 2
+  },
+  "components/planner/PlanLandedCard.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/planner/PlannerIntakeModal.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "components/planner/PlannerTemplatePreview.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/planner/PlannerV2Modal.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/planner/PlanReleaseCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/press-kits/interview-steps.tsx": {
+    "size": 7,
+    "mono": 2
+  },
+  "components/press-kits/PhotoGrid.tsx": {
+    "size": 0,
+    "mono": 3
+  },
+  "components/press-kits/PressKitInterviewModal.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/press-kits/PublishPanel.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/press-kits/SectionEditor.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "components/projects/SongParts.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/records/ProjectTasksCard.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/records/RecordParts.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/releases/BriefBoard.tsx": {
+    "size": 38,
+    "mono": 5
+  },
+  "components/releases/BriefBoardMedia.tsx": {
+    "size": 7,
+    "mono": 1
+  },
+  "components/releases/BriefGuestShare.tsx": {
+    "size": 14,
+    "mono": 1
+  },
+  "components/releases/BriefPiecesCard.tsx": {
+    "size": 7,
+    "mono": 2
+  },
+  "components/releases/BriefPresent.tsx": {
+    "size": 3,
+    "mono": 5
+  },
+  "components/releases/CaptureChecklist.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/releases/CaptureEditor.tsx": {
+    "size": 0,
+    "mono": 2
+  },
+  "components/releases/CaptureSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/releases/CoverArtSection.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/releases/CreateReleaseModal.tsx": {
+    "size": 5,
+    "mono": 1
+  },
+  "components/releases/HandoffSection.tsx": {
+    "size": 7,
+    "mono": 2
+  },
+  "components/releases/MetadataSection.tsx": {
+    "size": 3,
+    "mono": 1
+  },
+  "components/releases/MusicSection.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/releases/PitchKitSection.tsx": {
+    "size": 2,
+    "mono": 2
+  },
+  "components/releases/PlanChoiceDialog.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/releases/PlanOptionPreview.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/releases/ReleaseAccessStep.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/releases/ReleaseBriefScene.tsx": {
+    "size": 12,
+    "mono": 11
+  },
+  "components/releases/ReleaseDetailsSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/releases/ReleaseSetupSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/releases/SmartLinkBox.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/releases/SmartLinkSection.tsx": {
+    "size": 2,
+    "mono": 6
+  },
+  "components/releases/SpendSection.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/releases/TimelineScene.tsx": {
+    "size": 12,
+    "mono": 8
+  },
+  "components/releases/trm/DistributionPlanCard.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/releases/trm/TrmDesk.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/releases/trm/TrmDistribute.tsx": {
+    "size": 7,
+    "mono": 5
+  },
+  "components/releases/trm/TrmParts.tsx": {
+    "size": 6,
+    "mono": 3
+  },
+  "components/releases/trm/TrmSendSheet.tsx": {
+    "size": 6,
+    "mono": 6
+  },
+  "components/releases/trm/TrmSongs.tsx": {
+    "size": 4,
+    "mono": 4
+  },
+  "components/settings/AddonsSection.tsx": {
+    "size": 10,
+    "mono": 4
+  },
+  "components/settings/AppearanceSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/ArtistProfileSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/BillingSection.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/settings/BrandColorsSection.tsx": {
+    "size": 2,
+    "mono": 4
+  },
+  "components/settings/CardTrialBillingCard.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/settings/DataExportSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/DeleteAccountSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/desk/SettingsDesk.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/settings/desk/TrashDesk.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/settings/DirectoryProfileSection.tsx": {
+    "size": 6,
+    "mono": 1
+  },
+  "components/settings/GuidedToursSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/LeaveTeamSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/PressKitsSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/ProfileSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/ReferralInviteSection.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/settings/ReleasesSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/ReportIssueSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/RoleViewSection.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/settings/SecuritySection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/segments/SecuritySegment.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/SettingsGroup.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/settings/SettingsModal.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/settings/SettingsNav.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/settings/TeamBriefSection.tsx": {
+    "size": 0,
+    "mono": 4
+  },
+  "components/settings/TeammatesSection.tsx": {
+    "size": 3,
+    "mono": 3
+  },
+  "components/settings/WhatsappChasingSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/WorkRequestsInbox.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/settings/WorkspaceArtistSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/WorkspaceIdentitySection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/settings/WorkspaceLogoSection.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/share/ShareSheet.tsx": {
+    "size": 3,
+    "mono": 4
+  },
+  "components/shared/EmptyPreviews.tsx": {
+    "size": 12,
+    "mono": 1
+  },
+  "components/shared/EmptyState.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/shared/PhotoCropDialog.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/shared/ProfileFace.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/shared/ReleaseCombobox.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/shared/StatusBadge.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/shell/BottomBar.tsx": {
+    "size": 6,
+    "mono": 0
+  },
+  "components/shell/ComingSoon.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/shell/CommandBar.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/shell/ListToolbar.tsx": {
+    "size": 4,
+    "mono": 1
+  },
+  "components/shell/PageHeader.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/shell/swipe/AvatarMenu.tsx": {
+    "size": 5,
+    "mono": 1
+  },
+  "components/shell/swipe/ConnectionsSheet.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/shell/swipe/SessionsPane.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/shell/swipe/SettingsPane.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/shell/swipe/SettingsRows.tsx": {
+    "size": 7,
+    "mono": 0
+  },
+  "components/shell/swipe/SwipeSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/shell/swipe/SwipeTopBar.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/shell/swipe/UrgAnsPane.tsx": {
+    "size": 4,
+    "mono": 1
+  },
+  "components/shell/TopNav.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/songs/SongPlayer.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/songs/SongSheets.tsx": {
+    "size": 8,
+    "mono": 2
+  },
+  "components/songs/SongTile.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/support/HelpDialog.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/support/ReportIssueDialog.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/tasks/CoverArtPromptSheet.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/tasks/SmartLinkTaskPanel.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/tasks/TaskDetailDesktopParts.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/tasks/TaskDetailView.tsx": {
+    "size": 2,
+    "mono": 1
+  },
+  "components/tasks/TaskMemberSelect.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/tasks/TaskOutcomeSheet.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/tasks/TaskQuickCreateModal.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/tasks/TaskRow.tsx": {
+    "size": 3,
+    "mono": 6
+  },
+  "components/tasks/VouchSheet.tsx": {
+    "size": 3,
+    "mono": 0
+  },
+  "components/team-chat/ArtistTeamChats.tsx": {
+    "size": 4,
+    "mono": 3
+  },
+  "components/team-chat/TeamChat.tsx": {
+    "size": 18,
+    "mono": 3
+  },
+  "components/team-chat/TeamChatButton.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "components/team-chat/TeamChatPanel.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/team/PersonPanel.tsx": {
+    "size": 5,
+    "mono": 1
+  },
+  "components/team/ShareLoginActions.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/team/TeamAvatar.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/team/TeamLoginsSection.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "components/team/TeamSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/tours/TourOverlay.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/trash/DeleteForeverDialog.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/ui/input.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/ui/textarea.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/urgans-actions/UrgansLockedSheet.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/urgans-activity/UrgansActivityView.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/ArchiveReleaseDialog.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/BriefEntry.tsx": {
+    "size": 4,
+    "mono": 0
+  },
+  "components/workspace/CatalogueView.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/workspace/ChangeReleaseArtistDialog.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/DeleteReleaseDialog.tsx": {
+    "size": 1,
+    "mono": 2
+  },
+  "components/workspace/FirstReleaseWin.tsx": {
+    "size": 2,
+    "mono": 0
+  },
+  "components/workspace/HandoffChip.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/workspace/PlanListControls.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/PlanSuggestions.tsx": {
+    "size": 0,
+    "mono": 1
+  },
+  "components/workspace/PlanViewToggle.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/ReleaseDeliveredMark.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/workspace/RolloutCoverTile.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/RolloutFirstSteps.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/RolloutIdeasCard.tsx": {
+    "size": 8,
+    "mono": 1
+  },
+  "components/workspace/RolloutPhases.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/RolloutPhoneHeader.tsx": {
+    "size": 1,
+    "mono": 1
+  },
+  "components/workspace/TasksPanel.tsx": {
+    "size": 5,
+    "mono": 0
+  },
+  "components/workspace/TestReleaseBanner.tsx": {
+    "size": 1,
+    "mono": 0
+  },
+  "components/workspace/WorkspaceReleaseCard.tsx": {
+    "size": 3,
+    "mono": 1
+  }
+}

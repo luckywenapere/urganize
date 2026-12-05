@@ -82,10 +82,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
   /* The homepage's type on every page (2026-11-15, #1312): DM Sans and
-     DM Mono come from components/landing/home-fonts.ts via app/layout.tsx. */
+     its numbers come from components/landing/home-fonts.ts via app/layout.tsx.
+     DM Mono retired 2026-12-05 (#1555): mono means DM Sans, tabular figures. */
   --font-display: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-home-mono), ui-monospace, monospace;
-  --font-data: var(--font-home-mono), ui-monospace, monospace;
+  --font-mono: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
+  --font-data: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -280,12 +281,19 @@ html[data-marketing-theme="dark"] .theme-shot-light {
   }
 }
 
+/* Eyebrows and small labels (2026-12-05, #1555, mock docs/mocks/type-scale):
+   DM Sans 13px semibold in sentence case, on the type scale, where it was
+   DM Mono 11.52px in tracked capitals. */
 .mono-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-family: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
+
+.font-mono { font-variant-numeric: tabular-nums; }
 
 
 .scroll-reveal {
@@ -469,7 +477,7 @@ html[data-marketing-theme="dark"] .home-v2 {
 
 .home-v2 .mono-label,
 .home-v2 .font-mono {
-  font-family: var(--font-home-mono), ui-monospace, monospace;
+  font-family: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
 }
 
 .home-action {
@@ -703,7 +711,7 @@ html[data-marketing-theme="dark"] .hero-cards {
 
 .hero-card-meta {
   margin-top: 4px;
-  font-family: var(--font-home-mono), ui-monospace, monospace;
+  font-family: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
   font-size: 11px;
   line-height: 16px;
   color: var(--marketing-text-muted);

@@ -47,13 +47,13 @@ export const PRIMARY_CTA = SIGNUP_OPEN
       note: `Public beta. Pick a plan to start your first rollout. Full refund within ${MONEY_BACK_GUARANTEE_DAYS} days if it is not for you.`,
       /** The small caps line under the hero button. The money-back guarantee
        *  replaced the free trial (2026-12-05, #1549). */
-      hint: `PUBLIC BETA · ${MONEY_BACK_GUARANTEE_DAYS}-DAY MONEY-BACK GUARANTEE`,
+      hint: `Public beta · ${MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee`,
     }
   : {
       href: WAITLIST_URL,
       label: "Join waitlist",
       note: "We are letting people in from the waitlist.",
-      hint: "PRIVATE BETA · INVITES GO OUT WEEKLY",
+      hint: "Private beta · Invites go out weekly",
     };
 
 /** Curator application form, the target of the urganize.app/curator short link. */

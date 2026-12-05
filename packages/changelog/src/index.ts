@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.316.4",
+    date: "December 8, 2026",
+    tag: "App",
+    highlights: [
+      "Urganize now uses one font everywhere. Dates and counts are in the same font as the rest, and their numbers still line up.",
+    ],
+  },
+  {
     version: "1.316.3",
     date: "December 8, 2026",
     tag: "AI",
