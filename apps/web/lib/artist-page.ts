@@ -27,6 +27,7 @@ export const DASHBOARD_SECTIONS: readonly string[] = [
   'artistes',
   'cancel',
   'chappi',
+  'crew',
   'distro',
   'drops',
   'fans',

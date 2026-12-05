@@ -163,6 +163,16 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     });
   }
 
+  // Crew (#1546): the people who make rollouts happen, and how to ask them.
+  if (DIRECTORY_ENABLED || PITCHING_ENABLED) {
+    pages.push({
+      key: 'crew',
+      label: 'Crew',
+      href: '/crew',
+      keywords: ['crew', 'people', 'hire', 'book', 'curator', 'mastering', 'mixing', 'cover art', 'artwork', 'distribution', 'pr', 'video', 'marketplace'],
+    });
+  }
+
   if (DIRECTORY_ENABLED) {
     pages.push({
       key: 'directory',

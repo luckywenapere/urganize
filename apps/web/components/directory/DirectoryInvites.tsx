@@ -138,18 +138,22 @@ type Created = { name: string; url: string; shareText: string; emailed: boolean;
 const FIELD =
   'h-11 w-full rounded-lg border border-stroke-control bg-bg-base px-3 text-base text-content-primary focus:border-brand focus:outline-none';
 
-function InviteSheet({
+/** The invite form. Exported for Crew (#1546), which opens it from "Invite them"
+ *  with the role its rollout needs already picked. */
+export function InviteSheet({
   remaining,
   onClose,
   onCreated,
+  defaultRole,
 }: {
   remaining: number;
   onClose: () => void;
   onCreated: () => void;
+  defaultRole?: DirectoryRole;
 }) {
   const [mounted, setMounted] = useState(false);
   const [name, setName] = useState('');
-  const [role, setRole] = useState<DirectoryRole>(DEFAULT_INVITE_ROLE);
+  const [role, setRole] = useState<DirectoryRole>(defaultRole ?? DEFAULT_INVITE_ROLE);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

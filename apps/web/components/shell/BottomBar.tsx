@@ -63,6 +63,7 @@ const TAB_ICON: Record<string, IconComponent> = {
   catalogue: Disc3,
   urgans: Sparkles,
   team: Users,
+  crew: Users,
 };
 
 /**

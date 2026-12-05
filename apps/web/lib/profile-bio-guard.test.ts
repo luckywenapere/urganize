@@ -24,6 +24,10 @@ describe('a bio never rides on an unclaimed profile', () => {
     expect(code(read('app', 'api', 'directory', 'profile', 'route.ts'))).toContain('bioForPayload(');
   });
 
+  it("Crew's one-person read strips it too (#1546)", () => {
+    expect(code(read('app', 'api', 'directory', 'people', '[userId]', 'route.ts'))).toContain('bioForPayload(');
+  });
+
   it('the directory list never selects or returns a bio at all', () => {
     const source = code(read('app', 'api', 'directory', 'route.ts'));
     expect(source).not.toMatch(/\bbio\b/);
