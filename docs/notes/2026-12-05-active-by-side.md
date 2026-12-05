@@ -28,3 +28,8 @@ Flag `NEXT_PUBLIC_FEATURE_ADMIN_ACTIVE_BY_SIDE`, on unless `'false'`. Read only.
 - Wiring: `loadUsageMetrics` now also returns its `input`; the Overview route
   reads `curator_profiles.user_id` and builds `bySide`. A failure shows a
   warning card in this part only.
+
+**Deploy note (2026-12-05):** v1.315.0 (`eddd6bd` song page, `7084ced`
+version bump) reached `main` with no `[deploy]` in either message, so Vercel
+skipped it. It went live with the commit that added this note. Before pushing a
+version bump, check its message carries `[deploy]`.
