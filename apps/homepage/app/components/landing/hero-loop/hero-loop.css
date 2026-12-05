@@ -55,7 +55,7 @@ html[data-marketing-theme="dark"] .ug-stage {
 
 .ug-stage .ss-stage {
   --ss-font: var(--font-home-display), "DM Sans", system-ui, sans-serif;
-  --ss-mono: var(--font-home-mono), "DM Mono", ui-monospace, monospace;
+  --ss-mono: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
   --ss-canvas: #f0ebe1;
   --ss-surface: var(--ug-surface);
   --ss-well: #efe9de;

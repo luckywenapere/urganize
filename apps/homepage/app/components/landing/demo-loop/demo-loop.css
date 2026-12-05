@@ -53,7 +53,7 @@ html[data-marketing-theme="dark"] .urg-demo {
 
 .urg-demo .ss-stage {
   --ss-font: var(--font-home-display), "DM Sans", system-ui, sans-serif;
-  --ss-mono: var(--font-home-mono), "DM Mono", ui-monospace, monospace;
+  --ss-mono: var(--font-home-display), ui-sans-serif, system-ui, sans-serif;
   --ss-canvas: var(--ud-canvas);
   --ss-surface: var(--ud-body);
   --ss-chrome: var(--ud-chrome);

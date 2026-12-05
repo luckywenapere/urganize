@@ -62,8 +62,7 @@ const COLORS = [
 ] as const;
 
 const FONTS = [
-  { name: "DM Sans", role: "Headlines, bold, and body text. The logo's own lettering." },
-  { name: "DM Mono", role: "Small uppercase labels" },
+  { name: "DM Sans", role: "Every word and number: headlines, body text and small labels. The logo's own lettering." },
 ] as const;
 
 const LOGO_DOWNLOADS = [

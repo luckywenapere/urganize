@@ -68,7 +68,7 @@ const LANDING_KEYWORDS = [
 ] as const;
 
 // Typography (2026-11-15, #1312): every marketing page wears DM Sans, the
-// logo's lettering, and DM Mono for meta. Both come from
+// logo's lettering, for everything (DM Mono retired 2026-12-05). It comes from
 // components/landing/home-fonts.ts, the same instances the homepage uses.
 
 // JSON-LD Schema Data
