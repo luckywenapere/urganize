@@ -34,6 +34,7 @@ export const DASHBOARD_SECTIONS: readonly string[] = [
   'distribute',
   'front-desk',
   'home',
+  'marketplace',
   'notes',
   'opportunities',
   'pitching',

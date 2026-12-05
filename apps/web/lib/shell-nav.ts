@@ -19,6 +19,7 @@ export type ShellAreaKey =
   | 'catalogue'
   | 'team'
   | 'rollouts'
+  | 'marketplace'
   | 'relationships'
   | 'opportunities'
   | 'audience'
@@ -95,6 +96,7 @@ export function readShellFlags(): ShellFlags {
  *  Artists, so anything still pointing here lands where the menu starts. */
 export const HOME_HREF = '/dashboard';
 export const URGANS_HREF = '/dashboard/urgans';
+export const MARKETPLACE_HREF = '/dashboard/marketplace';
 /** The rollout chats page (the Rollouts tab). */
 export const ROLLOUT_CHATS_HREF = '/dashboard/sessions';
 /** /dashboard with ?release=<id> is a rollout. Without it, it was the Rollouts
@@ -210,6 +212,21 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
       subTabs: [],
       isActive: (p) => startsWithPath(p, URGANS_HREF),
     },
+    // The Marketplace (#1546, founder approved docs/mocks/marketplace v2): one
+    // place to find people and services for a rollout. It is a shop window over
+    // the Directory and playlist pitching, so it is here when either is on.
+    ...(flags.directory || flags.pitching
+      ? [
+          {
+            key: 'marketplace' as const,
+            label: 'Marketplace',
+            href: MARKETPLACE_HREF,
+            live: true,
+            subTabs: [],
+            isActive: (p: string) => startsWithPath(p, MARKETPLACE_HREF),
+          },
+        ]
+      : []),
     // Rollouts took Team's place (Nov 2, 2026, founder approved
     // docs/mocks/desktop-nav): one chat per rollout. Team moved into Settings.
     {
@@ -296,6 +313,10 @@ export function buildMobileTabs(areas?: ShellArea[]): MobileTab[] {
   if (!areas || areas.some((area) => area.key === 'rollouts')) {
     tabs.push({ key: 'rollouts', label: 'Rollouts', href: ROLLOUT_CHATS_HREF, area: 'rollouts' });
   }
+  // The Marketplace (#1546) gets a tab of its own when its area exists.
+  if (areas?.some((area) => area.key === 'marketplace')) {
+    tabs.push({ key: 'marketplace', label: 'Marketplace', href: MARKETPLACE_HREF, area: 'marketplace' });
+  }
   return tabs;
 }
 
@@ -314,7 +335,7 @@ export function activeMobileTab(areas: ShellArea[], pathname: string): string {
   if (startsWithPath(pathname, URGANS_HREF)) return 'urgans';
   const area = activeShellArea(areas, pathname);
   if (!area) return 'more';
-  if (area.key === 'catalogue' || area.key === 'rollouts') return area.key;
+  if (area.key === 'catalogue' || area.key === 'rollouts' || area.key === 'marketplace') return area.key;
   return 'more';
 }
 

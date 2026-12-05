@@ -120,14 +120,14 @@ describe('the nav filter, per view', () => {
 
   it('Artist manager tucks nothing now that Audience is off the nav (URG-319)', () => {
     const list = view('artist_manager');
-    expect(list.map((a) => a.key)).toEqual(['catalogue', 'urgans', 'rollouts', 'relationships', 'opportunities']);
+    expect(list.map((a) => a.key)).toEqual(['catalogue', 'urgans', 'marketplace', 'rollouts', 'relationships', 'opportunities']);
     expect(destinations(list)).toContain('catalogue/artists');
     expect(destinations(list)).toContain('relationships/people');
   });
 
   it('Label tucks Opportunities', () => {
     const list = view('label');
-    expect(list.map((a) => a.key)).toEqual(['catalogue', 'urgans', 'rollouts', 'relationships', 'more']);
+    expect(list.map((a) => a.key)).toEqual(['catalogue', 'urgans', 'marketplace', 'rollouts', 'relationships', 'more']);
     expect(more(list)).toEqual(['opportunities']);
     const relationships = list.find((a) => a.key === 'relationships')!;
     expect(relationships.subTabs.map((t) => t.key)).toEqual(['directory', 'people']);
@@ -145,7 +145,7 @@ describe('the nav filter, per view', () => {
 
   it('Artist team tucks Artists, People, Directory and Opportunities', () => {
     const list = view('artist_team');
-    expect(list.map((a) => a.key)).toEqual(['catalogue', 'urgans', 'rollouts', 'more']);
+    expect(list.map((a) => a.key)).toEqual(['catalogue', 'urgans', 'marketplace', 'rollouts', 'more']);
     expect(more(list)).toEqual(['directory', 'people', 'opportunities']);
   });
 

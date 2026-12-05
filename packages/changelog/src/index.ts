@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.317.0",
+    date: "December 5, 2026",
+    highlights: [
+      "New: the Marketplace. Find people and services for your rollout in one place: distribution, mastering, artwork, playlists, PR and video.",
+      "It shows what your rollout still needs, and Book takes you straight to the right step.",
+    ],
+  },
+  {
     version: "1.316.1",
     date: "December 5, 2026",
     highlights: [

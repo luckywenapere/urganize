@@ -163,6 +163,16 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     });
   }
 
+  // The Marketplace (#1546): find and book people and services for a rollout.
+  if (DIRECTORY_ENABLED || PITCHING_ENABLED) {
+    pages.push({
+      key: 'marketplace',
+      label: 'Marketplace',
+      href: '/dashboard/marketplace',
+      keywords: ['marketplace', 'services', 'book', 'mastering', 'mixing', 'artwork', 'distribution', 'pr', 'video', 'store'],
+    });
+  }
+
   if (DIRECTORY_ENABLED) {
     pages.push({
       key: 'directory',

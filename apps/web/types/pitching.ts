@@ -60,6 +60,11 @@ export interface BrowsablePlaylist {
   curatorName: string;
   /** Signed read URL for the curator's photo, or null. Expires, never cached. */
   curatorPhotoUrl: string | null;
+  /** The curator's public page handle (/pitch/{slug}), only once they have
+   *  published it, so the Marketplace can open the Pitch tab narrowed to them
+   *  (#1546). A published slug is public by definition; an unpublished one is
+   *  never sent. Absent or null: no page. */
+  curatorSlug?: string | null;
   platform: PitchPlatform;
   genres: string[];
   followerCount: number | null;
