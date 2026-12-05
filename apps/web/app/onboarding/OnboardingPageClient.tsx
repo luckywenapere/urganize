@@ -1460,7 +1460,9 @@ export default function OnboardingPage() {
           solo={career.who === 'artist'}
           getToken={getToken}
           onDone={() => {
-            if (purchasePromptsAllowed) setScreen('career_plan');
+            // No trial (2026-12-05, #1549): the team paid before its roster was
+            // saved, so there is no plan left to pick.
+            if (purchasePromptsAllowed && TEAM_TRIAL_DAYS > 0) setScreen('career_plan');
             else void goHome();
           }}
         />

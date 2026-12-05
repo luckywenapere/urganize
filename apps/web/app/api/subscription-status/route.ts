@@ -9,7 +9,7 @@ import {
 } from '../../../lib/subscription-access';
 import { isAllowlistedEmail } from '@/lib/paywall-allowlist';
 import { isCardTrialEnabled, resolveCardTrialRequirement } from '@/lib/trial-card';
-import { isHardPaywallEnabled } from '@/lib/team-billing';
+import { TEAM_TRIAL_DAYS, isHardPaywallEnabled } from '@/lib/team-billing';
 import { getTeamAccessForUser, toTeamAccessPayload } from '@/lib/team-billing-server';
 import { purchasableTiers } from '@/lib/billing-plans';
 import { isBachsConfigured, payerCurrency, shouldOfferBachs } from '@/lib/bachs';
@@ -166,6 +166,9 @@ async function computeAddCardRequired(
   const offered = shouldOfferBachs(isBachsConfigured(), request.headers.get('x-vercel-ip-country'));
   // A Day Zero lifetime license (#1393) is a plan: no card is owed.
   if (!offered || snapshot.paidAt || snapshot.lifetime) return false;
+  // No trial (2026-12-05, #1549): there are no free days to put a card in for.
+  // Teams abroad pay on the plan wall like everyone else.
+  if (TEAM_TRIAL_DAYS <= 0) return false;
   const admin = createAdminClient(supabaseUrl);
   if (!admin) return false;
   try {

@@ -6,6 +6,7 @@ import { Button, Card, Logo } from '@urganize/ui';
 import {
   PRICING_TIER_ORDER,
   formatTierFromPrice,
+  MONEY_BACK_GUARANTEE_DAYS,
   SALES_CONTACT_EMAIL,
   SALES_WHATSAPP_URL,
   DEFAULT_SELLING_INTERVAL,
@@ -780,6 +781,9 @@ export function TeamWall() {
                   Prices in Naira, for your whole team.
                   {anyIntroPrice && introMonthsLeft > 0 ? ' The first month offer is for teams paying for the first time.' : ''}{' '}
                   Card or bank transfer, through Paystack. Cancel any time.
+                  {isFirstPlan
+                    ? ` Not for you? Email ${SALES_CONTACT_EMAIL} within ${MONEY_BACK_GUARANTEE_DAYS} days of paying and we refund you in full.`
+                    : ''}
                 </p>
               </div>
             ) : (
