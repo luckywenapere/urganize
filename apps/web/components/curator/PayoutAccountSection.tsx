@@ -7,8 +7,8 @@
 
 import { useState } from 'react';
 import { PitchTerms } from '@/components/pitching/PitchTerms';
-import { CURATOR_TERMS } from '@/lib/pitch-payment-terms';
-import { CURATOR_TERMS_VERSION, isValidNubanAccountNumber } from '@/lib/pitch-payments';
+import { CURATOR_TERMS, type TermsClause } from '@/lib/pitch-payment-terms';
+import { isValidNubanAccountNumber } from '@/lib/pitch-payments';
 import {
   ACCEPT_CURATOR_TERMS,
   ADD_BANK_ACCOUNT,
@@ -51,8 +51,13 @@ export function PayoutAccountSection({
   onSaved,
   variant = 'phone',
   emptyLine = EARNINGS_EMPTY,
+  terms = CURATOR_TERMS,
+  acceptLabel = ACCEPT_CURATOR_TERMS,
 }: {
   account: CuratorPayoutAccount | null;
+  /** The terms shown and accepted. Creatives get the Creative Terms (#1560). */
+  terms?: { version: string; title: string; clauses: TermsClause[] };
+  acceptLabel?: string;
   /** The line above Add bank account. A creative's says what they are paid for. */
   emptyLine?: string;
   onSaved: () => void;
@@ -125,7 +130,7 @@ export function PayoutAccountSection({
       const result = await savePayoutAccount({
         bankCode,
         accountNumber,
-        termsVersion: CURATOR_TERMS_VERSION,
+        termsVersion: terms.version,
       });
       if (!result.ok) {
         setError(result.error);
@@ -272,7 +277,7 @@ export function PayoutAccountSection({
 
       {step === 'terms' ? (
         <div className="space-y-3">
-          <PitchTerms terms={CURATOR_TERMS} />
+          <PitchTerms terms={terms} />
           <label className="flex items-start gap-2 text-sm text-content-secondary">
             <input
               type="checkbox"
@@ -280,7 +285,7 @@ export function PayoutAccountSection({
               onChange={(event) => setAccepted(event.target.checked)}
               className="mt-0.5"
             />
-            {ACCEPT_CURATOR_TERMS}
+            {acceptLabel}
           </label>
           <div className="flex flex-wrap gap-2">
             <button

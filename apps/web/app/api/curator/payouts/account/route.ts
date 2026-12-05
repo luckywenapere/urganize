@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isPayoutSetupEnabled } from '@/lib/creative-portal';
+import { isPayoutTermsVersion } from '@/lib/creative-terms';
 import { CURATOR_PROFILES_TABLE, flagOffResponse, requireCuratorUser } from '../../_shared';
 import {
   PAYOUT_ACCOUNT_COLUMNS,
@@ -9,7 +10,6 @@ import {
   toCuratorPayoutAccount,
 } from '../_shared';
 import {
-  CURATOR_TERMS_VERSION,
   PITCH_PLATFORM_FEE_BPS,
   accountNameMatches,
   isValidNubanAccountNumber,
@@ -71,9 +71,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Enter your 10-digit account number.' }, { status: 400 });
   }
   if (payload.acceptTerms !== true) {
-    return NextResponse.json({ error: 'Read and accept the Curator Terms to get paid.' }, { status: 400 });
+    return NextResponse.json({ error: 'Read and accept the terms to get paid.' }, { status: 400 });
   }
-  if (payload.termsVersion !== CURATOR_TERMS_VERSION) {
+  // Curators accept the Curator Terms, creatives the Creative Terms (#1560).
+  if (!isPayoutTermsVersion(payload.termsVersion)) {
     return NextResponse.json({ error: 'The terms changed. Read them again, then save.' }, { status: 409 });
   }
 
@@ -143,7 +144,7 @@ export async function POST(request: NextRequest) {
       resolved_account_name: accountName,
       paystack_subaccount_code: subaccount.data.subaccountCode,
       status,
-      terms_version: CURATOR_TERMS_VERSION,
+      terms_version: payload.termsVersion,
       terms_accepted_at: now,
       activated_at: matches ? now : null,
     })
