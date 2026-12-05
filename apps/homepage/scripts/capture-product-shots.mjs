@@ -153,8 +153,8 @@ const EXIT_FULL_SCREEN = { type: "eval", expression: "(() => { const b = [...doc
 const SHOTS = [
   // The rollout list has no search box since the 2026-10 redesign, so wait for
   // the hero release's title instead.
-  { name: "catalog", legacy: "workspace-releases", viewport: "desktop", url: "/dashboard", waitFor: { text: "$HERO_TITLE" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
-  { name: "catalog-phone", viewport: "phone", url: "/dashboard", waitFor: { text: "$HERO_TITLE" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
+  { name: "catalog", legacy: "workspace-releases", viewport: "desktop", url: "/dashboard", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
+  { name: "catalog-phone", viewport: "phone", url: "/dashboard", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
   {
     name: "scoped-release", legacy: "workspace-tasks", viewport: "desktop", url: "/dashboard?release=$ID",
     waitFor: { text: "$HERO_TITLE" },
@@ -710,7 +710,7 @@ async function encodePng(buffer, width) {
 // out blank). Nothing is clicked, so the account is left as it was.
 async function hideStrips(client) {
   await client.evaluate(`(() => {
-    for (const words of [/^We updated our terms/, /^Never miss a deadline/]) {
+    for (const words of [/^We updated our terms/, /^Never miss a deadline/, /^Cookies[^]*We use cookies/, /^Know before something slips/]) {
       const hits = [...document.querySelectorAll("div, aside, section")].filter((el) => words.test(el.innerText.trim()) && el.innerText.length < 400);
       const box = hits.find((el) => getComputedStyle(el).position === "fixed") || hits[0];
       if (box) box.style.display = "none";

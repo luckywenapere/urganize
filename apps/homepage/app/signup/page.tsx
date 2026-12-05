@@ -35,15 +35,12 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/signup",
 });
 
-// The first-release still (#965, mock approved by the founder 2026-11-01):
-// what a team gets once let in, its first release with the plan already
-// filled in. A drawn picture, not a capture, in the app's light and dark
-// tokens so it follows the site's theme toggle. Fictional artist (Ada Sol);
-// the three tasks are the single playbook's first ones, word for word, and
-// "64 activities, 11 weeks" is that playbook's real size. If the playbook or
-// the release page changes, redraw all four. The drawing is a Stageshow
-// scene (examples/urg-first-release, kept outside the repo); with no copy of
-// it to hand, redraw from the approved mock linked on #965.
+// The first-release picture (#965; retaken 2026-12-05, #1557): what a team
+// gets once let in, a rollout with its plan already filled in. A real capture
+// of the rollout page (Danfo at Midnight, Northline Music demo team, all
+// fictional) taken with scripts/capture-product-shots.mjs and framed in a
+// browser window. Both theme files use the light capture: the dark capture
+// put dark text on the light wallpaper. Retake when the rollout page changes.
 const firstRelease: ProductShot = {
   light: "/images/product/first-release.webp",
   dark: "/images/product/first-release-dark.webp",
@@ -111,7 +108,7 @@ export default function SignupPage() {
               <ResponsiveProductShot
                 desktop={firstRelease}
                 phone={firstReleasePhone}
-                alt="A release called Sunday Light by Ada Sol in Urganize, with this week's three tasks already planned and a card saying your plan is ready: 64 tasks over 11 weeks."
+                alt="A rollout called Danfo at Midnight by Kanmi Gold in Urganize, with its plan already filled in: the next move is to pitch Spotify editorial, then the pre-release, release and post-release phases on a timeline."
                 sizes="(min-width: 1024px) min(46vw, 608px), (min-width: 688px) 640px, calc(100vw - 48px)"
               />
             </div>
