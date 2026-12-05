@@ -26,6 +26,7 @@
 
 import type { AtRiskTeam, FounderCockpit } from './founder-cockpit';
 import type { UsageMetrics } from './usage-metrics';
+import type { ActiveBySide } from './admin-active-by-side';
 
 export type AdminAttention = {
   /** User reports not yet in Linear (pending or failed); null when unread. */
@@ -63,6 +64,8 @@ export type AdminOverview = {
   } | null;
   atRisk: AtRiskTeam[] | null;
   attention: AdminAttention;
+  /** Who is active, by side (#1545); null when off or it could not be worked out. */
+  bySide: ActiveBySide | null;
   /** Tables that could not be fully read, for the info icon. */
   partial: string[];
 };
@@ -72,6 +75,7 @@ export function buildAdminOverview(input: {
   cockpit: FounderCockpit | null;
   attention: AdminAttention;
   partial?: string[];
+  bySide?: ActiveBySide | null;
 }): AdminOverview {
   const { metrics, cockpit } = input;
   return {
@@ -104,6 +108,7 @@ export function buildAdminOverview(input: {
       : null,
     atRisk: cockpit ? cockpit.atRisk : null,
     attention: input.attention,
+    bySide: input.bySide ?? null,
     partial: input.partial ?? [],
   };
 }

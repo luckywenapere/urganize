@@ -300,39 +300,23 @@ function displayName(person: MetricsPerson | undefined, userId: string): string 
   return `Account ${userId.slice(0, 8)}`;
 }
 
-type Seen = { at: number; thing: string };
+export type Seen = { at: number; thing: string };
 
-export function buildUsageMetrics(input: UsageMetricsInput): UsageMetrics {
-  const { now, hiddenUserIds } = input;
-  const nowMs = now.getTime();
-  const today = presenceDay(now);
-  const since7 = nowMs - 7 * DAY_MS;
-  const since30 = nowMs - 30 * DAY_MS;
+/**
+ * Every day each visible person was active, and when and how they were last
+ * seen, from the four sources this page counts (presence ping, did something,
+ * app opens, sign-ins). Shared with lib/admin-active-by-side.ts so the
+ * Overview's split by side counts "active" exactly as the weekly chart does.
+ */
+export function collectActivity(input: UsageMetricsInput): {
+  activeDays: Map<string, Set<string>>;
+  lastSeen: Map<string, Seen>;
+  latestSurface: Map<string, { at: number; surface: PresenceSurface }>;
+  presenceSince: string | null;
+} {
+  const nowMs = input.now.getTime();
   const visible = (userId: string | null | undefined): userId is string =>
-    !!userId && !hiddenUserIds.has(userId);
-
-  const peopleById = new Map(input.people.map((person) => [person.userId, person]));
-
-  // Teams per person, for the "team" column and the between-releases rule.
-  const teamsByPerson = new Map<string, MetricsTeam[]>();
-  for (const team of input.teams) {
-    for (const userId of team.memberUserIds) {
-      const list = teamsByPerson.get(userId) ?? [];
-      list.push(team);
-      teamsByPerson.set(userId, list);
-    }
-  }
-  const teamLabel = (userId: string): string | null => {
-    const names = (teamsByPerson.get(userId) ?? [])
-      .map((team) => team.name?.trim())
-      .filter((name): name is string => !!name);
-    return names.length > 0 ? Array.from(new Set(names)).join(' / ') : null;
-  };
-  const ref = (userId: string): PersonRef => {
-    const person = peopleById.get(userId);
-    return { userId, name: displayName(person, userId), email: person?.email ?? null, team: teamLabel(userId) };
-  };
-
+    !!userId && !input.hiddenUserIds.has(userId);
   // Every moment each person was seen, and the days they were active.
   const activeDays = new Map<string, Set<string>>();
   const lastSeen = new Map<string, Seen>();
@@ -377,6 +361,43 @@ export function buildUsageMetrics(input: UsageMetricsInput): UsageMetrics {
     markDay(person.userId, dayOfMs(at));
     markSeen(person.userId, at, 'signed in');
   }
+
+  return { activeDays, lastSeen, latestSurface, presenceSince };
+}
+
+
+export function buildUsageMetrics(input: UsageMetricsInput): UsageMetrics {
+  const { now, hiddenUserIds } = input;
+  const nowMs = now.getTime();
+  const today = presenceDay(now);
+  const since7 = nowMs - 7 * DAY_MS;
+  const since30 = nowMs - 30 * DAY_MS;
+  const visible = (userId: string | null | undefined): userId is string =>
+    !!userId && !hiddenUserIds.has(userId);
+
+  const peopleById = new Map(input.people.map((person) => [person.userId, person]));
+
+  // Teams per person, for the "team" column and the between-releases rule.
+  const teamsByPerson = new Map<string, MetricsTeam[]>();
+  for (const team of input.teams) {
+    for (const userId of team.memberUserIds) {
+      const list = teamsByPerson.get(userId) ?? [];
+      list.push(team);
+      teamsByPerson.set(userId, list);
+    }
+  }
+  const teamLabel = (userId: string): string | null => {
+    const names = (teamsByPerson.get(userId) ?? [])
+      .map((team) => team.name?.trim())
+      .filter((name): name is string => !!name);
+    return names.length > 0 ? Array.from(new Set(names)).join(' / ') : null;
+  };
+  const ref = (userId: string): PersonRef => {
+    const person = peopleById.get(userId);
+    return { userId, name: displayName(person, userId), email: person?.email ?? null, team: teamLabel(userId) };
+  };
+
+  const { activeDays, lastSeen, latestSurface, presenceSince } = collectActivity(input);
 
   // Active counts.
   const days30 = trailingDays(now, DAILY_POINTS);

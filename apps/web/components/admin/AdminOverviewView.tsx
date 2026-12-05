@@ -7,6 +7,8 @@ import { needsYouCards, visitsAllTimeLabel, type AdminOverview, type NeedsYouCar
 import type { AtRiskTeam } from '@/lib/founder-cockpit';
 import { messageComposeHref, messageMailto } from '@/lib/admin-message-list';
 import { formatNaira } from '@/lib/scoreboard-format';
+import { ADMIN_ACTIVE_BY_SIDE_ENABLED } from '@/lib/admin-active-by-side-flag';
+import { ActiveBySidePanel, ActiveBySideSkeleton } from '@/components/admin/ActiveBySidePanel';
 
 // The one-screen admin Overview (2026-10-18, URG-369; mock approved by the
 // founder: "Perfect"). Display only: AdminHubClient owns the gate, the load
@@ -366,6 +368,10 @@ export function AdminOverviewView({ overview }: { overview: AdminOverview }) {
         </section>
       </div>
 
+      {ADMIN_ACTIVE_BY_SIDE_ENABLED ? (
+        <ActiveBySidePanel data={overview.bySide} now={new Date(overview.generatedAt)} />
+      ) : null}
+
       {teams.length > 1 ? <NeedsAMessage teams={teams} /> : null}
     </div>
   );
@@ -407,6 +413,7 @@ export function AdminOverviewSkeleton() {
           </div>
         ))}
       </div>
+      {ADMIN_ACTIVE_BY_SIDE_ENABLED ? <ActiveBySideSkeleton /> : null}
     </div>
   );
 }

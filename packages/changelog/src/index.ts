@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.314.1",
+    date: "December 5, 2026",
+    tag: "Team",
+    listed: false,
+    highlights: [
+      "Admin Overview now shows who is active each week: curators, or artists, managers and labels.",
+      "It also shows who keeps coming back, and the curators active in the last 2 weeks.",
+    ],
+  },
+  {
     version: "1.314.0",
     date: "December 4, 2026",
     title: "Hire creatives for your rollout",

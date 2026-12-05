@@ -16,6 +16,7 @@ import {
   type MetricsRelease,
   type MetricsTask,
   type UsageMetrics,
+  type UsageMetricsInput,
 } from './usage-metrics';
 
 // The reads behind /admin/metrics (2026-10-07). Every rule about what a number
@@ -38,6 +39,9 @@ const PRESENCE_DAYS = 35;
 
 type Loaded = {
   metrics: UsageMetrics;
+  /** The rows the metrics were built from, for other pure rules that must
+   *  count "active" the same way (lib/admin-active-by-side.ts). */
+  input: UsageMetricsInput;
   sources: AdminReadSource[];
   /** The emails left out as "our team" that matched an account. */
   hiddenEmails: string[];
@@ -341,7 +345,7 @@ export async function loadUsageMetrics(
     })
     .filter((row): row is MetricsPresence => row !== null);
 
-  const metrics = buildUsageMetrics({
+  const input: UsageMetricsInput = {
     now,
     people,
     presence: presenceRows,
@@ -369,7 +373,8 @@ export async function loadUsageMetrics(
     aiCost,
     waitlistTotal: options.waitlistTotal,
     hiddenUserIds,
-  });
+  };
+  const metrics = buildUsageMetrics(input);
 
-  return { metrics, sources, hiddenEmails: Array.from(new Set(hiddenEmails)).sort() };
+  return { metrics, input, sources, hiddenEmails: Array.from(new Set(hiddenEmails)).sort() };
 }
