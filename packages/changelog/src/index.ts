@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.316.1",
+    date: "December 5, 2026",
+    highlights: [
+      "Creatives now read and accept the Creative Terms when they add their bank details, instead of terms written for curators.",
+    ],
+  },
+  {
     version: "1.316.0",
     date: "December 5, 2026",
     highlights: [

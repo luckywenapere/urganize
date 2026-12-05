@@ -20,6 +20,7 @@ import {
 import { useCreativeStore } from '@/stores/useCreativeStore';
 import { CreativeJobsSkeleton } from '@/components/loading/CreativeJobsSkeleton';
 import { PayoutAccountSection } from '@/components/curator/PayoutAccountSection';
+import { ACCEPT_CREATIVE_TERMS, CREATIVE_TERMS } from '@/lib/creative-terms';
 import { loadPayoutAccount } from '@/lib/pitch-payments-client';
 import type { CuratorPayoutAccount } from '@/types/pitch-payments';
 
@@ -356,6 +357,8 @@ function BankDetails() {
       ) : (
         <PayoutAccountSection
           account={account}
+          terms={CREATIVE_TERMS}
+          acceptLabel={ACCEPT_CREATIVE_TERMS}
           emptyLine="Add the bank account your share is paid to. Teams pay you through Urganize when they pay for a job."
           onSaved={() => {
             void load();
