@@ -6,7 +6,7 @@
 // next for each artist, and their roster in one place. Choices are labels
 // only. Rules and copy are pure in lib/career-onboarding.ts.
 
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Building2,
   CalendarDays,
@@ -52,7 +52,6 @@ import {
 } from '@/lib/career-onboarding';
 import { initialsOf, inputClass, primaryButtonClass, surfaceClass, textLinkClass } from './OnboardingFrame';
 import { PickCard, SHELL_CLASS, StepHeading, StepTop } from './ProjectSteps';
-import { CareerArt, type CareerArtName } from './CareerArt';
 
 const WHO_ICONS: Record<CareerWho, LucideIcon> = { artist: Mic, manager: Users, label: Building2 };
 const GOING_ICONS: Record<CareerGoing, LucideIcon> = { new_music: Mic, music_out: Disc3, getting_heard: Megaphone, team: Users };
@@ -61,13 +60,6 @@ const HARDEST_ICONS: Record<CareerHardest, LucideIcon> = {
   doing_everything: User,
   money: CalendarDays,
   metadata: FileText,
-};
-const ART: Partial<Record<CareerStep, CareerArtName>> = {
-  who: 'rings',
-  artists: 'people',
-  going: 'waves',
-  hardest: 'untangle',
-  next: 'path',
 };
 
 /** Eight weeks out: where the single playbook starts, so the whole plan fits. */
@@ -134,6 +126,12 @@ export function CareerQuestions({
   const [rosterTab, setRosterTab] = useState<number | null>(null);
   const blocker = careerStepBlocker(step, draft, today);
   const headingId = `career-step-${step}`;
+  // The answer back appears under the choices; on a short window the question
+  // scrolls inside the card, so bring the answer into view when it changes.
+  const replyRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (step === 'hardest' && draft.hardest) replyRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [step, draft.hardest]);
 
   const go = (next: CareerDraft, to: CareerStep | null) => {
     if (to) onChange({ ...next, step: to });
@@ -331,12 +329,13 @@ export function CareerQuestions({
               Icon={HARDEST_ICONS[option.value]}
               label={option.label}
               selected={draft.hardest === option.value}
+              advances={false}
               onPick={() => onChange({ ...draft, hardest: option.value })}
             />
           ))}
         </div>
         {draft.hardest ? (
-          <p aria-live="polite" className={`${surfaceClass} mt-4 rounded-xl p-4 text-[15px] leading-relaxed text-content-primary`}>
+          <p ref={replyRef} aria-live="polite" className="mt-4 text-[15px] leading-relaxed text-content-primary">
             {hardestReply(draft.hardest, draft.who)}
           </p>
         ) : null}
@@ -451,7 +450,7 @@ export function CareerQuestions({
                   <li key={item.title} className="flex items-center gap-2.5 rounded-lg bg-bg-hover px-2.5 py-2 text-[14px] text-content-primary">
                     <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full border-[1.5px] border-content-tertiary" />
                     <span className="flex-1">{item.title}</span>
-                    <span className="font-mono text-[11px] text-content-secondary">{item.when}</span>
+                    <span className="text-[12px] tabular-nums text-content-secondary">{item.when}</span>
                   </li>
                 ))}
               </ul>
@@ -468,12 +467,16 @@ export function CareerQuestions({
     bottom = continueButton('Save it');
   }
 
-  const art = ART[step];
+  // Continue is always on screen (#1551): on a phone the card is the page and
+  // the button sits at its bottom; on a computer the card never grows past the
+  // window, the question scrolls inside it and the button stays pinned below.
   return (
-    <section aria-labelledby={headingId} className={`${SHELL_CLASS} min-h-[calc(100dvh-7.5rem)] md:min-h-0`}>
+    <section aria-labelledby={headingId} className={`${SHELL_CLASS} min-h-[calc(100dvh-7.5rem)] md:max-h-[calc(100dvh-9.5rem)] md:min-h-0`}>
       {top}
-      {body}
-      {art ? <CareerArt name={art} className="my-4 min-h-[48px] md:min-h-[96px]" /> : <div className="flex-1" />}
+      <div className="-mx-1 flex min-h-0 flex-1 flex-col px-1 md:overflow-y-auto">
+        {body}
+        <div className="flex-1" />
+      </div>
       {bottom}
     </section>
   );

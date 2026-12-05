@@ -107,7 +107,7 @@ export function StepTop({ pct, count, onBack }: { pct: number; count: string; on
       >
         <div className="h-full rounded-full bg-brand transition-[width] duration-slow ease-standard" style={{ width: `${pct}%` }} />
       </div>
-      <span className="shrink-0 font-mono text-[12px] text-content-secondary">{count}</span>
+      <span className="shrink-0 text-[13px] font-medium tabular-nums text-content-secondary">{count}</span>
     </div>
   );
 }
@@ -123,12 +123,17 @@ export function StepHeading({ id, title, line }: { id: string; title: string; li
   );
 }
 
-/** A choice card: the whole card is the button. Tapping it moves on. */
+/**
+ * A choice card: the whole card is the button. Tapping it moves on, so it
+ * carries a chevron; a choice that waits for Continue (`advances={false}`)
+ * carries a round radio instead, because a chevron means "go" (#1551).
+ */
 export function PickCard({
   Icon,
   label,
   line,
   selected,
+  advances = true,
   onPick,
 }: {
   Icon: LucideIcon;
@@ -136,6 +141,7 @@ export function PickCard({
   /** Optional: choices are labels only since 4 Dec 2026. */
   line?: string;
   selected: boolean;
+  advances?: boolean;
   onPick: () => void;
 }) {
   return (
@@ -160,7 +166,14 @@ export function PickCard({
         <span className="block text-[15.5px] font-semibold text-content-primary">{label}</span>
         {line ? <span className="block text-[13px] text-content-secondary">{line}</span> : null}
       </span>
-      {selected ? (
+      {!advances ? (
+        <span
+          aria-hidden="true"
+          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-[1.5px] ${selected ? 'border-brand' : 'border-content-tertiary'}`}
+        >
+          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-brand" /> : null}
+        </span>
+      ) : selected ? (
         <Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
       ) : (
         <ChevronRight className="h-4 w-4 shrink-0 text-content-tertiary" aria-hidden="true" />

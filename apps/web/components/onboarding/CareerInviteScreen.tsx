@@ -16,7 +16,6 @@ import { CAREER_TOTAL_PAGES, careerInviteMessage, careerNextLine, careerPageNumb
 import { whatsappShareUrl } from '@/lib/onboarding-flow';
 import { initialsOf, primaryButtonClass, surfaceClass, textLinkClass } from './OnboardingFrame';
 import { SHELL_CLASS, StepHeading, StepTop } from './ProjectSteps';
-import { CareerArt } from './CareerArt';
 
 export type SavedCareerArtist = CareerArtist & { artistId: string | null };
 
@@ -198,8 +197,8 @@ export function CareerInviteScreen({
           <p className="px-1.5 pt-1.5 text-[13px] leading-snug">{careerInviteMessage(firstArtist, '').replace(/: $/, '.')}</p>
         </figure>
       ) : null}
-      <CareerArt name="send" className="my-4 min-h-[40px]" />
-      <div className="mt-2 grid gap-1">
+      <div className="flex-1" />
+      <div className="mt-6 grid gap-1">
         <button type="button" onClick={() => onDone(sentCount)} className={primaryButtonClass}>
           Continue
         </button>

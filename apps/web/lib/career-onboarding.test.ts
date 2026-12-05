@@ -18,6 +18,7 @@ import {
   removeCareerArtist,
   rosterPreview,
   rosterSummary,
+  careerSaveLine,
   setCareerArtistNext,
   toggleCareerGoing,
   type CareerDraft,
@@ -126,6 +127,24 @@ describe('page 6, the roster in one place', () => {
     expect(ruby.heading).toBe('The next record');
     expect(kanmi.heading).toBe('Nothing planned yet');
     expect(rosterSummary(next)).toBe('2 artists, 1 thing coming up. Tap a name.');
+  });
+
+  it('never repeats the heading for an artist', () => {
+    for (const next of ['music_out', 'new_music', 'none'] as const) {
+      const solo = setCareerArtistNext(addCareerArtist(draft({ who: 'artist' }), 'Kanmi Gold'), 0, next);
+      expect(rosterSummary(solo)).toBe('');
+    }
+  });
+});
+
+describe('save line', () => {
+  it('names one artist, counts several, and never shows a blank name', () => {
+    expect(careerSaveLine(addCareerArtist(draft({ who: 'artist' }), 'Kanmi Gold'))).toBe(
+      'So Kanmi Gold’s plan is here tomorrow, and your team can join you.'
+    );
+    const two = addCareerArtist(addCareerArtist(draft({ who: 'manager' }), 'Tobi Ade'), 'Ruby Ink');
+    expect(careerSaveLine(two)).toBe('So the plan for 2 artists is here tomorrow, and your team can join you.');
+    expect(careerSaveLine(draft({ who: 'label' }))).toBe('So your plan is here tomorrow, and your team can join you.');
   });
 });
 
