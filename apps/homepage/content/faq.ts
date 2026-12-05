@@ -1,12 +1,12 @@
-import { EXTRA_RELEASE_PRICE_NAIRA, EXTRA_RELEASE_PRICE_USD, PRICING_TIERS, formatMoney } from "@urganize/pricing";
+import { EXTRA_RELEASE_PRICE_NAIRA, EXTRA_RELEASE_PRICE_USD, MONEY_BACK_GUARANTEE_DAYS, PRICING_TIERS, formatMoney } from "@urganize/pricing";
 
 // The homepage FAQ, as data (2026-09-02). One list feeds both the visible
 // <details> accordion in FaqSection and the FAQPage JSON-LD in app/page.tsx,
 // so the structured data can never say something the page does not.
 //
 // Every answer is a claim about the product AS IT SHIPS TODAY (the /features
-// honesty rule): 3 days is TEAM_TRIAL_DAYS (shortened from 14 by a founder
-// call on 2026-09-10), the artist ceilings come out of
+// honesty rule): the refund window is MONEY_BACK_GUARANTEE_DAYS (it replaced
+// the free trial on 2026-12-05, #1549), the artist ceilings come out of
 // @urganize/pricing rather than being typed here, "test release" is the
 // one-tap test path (v1.16.0), the Android app is only ever "offered inside
 // Urganize" (private beta, no store listing). Plain words, short sentences,
@@ -41,7 +41,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "When can I start?",
     answer:
-      "Today. Create your account and pick a plan.",
+      `Today. Create your account and pick a plan. If it’s not for you, email us within ${MONEY_BACK_GUARANTEE_DAYS} days of paying and we refund you in full.`,
   },
   {
     question: "My team lives on WhatsApp. Will they actually use it?",

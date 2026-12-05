@@ -1,3 +1,4 @@
+import { MONEY_BACK_GUARANTEE_DAYS } from "@urganize/pricing";
 // Single source of truth for links from the marketing site INTO the product
 // app, mirroring the lib/community.ts pattern so the header, the /login
 // redirect (next.config.ts), the /signup page and anything added later can't
@@ -43,9 +44,10 @@ export const PRIMARY_CTA = SIGNUP_OPEN
        *  true of the app: Settings > Billing has a self-serve cancel flow and
        *  plan changes (#1217). The bare "PUBLIC BETA" left people guessing
        *  what beta meant for them. */
-      note: "Public beta. Pick a plan to start your first rollout. Cancel or change your plan any time.",
-      /** The small caps line under the hero button. */
-      hint: "PUBLIC BETA · CANCEL ANY TIME",
+      note: `Public beta. Pick a plan to start your first rollout. Full refund within ${MONEY_BACK_GUARANTEE_DAYS} days if it is not for you.`,
+      /** The small caps line under the hero button. The money-back guarantee
+       *  replaced the free trial (2026-12-05, #1549). */
+      hint: `PUBLIC BETA · ${MONEY_BACK_GUARANTEE_DAYS}-DAY MONEY-BACK GUARANTEE`,
     }
   : {
       href: WAITLIST_URL,

@@ -4,6 +4,7 @@ import { LegalSection as Section } from "../components/marketing/LegalSection";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
 import { MarketingHeader } from "../components/marketing/MarketingHeader";
 import { CORE_LINE } from "@/lib/positioning";
+import { MONEY_BACK_GUARANTEE_DAYS } from "@urganize/pricing";
 import { buildPageMetadata } from "@/lib/seo";
 import { PageDawn } from "../components/marketing/PageDawn";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 // Real date discipline: moves only when the terms text changes.
-const LAST_UPDATED = "November 12, 2026";
+const LAST_UPDATED = "December 5, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.app?subject=Terms%20question%20-%20Urganize";
@@ -103,7 +104,11 @@ export default function TermsPage() {
                 is locked.
               </p>
               <p>
-                Refunds are handled case by case. Email{" "}
+                Every paid plan comes with a {MONEY_BACK_GUARANTEE_DAYS}-day
+                money-back guarantee. If Urganize is not for you, email us
+                within {MONEY_BACK_GUARANTEE_DAYS} days of your first payment
+                and we refund that payment in full. After that, refunds are
+                handled case by case. Email{" "}
                 <a
                   href={CONTACT_HREF}
                   className="font-medium text-[var(--marketing-accent)] hover:opacity-80"

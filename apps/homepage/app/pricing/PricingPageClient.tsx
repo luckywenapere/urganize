@@ -8,7 +8,7 @@ import { MarketingHeader } from "../components/marketing/MarketingHeader";
 import { PricingTierCards } from "../components/pricing/PricingTierCards";
 import { PageDawn } from "../components/marketing/PageDawn";
 import { SIGNUP_OPEN } from "@/lib/app-urls";
-import { SALES_CONTACT_EMAIL } from "@urganize/pricing";
+import { MONEY_BACK_GUARANTEE_DAYS, SALES_CONTACT_EMAIL } from "@urganize/pricing";
 import { TrialButton } from "../components/landing/TrialButton";
 
 // THE PRICE TABLE IS UNCONDITIONAL. Do not put it back behind a flag.
@@ -164,7 +164,7 @@ export function PricingPageClient() {
               <ScrollReveal>
                 <h2 className="text-3xl md:text-4xl">Not sure which plan?</h2>
                 <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-[var(--marketing-text-muted)]">
-                  Start on the one that fits today. You can cancel or change your plan any time, and we will help you pick.
+                  Start on the one that fits today. You can cancel or change your plan any time, and we will help you pick. If it’s not for you, email us within {MONEY_BACK_GUARANTEE_DAYS} days of paying and we refund you in full.
                 </p>
               </ScrollReveal>
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">

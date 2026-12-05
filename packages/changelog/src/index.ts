@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.316.0",
+    date: "December 5, 2026",
+    highlights: [
+      "There is no free trial any more. Pick a plan to start, and if Urganize is not for you, we refund you in full within 30 days.",
+    ],
+  },
+  {
     version: "1.315.0",
     date: "December 5, 2026",
     highlights: [

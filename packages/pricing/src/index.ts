@@ -71,6 +71,13 @@ export const SALES_CONTACT_EMAIL = 'contact@urganize.app';
 // the duplication is accepted. Change both together.
 export const SALES_WHATSAPP_URL = 'https://wa.me/2347067367057';
 
+// The money-back guarantee (founder, 2026-12-05, #1549): it replaced the free
+// trial. A team pays to start, and gets a full refund if it asks within this
+// many days of its first payment. Refunds are done by hand in Paystack from an
+// email to SALES_CONTACT_EMAIL; nothing refunds automatically. The site, the
+// terms and the in-app plan wall all read this one number.
+export const MONEY_BACK_GUARANTEE_DAYS = 30;
+
 // Source of truth for the three recurring tiers. If these values change,
 // both the paywall display and the marketing pricing page move together —
 // no drift.
