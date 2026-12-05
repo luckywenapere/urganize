@@ -47,11 +47,10 @@ const APK_SIZE = "41 MB";
 
 const bodyText = "text-[var(--marketing-text-muted)]";
 
-// The phone still (#968). A drawing, not a capture: Ada, the task and Lagoon
-// Theory are made up, and the push wording is ours, not the app's real push.
-// Drawn in the app's light and dark tokens on the site's own ground, so it
-// follows the theme toggle. Sizes are the WebP files' pixel sizes (the stage
-// at 2x); update them if the still is re-filmed.
+// The phone picture (#968; retaken 2026-12-05, #1557). A real capture of
+// the phone Home on the Northline Music demo team (Dami and the artists are
+// fictional), framed in a phone. Both theme files use the light capture.
+// Sizes are the WebP files' pixel sizes; update them if it is retaken.
 const androidHome: ProductShot = {
   light: "/images/product/android-home.webp",
   dark: "/images/product/android-home-dark.webp",
@@ -81,14 +80,13 @@ export default async function DownloadPage() {
             Urganize for Android
           </h1>
 
-          {/* The phone still (#968, mock approved by the founder
-              2026-11-01): Home with a push for a task due today. Phone
+          {/* The phone picture (#968, retaken 2026-12-05): Home with Ask Chappi. Phone
               picture below sm, the wide one from sm up. */}
           <div className="mx-auto mt-10 max-w-[24rem] sm:max-w-none">
             <ResponsiveProductShot
               desktop={androidHome}
               phone={androidHomePhone}
-              alt="An Android phone on Urganize's Home. A push at the top says Due today: Approve the cover art. Under it, the Next card shows the same task for Owambe Weather by Lagoon Theory."
+              alt="An Android phone on Urganize's Home. It says Good morning, Dami. What is on your mind? above a box to ask Chappi, with Plan a rollout and Add an artist under it."
               sizes="(min-width: 640px) 544px, calc(100vw - 48px)"
             />
           </div>
