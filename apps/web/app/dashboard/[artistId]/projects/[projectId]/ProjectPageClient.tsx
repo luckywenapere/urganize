@@ -11,12 +11,13 @@ import { CoverTile, DateBlock, Sheet, StageBars } from '@/components/records/Rec
 import { ProjectTasksCard } from '@/components/records/ProjectTasksCard';
 import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
-import { FactTile, FeedbackCard, SongStageTrack } from '@/components/projects/SongParts';
+import { FactTile, FeedbackCard, StageTrack } from '@/components/projects/SongParts';
+import { BudgetCard, CutTabs, ShootCard } from '@/components/projects/VideoParts';
 import { feedbackApi } from '@/lib/feedback/client';
 import { countNewSince } from '@/lib/feedback/share';
 import { readSeen } from '@/lib/feedback/seen';
 import { formatClock } from '@/lib/feedback/rules';
-import { feedbackLine, splitsLine, tempoAndKey } from '@/lib/projects/rows';
+import { VIDEO_CUTS, feedbackLine, splitsLine, tempoAndKey } from '@/lib/projects/rows';
 import type { ProjectStage } from '@/lib/projects/types';
 import { useTeamChatPanelStore } from '@/stores/useTeamChatPanelStore';
 import { fetchProjectTasks } from '@/lib/project-tasks-client';
@@ -27,7 +28,7 @@ import { PhotoCropDialog } from '@/components/shared/PhotoCropDialog';
 import { useAuthStore } from '@/lib/auth-store';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import type { AnalyticsEventPropertiesMap } from '@/lib/analytics/shared';
-import { artistHref, isArtistPageEnabled } from '@/lib/artist-page';
+import { artistHref, isArtistPageEnabled, projectHref } from '@/lib/artist-page';
 import { prepareAvatarImage } from '@/lib/downscale-image';
 import { uploadThumb } from '@/lib/image-thumb-client';
 import { supabase } from '@/lib/supabase/client';
@@ -168,7 +169,7 @@ function UseRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-type SheetName = 'menu' | 'rename' | 'cover' | 'kind' | 'drop' | 'plan' | 'idea' | 'tempo' | 'splits' | null;
+type SheetName = 'menu' | 'rename' | 'cover' | 'kind' | 'drop' | 'plan' | 'idea' | 'tempo' | 'splits' | 'shoot' | 'budget' | 'cut' | null;
 
 /**
  * Where the project stands on a phone (2026-11-11, #1143, mock screen 1.2):
@@ -496,9 +497,12 @@ function SessionForm({
   );
 }
 
-/** What an idea can turn into today. Music video and Brand deal are added
- *  when their pages ship (#1389 build steps 4 and 5). */
-const TURN_INTO: ReadonlyArray<readonly ['song', string]> = [['song', 'Song']];
+/** What an idea can turn into today. Brand deal is added when its page
+ *  ships (#1389 build step 5). */
+const TURN_INTO: ReadonlyArray<readonly ['song' | 'video', string]> = [
+  ['song', 'Song'],
+  ['video', 'Music video'],
+];
 
 export default function ProjectPageClient() {
   const router = useRouter();
@@ -533,6 +537,10 @@ export default function ProjectPageClient() {
   const [songName, setSongName] = useState('');
   /** The tempo and key or splits sheet's fields (#1389), as typed. */
   const [facts, setFacts] = useState({ bpm: '', key: '', signed: '', total: '' });
+  /** The shoot, budget and cut sheets' fields (#1389), as typed. Money is naira here, kobo on the wire. */
+  const [shoot, setShoot] = useState({ date: '', place: '', call: '', director: '' });
+  const [money, setMoney] = useState({ budget: '', spent: '' });
+  const [cut, setCut] = useState<{ key: (typeof VIDEO_CUTS)[number]['key']; url: string }>({ key: 'treatment_url', url: '' });
   /** Share is opening (or making) the project's feedback link. */
   const [sharing, setSharing] = useState(false);
   const [cropping, setCropping] = useState<File | null>(null);
@@ -871,6 +879,10 @@ export default function ProjectPageClient() {
   // feedback sits on songs and ideas that are still open.
   const open = isOpenRecord(record.status);
   const songTop = record.type === 'song' && open;
+  // A music video (#1389, mock screen 4): no songs, sessions or release day;
+  // its shoot, budget, steps and cuts take their place.
+  const isVideo = record.type === 'video';
+  const videoTop = isVideo && open;
   const showFeedback = (record.type === 'song' || record.type === 'idea') && open;
   const leadSong = record.songs.find((song) => song.file) ?? null;
   // Read on the client after the project loaded, so no server copy to match.
@@ -906,6 +918,29 @@ export default function ProjectPageClient() {
     }).then((ok) => {
       if (ok) setSheet(null);
     });
+  };
+  const text = (key: string) => (typeof record.details[key] === 'string' ? (record.details[key] as string) : '');
+  const naira = (key: string) => (typeof record.details[key] === 'number' ? String(Math.round((record.details[key] as number) / 100)) : '');
+  const openShoot = () => {
+    setShoot({ date: text('shoot_date'), place: text('shoot_place'), call: text('call_time'), director: text('director') });
+    setSheetError('');
+    setSheet('shoot');
+  };
+  const openBudget = () => {
+    setMoney({ budget: naira('budget_kobo'), spent: naira('spent_kobo') });
+    setSheetError('');
+    setSheet('budget');
+  };
+  const openCut = (key: (typeof VIDEO_CUTS)[number]['key']) => {
+    setCut({ key, url: text(key) });
+    setSheetError('');
+    setSheet('cut');
+  };
+  /** Typed naira ("3,500,000") to kobo, null when empty, undefined for anything else. */
+  const koboOrNull = (value: string): number | null | undefined => {
+    const typed = value.replace(/[,\s₦]/g, '');
+    if (typed === '') return null;
+    return /^\d+$/.test(typed) ? Number(typed) * 100 : undefined;
   };
   const moveProjectStage = (stage: string) =>
     void run(() => patchRecord(record.id, { stage: stage as ProjectStage }), { record_id: record.id, action: 'project_stage' });
@@ -960,7 +995,7 @@ export default function ProjectPageClient() {
                   },
                 },
                 { label: 'Change cover or colour', open: () => setSheet('cover') },
-                { label: 'Single, EP or album', open: () => setSheet('kind') },
+                ...(isVideo ? [] : [{ label: 'Single, EP or album', open: () => setSheet('kind') }]),
               ].map((item) => (
                 <button
                   key={item.label}
@@ -1010,7 +1045,7 @@ export default function ProjectPageClient() {
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="truncate text-sm font-medium text-content-secondary">{eyebrow}</p> : null}
           <h1 className="mb-3 mt-0.5 line-clamp-2 font-display text-4xl font-normal leading-[44px] text-content-primary">{record.title}</h1>
-          {record.status !== 'dropped' && !songTop ? <StageSteps status={record.status} /> : null}
+          {record.status !== 'dropped' && !songTop && !videoTop ? <StageSteps status={record.status} /> : null}
           {/* The song count sits on the tracklist here, so only the next session is said. */}
           {status.next ? <p className="mt-2 text-[13px] text-status-warning first-letter:uppercase">{status.next}</p> : null}
         </div>
@@ -1022,7 +1057,7 @@ export default function ProjectPageClient() {
               'motion-focus motion-press grid h-9 w-9 place-items-center rounded-full border border-stroke-strong text-content-primary transition-colors hover:bg-bg-hover',
               'grid h-full w-full place-items-center rounded-full'
             )}
-            {planned ? (
+            {isVideo ? null : planned ? (
               <Link href={`/dashboard?release=${record.releaseId}`} className={desktopFilled}>
                 Open the rollout
               </Link>
@@ -1032,7 +1067,7 @@ export default function ProjectPageClient() {
               </button>
             )}
           </div>
-          {planned ? (
+          {isVideo ? null : planned ? (
             <p className="mt-1.5 text-xs text-content-secondary">This project is now its rollout</p>
           ) : record.status === 'dropped' ? null : (
             <p className="mt-1.5 text-xs text-content-secondary">{planHint(record.songs)}</p>
@@ -1062,7 +1097,7 @@ export default function ProjectPageClient() {
         </div>
       </section>
 
-      <p className="pt-1 text-sm text-content-primary lg:hidden">
+      <p className={`pt-1 text-sm text-content-primary lg:hidden ${isVideo ? 'hidden' : ''}`}>
         {status.main}
         {status.next ? (
           <>
@@ -1072,7 +1107,7 @@ export default function ProjectPageClient() {
         ) : null}
       </p>
 
-      {record.status !== 'dropped' && !songTop ? <StageLine status={record.status} /> : null}
+      {record.status !== 'dropped' && !songTop && !videoTop ? <StageLine status={record.status} /> : null}
 
       {/* The song's top half and Get feedback (#1389, mock screens 3, 6 and 7).
           Same two columns as the cards below, so the edges line up on a
@@ -1098,7 +1133,7 @@ export default function ProjectPageClient() {
                   </div>
                 </section>
               ) : null}
-              <SongStageTrack stage={record.stage} disabled={busy} onPick={moveProjectStage} />
+              <StageTrack type="song" stage={record.stage} disabled={busy} onPick={moveProjectStage} />
               <div className="grid grid-cols-2 gap-3 lg:gap-4">
                 <FactTile label="Tempo and key" value={tempoAndKey(record.details)} empty="Add" onEdit={() => openFacts('tempo')} />
                 <FactTile label="Splits" value={splitsLine(record.details)} empty="Add" onEdit={() => openFacts('splits')} />
@@ -1113,6 +1148,28 @@ export default function ProjectPageClient() {
               className={songTop ? 'lg:col-start-2' : 'lg:col-start-1'}
             />
           ) : null}
+        </div>
+      ) : null}
+
+      {/* A music video's top half (#1389, mock screen 4): the shoot and the
+          money first, because they are what slip, then its steps and cuts.
+          Same two columns as the cards below. */}
+      {videoTop ? (
+        <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-x-6 lg:space-y-0">
+          <div className="space-y-3 lg:space-y-4">
+            {record.linkedProject ? (
+              <p className="text-[13px] text-content-secondary">
+                For{' '}
+                <Link href={projectHref(artistId, record.linkedProject.id)} className="font-semibold text-content-primary underline-offset-2 hover:underline">
+                  {record.linkedProject.title}
+                </Link>
+              </p>
+            ) : null}
+            <ShootCard details={record.details} onEdit={openShoot} />
+            <StageTrack type="video" stage={record.stage} disabled={busy} onPick={moveProjectStage} />
+            <CutTabs details={record.details} onEdit={openCut} />
+          </div>
+          <BudgetCard details={record.details} onEdit={openBudget} />
         </div>
       ) : null}
 
@@ -1171,7 +1228,7 @@ export default function ProjectPageClient() {
         </Card>
       ) : null}
 
-      {planned ? (
+      {isVideo ? null : planned ? (
         <div className="lg:hidden">
           <Link href={`/dashboard?release=${record.releaseId}`} className={greenButton}>
             Open the rollout
@@ -1194,7 +1251,7 @@ export default function ProjectPageClient() {
       ) : null}
 
       {/* Songs: a numbered tracklist with four stage bars (mock screen 3) */}
-      {record.songs.length ? (
+      {isVideo ? null : record.songs.length ? (
         <Card title="Tracklist" count={status.main} aside="Idea · Rec · Mix · Done" asideClassName="lg:hidden" className="lg:col-start-1">
           {/* lg (mock note 5): each bar sits under its name. The names are the
               app's own stage names; the bars say them to a screen reader. */}
@@ -1302,12 +1359,12 @@ export default function ProjectPageClient() {
           under the songs because the songs are why the tasks exist. */}
       {hasTasks ? (
         <div className="min-w-0 lg:col-start-2 lg:row-span-5 lg:row-start-1">
-          <ProjectTasksCard recordId={record.id} />
+          <ProjectTasksCard recordId={record.id} songChecklist={record.type === 'song' || record.type === 'idea'} />
         </div>
       ) : null}
 
       {/* Sessions with a little date block (mock screen 3) */}
-      {record.sessions.length || (draft && draft.id === null) ? (
+      {isVideo ? null : record.sessions.length || (draft && draft.id === null) ? (
         <Card
           title="Sessions"
           className="lg:col-start-1"
@@ -1668,6 +1725,178 @@ export default function ProjectPageClient() {
                 />
               </label>
             </div>
+            {sheetError ? (
+              <p role="alert" className="mt-2 text-sm text-status-error">
+                {sheetError}
+              </p>
+            ) : null}
+            <div className="mt-3 space-y-2">
+              <button type="submit" disabled={busy} className={greenButton}>
+                Save
+              </button>
+              <button type="button" onClick={closeSheet} disabled={busy} className={outlineButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Sheet>
+      ) : null}
+
+      {/* The shoot, the budget and a cut's link (#1389, mock screen 4). Empty
+          clears a field; the server checks every value. */}
+      {sheet === 'shoot' ? (
+        <Sheet label="The shoot" onClose={closeSheet}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveFacts({
+                shoot_date: shoot.date || null,
+                shoot_place: shoot.place.trim() || null,
+                call_time: shoot.call || null,
+                director: shoot.director.trim() || null,
+              });
+            }}
+          >
+            <h2 className="font-display text-xl text-content-primary">The shoot</h2>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Day</span>
+                <input
+                  autoFocus
+                  type="date"
+                  value={shoot.date}
+                  onChange={(event) => setShoot((v) => ({ ...v, date: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Call time</span>
+                <input
+                  type="time"
+                  value={shoot.call}
+                  onChange={(event) => setShoot((v) => ({ ...v, call: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+            </div>
+            <label className="mt-3 block">
+              <span className="mb-1 block text-[13px] text-content-secondary">Where</span>
+              <input
+                value={shoot.place}
+                maxLength={120}
+                placeholder="Lekki"
+                onChange={(event) => setShoot((v) => ({ ...v, place: event.target.value }))}
+                className={fieldClass}
+              />
+            </label>
+            <label className="mt-3 block">
+              <span className="mb-1 block text-[13px] text-content-secondary">Director</span>
+              <input
+                value={shoot.director}
+                maxLength={80}
+                placeholder="Dami"
+                onChange={(event) => setShoot((v) => ({ ...v, director: event.target.value }))}
+                className={fieldClass}
+              />
+            </label>
+            {sheetError ? (
+              <p role="alert" className="mt-2 text-sm text-status-error">
+                {sheetError}
+              </p>
+            ) : null}
+            <div className="mt-3 space-y-2">
+              <button type="submit" disabled={busy} className={greenButton}>
+                Save
+              </button>
+              <button type="button" onClick={closeSheet} disabled={busy} className={outlineButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Sheet>
+      ) : null}
+
+      {sheet === 'budget' ? (
+        <Sheet label="Budget" onClose={closeSheet}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const budget = koboOrNull(money.budget);
+              const spent = koboOrNull(money.spent);
+              if (budget === undefined || spent === undefined) {
+                setSheetError('Use whole naira, like 3,500,000.');
+                return;
+              }
+              saveFacts({ budget_kobo: budget, spent_kobo: spent });
+            }}
+          >
+            <h2 className="font-display text-xl text-content-primary">Budget</h2>
+            <p className="mt-1 text-[13px] text-content-secondary">In naira. Nothing is charged; this is only for keeping track.</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Budget (₦)</span>
+                <input
+                  autoFocus
+                  inputMode="numeric"
+                  value={money.budget}
+                  maxLength={20}
+                  placeholder="3,500,000"
+                  onChange={(event) => setMoney((v) => ({ ...v, budget: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[13px] text-content-secondary">Spent so far (₦)</span>
+                <input
+                  inputMode="numeric"
+                  value={money.spent}
+                  maxLength={20}
+                  placeholder="2,100,000"
+                  onChange={(event) => setMoney((v) => ({ ...v, spent: event.target.value }))}
+                  className={fieldClass}
+                />
+              </label>
+            </div>
+            {sheetError ? (
+              <p role="alert" className="mt-2 text-sm text-status-error">
+                {sheetError}
+              </p>
+            ) : null}
+            <div className="mt-3 space-y-2">
+              <button type="submit" disabled={busy} className={greenButton}>
+                Save
+              </button>
+              <button type="button" onClick={closeSheet} disabled={busy} className={outlineButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Sheet>
+      ) : null}
+
+      {sheet === 'cut' ? (
+        <Sheet label={`${VIDEO_CUTS.find((c) => c.key === cut.key)?.label ?? 'Cut'} link`} onClose={closeSheet}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveFacts({ [cut.key]: cut.url.trim() || null });
+            }}
+          >
+            <h2 className="font-display text-xl text-content-primary">{VIDEO_CUTS.find((c) => c.key === cut.key)?.label ?? 'Cut'} link</h2>
+            <p className="mt-1 text-[13px] text-content-secondary">Paste the link from Frame.io, Google Drive or wherever the file is.</p>
+            <label className="mt-3 block">
+              <span className="sr-only">Link</span>
+              <input
+                autoFocus
+                type="url"
+                inputMode="url"
+                value={cut.url}
+                maxLength={500}
+                placeholder="https://"
+                onChange={(event) => setCut((v) => ({ ...v, url: event.target.value }))}
+                className={fieldClass}
+              />
+            </label>
             {sheetError ? (
               <p role="alert" className="mt-2 text-sm text-status-error">
                 {sheetError}

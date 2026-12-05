@@ -95,3 +95,19 @@ describe('readProjectDetails', () => {
     expect(readProjectDetails('deal', { fee_kobo: 100, paid_kobo: 200 })).toEqual({ fee_kobo: 100, paid_kobo: 200 });
   });
 });
+
+describe('video cut links', () => {
+  it('keeps an https link and trims it', () => {
+    expect(parseProjectDetails('video', { final_url: '  https://frame.io/abc  ' })).toEqual({ ok: true, details: { final_url: 'https://frame.io/abc' } });
+  });
+  it('refuses a link that is not https', () => {
+    for (const bad of ['http://x.com/a', 'javascript:alert(1)', 'frame.io/abc', 'https://']) {
+      const r = parseProjectDetails('video', { rough_cut_url: bad });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.error).toContain('Rough cut link');
+    }
+  });
+  it('clears a link with null', () => {
+    expect(parseProjectDetails('video', { vertical_url: null })).toEqual({ ok: true, details: { vertical_url: null } });
+  });
+});

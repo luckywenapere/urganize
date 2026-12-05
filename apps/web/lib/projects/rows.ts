@@ -135,3 +135,39 @@ export function feedbackLine(input: { trackCount: number; listened: number; newN
   ].filter(Boolean);
   return parts.join(' · ');
 }
+
+/** "Shoot 14 Dec, Lekki", "Shoot 14 Dec", "Shoot in Lekki", or null before either is known. */
+export function shootHeadline(details: ProjectDetails): string | null {
+  const date = str(details, 'shoot_date');
+  const place = str(details, 'shoot_place');
+  if (date && place) return `Shoot ${shortDate(date)}, ${place}`;
+  if (date) return `Shoot ${shortDate(date)}`;
+  if (place) return `Shoot in ${place}`;
+  return null;
+}
+
+/** "Call time 07:00 · director: Dami", either half, or null. */
+export function shootDetailLine(details: ProjectDetails): string | null {
+  const call = str(details, 'call_time');
+  const director = str(details, 'director');
+  const parts = [call ? `Call time ${call}` : null, director ? `director: ${director}` : null].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+/** The budget bar: "₦2.1M of ₦3.5M", how full it is (0 to 100), and whether it went over. */
+export function budgetSummary(details: ProjectDetails): { line: string; percent: number; over: boolean } | null {
+  const budget = num(details, 'budget_kobo');
+  if (budget === null) return null;
+  const spent = num(details, 'spent_kobo') ?? 0;
+  const over = spent > budget;
+  const percent = budget === 0 ? (spent > 0 ? 100 : 0) : Math.min(100, Math.round((spent / budget) * 100));
+  return { line: `${formatNaira(spent)} of ${formatNaira(budget)}`, percent, over };
+}
+
+/** The four cuts a video passes through, each held as one link. */
+export const VIDEO_CUTS = [
+  { key: 'treatment_url', label: 'Treatment' },
+  { key: 'rough_cut_url', label: 'Rough cut' },
+  { key: 'final_url', label: 'Final' },
+  { key: 'vertical_url', label: '9:16' },
+] as const;

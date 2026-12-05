@@ -102,6 +102,9 @@ export type NextRecord = {
   /** Its feedback link, if Share was ever pressed (#1389). Read on one
    *  project only, never in lists. */
   feedback?: RecordFeedback | null;
+  /** The project this one is for, with its name (a video's song). Read on
+   *  one project only. */
+  linkedProject?: { id: string; title: string } | null;
 };
 
 /** What a project's Get feedback card says about its link. */

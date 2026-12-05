@@ -17,12 +17,13 @@ import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 /** What a new project can be (#1389, mock screen 2). "release" is not a
  *  project row: it hands over to the rollout create form. */
 type Choice = 'idea' | 'song' | 'release' | 'video' | 'deal';
-// Music video and Brand deal join this list when their pages are built (#1389
-// build steps 4 and 5); until then they would open a song's page.
+// Brand deal joins this list when its page is built (#1389 build step 5);
+// until then it would open a song's page.
 const CHOICES: ReadonlyArray<readonly [Choice, string]> = [
   ['idea', 'Just an idea'],
   ['song', 'Song'],
   ['release', 'Release'],
+  ['video', 'Music video'],
 ];
 
 /**
