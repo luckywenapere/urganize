@@ -7,6 +7,7 @@ import { ArrowLeft, Check, MoreHorizontal, Plus, Upload, X } from '@/components/
 import { isTeamChatOn } from '@/lib/team-chat';
 import { SongPlayer } from '@/components/songs/SongPlayer';
 import { SongUploadSheet, streamSrc } from '@/components/songs/SongSheets';
+import { SongSaleSheet } from '@/components/songs/SongSaleSheet';
 import { CoverTile, DateBlock, Sheet, StageBars } from '@/components/records/RecordParts';
 import { ProjectTasksCard } from '@/components/records/ProjectTasksCard';
 import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
@@ -530,6 +531,8 @@ export default function ProjectPageClient() {
   const [editingSong, setEditingSong] = useState<RecordSong | null>(null);
   /** The song whose audio is being uploaded (#1501). */
   const [uploadingSong, setUploadingSong] = useState<RecordSong | null>(null);
+  /** The song being put on sale to fans (#1544). */
+  const [sellingSong, setSellingSong] = useState<RecordSong | null>(null);
   const [songName, setSongName] = useState('');
   /** The tempo and key or splits sheet's fields (#1389), as typed. */
   const [facts, setFacts] = useState({ bpm: '', key: '', signed: '', total: '' });
@@ -1808,6 +1811,9 @@ export default function ProjectPageClient() {
           onClose={() => setUploadingSong(null)}
         />
       ) : null}
+      {sellingSong ? (
+        <SongSaleSheet songId={sellingSong.id} songTitle={sellingSong.title} onClose={() => setSellingSong(null)} />
+      ) : null}
       {cropping ? (
         <PhotoCropDialog file={cropping} name={record.title} onCancel={() => setCropping(null)} onConfirm={(file) => void uploadCover(file)} />
       ) : null}
@@ -1877,6 +1883,20 @@ export default function ProjectPageClient() {
               <button type="submit" disabled={busy || !songName.trim()} className={greenButton}>
                 Save
               </button>
+              {/* Direct to fan (#1544): sell the uploaded song to fans. */}
+              {editingSong.file ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setSellingSong(editingSong);
+                    setEditingSong(null);
+                  }}
+                  className={outlineButton}
+                >
+                  Sell this song
+                </button>
+              ) : null}
               <button
                 type="button"
                 disabled={busy}

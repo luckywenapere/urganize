@@ -194,6 +194,18 @@ export async function loadListenSong(admin: Db, token: string): Promise<ListenSo
   if (!file) return null;
   const song = await loadSongRow(admin, text((file as Row).song_id));
   if (!song) return null;
+  const artistName = await songArtistName(admin, song);
+  return {
+    title: song.title,
+    artistName,
+    versionNumber: Number((file as Row).version_number) || 1,
+    durationSeconds: (file as Row).duration_seconds == null ? null : Number((file as Row).duration_seconds) || null,
+    audioPath: text((file as Row).audio_path),
+  };
+}
+
+/** The artist a song belongs to, through its project or its rollout. '' when neither says. */
+export async function songArtistName(admin: Db, song: SongRow): Promise<string> {
   let artistId = '';
   if (song.recordId) {
     const record = await admin.from('projects').select('artist_id').eq('id', song.recordId).maybeSingle();
@@ -209,13 +221,7 @@ export async function loadListenSong(admin: Db, token: string): Promise<ListenSo
     const artist = await admin.from('artists').select('name').eq('id', artistId).maybeSingle();
     artistName = text((artist.data as Row | null)?.name) || artistName;
   }
-  return {
-    title: song.title,
-    artistName,
-    versionNumber: Number((file as Row).version_number) || 1,
-    durationSeconds: (file as Row).duration_seconds == null ? null : Number((file as Row).duration_seconds) || null,
-    audioPath: text((file as Row).audio_path),
-  };
+  return artistName;
 }
 
 export async function signedSongAudioUrl(admin: Db, path: string): Promise<string | null> {

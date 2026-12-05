@@ -38,6 +38,7 @@ const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }
   release_out_now: NOTIFY,
   claim_code: VERIFY,
   pay_link: BILLING,
+  song_purchase: NOTIFY,
   team_admin_notice: BILLING,
   artist_verification: NOTIFY,
   referral_reward: BILLING,

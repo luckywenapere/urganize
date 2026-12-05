@@ -53,6 +53,8 @@ import { isCreditsReference } from '@/lib/credits/purchase';
 import { settleCreditsPurchase } from '@/lib/credits/purchase-server';
 import { handlePitchChargeEvent, handlePitchRefundEvent } from '@/lib/pitch-payments-server';
 import { isCreativeReference } from '@/lib/creative-portal';
+import { isSongSaleReference } from '@/lib/song-sales';
+import { appBaseUrl, handleSongSaleChargeEvent } from '@/lib/song-sales-server';
 import { handleCreativeChargeEvent, handleCreativeRefundEvent } from '@/lib/creative-portal-server';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1451,6 +1453,22 @@ async function handleCreativeRefund(event: string, payload: PaystackWebhookPaylo
   return NextResponse.json(result.body, { status: result.status });
 }
 
+// ─── direct to fan song sales (#1544) ────────────────────────────────────────
+
+async function handleSongSaleCharge(request: NextRequest, payload: PaystackWebhookPayload) {
+  const admin = createAdminClient();
+  if (!admin) {
+    console.error('[paystack-webhook] Missing Supabase env vars for a song sale charge');
+    return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });
+  }
+  const result = await handleSongSaleChargeEvent(
+    admin,
+    (payload.data || {}) as Record<string, unknown>,
+    appBaseUrl(new URL(request.url).origin)
+  );
+  return NextResponse.json(result.body, { status: result.status });
+}
+
 // ─── UrgAns credit purchases ─────────────────────────────────────────────────
 //
 // A credit pack checkout carries a reference that starts with
@@ -1554,6 +1572,10 @@ export async function POST(req: NextRequest) {
   // must settle, and its refund land, whatever is switched on).
   if (event === 'charge.success' && isCreativeReference(payload.data?.reference)) {
     return handleCreativeCharge(payload);
+  }
+  // Direct to fan song sales (#1544): their own prefix, never behind a flag.
+  if (event === 'charge.success' && isSongSaleReference(payload.data?.reference)) {
+    return handleSongSaleCharge(req, payload);
   }
   if (
     event.startsWith('refund.') &&

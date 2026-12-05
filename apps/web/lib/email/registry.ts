@@ -265,6 +265,16 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     fromAddress: 'billing@urganize.app',
     replyTo: 'support@urganize.app',
   },
+  song_purchase: {
+    id: 'song_purchase',
+    category: 'transactional',
+    name: 'Song bought',
+    description: 'Sent to a fan when they buy a song on its buy page (#1544): the download link.',
+    placeholderCopy: false,
+    fromName: 'Urganize',
+    fromAddress: 'notifications@urganize.app',
+    replyTo: 'support@urganize.app',
+  },
   pitch_notice: {
     id: 'pitch_notice',
     category: 'transactional',

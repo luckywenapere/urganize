@@ -1154,7 +1154,9 @@ export type PitchPaymentAlertKind =
   | 'curator_inbox_paused'
   // The creative portal (#1507) shares this alert path.
   | 'creative_payment_needs_review'
-  | 'creative_refund_failed';
+  | 'creative_refund_failed'
+  // Direct to fan (#1544) shares it too.
+  | 'song_sale_needs_review';
 
 /**
  * A pitch payment problem that needs the founder. Written to the billing ledger

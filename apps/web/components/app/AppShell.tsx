@@ -285,6 +285,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname === '/feedback' ||
     // A song a curator was pitched (#1501), opened with no account.
     pathname?.startsWith('/song/') ||
+    // A song's buy page (#1544), opened by fans with no account.
+    pathname?.startsWith('/buy/') ||
     // The music side (2026-11-21): the front door for anyone, signed in or not.
     // It carries its own frame (tabs, player), so the workspace chrome around it
     // would be a second app inside the first.

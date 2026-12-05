@@ -17,7 +17,7 @@ import { SongTile } from './SongTile';
 const PANEL =
   'absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-[22px] bg-bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2 lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[460px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[18px] lg:p-6';
 
-function SheetFrame({ label, sub, onClose, children }: { label: string; sub: string; onClose: () => void; children: React.ReactNode }) {
+export function SheetFrame({ label, sub, onClose, children }: { label: string; sub: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => lockBodyScroll(), []);
   return createPortal(
     <div className="fixed inset-0 z-[180]">
