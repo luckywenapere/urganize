@@ -166,6 +166,8 @@ export const BILLING_EVENT_TYPES = [
   // The creative portal (#1507).
   'creative_payment_needs_review',
   'creative_refund_failed',
+  /** A song sale (#1544) Paystack took that did not match its price. */
+  'song_sale_needs_review',
   /** A missed-window refund could not be made. The artist is still owed. */
   'pitch_refund_failed',
   /** The daily Paystack reconcile found a gap. */

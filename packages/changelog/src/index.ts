@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.317.0",
+    date: "December 8, 2026",
+    highlights: [
+      "You can sell your songs straight to your fans. Open a song in a project, tap Sell this song and set a price from ₦200. Fans get a link, pay once, and download the song.",
+      "Every naira of your price goes to your bank. Urganize takes nothing, and fans pay the small card fee on top.",
+    ],
+  },
+  {
     version: "1.316.4",
     date: "December 8, 2026",
     tag: "App",

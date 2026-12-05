@@ -13,6 +13,7 @@ import type { WaitlistJoinedEmailProps } from './WaitlistJoinedEmail';
 import type { FounderBillingAlertEmailProps } from './FounderBillingAlertEmail';
 import type { NotifyAdminEmailProps } from './NotifyAdminEmail';
 import type { PayLinkEmailProps } from './PayLinkEmail';
+import type { SongPurchaseEmailProps } from './SongPurchaseEmail';
 import type { PitchNoticeEmailProps } from './PitchNoticeEmail';
 import type { FrontDeskDigestEmailProps } from './FrontDeskDigestEmail';
 import type { FounderOpsAlertEmailProps } from './FounderOpsAlertEmail';
@@ -46,6 +47,7 @@ export type EmailTemplateProps = {
   founder_billing_alert: FounderBillingAlertEmailProps;
   notify_admin: NotifyAdminEmailProps;
   pay_link: PayLinkEmailProps;
+  song_purchase: SongPurchaseEmailProps;
   pitch_notice: PitchNoticeEmailProps;
   front_desk_digest: FrontDeskDigestEmailProps;
   founder_ops_alert: FounderOpsAlertEmailProps;

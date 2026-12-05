@@ -155,6 +155,13 @@ const LOADERS: LoaderMap = {
       subject: (p) => m.payLinkSubject(p),
     };
   },
+  song_purchase: async () => {
+    const m = await import('./SongPurchaseEmail');
+    return {
+      element: (p) => createElement(m.SongPurchaseEmail, p),
+      subject: (p) => m.songPurchaseSubject(p),
+    };
+  },
   pitch_notice: async () => {
     const m = await import('./PitchNoticeEmail');
     return {
