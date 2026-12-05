@@ -49,6 +49,31 @@ const FIELDS: Record<ProjectType, Record<string, FieldKind>> = {
   },
 };
 
+/** What each field is called in an error a person reads. */
+const LABEL: Record<string, string> = {
+  bpm: 'Tempo',
+  music_key: 'Key',
+  split_signed: 'Signed',
+  split_total: 'People on the split',
+  shoot_date: 'Shoot day',
+  shoot_place: 'Where',
+  call_time: 'Call time',
+  director: 'Director',
+  director_person_id: 'Director',
+  budget_kobo: 'Budget',
+  spent_kobo: 'Spent',
+  brand: 'Brand',
+  contact: 'Contact',
+  contact_person_id: 'Contact',
+  next_due: 'Due date',
+  next_due_label: 'What is due',
+  fee_kobo: 'Fee',
+  paid_kobo: 'Paid',
+  invoice_note: 'Invoice note',
+  exclusive_until: 'Exclusive until',
+  exclusive_note: 'Exclusivity note',
+};
+
 export type ProjectDetails = Record<string, string | number>;
 /** A change to details: a value sets a field, `null` clears it. */
 export type ProjectDetailsPatch = Record<string, string | number | null>;
@@ -112,13 +137,13 @@ export function parseProjectDetails(type: ProjectType, input: unknown): ParseRes
       continue;
     }
     const checked = checkField(spec, raw);
-    if (checked.error) return { ok: false, field: key, error: `${key} ${checked.error}` };
+    if (checked.error) return { ok: false, field: key, error: `${LABEL[key] ?? key} ${checked.error}` };
     if (checked.value !== undefined) out[key] = checked.value;
   }
   const signed = out.split_signed;
   const total = out.split_total;
   if (typeof signed === 'number' && typeof total === 'number' && signed > total) {
-    return { ok: false, field: 'split_signed', error: 'split_signed cannot be more than split_total' };
+    return { ok: false, field: 'split_signed', error: 'More people cannot sign than are on the split.' };
   }
   return { ok: true, details: out };
 }

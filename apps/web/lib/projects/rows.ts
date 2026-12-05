@@ -108,3 +108,30 @@ export function projectRowLine(p: ProjectRowInput): string {
     }
   }
 }
+
+/** "114 · F# minor" (the mock's short form), "114 BPM" alone, "F# minor", or null. */
+export function tempoAndKey(details: ProjectDetails): string | null {
+  const bpm = num(details, 'bpm');
+  const key = str(details, 'music_key');
+  if (bpm !== null && key) return `${bpm} · ${key}`;
+  if (bpm !== null) return `${bpm} BPM`;
+  return key;
+}
+
+/** "2 of 3 signed", or null until the number of people on the split is known. */
+export function splitsLine(details: ProjectDetails): string | null {
+  const total = num(details, 'split_total');
+  if (!total) return null;
+  return `${num(details, 'split_signed') ?? 0} of ${total} signed`;
+}
+
+/** What the Get feedback card says under its title. */
+export function feedbackLine(input: { trackCount: number; listened: number; newNotes: number } | null): string {
+  if (!input) return 'Send a private link and hear what people really think';
+  if (input.trackCount === 0) return 'Add the song to your link, then send it';
+  const parts = [
+    input.listened === 0 ? 'Nobody has listened yet' : `${input.listened} listened`,
+    input.newNotes ? `${input.newNotes} new ${input.newNotes === 1 ? 'note' : 'notes'}` : null,
+  ].filter(Boolean);
+  return parts.join(' · ');
+}

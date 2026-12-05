@@ -69,10 +69,12 @@ export type ProjectRow = {
   groupAudience: FeedbackAudience;
   createdAt: string;
   deletedAt: string | null;
+  /** The project this link belongs to (#1389): feedback is a button on a project now. */
+  projectId: string | null;
 };
 
 export const PROJECT_COLUMNS =
-  'id,owner_user_id,artist_id,title,cover_path,access,group_token,group_audience,created_at,deleted_at';
+  'id,owner_user_id,artist_id,title,cover_path,access,group_token,group_audience,created_at,deleted_at,project_id';
 
 export function toProjectRow(value: unknown): ProjectRow {
   const row = asRow(value);
@@ -87,6 +89,7 @@ export function toProjectRow(value: unknown): ProjectRow {
     groupAudience: isAudience(row.group_audience) ? row.group_audience : 'fan',
     createdAt: str(row.created_at),
     deletedAt: str(row.deleted_at) || null,
+    projectId: str(row.project_id) || null,
   };
 }
 

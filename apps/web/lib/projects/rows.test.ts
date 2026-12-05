@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNaira, projectRowLine, projectTypeLabel } from './rows';
+import { feedbackLine, formatNaira, projectRowLine, projectTypeLabel, splitsLine, tempoAndKey } from './rows';
 
 describe('projectTypeLabel', () => {
   it('names each type in plain words', () => {
@@ -60,5 +60,37 @@ describe('projectRowLine', () => {
       'Live · ₦2M of ₦4M paid'
     );
     expect(projectRowLine({ ...base, type: 'deal', stage: 'talks' })).toBe('Talks');
+  });
+});
+
+describe('tempoAndKey', () => {
+  it('says what is known and nothing when nothing is', () => {
+    expect(tempoAndKey({ bpm: 114, music_key: 'F# minor' })).toBe('114 · F# minor');
+    expect(tempoAndKey({ bpm: 98 })).toBe('98 BPM');
+    expect(tempoAndKey({ music_key: 'C major' })).toBe('C major');
+    expect(tempoAndKey({})).toBeNull();
+  });
+});
+
+describe('splitsLine', () => {
+  it('needs the number of people before it says anything', () => {
+    expect(splitsLine({ split_signed: 2, split_total: 3 })).toBe('2 of 3 signed');
+    expect(splitsLine({ split_total: 3 })).toBe('0 of 3 signed');
+    expect(splitsLine({ split_signed: 2 })).toBeNull();
+    expect(splitsLine({})).toBeNull();
+  });
+});
+
+describe('feedbackLine', () => {
+  it('invites a first share when there is no link', () => {
+    expect(feedbackLine(null)).toBe('Send a private link and hear what people really think');
+  });
+  it('asks for the song when the link is empty', () => {
+    expect(feedbackLine({ trackCount: 0, listened: 0, newNotes: 0 })).toBe('Add the song to your link, then send it');
+  });
+  it('says who listened and what is new', () => {
+    expect(feedbackLine({ trackCount: 1, listened: 0, newNotes: 0 })).toBe('Nobody has listened yet');
+    expect(feedbackLine({ trackCount: 1, listened: 4, newNotes: 1 })).toBe('4 listened · 1 new note');
+    expect(feedbackLine({ trackCount: 2, listened: 6, newNotes: 3 })).toBe('6 listened · 3 new notes');
   });
 });

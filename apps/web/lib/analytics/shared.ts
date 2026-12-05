@@ -549,7 +549,12 @@ export interface AnalyticsEventPropertiesMap {
       | 'dropped'
       /** Start making on a project at Idea (2026-11-04, #1074). */
       | 'started_making'
-      | 'idea';
+      | 'idea'
+      /** A song project's own step, tempo and key, or splits (#1389). */
+      | 'project_stage'
+      | 'song_facts'
+      /** Share opened the project's feedback link (#1389). */
+      | 'shared';
     stage?: 'idea' | 'recording' | 'mixing' | 'done';
     songs?: number;
   };

@@ -99,6 +99,22 @@ export type NextRecord = {
   createdAt: string;
   songs: RecordSong[];
   sessions: RecordSession[];
+  /** Its feedback link, if Share was ever pressed (#1389). Read on one
+   *  project only, never in lists. */
+  feedback?: RecordFeedback | null;
+};
+
+/** What a project's Get feedback card says about its link. */
+export type RecordFeedback = {
+  /** The link's own id: its page is /dashboard/<artist>/feedback/<id>. */
+  id: string;
+  /** Tracks uploaded to the link. */
+  trackCount: number;
+  /** How many different people played something. */
+  listened: number;
+  /** When each note or reaction came in, newest first; the page counts what
+   *  is newer than this browser last saw. */
+  times: string[];
 };
 
 /** What the artist page's "In the making" row shows. */
@@ -159,6 +175,12 @@ export type RecordPatch = Partial<{
   /** Turn an idea into what it turned out to be (#1389). Only from an idea:
    *  the server checks the stored type with canTurnInto. */
   type: Exclude<ProjectType, 'idea'>;
+  /** The project's own step (#1389). Checked on the server against the stored
+   *  type, since only the server knows it. */
+  stage: string;
+  /** A change to the type's own fields (lib/projects/details.ts): a value sets
+   *  a field, null clears it. Checked on the server against the stored type. */
+  details: Record<string, unknown>;
 }>;
 
 export type RecordCreate = {
@@ -234,6 +256,18 @@ export function parseRecordPatch(body: unknown): Parsed<RecordPatch> {
   if (has(input, 'type')) {
     if (!isProjectType(input.type) || input.type === 'idea') return { error: 'Pick what to turn it into.' };
     patch.type = input.type;
+  }
+  if (has(input, 'stage')) {
+    if (typeof input.stage !== 'string' || !input.stage) return { error: 'Pick a step.' };
+    patch.stage = input.stage;
+  }
+  if (has(input, 'details')) {
+    const details = input.details;
+    if (!details || typeof details !== 'object' || Array.isArray(details)) return { error: 'details must be an object' };
+    patch.details = details as Record<string, unknown>;
+  }
+  if (patch.type && (patch.stage !== undefined || patch.details !== undefined)) {
+    return { error: 'Turn it into something first, then change its step.' };
   }
   if (Object.keys(patch).length === 0) return { error: 'Nothing to change.' };
   return { value: patch };

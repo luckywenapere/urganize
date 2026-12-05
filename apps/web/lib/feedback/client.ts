@@ -6,16 +6,6 @@
 import { supabase } from '@/lib/supabase/client';
 import type { FeedbackAccess, FeedbackAudience, TrackReport } from './rules';
 
-export type ProjectSummary = {
-  id: string;
-  title: string;
-  access: FeedbackAccess;
-  coverUrl: string | null;
-  trackCount: number;
-  feedbackTimes: string[];
-  createdAt: string;
-};
-
 export type ProjectTrack = {
   id: string;
   title: string;
@@ -54,6 +44,8 @@ export type ProjectDetail = {
     groupAudience: FeedbackAudience;
     groupToken: string | null;
     groupListeners: number;
+    /** The project this link belongs to (#1389), so Back returns to it. */
+    projectId: string | null;
   };
   tracks: ProjectTrack[];
   invites: ProjectInvite[];
@@ -104,10 +96,9 @@ async function call<T>(path: string, init: { method?: string; body?: unknown } =
 }
 
 export const feedbackApi = {
-  list: (artistId: string) =>
-    call<{ projects: ProjectSummary[] }>(`/projects?artistId=${encodeURIComponent(artistId)}`).then((d) => d.projects),
-  create: (artistId: string, title: string) =>
-    call<{ project: { id: string } }>('/projects', { method: 'POST', body: { artistId, title } }).then((d) => d.project.id),
+  /** A project's own feedback link (#1389): made on the first Share, reused after. */
+  forProject: (artistId: string, projectId: string) =>
+    call<{ project: { id: string } }>('/projects', { method: 'POST', body: { artistId, projectId } }).then((d) => d.project.id),
   detail: (projectId: string) => call<ProjectDetail>(`/projects/${projectId}`),
   update: (projectId: string, body: Partial<{ title: string; access: FeedbackAccess; groupAudience: FeedbackAudience; coverPath: string | null }>) =>
     call<{ ok: true }>(`/projects/${projectId}`, { method: 'PATCH', body }),

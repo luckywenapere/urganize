@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isProjectType, isStageForType, startingTypeAndStage, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
-import { readProjectDetails } from '@/lib/projects/details';
+import { mergeProjectDetails, parseProjectDetails, readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
 import { removePhotoObject, signPhotoPath } from '@/lib/profile-photo-server';
 import {
@@ -11,6 +11,7 @@ import {
   songStartsMaking,
   summarizeRecord,
   type NextRecord,
+  type RecordFeedback,
   type OpenRecordStatus,
   type RecordKind,
   type RecordPatch,
@@ -230,7 +231,44 @@ export async function readRecord(
   const records = await loadRecords(admin, workspaceId, [recordId]);
   if (!records) return fail(500, 'Could not load the record.');
   if (!records[0]) return fail(404, 'Record not found.');
-  return { ok: true, value: records[0] };
+  return { ok: true, value: { ...records[0], feedback: await loadFeedbackSummary(admin, recordId) } };
+}
+
+/**
+ * The project's feedback link and what came back (#1389). Never fails the
+ * page: a read error just leaves the card on its first-time wording.
+ */
+async function loadFeedbackSummary(admin: SupabaseClient, recordId: string): Promise<RecordFeedback | null> {
+  const link = await admin
+    .from('project_feedback')
+    .select('id')
+    .eq('project_id', recordId)
+    .is('deleted_at', null)
+    .limit(1)
+    .maybeSingle();
+  const id = (link.data as Row | null)?.id;
+  if (link.error || !id) return null;
+  const feedbackId = text(id);
+  const [tracks, plays, responses, reactions] = await Promise.all([
+    admin.from('feedback_tracks').select('id', { count: 'exact', head: true }).eq('project_id', feedbackId).is('deleted_at', null),
+    admin.from('feedback_plays').select('listener_key').eq('project_id', feedbackId).limit(2000),
+    admin.from('feedback_responses').select('updated_at').eq('project_id', feedbackId).not('sent_at', 'is', null).limit(500),
+    admin.from('feedback_reactions').select('created_at').eq('project_id', feedbackId).limit(500),
+  ]);
+  const times = [
+    ...((responses.data ?? []) as Row[]).map((row) => text(row.updated_at)),
+    ...((reactions.data ?? []) as Row[]).map((row) => text(row.created_at)),
+  ]
+    .filter(Boolean)
+    .sort()
+    .reverse()
+    .slice(0, 99);
+  return {
+    id: feedbackId,
+    trackCount: tracks.count ?? 0,
+    listened: new Set(((plays.data ?? []) as Row[]).map((row) => text(row.listener_key))).size,
+    times,
+  };
 }
 
 async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: string[]): Promise<NextRecord[] | null> {
@@ -384,9 +422,39 @@ export async function updateRecord(
     if (!turned.data || turned.data.length === 0) return fail(409, 'Only an idea can turn into something else.');
     return readRecord(admin, workspaceId, recordId);
   }
+  // The project's step and its type's own fields (#1389): both depend on the
+  // stored type, so they are checked against it here, never trusted as sent.
+  const { stage, details, ...columns } = patch;
+  const fields: Row = { ...columns };
+  if (stage !== undefined || details !== undefined) {
+    const current = await admin
+      .from(RECORDS_TABLE)
+      .select('type,details')
+      .eq('id', recordId)
+      .eq('workspace_id', workspaceId)
+      .maybeSingle();
+    if (current.error) return fail(500, 'Could not save the project.');
+    if (!current.data) return fail(404, 'Record not found.');
+    const row = current.data as Row;
+    const type: ProjectType = isProjectType(row.type) ? row.type : 'song';
+    if (stage !== undefined) {
+      if (!isStageForType(type, stage)) return fail(400, 'That step does not fit this project.');
+      fields.stage = stage;
+    }
+    if (details !== undefined) {
+      const parsed = parseProjectDetails(type, details);
+      if (!parsed.ok) return fail(400, parsed.error);
+      const merged = mergeProjectDetails(readProjectDetails(type, row.details), parsed.details);
+      // The split check again on the merged result: a change can send one number only.
+      if (typeof merged.split_signed === 'number' && typeof merged.split_total === 'number' && merged.split_signed > merged.split_total) {
+        return fail(400, 'More people cannot sign than are on the split.');
+      }
+      fields.details = merged;
+    }
+  }
   // A project that became a rollout stays planned: a status change never
   // reopens it (2026-11-04, review of #1076). Idea, Making and Dropped can move.
-  let query = admin.from(RECORDS_TABLE).update(patch).eq('id', recordId).eq('workspace_id', workspaceId);
+  let query = admin.from(RECORDS_TABLE).update(fields).eq('id', recordId).eq('workspace_id', workspaceId);
   if (patch.status) query = query.neq('status', 'planned');
   const { data, error } = await query.select('id');
   if (error) return fail(500, 'Could not save the record.');

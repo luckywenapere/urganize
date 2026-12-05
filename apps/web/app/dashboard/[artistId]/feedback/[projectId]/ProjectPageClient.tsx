@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Check, Copy, Loader2, Pause, Play, Plus, Trash2, Upload, X } from '@/components/icons';
-import { artistHref } from '@/lib/artist-page';
+import { artistHref, projectHref } from '@/lib/artist-page';
 import { currentShareOrigin } from '@/lib/app-hosts';
 import { copyText } from '@/lib/share-file';
 import {
@@ -26,7 +26,7 @@ import {
   type ProjectTrack,
 } from '@/lib/feedback/client';
 import { uploadFeedbackCover, uploadFeedbackSong, type UploadStage } from '@/lib/feedback/upload';
-import { markSeen } from '@/components/feedback/FeedbackProjectsSection';
+import { markSeen } from '@/lib/feedback/seen';
 import { FeedbackProjectSkeleton } from '@/components/feedback/FeedbackSkeletons';
 
 const card = 'rounded-2xl border border-stroke-default bg-bg-surface px-4 pb-4 pt-3 lg:px-5';
@@ -106,17 +106,21 @@ export default function ProjectPageClient() {
     }
   };
 
+  // A link made from a project's Share button (#1389) goes back to that project.
+  const linkedProjectId = data?.project.projectId ?? null;
+  const backHref = linkedProjectId ? projectHref(artistId, linkedProjectId) : artistHref(artistId);
+
   const back = (
     <div className="mb-3 flex items-center gap-2.5">
       <Link
-        href={artistHref(artistId)}
-        aria-label={data?.project.artistName || 'Artist'}
+        href={backHref}
+        aria-label={linkedProjectId ? `Back to ${data?.project.title || 'the project'}` : data?.project.artistName || 'Artist'}
         className="motion-focus motion-press grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full border border-stroke-control text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
       </Link>
       <span className="min-w-0 truncate text-[13px] text-content-secondary">
-        {data?.project.artistName || 'Artist'} · Get feedback
+        {linkedProjectId ? data?.project.title || 'Project' : data?.project.artistName || 'Artist'} · Get feedback
       </span>
     </div>
   );
@@ -495,17 +499,21 @@ export default function ProjectPageClient() {
             <button
               type="button"
               onClick={() => {
-                if (window.confirm(`Delete ${project.title}? Every link stops working.`)) {
+                // A project's link (#1389): this stops the sharing, the project stays.
+                const question = linkedProjectId
+                  ? `Stop sharing ${project.title}? Every link stops working. The project stays.`
+                  : `Delete ${project.title}? Every link stops working.`;
+                if (window.confirm(question)) {
                   void run(async () => {
                     await feedbackApi.remove(projectId);
-                    router.push(artistHref(artistId));
+                    router.push(backHref);
                   });
                 }
               }}
               className="motion-press inline-flex items-center gap-1.5 self-start px-1 text-[13px] text-status-error hover:underline"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Delete project
+              {linkedProjectId ? 'Stop sharing' : 'Delete project'}
             </button>
           ) : null}
         </div>

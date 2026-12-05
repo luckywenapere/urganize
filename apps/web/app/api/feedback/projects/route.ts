@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { bad, readJson, teamAuth } from '../_shared';
 import {
   PROJECT_COLUMNS,
@@ -81,19 +82,59 @@ export async function POST(request: NextRequest) {
   const gate = await ensureArtistOnRoster(auth.admin, auth.user, artistId, true);
   if ('error' in gate) return gate.error;
 
+  // From a project's Share button (#1389): one feedback link per project. The
+  // first press makes it, every later press opens the same one, so a link
+  // already sent to a DJ keeps working.
+  const projectId = typeof body.projectId === 'string' ? body.projectId : '';
+  let projectTitle = '';
+  if (projectId) {
+    const project = await auth.admin
+      .from('projects')
+      .select('id,title')
+      .eq('id', projectId)
+      .eq('artist_id', artistId)
+      .eq('workspace_id', gate.workspaceId)
+      .maybeSingle();
+    if (project.error) return NextResponse.json({ error: 'Could not load the project.' }, { status: 500 });
+    if (!project.data) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
+    projectTitle = (project.data as { title?: string }).title || '';
+    const existing = await findProjectLink(auth.admin, projectId);
+    if (existing) return NextResponse.json({ project: { id: existing } });
+  }
+
   const { data, error } = await auth.admin
     .from('project_feedback')
     .insert({
       owner_user_id: gate.artist.ownerUserId || auth.user.id,
       artist_id: artistId,
-      title,
+      title: parseTitle(projectTitle) ?? title,
       access: 'invite',
       group_token: newLinkToken(),
       group_audience: 'fan',
       created_by: auth.user.id,
+      project_id: projectId || null,
     })
     .select(PROJECT_COLUMNS)
     .single();
-  if (error || !data) return NextResponse.json({ error: 'Could not start the project.' }, { status: 500 });
+  if (error || !data) {
+    // Two presses at once: the second insert hits the one-live-link index, so
+    // it opens the link the first one made.
+    if (projectId && error?.code === '23505') {
+      const existing = await findProjectLink(auth.admin, projectId);
+      if (existing) return NextResponse.json({ project: { id: existing } });
+    }
+    return NextResponse.json({ error: 'Could not start the project.' }, { status: 500 });
+  }
   return NextResponse.json({ project: { id: toProjectRow(data).id } }, { status: 201 });
+}
+
+async function findProjectLink(admin: SupabaseClient, projectId: string): Promise<string | null> {
+  const { data } = await admin
+    .from('project_feedback')
+    .select('id')
+    .eq('project_id', projectId)
+    .is('deleted_at', null)
+    .limit(1)
+    .maybeSingle();
+  return (data as { id?: string } | null)?.id ?? null;
 }
