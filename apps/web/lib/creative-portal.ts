@@ -10,7 +10,7 @@
 // and the routes stay thin.
 
 import { formatNaira, nairaToKobo } from './money';
-import { PITCH_PLATFORM_FEE_BPS, splitPitchPrice } from './pitch-payments';
+import { PITCH_PLATFORM_FEE_BPS, isPitchPaymentsEnabled, splitPitchPrice } from './pitch-payments';
 import { detectContactKind, type ContactKind } from './curator-applications';
 
 // ─── kinds of work ───────────────────────────────────────────────────────────
@@ -40,6 +40,28 @@ export function normalizeKinds(value: unknown): CreativeKind[] {
 
 /** Urganize's share of every job: the same 20% curators pay on a pitch. */
 export const CREATIVE_PLATFORM_FEE_BPS = PITCH_PLATFORM_FEE_BPS;
+
+/**
+ * Creative jobs have their own switch (Oyin, 4 Dec 2026). They were first tied
+ * to paid pitches, but paid pitches were cut on 16 Oct (URG-319) and that cut
+ * is forced in next.config.js, so jobs could never go live. Now they are on
+ * wherever pitching is on, and NEXT_PUBLIC_FEATURE_CREATIVE_JOBS=false turns
+ * them off. Literal process.env reads so Next inlines them at build time.
+ */
+export function isCreativeJobsEnabled(): boolean {
+  return (
+    process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true' &&
+    process.env.NEXT_PUBLIC_FEATURE_CREATIVE_JOBS !== 'false'
+  );
+}
+
+/**
+ * The bank account routes serve both sides that pay out through Paystack: a
+ * curator taking paid pitches and a creative taking jobs. Open when either is.
+ */
+export function isPayoutSetupEnabled(): boolean {
+  return isPitchPaymentsEnabled() || isCreativeJobsEnabled();
+}
 
 /** The smallest and largest job a team can post. */
 export const CREATIVE_BUDGET_MIN_KOBO = 500_000; // ₦5,000

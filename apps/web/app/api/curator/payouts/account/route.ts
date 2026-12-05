@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isPayoutSetupEnabled } from '@/lib/creative-portal';
 import { CURATOR_PROFILES_TABLE, flagOffResponse, requireCuratorUser } from '../../_shared';
 import {
   PAYOUT_ACCOUNT_COLUMNS,
@@ -11,7 +12,6 @@ import {
   CURATOR_TERMS_VERSION,
   PITCH_PLATFORM_FEE_BPS,
   accountNameMatches,
-  isPitchPaymentsEnabled,
   isValidNubanAccountNumber,
   lastFour,
 } from '@/lib/pitch-payments';
@@ -24,7 +24,7 @@ import {
 
 /** The curator's current payout account, or null before they have added one. */
 export async function GET(request: NextRequest) {
-  if (!isPitchPaymentsEnabled()) return flagOffResponse();
+  if (!isPayoutSetupEnabled()) return flagOffResponse();
 
   const auth = await requireCuratorUser(request);
   if ('error' in auth) return auth.error;
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
  * paid keep settling to the old one: their split was fixed when they were paid.
  */
 export async function POST(request: NextRequest) {
-  if (!isPitchPaymentsEnabled()) return flagOffResponse();
+  if (!isPayoutSetupEnabled()) return flagOffResponse();
 
   const auth = await requireCuratorUser(request);
   if ('error' in auth) return auth.error;
@@ -196,7 +196,7 @@ export async function POST(request: NextRequest) {
  * are not affected.
  */
 export async function DELETE(request: NextRequest) {
-  if (!isPitchPaymentsEnabled()) return flagOffResponse();
+  if (!isPayoutSetupEnabled()) return flagOffResponse();
 
   const auth = await requireCuratorUser(request);
   if ('error' in auth) return auth.error;

@@ -4,7 +4,7 @@
 // screen 7). One card each, with where it is and every step dated. A paid job
 // carries the delivery form; a job the team sent back carries their note.
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CuratorShell } from '@/components/curator/CuratorShell';
 import { KIND_ICONS } from '@/components/creative/kind-icons';
@@ -19,6 +19,9 @@ import {
 } from '@/lib/creative-portal';
 import { useCreativeStore } from '@/stores/useCreativeStore';
 import { CreativeJobsSkeleton } from '@/components/loading/CreativeJobsSkeleton';
+import { PayoutAccountSection } from '@/components/curator/PayoutAccountSection';
+import { loadPayoutAccount } from '@/lib/pitch-payments-client';
+import type { CuratorPayoutAccount } from '@/types/pitch-payments';
 
 function shortDate(iso: string | null): string {
   if (!iso) return '';
@@ -124,6 +127,8 @@ export function CreativeMyJobsPageClient() {
             ) : null}
           </>
         )}
+
+        <BankDetails />
       </div>
     </CuratorShell>
   );
@@ -311,5 +316,53 @@ function DeliverForm({ job }: { job: CreativeRequestView }) {
         {sending ? 'Sending…' : 'Deliver the work'}
       </button>
     </form>
+  );
+}
+
+
+/**
+ * Where a creative adds the bank account their share is paid to (#1507). The
+ * same card a curator uses; the Earnings page it lives on for curators is cut
+ * with paid pitches (URG-319), so a creative sets it up here instead.
+ */
+function BankDetails() {
+  const loadMe = useCreativeStore((state) => state.loadMe);
+  const [account, setAccount] = useState<CuratorPayoutAccount | null | undefined>(undefined);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    const result = await loadPayoutAccount();
+    if (result.ok) {
+      setAccount(result.data.account);
+      setError('');
+    } else {
+      setError(result.error);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <div id="bank" className="scroll-mt-24 space-y-3">
+      <h2 className="text-sm font-semibold text-content-primary">Bank details</h2>
+      {error ? (
+        <p role="alert" className="text-sm text-status-error">
+          {error}
+        </p>
+      ) : account === undefined ? (
+        <div className="h-24 animate-pulse rounded-xl bg-bg-surface" aria-hidden="true" />
+      ) : (
+        <PayoutAccountSection
+          account={account}
+          emptyLine="Add the bank account your share is paid to. Teams pay you through Urganize when they pay for a job."
+          onSaved={() => {
+            void load();
+            void loadMe({ force: true });
+          }}
+        />
+      )}
+    </div>
   );
 }

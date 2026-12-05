@@ -4,14 +4,14 @@ import { ensureReleaseTeamReadAccess, ensureReleaseTeamWriteAccess } from '@/lib
 import { loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { CREATIVE_REQUEST_TEAM_COLUMNS } from '@/lib/creative-portal';
 import { CREATIVE_REQUESTS_TABLE } from '@/lib/creative-portal-server';
-import { isPitchPaymentsEnabled } from '@/lib/pitch-payments';
+import { isCreativeJobsEnabled as creativeJobsSwitch } from '@/lib/creative-portal';
 
 // The team side of the creative portal (issue #1507). Posting, paying and
 // reviewing jobs. Behind the pitch payments flags: jobs move money.
 
 export { requireTeamUser } from '@/app/api/pitching/_shared';
 
-export const isCreativeJobsEnabled = (): boolean => isPitchPaymentsEnabled();
+export const isCreativeJobsEnabled = (): boolean => creativeJobsSwitch();
 export const flagOffResponse = () => NextResponse.json({ error: 'Not found.' }, { status: 404 });
 
 export const TEAM_SELECT = `${CREATIVE_REQUEST_TEAM_COLUMNS},workspace_id,created_by,paystack_reference,authorization_url,checkout_started_at`;

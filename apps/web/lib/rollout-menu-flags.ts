@@ -22,10 +22,10 @@ export const ROLLOUT_MENU_FLAGS: RolloutMenuFlags = {
   contentCalendar: process.env.NEXT_PUBLIC_FEATURE_CONTENT_CALENDAR === 'true',
   pitching: process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true',
   pitchKit: process.env.NEXT_PUBLIC_FEATURE_PITCH_KIT === 'true',
-  // Hire a creative (#1507): jobs move money, so paid pitching must be on too.
+  // Hire a creative (#1507): its own switch, on wherever pitching is on.
   creatives:
     process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true' &&
-    process.env.NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS === 'true',
+    process.env.NEXT_PUBLIC_FEATURE_CREATIVE_JOBS !== 'false',
   metadata: process.env.NEXT_PUBLIC_FEATURE_METADATA === 'true',
   notes: process.env.NEXT_PUBLIC_FEATURE_NOTES === 'true',
   coverArt: process.env.NEXT_PUBLIC_FEATURE_COVER_ART === 'true',

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CREATIVE_BUDGET_MIN_KOBO,
   CREATIVE_KINDS,
@@ -7,9 +9,11 @@ import {
   applyRecovery,
   deliveryDeadline,
   generateCreativeReference,
+  isCreativeJobsEnabled,
   isCreativeReference,
   isDeliveryMissed,
   isPayWindowOver,
+  isPayoutSetupEnabled,
   lagosToday,
   normalizeKinds,
   normalizeLink,
@@ -265,5 +269,61 @@ describe('views', () => {
 describe('kinds', () => {
   it('are the six the founder chose', () => {
     expect(CREATIVE_KINDS).toEqual(['cover_art', 'content', 'pr', 'video', 'ads', 'influencer']);
+  });
+});
+
+describe('the creative jobs switch (own switch, 4 Dec)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('is on wherever pitching is on, with nothing else set', () => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_PITCHING', 'true');
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_CREATIVE_JOBS', '');
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS', 'false');
+    expect(isCreativeJobsEnabled()).toBe(true);
+  });
+
+  it('turns off with its own switch, and with pitching', () => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_PITCHING', 'true');
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_CREATIVE_JOBS', 'false');
+    expect(isCreativeJobsEnabled()).toBe(false);
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_CREATIVE_JOBS', 'true');
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_PITCHING', 'false');
+    expect(isCreativeJobsEnabled()).toBe(false);
+  });
+
+  it('opens the bank routes when jobs are on, even with paid pitches cut', () => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_PITCHING', 'true');
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS', 'false');
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_CREATIVE_JOBS', '');
+    expect(isPayoutSetupEnabled()).toBe(true);
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_CREATIVE_JOBS', 'false');
+    expect(isPayoutSetupEnabled()).toBe(false);
+  });
+});
+
+describe('creative code never reads the cut paid pitch switch', () => {
+  // Paid pitches are forced off in next.config.js (URG-319). Tying creative
+  // jobs to that switch is what kept them dark at launch, so it must not
+  // come back by accident.
+  const roots = ['app/api/creatives', 'app/api/curator/creative', 'app/curator/requests', 'app/curator/jobs', 'components/creative'];
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(name)) files.push(full);
+    }
+  };
+  for (const root of roots) walk(join(__dirname, '..', root));
+
+  it('finds the creative files', () => {
+    expect(files.length).toBeGreaterThan(10);
+  });
+
+  it.each(files)('%s', (file) => {
+    const source = readFileSync(file, 'utf8');
+    expect(source).not.toMatch(/isPitchPaymentsEnabled|NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS/);
   });
 });
