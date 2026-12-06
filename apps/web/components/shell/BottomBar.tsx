@@ -18,6 +18,7 @@ import {
   Settings,
   Sparkles,
   Users,
+  Store,
   X,
   navIconProps,
   type LucideProps,
@@ -63,6 +64,7 @@ const TAB_ICON: Record<string, IconComponent> = {
   catalogue: Disc3,
   urgans: Sparkles,
   team: Users,
+  marketplace: Store,
 };
 
 /**

@@ -271,6 +271,37 @@ export async function resolvePitcherName(
  * pointing at it both reference auth.users, and there is no FK between them for
  * the embed syntax to traverse.
  */
+/**
+ * The public page handle per curator, only for curators who have PUBLISHED
+ * their page (#1546). The Marketplace uses it to open a rollout's Pitch tab
+ * narrowed to one curator, the same way their public page does. A published
+ * slug is already public; an unpublished one never leaves this function.
+ * Errors and a database without the column answer an empty map.
+ */
+export async function loadPublishedCuratorSlugs(
+  adminClient: SupabaseClient,
+  curatorUserIds: string[]
+): Promise<Map<string, string>> {
+  const slugs = new Map<string, string>();
+  const ids = Array.from(new Set(curatorUserIds.filter(Boolean)));
+  if (!ids.length) return slugs;
+  try {
+    const { data, error } = await adminClient
+      .from(CURATOR_PROFILES_TABLE)
+      .select('user_id,slug,published_at')
+      .in('user_id', ids)
+      .not('published_at', 'is', null);
+    if (error) return slugs;
+    for (const row of (data || []) as Array<Record<string, unknown>>) {
+      const slug = typeof row.slug === 'string' ? row.slug.trim() : '';
+      if (slug) slugs.set(String(row.user_id || ''), slug);
+    }
+  } catch {
+    // The browse stands on its own.
+  }
+  return slugs;
+}
+
 export async function loadCuratorNames(
   adminClient: SupabaseClient,
   curatorUserIds: string[]

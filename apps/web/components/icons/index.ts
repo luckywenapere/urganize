@@ -131,4 +131,6 @@ export {
   Hourglass,
   // The creative portal (#1507): kinds of work, and the Jobs tab.
   Clapperboard, Video,
+  // The Marketplace (#1546): its tab in the phone bar.
+  Store,
 } from 'lucide-react';
