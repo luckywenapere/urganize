@@ -82,7 +82,7 @@ export function PricingPageClient() {
             </p>
 
             <h1 className="hero-fade-in hero-delay-1 mb-8 mt-8 text-[2.25rem] leading-[1.06] sm:text-[3.6rem] md:text-[4.2rem]">
-              Plans for the way
+              Plans for the way{" "}
               <br />
               <span className="text-[var(--marketing-accent)]">you work.</span>
             </h1>

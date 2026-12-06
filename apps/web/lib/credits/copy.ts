@@ -119,6 +119,20 @@ export function creditsLeftLine(left: number): string {
   return `${plural(safe, 'AI credit', 'AI credits')} left.`;
 }
 
+/**
+ * The AI credits row on Plan and billing: "4,758 left. 2,000 more on 10 Dec."
+ * Credits roll over, so the balance can be bigger than the monthly grant; the
+ * line never says "of 2,000 this month" (#1558).
+ */
+export function planCreditsRowLine(input: { balance: number | null; allowance: number; nextGrantAt: string | null }): string {
+  const left = Math.max(0, Math.floor(input.balance ?? 0)).toLocaleString('en');
+  const grant = Math.max(0, Math.floor(input.allowance)).toLocaleString('en');
+  const at = input.nextGrantAt ? new Date(input.nextGrantAt) : null;
+  if (!at || Number.isNaN(at.getTime())) return `${left} left. ${grant} more each month.`;
+  const when = at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `${left} left. ${grant} more on ${when}.`;
+}
+
 /** The banner's second line; '' when there is nothing true to add. */
 export function creditsNextLine(
   left: number,

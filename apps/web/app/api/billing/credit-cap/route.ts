@@ -54,7 +54,9 @@ export async function GET(request: NextRequest) {
     eligible: Boolean(snapshot?.overage),
     canEdit: team.canBuy,
     tier: team.tier,
-    rateNaira: team.tier ? CREDIT_OVERAGE_NAIRA[team.tier] : null,
+    // The rate the charge itself uses (#1558). team.tier reads subscriptions.plan
+    // alone, which is null for an old plan name like 'monthly', and showed ₦0.
+    rateNaira: snapshot?.overage ? snapshot.overage.rateKobo / 100 : team.tier ? CREDIT_OVERAGE_NAIRA[team.tier] : null,
     capNaira: Math.round(capKobo / 100),
     allowance: snapshot?.monthlyAllowance ?? 0,
     balance: snapshot ? Math.max(0, Math.floor(snapshot.total)) : null,

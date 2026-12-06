@@ -17,16 +17,21 @@ import { PageDawn } from "../components/marketing/PageDawn";
 import type { ProductShot } from "@/content/product-shots";
 import { PRIMARY_CTA } from "@/lib/app-urls";
 
-export const metadata: Metadata = {
-  ...buildPageMetadata({
-    title: "Planning for AI artists",
-    description:
-      "Making the song got fast. The rollout did not. Tell Urganize your goals and get a plan that fits, or make your own, with an owner on every task.",
-    path: "/for-ai-artists",
-    shareCard: "for-ai-artists",
-  }),
-  robots: { index: false, follow: false },
-};
+// Hidden, it answers 404, so its tab says "Page not found" like any missing
+// page instead of the old title (#1558).
+export const metadata: Metadata =
+  process.env.NEXT_PUBLIC_FEATURE_AI_ARTISTS_PAGE === "true"
+    ? {
+        ...buildPageMetadata({
+          title: "Planning for AI artists",
+          description:
+            "Making the song got fast. The rollout did not. Tell Urganize your goals and get a plan that fits, or make your own, with an owner on every task.",
+          path: "/for-ai-artists",
+          shareCard: "for-ai-artists",
+        }),
+        robots: { index: false, follow: false },
+      }
+    : { title: "Page not found", robots: { index: false, follow: false } };
 
 // REMOVED FROM THE SITE 2026-10-18 (founder call, URG-385): hidden, not
 // deleted. The page 404s unless NEXT_PUBLIC_FEATURE_AI_ARTISTS_PAGE is "true"

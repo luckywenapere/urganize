@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { authHeaders } from '@/components/press-kits/press-kit-client';
 import { recallLast } from '@/lib/last-seen';
 import { isCreditsEnabled } from '@/lib/credits/config';
+import { planCreditsRowLine } from '@/lib/credits/copy';
 import { seatMeter, type TeamPageResponse } from '@/lib/team-page';
 import { deskHref } from '@/lib/settings-desk';
 
-type CapRead = { eligible: boolean; allowance: number; balance: number | null; card: string | null };
+type CapRead = { eligible: boolean; allowance: number; balance: number | null; nextGrantAt: string | null; card: string | null };
 
 /**
  * The rows under the plan on the computer's Plan and billing page (#1226):
@@ -59,7 +60,7 @@ export function PlanRows() {
     rows.push({
       key: 'credits',
       label: 'AI credits',
-      value: `${Math.max(0, cap.balance ?? 0).toLocaleString('en')} of ${cap.allowance.toLocaleString('en')} left this month`,
+      value: planCreditsRowLine(cap),
       href: deskHref('credits'),
       link: 'AI credits',
     });
