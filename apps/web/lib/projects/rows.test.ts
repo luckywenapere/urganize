@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feedbackLine, formatNaira, projectRowLine, projectTypeLabel, splitsLine, tempoAndKey } from './rows';
+import { budgetSummary, feedbackLine, formatNaira, projectRowLine, projectTypeLabel, shootDetailLine, shootHeadline, splitsLine, tempoAndKey } from './rows';
 
 describe('projectTypeLabel', () => {
   it('names each type in plain words', () => {
@@ -92,5 +92,25 @@ describe('feedbackLine', () => {
     expect(feedbackLine({ trackCount: 1, listened: 0, newNotes: 0 })).toBe('Nobody has listened yet');
     expect(feedbackLine({ trackCount: 1, listened: 4, newNotes: 1 })).toBe('4 listened · 1 new note');
     expect(feedbackLine({ trackCount: 2, listened: 6, newNotes: 3 })).toBe('6 listened · 3 new notes');
+  });
+});
+
+describe('video lines', () => {
+  it('says the shoot day and place with what is known', () => {
+    expect(shootHeadline({ shoot_date: '2026-12-14', shoot_place: 'Lekki' })).toBe('Shoot 14 Dec, Lekki');
+    expect(shootHeadline({ shoot_date: '2026-12-14' })).toBe('Shoot 14 Dec');
+    expect(shootHeadline({ shoot_place: 'Lekki' })).toBe('Shoot in Lekki');
+    expect(shootHeadline({})).toBeNull();
+  });
+  it('says the call time and director with what is known', () => {
+    expect(shootDetailLine({ call_time: '07:00', director: 'Dami' })).toBe('Call time 07:00 · director: Dami');
+    expect(shootDetailLine({ director: 'Dami' })).toBe('director: Dami');
+    expect(shootDetailLine({})).toBeNull();
+  });
+  it('fills the budget bar and caps it when spending goes over', () => {
+    expect(budgetSummary({ budget_kobo: 350_000_000, spent_kobo: 210_000_000 })).toEqual({ line: '₦2.1M of ₦3.5M', percent: 60, over: false });
+    expect(budgetSummary({ budget_kobo: 100_000_000, spent_kobo: 150_000_000 })).toEqual({ line: '₦1.5M of ₦1M', percent: 100, over: true });
+    expect(budgetSummary({ budget_kobo: 100_000_000 })).toEqual({ line: '₦0 of ₦1M', percent: 0, over: false });
+    expect(budgetSummary({ spent_kobo: 5 })).toBeNull();
   });
 });

@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.317.0",
+    date: "December 5, 2026",
+    highlights: [
+      "You can start a Music video project. It shows the shoot day, the budget and its steps.",
+      "Each cut, from the treatment to the 9:16, keeps one link you can open.",
+    ],
+  },
+  {
     version: "1.316.1",
     date: "December 5, 2026",
     highlights: [

@@ -24,7 +24,14 @@ function closed(task: Task): boolean {
   return task.status === 'done' || task.status === 'cancelled';
 }
 
-export function ProjectTasksCard({ recordId }: { recordId: string }) {
+export function ProjectTasksCard({
+  recordId,
+  songChecklist = true,
+}: {
+  recordId: string;
+  /** Offer the song checklist when it is missing. A video or deal has none (#1389). */
+  songChecklist?: boolean;
+}) {
   const { openTask, isTaskOpen } = useTaskUI();
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [error, setError] = useState('');
@@ -61,7 +68,7 @@ export function ProjectTasksCard({ recordId }: { recordId: string }) {
   }, [isTaskOpen, load]);
 
   const grouped = useMemo(() => groupProjectTasks(tasks ?? []), [tasks]);
-  const missingChecklist = tasks !== null && !hasSongChecklist(tasks);
+  const missingChecklist = songChecklist && tasks !== null && !hasSongChecklist(tasks);
 
   const add = async (title: string) => {
     setBusyKey('manual');

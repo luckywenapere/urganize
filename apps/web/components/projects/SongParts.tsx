@@ -12,24 +12,27 @@ import { projectStageLabel } from '@/lib/projects/rows';
 const card = 'rounded-[14px] border border-stroke-default bg-bg-surface lg:rounded-2xl';
 
 /**
- * The five song steps as one track. Each step is a button: tapping one moves
- * the song there, so a team can catch up or step back in one tap.
+ * A project's five steps as one track (a song's or a video's). Each step is a
+ * button: tapping one moves the project there, so a team can catch up or step
+ * back in one tap.
  */
-export function SongStageTrack({
+export function StageTrack({
+  type,
   stage,
   disabled,
   onPick,
   className = '',
 }: {
+  type: 'song' | 'video';
   stage: string | null;
   disabled: boolean;
   onPick: (stage: string) => void;
   className?: string;
 }) {
-  const stages: readonly string[] = STAGES_BY_TYPE.song;
-  const at = stageIndex('song', stage);
+  const stages: readonly string[] = STAGES_BY_TYPE[type];
+  const at = stageIndex(type, stage);
   return (
-    <section aria-label="Where the song is" className={`${card} px-3.5 py-3 lg:px-5 lg:py-4 ${className}`}>
+    <section aria-label={type === 'video' ? 'Where the video is' : 'Where the song is'} className={`${card} px-3.5 py-3 lg:px-5 lg:py-4 ${className}`}>
       <ol className="grid grid-cols-5 gap-1">
         {stages.map((name, index) => {
           const now = index === at;
