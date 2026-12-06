@@ -61,7 +61,7 @@ import { TrialButton } from "../components/landing/TrialButton";
 // on-load hero stagger, `<ScrollReveal>` (an IntersectionObserver toggling a
 // class) for reveal-on-scroll. Shipping an animation library to /pricing to
 // duplicate that was pure weight on a page a visitor may load on a slow phone.
-// Delays match the previous ones almost exactly (0.2s / 0.4s / 0.6s).
+// Since #1550 the heading does not fade at all and the rest fades for 200ms.
 
 export function PricingPageClient() {
   return (
@@ -81,7 +81,7 @@ export function PricingPageClient() {
               Pricing
             </p>
 
-            <h1 className="hero-fade-in hero-delay-1 mb-8 mt-8 text-[2.25rem] leading-[1.06] sm:text-[3.6rem] md:text-[4.2rem]">
+            <h1 className="mb-8 mt-8 text-[2.25rem] leading-[1.06] sm:text-[3.6rem] md:text-[4.2rem]">
               Plans for the way
               <br />
               <span className="text-[var(--marketing-accent)]">you work.</span>
