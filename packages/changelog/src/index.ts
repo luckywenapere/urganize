@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.324.3",
+    date: "December 22, 2026",
+    tag: "Account",
+    highlights: [
+      "Plan and billing now says how many AI credits you have and when more arrive. Unused credits carry over.",
+      "AI credits now shows the real price a credit, not ₦0.",
+    ],
+  },
+  {
     version: "1.324.2",
     date: "December 22, 2026",
     tag: "Team",

@@ -40,7 +40,7 @@ export function ChangelogFilter({
             className={
               "inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 text-sm transition-colors " +
               (on
-                ? "border-transparent bg-[var(--marketing-text)] text-[var(--marketing-bg)]"
+                ? "border-transparent bg-[var(--marketing-primary)] text-[var(--marketing-primary-text)]"
                 : "border-[color:var(--marketing-border-strong)] text-[var(--marketing-text-muted)] hover:text-[var(--marketing-text)]")
             }
           >

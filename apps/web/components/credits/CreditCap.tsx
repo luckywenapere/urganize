@@ -241,8 +241,11 @@ export function CreditCap({
             </>
           ) : (
             <p className="mt-2 text-[13px] text-content-secondary">
-              {on ? 'Pay ' : `Off. AI stops until ${day(state.nextGrantAt)}. Turn on to pay `}
-              {naira(state.rateNaira ?? 0)} a credit, up to a limit you set.
+              {state.rateNaira === null
+                ? on
+                  ? ''
+                  : `Off. AI stops until ${day(state.nextGrantAt)}.`
+                : `${on ? 'Pay ' : `Off. AI stops until ${day(state.nextGrantAt)}. Turn on to pay `}${naira(state.rateNaira)} a credit, up to a limit you set.`}
             </p>
           )}
 

@@ -10,6 +10,7 @@ import {
   embeddedCostLine,
   isLowOnCredits,
   outOfCreditsNotice,
+  planCreditsRowLine,
 } from './copy';
 
 const NEXT = '2026-11-12T00:00:00.000Z';
@@ -184,5 +185,19 @@ describe('embeddedCostLine', () => {
   it('says only the estimate when the balance is not known', () => {
     expect(embeddedCostLine('release.fill_pitch', null)).toBe('This uses up to 25 AI credits.');
     expect(embeddedCostLine('release.fill_pitch', Number.NaN)).toBe('This uses up to 25 AI credits.');
+  });
+});
+
+describe('planCreditsRowLine (#1558)', () => {
+  it('never reads as more left than the month gives', () => {
+    expect(planCreditsRowLine({ balance: 4758, allowance: 2000, nextGrantAt: '2026-12-10T00:00:00.000Z' })).toBe(
+      '4,758 left. 2,000 more on 10 Dec.'
+    );
+  });
+  it('falls back when there is no grant date', () => {
+    expect(planCreditsRowLine({ balance: 12, allowance: 150, nextGrantAt: null })).toBe('12 left. 150 more each month.');
+  });
+  it('never shows a negative balance', () => {
+    expect(planCreditsRowLine({ balance: -3, allowance: 450, nextGrantAt: 'nope' })).toBe('0 left. 450 more each month.');
   });
 });

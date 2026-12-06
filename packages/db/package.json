@@ -1,6 +1,6 @@
 {
   "name": "@urganize/db",
-  "version": "1.324.2",
+  "version": "1.324.3",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
