@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.316.3",
+    date: "December 8, 2026",
+    tag: "AI",
+    highlights: [
+      "On your phone, the Chappi box at the bottom of an artist or rollout page no longer prints its small note over your list.",
+    ],
+  },
+  {
     version: "1.316.2",
     date: "December 5, 2026",
     tag: "App",

@@ -29,6 +29,7 @@ import { useNeedsYouStore } from '@/stores/useNeedsYouStore';
 import { useChappiStore } from '@/stores/useChappiStore';
 import { showProjectSession, showRolloutSession } from '@/stores/useChappiHistoryStore';
 import { isTeamChatOn } from '@/lib/team-chat';
+import { ROLLOUT_BOX_PLACEHOLDER } from '@/lib/chappi/dock-caption';
 import { useProjectChatStore } from '@/stores/useProjectChatStore';
 import { useSessionsViewStore, whenSessionReady } from '@/stores/useSessionsViewStore';
 import { useReleaseStore } from '@/stores/useReleaseStore';
@@ -282,7 +283,7 @@ function PageComposer() {
       variant="page"
       // On a rollout or project the box is your private AI; the team chat is the
       // top bar's button (#1504), so the box says the team does not see it.
-      placeholder={recordId ? RECORD_CAPTURE_PLACEHOLDER : releaseId && isTeamChatOn() ? 'Ask AI, just you' : undefined}
+      placeholder={recordId ? RECORD_CAPTURE_PLACEHOLDER : releaseId && isTeamChatOn() ? ROLLOUT_BOX_PLACEHOLDER : undefined}
       onSend={() => {
         const held = useChappiStore.getState();
         const text = held.input;
