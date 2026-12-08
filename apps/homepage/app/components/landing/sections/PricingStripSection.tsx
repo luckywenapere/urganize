@@ -1,4 +1,5 @@
 import { VisitorPrice } from "@/app/components/pricing/VisitorPrice";
+import { CurrencyToggle } from "@/app/components/pricing/CurrencyToggle";
 import { salesMailto } from "@/lib/sales-mailto";
 import { PlanPicker } from "../PlanPicker";
 import {
@@ -74,6 +75,7 @@ export function PricingStripSection() {
               Plans from <VisitorPrice tierId={firstPaid.id} />. Pick the one that fits you.
             </p>
           ) : null}
+          <CurrencyToggle className="mt-5" />
         </div>
 
         {/* Two taps to the plan that fits (#1220, from the Coframe review). */}

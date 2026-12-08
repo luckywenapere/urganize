@@ -27,6 +27,7 @@ import {
   type TierGroupId,
 } from "@urganize/pricing";
 import { useVisitorCurrency } from "@/lib/visitor-currency";
+import { CurrencyToggle } from "./CurrencyToggle";
 import { APP_ORIGIN } from "@/lib/app-urls";
 import { salesMailto } from "@/lib/sales-mailto";
 import { PricingCompareTable } from "./PricingCompareTable";
@@ -138,7 +139,7 @@ export function PricingTierCards() {
           {TIER_GROUP_HINT[group]}
         </p>
 
-        <div className="mb-10 flex justify-center">
+        <div className="mb-10 flex flex-wrap justify-center gap-3">
           <div
             role="radiogroup"
             aria-label="Choose how often you pay"
@@ -167,6 +168,7 @@ export function PricingTierCards() {
               );
             })}
           </div>
+          <CurrencyToggle />
         </div>
 
         {/* Two or three cards a side: one column on a phone, then one column
