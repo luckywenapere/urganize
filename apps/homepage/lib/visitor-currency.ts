@@ -1,47 +1,61 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { currencyFromCookieHeader } from "@urganize/pricing";
+import { useEffect, useSyncExternalStore } from "react";
 
-// The currency this visitor sees prices in: naira in Nigeria, US dollars
-// everywhere else (#1120, #1301).
+// The currency this visitor sees prices in: naira or US dollars, picked with
+// the Naira / Dollar toggle on the price sections (#1575). Naira is the default.
 //
-// The proxy (proxy.ts) puts the answer in a cookie on the page's own response,
-// and an inline script in layout.tsx reads it before the page paints. For a
-// visitor outside Nigeria that script hides every price (data-visitor-price)
-// until this hook has swapped them to dollars, so naira never shows. No cookie
-// (local dev, or a request the proxy did not see) falls back to /api/currency.
+// There is no country check any more. It used to run on Vercel for every page
+// view (proxy.ts, #1301) and every visit (/api/currency, #1120), which used up
+// the free CPU allowance and paused the sites on 6 Dec 2026. Now the choice
+// lives in this browser only, and every price on the page follows it at once.
+//
+// A visitor who picked dollars before gets them back on the next visit: an
+// inline script in layout.tsx reads the same storage key and hides prices
+// (data-visitor-price) until this module has swapped them, so naira never
+// flashes.
 
 export type VisitorCurrency = "NGN" | "USD";
 
-let cached: VisitorCurrency | null = null;
-let pending: Promise<VisitorCurrency> | null = null;
+/** Also read by the pre-paint script in app/layout.tsx. */
+export const VISITOR_CURRENCY_STORAGE_KEY = "urg_currency";
 
-function fromCookie(): VisitorCurrency | null {
+let current: VisitorCurrency | null = null;
+const listeners = new Set<() => void>();
+
+function readSaved(): VisitorCurrency {
   try {
-    return currencyFromCookieHeader(document.cookie);
+    return window.localStorage.getItem(VISITOR_CURRENCY_STORAGE_KEY) === "USD" ? "USD" : "NGN";
   } catch {
-    return null;
+    return "NGN";
   }
 }
 
-function load(): Promise<VisitorCurrency> {
-  if (cached) return Promise.resolve(cached);
-  const cookie = fromCookie();
-  if (cookie) {
-    cached = cookie;
-    return Promise.resolve(cookie);
+function getSnapshot(): VisitorCurrency {
+  if (current === null) current = readSaved();
+  return current;
+}
+
+function getServerSnapshot(): VisitorCurrency {
+  return "NGN";
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Switch every price on the page, and remember the choice for next time. */
+export function setVisitorCurrency(next: VisitorCurrency) {
+  current = next;
+  try {
+    window.localStorage.setItem(VISITOR_CURRENCY_STORAGE_KEY, next);
+  } catch {
+    // Private browsing: the choice still holds for this page.
   }
-  if (!pending) {
-    pending = fetch("/api/currency", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { currency?: unknown } | null) => {
-        cached = body?.currency === "USD" ? "USD" : "NGN";
-        return cached;
-      })
-      .catch(() => "NGN" as const);
-  }
-  return pending;
+  listeners.forEach((listener) => listener());
 }
 
 /** Show the prices the pre-paint script hid, now that they are right. */
@@ -54,19 +68,10 @@ function revealPrices() {
 }
 
 export function useVisitorCurrency(): VisitorCurrency {
-  const [currency, setCurrency] = useState<VisitorCurrency>(cached ?? "NGN");
+  const currency = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   useEffect(() => {
-    let live = true;
-    void load().then((value) => {
-      if (live) setCurrency(value);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
-  useEffect(() => {
-    // Runs after the render that shows the resolved currency has committed.
-    if (cached && currency === cached) revealPrices();
+    // Runs after the render that shows the saved currency has committed.
+    revealPrices();
   }, [currency]);
   return currency;
 }
