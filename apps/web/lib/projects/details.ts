@@ -24,6 +24,8 @@ type FieldKind =
   | { kind: 'time' }
   | { kind: 'uuid' }
   | { kind: 'choice'; options: readonly string[] };
+  /** An https link, for a video cut shared on Frame.io, Drive or similar. */
+  | { kind: 'url' };
 
 const MAX_KOBO = 1_000_000_000_000_000; // ₦10 trillion: a typo guard, not a limit anyone meets.
 
@@ -43,6 +45,12 @@ const FIELDS: Record<ProjectType, Record<string, FieldKind>> = {
     director_person_id: { kind: 'uuid' },
     budget_kobo: { kind: 'kobo' },
     spent_kobo: { kind: 'kobo' },
+    // One link per cut (mock screen 4's tabs). Video files are far too big to
+    // upload here, and teams already share cuts as links.
+    treatment_url: { kind: 'url' },
+    rough_cut_url: { kind: 'url' },
+    final_url: { kind: 'url' },
+    vertical_url: { kind: 'url' },
   },
   deal: {
     brand: { kind: 'text', max: 80 },
@@ -85,6 +93,10 @@ const LABEL: Record<string, string> = {
   director_person_id: 'Director',
   budget_kobo: 'Budget',
   spent_kobo: 'Spent',
+  treatment_url: 'Treatment link',
+  rough_cut_url: 'Rough cut link',
+  final_url: 'Final link',
+  vertical_url: '9:16 link',
   brand: 'Brand',
   contact: 'Contact',
   contact_person_id: 'Contact',
@@ -114,6 +126,16 @@ export type ProjectDetailsPatch = Record<string, string | number | null>;
 export type ParseResult =
   | { ok: true; details: ProjectDetailsPatch }
   | { ok: false; field: string; error: string };
+
+/** Only https links: never javascript: or a plain http page. */
+function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -155,6 +177,13 @@ function checkField(spec: FieldKind, value: unknown): { value?: string | number;
     case 'choice':
       if (typeof value !== 'string' || !spec.options.includes(value)) return { error: 'is not one of the choices' };
       return { value };
+    case 'url': {
+      if (typeof value !== 'string') return { error: 'must be a link' };
+      const trimmed = value.trim();
+      if (!trimmed) return {};
+      if (trimmed.length > 500) return { error: 'must be 500 characters or fewer' };
+      return isHttpsUrl(trimmed) ? { value: trimmed } : { error: 'must be a link starting with https://' };
+    }
   }
 }
 

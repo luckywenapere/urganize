@@ -29,8 +29,8 @@ export function ProjectTasksCard({
   variant = 'song',
 }: {
   recordId: string;
-  /** A show's prep plan (#1623): its own heading, and no song checklist offer. */
-  variant?: 'song' | 'show';
+  /** A show's prep plan (#1623): its own heading, and no song checklist offer. A video has no checklist either (#1389). */
+  variant?: 'song' | 'show' | 'video';
 }) {
   const { openTask, isTaskOpen } = useTaskUI();
   const [tasks, setTasks] = useState<Task[] | null>(null);

@@ -214,14 +214,17 @@ export async function createRecord(
   // A show gets its prep plan once it has a day (#1623), never the song list.
   if (input.type === 'show') return readRecord(admin, input.workspaceId, recordId);
   // Best effort: the project exists either way, and its page offers the
-  // checklist again when none of it is there.
-  const seeded = await seedSongChecklist(admin, {
-    workspaceId: input.workspaceId,
-    recordId,
-    userId: input.userId,
-    stage: input.songStage ?? 'idea',
-  });
-  if (!seeded.ok) console.error('[next-record] project started without its checklist:', seeded.error);
+  // checklist again when none of it is there. A video or deal has no song
+  // checklist (#1389): recording and mixing tasks mean nothing on a shoot.
+  if (input.type !== 'video' && input.type !== 'deal') {
+    const seeded = await seedSongChecklist(admin, {
+      workspaceId: input.workspaceId,
+      recordId,
+      userId: input.userId,
+      stage: input.songStage ?? 'idea',
+    });
+    if (!seeded.ok) console.error('[next-record] project started without its checklist:', seeded.error);
+  }
   return readRecord(admin, input.workspaceId, recordId);
 }
 
@@ -234,7 +237,19 @@ export async function readRecord(
   const records = await loadRecords(admin, workspaceId, [recordId]);
   if (!records) return fail(500, 'Could not load the record.');
   if (!records[0]) return fail(404, 'Record not found.');
-  return { ok: true, value: { ...records[0], feedback: await loadFeedbackSummary(admin, records[0]) } };
+  const [feedback, linkedProject] = await Promise.all([
+    loadFeedbackSummary(admin, records[0]),
+    loadLinkedProject(admin, workspaceId, records[0].linkedProjectId),
+  ]);
+  return { ok: true, value: { ...records[0], feedback, linkedProject } };
+}
+
+/** The project this one is for (a video's song), so the page can name it. */
+async function loadLinkedProject(admin: Db, workspaceId: string, id: string | null): Promise<{ id: string; title: string } | null> {
+  if (!id) return null;
+  const { data } = await admin.from(RECORDS_TABLE).select('id,title').eq('id', id).eq('workspace_id', workspaceId).maybeSingle();
+  const row = data as Row | null;
+  return row ? { id: text(row.id), title: text(row.title) } : null;
 }
 
 /**
@@ -429,6 +444,18 @@ export async function updateRecord(
       .select('id');
     if (turned.error) return fail(500, 'Could not save the project.');
     if (!turned.data || turned.data.length === 0) return fail(409, 'Only an idea can turn into something else.');
+    // An idea started with the song checklist. Turned into a video or a deal,
+    // its unticked song checklist tasks close; anything the team wrote stays.
+    if (type !== 'song') {
+      const closed = await admin
+        .from('tasks')
+        .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+        .eq('record_id', recordId)
+        .eq('workspace_id', workspaceId)
+        .eq('metadata->checklist->>list', 'song')
+        .not('status', 'in', '(done,cancelled)');
+      if (closed.error) console.error('[next-records] closing the song checklist of a turned idea failed:', closed.error.message);
+    }
     return readRecord(admin, workspaceId, recordId);
   }
   // The project's step and its type's own fields (#1389): both depend on the
