@@ -26,6 +26,7 @@ const CHOICES: ReadonlyArray<readonly [Choice, string]> = [
   ['release', 'Drop'],
   // A show (#1623): Chappi plans the prep for it from its day.
   ['show', 'Show'],
+  ['video', 'Music video'],
 ];
 
 /**

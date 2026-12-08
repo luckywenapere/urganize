@@ -12,10 +12,11 @@ import { projectStageLabel } from '@/lib/projects/rows';
 const card = 'rounded-[14px] border border-stroke-default bg-bg-surface lg:rounded-2xl';
 
 /**
- * The five song steps as one track. Each step is a button: tapping one moves
- * the song there, so a team can catch up or step back in one tap.
+ * A project's steps as one track (a song's, a show's or a video's). Each step is a
+ * button: tapping one moves the project there, so a team can catch up or step
+ * back in one tap.
  */
-export function SongStageTrack({
+export function StageTrack({
   stage,
   disabled,
   onPick,
@@ -26,13 +27,13 @@ export function SongStageTrack({
   disabled: boolean;
   onPick: (stage: string) => void;
   className?: string;
-  /** A show uses the same track with its own four steps (#1623). */
-  type?: 'song' | 'show';
+  /** A show and a video use the same track with their own steps (#1623, #1389). */
+  type?: 'song' | 'show' | 'video';
 }) {
   const stages: readonly string[] = STAGES_BY_TYPE[type];
   const at = stageIndex(type, stage);
   return (
-    <section aria-label={type === 'show' ? 'Where the show is' : 'Where the song is'} className={`${card} px-3.5 py-3 lg:px-5 lg:py-4 ${className}`}>
+    <section aria-label={type === 'show' ? 'Where the show is' : type === 'video' ? 'Where the video is' : 'Where the song is'} className={`${card} px-3.5 py-3 lg:px-5 lg:py-4 ${className}`}>
       <ol className="grid gap-1" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }}>
         {stages.map((name, index) => {
           const now = index === at;
