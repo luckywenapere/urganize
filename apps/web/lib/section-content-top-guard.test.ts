@@ -26,10 +26,17 @@ describe('one content top for the Artists section', () => {
   });
 
   it('Rollouts adds nothing above a bare list', () => {
-    // The workspace wrapper's phone pt-6 is for an open rollout only.
-    expect(view).toContain("${showCatalogue ? '' : 'pt-6'} sm:px-6 lg:block lg:px-0 lg:pt-0");
-    // The skeleton's wrapper follows the same rule.
-    expect(skeleton).toContain("${isFocused ? 'pt-6' : ''} sm:px-6 lg:block lg:px-0 lg:pt-0");
+    // The workspace wrapper adds no top padding above a bare list (since
+    // v1.303.1 not above an open rollout either), and the skeleton's wrapper
+    // follows the same rule. Checked as a rule, not one class string.
+    const wrapper = (source: string) => {
+      const line = source.split('\n').find((l) => l.includes('sm:px-6 lg:block lg:px-0'));
+      expect(line, 'workspace wrapper not found').toBeTruthy();
+      return line as string;
+    };
+    for (const line of [wrapper(view), wrapper(skeleton)]) {
+      expect(line).not.toMatch(/(^|[\s'`])pt-\d/);
+    }
     // The card's mt-4 only when the Showing line or the filter bar is above it.
     expect(catalogue).toContain("${artistName || showFilters ? 'mt-4 ' : ''}section-list-enter");
     expect(catalogue).not.toMatch(/className="mt-4 overflow-hidden rounded-2xl/);

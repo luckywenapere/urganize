@@ -7,7 +7,6 @@ import {
   notesToReview,
   reviewBaseline,
   ideaReviewTitle,
-  isIdeaReviewPromptEnabled,
   type IdeaNote,
   chimeInAskLine,
   chimeInAskRecipients,

@@ -175,6 +175,9 @@ function ServiceEditor({
 }
 
 export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
+  // When the desk opened. "New" means added in the week before that; read
+  // once so rendering stays pure.
+  const [openedAt] = useState(() => Date.now());
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [curatorName, setCuratorName] = useState(mode === 'sample' ? SAMPLE_CURATOR : '');
@@ -299,7 +302,7 @@ export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
   );
 
   const rule = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, DESK_LIMITS.rule);
-  const isNew = (addedAt?: string | null) => Boolean(addedAt && Date.now() - Date.parse(addedAt) < WEEK_MS);
+  const isNew = (addedAt?: string | null) => Boolean(addedAt && openedAt - Date.parse(addedAt) < WEEK_MS);
 
   return (
     <div className={cx(s.desk, s.ambient)}>

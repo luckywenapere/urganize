@@ -11,6 +11,7 @@ import { isTypingTarget } from '@/lib/tasks';
 import { useChappiStore } from '@/stores/useChappiStore';
 import { useShellStore } from '@/stores/useShellStore';
 import { useShellAreas } from './useShellAreas';
+import { useLatestRef } from '@/lib/use-latest-ref';
 
 const CHAPPI_ENABLED = process.env.NEXT_PUBLIC_FEATURE_CHAPPI === 'true';
 
@@ -28,8 +29,7 @@ export function KeyboardShortcuts() {
   const pathname = usePathname() ?? HOME_HREF;
   const areas = useShellAreas();
   const pendingSince = useRef<number | null>(null);
-  const latest = useRef({ pathname, areas });
-  latest.current = { pathname, areas };
+  const latest = useLatestRef({ pathname, areas });
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)');
@@ -89,7 +89,7 @@ export function KeyboardShortcuts() {
 
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [router]);
+  }, [router, latest]);
 
   return null;
 }

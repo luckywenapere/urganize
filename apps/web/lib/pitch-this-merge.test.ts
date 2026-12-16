@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { isReleaseIdShape, kitLinkPath, successorPathForKit } from './press-kit-public';
 import { longestKitUrl, noteRoom, noteWithKit } from './pitch-kit-link';
 import { groupPlaylistsByCurator } from './curator-groups';
-import { hasEmailableContact } from './release-kit-publish-server';
 import type { BrowsablePlaylist } from '@/types/pitching';
 
 // Pitch this! as one place (URG-321, 2026-10-16): one kit link, the old EPK

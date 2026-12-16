@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase/client';
+import { useLatestRef } from '@/lib/use-latest-ref';
 
 /**
  * While Check your inbox is showing, notice the moment the account is
@@ -11,8 +12,7 @@ import { supabase } from '@/lib/supabase/client';
  */
 export function useConfirmationPickup(active: boolean, onSignedIn: () => void): void {
   const firedRef = useRef(false);
-  const callbackRef = useRef(onSignedIn);
-  callbackRef.current = onSignedIn;
+  const callbackRef = useLatestRef(onSignedIn);
 
   useEffect(() => {
     if (!active) {
@@ -40,5 +40,5 @@ export function useConfirmationPickup(active: boolean, onSignedIn: () => void): 
       window.removeEventListener('focus', recheck);
       document.removeEventListener('visibilitychange', recheck);
     };
-  }, [active]);
+  }, [active, callbackRef]);
 }

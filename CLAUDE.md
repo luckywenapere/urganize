@@ -293,7 +293,7 @@ REST-style Next.js Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
 
 **Testing flows locally (2026-10-29, #862):** `pnpm db:local:reset` then `pnpm dev:local` runs the app on http://localhost:3100 against a local Supabase in Docker, never production. Test sign-ups and onboarding there, not on the production database. See `docs/notes/2026-10-29-local-test-environment.md`.
 
-**Tests:** Vitest is configured in `apps/web` for pure-logic unit tests only (`pnpm test` at the root, or `pnpm --filter @urganize/web test`; config at `apps/web/vitest.config.ts`, tests live next to their modules as `lib/*.test.ts`). Coverage is deliberately narrow — the highest-consequence billing/access logic: plan expiry math (`lib/billing.ts`), renewal advancement + Paystack plan resolution (`lib/billing-plans.ts`), the paywall allowlist, and the four-state subscription snapshot (`resolveSnapshot` in `lib/subscription-access.ts`, exported for tests) — plus one pattern guard: `lib/schema-fallback-guard.test.ts` fails if any file outside its frozen baseline starts using the deprecated schema-missing-fallback helpers (see "Patterns being deprecated in v1"). Run `pnpm test` before touching any of those modules. Components, routes, and full flows stay on manual testing for v1; broad automated coverage remains a v2 investment. Tests are not RUN by the Vercel build — a failing assertion does not block deploys (yet) — but the test files are type-checked by `next build` (tsconfig includes `**/*.ts`), so a type error in a test does fail the build.
+**Tests and the gate (2026-12-16, #1587):** `pnpm check` (`scripts/check.mjs`) runs the web app's Vitest suite, lint and types plus the marketing site's lint and types, in parallel (about 2.5 minutes). A pre-push hook (`.githooks/pre-push`, installed by `pnpm install` and the SessionStart hook) runs it before every push that touches more than docs, and the product's Vercel build runs the tests again before `next build` (`apps/web/turbo.json`), so a red `main` can neither be pushed nor go live. If it fails, fix the code: never `--no-verify`, never skip, loosen or delete a test to get green; a guard that pins an exact class string should be rewritten to test the rule it protects. Tests live next to their modules as `lib/*.test.ts` (config `apps/web/vitest.config.ts`).
 
 **How new logic gets tested here (2026-09-03, TDD as the default habit).** Write the test before the implementation, and name the exact assertion it makes before writing a line of the thing it's testing. This isn't a new mechanism — `lib/chappi/` already carries four working patterns; the discipline is picking the right one up front rather than bolting a test on after:
 
@@ -303,7 +303,7 @@ REST-style Next.js Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
 4. **Structural/registry invariant.** For a set of things that must stay consistent with each other (every tool has a description, every gated tool is excluded from MCP, a route a tool proxies actually accepts the caller it gets), scan the real data or real source files rather than asserting a fixed list — a fixed list only catches a name changing, not a new entry silently violating the rule. See `lib/chappi/tool-registry.test.ts`.
 5. **Manual pass.** Anything needing a live model call, a live session, or a live deploy cannot be reached by vitest in this repo — say so explicitly (as every feature's activation checklist in the Working notes section already does) rather than skip it silently or claim it's covered.
 
-`pnpm test` green is the bar before calling anything done. A failing assertion gets written first; it never gets added afterward to describe code that already exists.
+`pnpm check` green is the bar before calling anything done. A failing assertion gets written first; it never gets added afterward to describe code that already exists.
 
 **Naming:**
 
@@ -399,7 +399,7 @@ The hand-crafted templates are the heart of v1. Template infrastructure (types, 
 - Post-deploy health check: `https://studio.urganize.app/auth` must return 200 (public page that exercises the web app end to end); `https://www.urganize.app/` must return 200
 
 ### Custom deploy hooks
-- Pre-merge: `pnpm test && pnpm lint && pnpm build`
+- Pre-merge: `pnpm check` (the pre-push hook runs it; the Vercel build reruns the tests)
 - Deploy trigger: automatic on push to main
 - Deploy status: poll production URLs until the new deployment serves (script asset hashes change)
 - Health check: `curl -sf https://studio.urganize.app/auth` and `curl -sf https://www.urganize.app/`

@@ -17,7 +17,7 @@
 import type { AiMessage } from '../ai/provider';
 import { classifyAiFailure } from '../ai/gateway-error';
 import { isDuplicateTaskTitle } from '../release-planning';
-import { channelLabel, cityLabel, formatNaira, plannedBudget, winLabel, type PlannerV2Answers } from './answers';
+import { channelLabel, cityLabel, formatNaira, plannedBudget, winLabel } from './answers';
 import { DISTRIBUTOR_MOVE, NIGERIA_PACK, PICKABLE_TASK_CHANNELS, RELEASE_DAY_MOVE, type Move } from './moves';
 import { LIMITS, PLAN_V2_TASK_SCHEMA, coercePlanV2, type PlanV2Task } from './plan';
 import { POST_WINDOW_DAYS, isReleaseDayTask, phaseForOffset, todayOffsetFor, weekCap, type PlanV2Context } from './validate';

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { supabase } from '@/lib/supabase/client';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
@@ -13,6 +13,7 @@ import {
   type PlannerAutoView,
 } from '@/lib/planner-auto';
 import type { ReleasePlanIntake } from '@/lib/release-planning';
+import { useLatestRef } from '@/lib/use-latest-ref';
 
 /**
  * The landing rollout's side of auto-plan (2026-10-17). Reads the build's
@@ -53,8 +54,7 @@ export function useAutoPlan(params: {
   const [polled, setPolled] = useState<{ releaseId: string; auto: PlannerAutoState | null; intake: ReleasePlanIntake | null } | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const landedRef = useRef(onLanded);
-  landedRef.current = onLanded;
+  const landedRef = useLatestRef(onLanded);
 
   const fromRow = readPlannerAuto(metadata);
   const auto = polled && polled.releaseId === releaseId && polled.auto ? polled.auto : fromRow;
@@ -92,7 +92,7 @@ export function useAutoPlan(params: {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [releaseId, view, retrying]);
+  }, [releaseId, view, retrying, landedRef]);
 
   const retry = useCallback(() => {
     if (!releaseId || retrying) return;
@@ -157,7 +157,7 @@ export function useAutoPlan(params: {
         setNow(Date.now());
       }
     })();
-  }, [releaseId, retrying, polled, release?.releaseDate, release?.releaseType, release?.artistName]);
+  }, [releaseId, retrying, polled, landedRef, release?.releaseDate, release?.releaseType, release?.artistName]);
 
   // A retry that landed: clear the flag once the activities are on screen.
   useEffect(() => {

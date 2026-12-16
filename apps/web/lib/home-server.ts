@@ -57,7 +57,6 @@ import { isTaskClosed } from '@/types/tasks';
 
 type WorkspaceAccessContext = Awaited<ReturnType<typeof loadWorkspaceAccessContext>>;
 
-const ARTISTS_TABLE = 'artists';
 const PROFILES_TABLE = 'profiles';
 
 function readErr(label: string, error: { message?: string } | null): void {

@@ -31,7 +31,7 @@ import type { TaskDetailPatchInput } from '@/components/tasks/TaskDetailView';
 import type { DependencyTaskSummary } from '@/components/tasks/TaskDependenciesSection';
 import { UndoCompletionToast } from '@/components/tasks/UndoCompletionToast';
 import { type ReleaseOption } from '@/lib/release-helpers';
-import { isTypingTarget, type TaskCreateSource, type TaskDetail, type WorkspaceMember } from '@/lib/tasks';
+import { isTypingTarget, type TaskDetail, type WorkspaceMember } from '@/lib/tasks';
 import type { RolloutPhase, Task } from '@/types/tasks';
 import { findDependents } from '@/lib/task-detail-desktop';
 import { useTaskStore } from '@/stores/useTaskStore';

@@ -20,7 +20,11 @@ import {
 } from '@/lib/feedback/rules';
 import { buildSummaryMessages, cleanSummary } from '@/lib/feedback/summary';
 import { aiConsentRefusal } from '@/lib/ai-consent-server';
+import { randomUUID } from 'node:crypto';
 import { generateRoutedPlainText } from '@/lib/ai/routed';
+import { legacyModelFor } from '@/lib/ai/model-router';
+import { recordRequestUsage } from '@/lib/ai/usage-log-server';
+import { createUsageCollector } from '@/lib/credits/embedded';
 
 export const maxDuration = 60;
 
@@ -151,7 +155,9 @@ export async function POST(request: NextRequest, context: Params) {
     return parts.map((text) => ({ who: entry.named ? `${entry.who} (${entry.audience})` : `${entry.audience}, anonymous`, text }));
   });
 
+  const usage = createUsageCollector(legacyModelFor('status') ?? null);
   let raw = '';
+  let failed = false;
   try {
     raw = await generateRoutedPlainText({
       surface: 'status',
@@ -159,8 +165,26 @@ export async function POST(request: NextRequest, context: Params) {
       timeoutMs: 25_000,
       maxRetries: 2,
       deadlineMs: Date.now() + 50_000,
+      onUsage: usage.onUsage,
+      onFailure: usage.onFailure,
     });
   } catch {
+    failed = true;
+  }
+  await recordRequestUsage(gate.admin, {
+    context: {
+      requestId: randomUUID(),
+      feature: 'status',
+      workspaceId: null,
+      ownerUserId: gate.project.ownerUserId || null,
+      actorUserId: gate.user.id,
+      releaseId: null,
+    },
+    calls: usage.calls,
+    failures: usage.failures,
+    creditsCharged: 0,
+  }).catch(() => undefined);
+  if (failed) {
     return NextResponse.json({ error: 'The AI could not read it right now. Try again in a moment.' }, { status: 502 });
   }
   const summary = cleanSummary(raw);

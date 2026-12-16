@@ -5,7 +5,6 @@ import {
   buildMobileTabs,
   buildMoreItems,
   buildShellAreas,
-  shellPageTitle,
   topBarAreas,
   visibleSubTabs,
   type ShellFlags,

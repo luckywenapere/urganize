@@ -28,7 +28,11 @@ describe('/auth keeps next on this site', () => {
 
   it('the sign-in page checks next before navigating to it', () => {
     const source = readFileSync(join(__dirname, '..', 'app', 'auth', 'AuthPageClient.tsx'), 'utf8');
-    expect(source).toMatch(/isSafeNextPath\(requestedNext\)\s*\?\s*requestedNext\s*:\s*MUSIC_PATH/);
+    // Only the checked value is used. The fallback (where a plain sign-in
+    // lands) is product choice, not the security property, so it is not pinned.
+    expect(source).toMatch(/isSafeNextPath\(requestedNext\)\s*\?\s*requestedNext\s*:/);
+    const uses = source.match(/\brequestedNext\b/g) ?? [];
+    expect(uses, 'requestedNext is read, checked and used once; any other use skips the check').toHaveLength(3);
     expect(source).not.toMatch(/searchParams\?\.get\('next'\)\s*\|\|/);
   });
 });

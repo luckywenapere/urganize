@@ -66,7 +66,20 @@ describe.each(SERVERS)('next record server %s', (file) => {
       // Step 4: a rollout and its artist are read by id to FIND the team, and
       // its credits are keyed on the rollout itself.
       if (file.endsWith('rollout-server.ts') && /RELEASES_TABLE|ARTISTS_TABLE|CREDIT_SUBMISSIONS_TABLE/.test(table)) continue;
+      // The feedback tables have no workspace_id. They are read only inside
+      // loadFeedbackSummary, which takes a record already read on the team
+      // (checked below), never a bare id.
+      if (/'(project_feedback|feedback_tracks|feedback_plays|feedback_responses|feedback_reactions)'/.test(table)) continue;
       expect(query.slice(0, 400), table).toMatch(/workspace_id/);
+    }
+  });
+
+  it('reads feedback only for a record already read on the team', () => {
+    if (!/'project_feedback'/.test(source)) return;
+    expect(source).toMatch(/async function loadFeedbackSummary\(admin: SupabaseClient, record: NextRecord\)/);
+    for (const call of source.match(/loadFeedbackSummary\(admin, [^)]*\)/g) ?? []) {
+      if (call.includes('record: NextRecord')) continue;
+      expect(call).toMatch(/loadFeedbackSummary\(admin, records\[0\]\)/);
     }
   });
 });

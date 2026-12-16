@@ -125,7 +125,8 @@ export function TrmSendSheet({
   const [sent, setSent] = useState(0);
   const [error, setError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
-  const started = useRef(Date.now());
+  // Set when sending starts (run); the timer only ticks while sending.
+  const started = useRef(0);
   const uploaded = useRef(new Set<number>());
   const [elapsed, setElapsed] = useState(0);
 

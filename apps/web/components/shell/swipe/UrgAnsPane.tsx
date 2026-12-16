@@ -54,6 +54,8 @@ export function UrgAnsPane({ active }: { active: boolean }) {
   const unread = useNeedsYouStore((state) => state.items).filter((item) => !item.read);
   const loadNeedsYou = useNeedsYouStore((state) => state.load);
   const [fresh, setFresh] = useState(false);
+  // Read once on mount so the prompts memo stays pure.
+  const [openedAt] = useState(() => Date.now());
   const scopedReleaseId = useChappiStore((state) => state.scopedReleaseId);
   const setScopedReleaseId = useChappiStore((state) => state.setScopedReleaseId);
 
@@ -127,7 +129,7 @@ export function UrgAnsPane({ active }: { active: boolean }) {
 
   const prompts = useMemo(() => {
     const next = [...releases]
-      .filter((release) => release.releaseDate && new Date(release.releaseDate).getTime() >= Date.now() - 86_400_000)
+      .filter((release) => release.releaseDate && new Date(release.releaseDate).getTime() >= openedAt - 86_400_000)
       .sort((a, b) => String(a.releaseDate).localeCompare(String(b.releaseDate)))[0];
     const title = next?.title;
     return [
@@ -136,7 +138,7 @@ export function UrgAnsPane({ active }: { active: boolean }) {
       title ? `Draft the pitch for ${title}` : 'Draft a pitch',
       'How did my last release do?',
     ];
-  }, [releases]);
+  }, [releases, openedAt]);
 
   const showHandoff = Boolean(handoff) && onMain;
   const showNeedsYou = unread.length > 0 && onMain;
