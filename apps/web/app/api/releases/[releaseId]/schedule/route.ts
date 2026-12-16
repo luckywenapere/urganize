@@ -20,6 +20,7 @@ import {
   createServerPostHogClient,
   shutdownServerAnalytics,
 } from '@/lib/posthog';
+import { asJson } from '@/lib/supabase/database';
 
 /**
  * Sets or changes a release date — the ONE place a rollout's date changes
@@ -235,7 +236,7 @@ export async function POST(
         // silently ending up with no plan and no way back to one.
         await adminClient
           .from('releases')
-          .update({ metadata: writeTemplatePending(existingMetadata, false) })
+          .update({ metadata: asJson(writeTemplatePending(existingMetadata, false)) })
           .eq('id', releaseId);
       } catch (templateError) {
         console.error(

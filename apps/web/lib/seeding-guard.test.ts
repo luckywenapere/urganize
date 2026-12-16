@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isGeneratedSource } from './generated-files';
 
 // Structural guards for founder-led seeding (2026-10-10). They read the real
 // sources, so a NEW route or a later edit that breaks one of these rules fails
@@ -20,6 +21,7 @@ function walk(dir: string, found: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name === '.next') continue;
     const full = join(dir, name);
+    if (isGeneratedSource(full)) continue;
     if (statSync(full).isDirectory()) walk(full, found);
     else if (/\.(ts|tsx)$/.test(name) && !name.endsWith('.test.ts')) found.push(full);
   }

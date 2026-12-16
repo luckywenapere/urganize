@@ -14,6 +14,7 @@ import {
   toPressKit,
   toPressKitSection,
 } from '../../_shared';
+import { asJson } from '@/lib/supabase/database';
 
 /**
  * Publishing a kit, and taking it back down.
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest, context: Context) {
   for (const section of sections) {
     const { error } = await adminClient
       .from(PRESS_KIT_SECTIONS_TABLE)
-      .update({ published_content: section.content })
+      .update({ published_content: asJson(section.content) })
       .eq('id', section.id)
       .eq('kit_id', kitId);
     if (error) {

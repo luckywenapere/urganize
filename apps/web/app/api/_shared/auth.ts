@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Database, Db } from '@/lib/supabase/database';
+import { createClient } from '@supabase/supabase-js';
 import { requireActiveAccount, requireApprovedAccount } from '@/app/api/_shared/paywall';
 import { getMcpConfig, isMcpConnectEnabled, verifyMcpAccessKey } from '@/lib/mcp/config';
 import { extractBearerToken } from '@/lib/mcp/oauth';
@@ -152,10 +153,10 @@ export async function blockCuratorAccount(
 
 // Service-role client for privileged server operations. Only use when
 // bypassing RLS is required AND the request is already authorized.
-export function createAdminClient(supabaseUrl: string): SupabaseClient | null {
+export function createAdminClient(supabaseUrl: string): Db | null {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!serviceRoleKey) return null;
-  return createClient(supabaseUrl, serviceRoleKey);
+  return createClient<Database>(supabaseUrl, serviceRoleKey);
 }
 
 // Auth + access gate + admin client in a single call, for handlers where the
@@ -235,7 +236,7 @@ async function resolveInternalActor(request: NextRequest) {
 
 /** Which account this bearer is, if either credential recognises it. */
 async function resolveInternalActorUserId(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   token: string
 ): Promise<string | null> {
   const config = getMcpConfig();

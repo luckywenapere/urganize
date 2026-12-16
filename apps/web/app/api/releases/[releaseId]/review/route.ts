@@ -25,6 +25,7 @@ import {
 } from '@/lib/release-review';
 import { readTaskPhase } from '@/lib/rollout-phases';
 import { isTaskOutcomeRating } from '@/lib/task-outcomes';
+import { asJson } from '@/lib/supabase/database';
 
 /**
  * Post-release review (URG-253). GET reads it (null before it opens), POST
@@ -170,7 +171,7 @@ async function saveReview(
   const metadata = withStoredReview(fresh.data?.metadata ?? release.metadata, review);
   const { error } = await adminClient
     .from('releases')
-    .update({ metadata, updated_at: new Date().toISOString() })
+    .update({ metadata: asJson(metadata), updated_at: new Date().toISOString() })
     .eq('id', release.id);
   if (error) return { error: error.message || 'Could not save the review.' };
   return { metadata };

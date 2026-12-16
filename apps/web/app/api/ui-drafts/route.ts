@@ -5,6 +5,7 @@ import {
   requireAuthenticatedAdmin,
   isOptionalTableMissingError,
 } from './_shared';
+import { asJson } from '@/lib/supabase/database';
 
 const normalizeScope = (value: string | null): string => String(value || '').trim().toLowerCase();
 const normalizeDraftKey = (value: string | null): string => String(value || '').trim();
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
         user_id: auth.user.id,
         scope,
         draft_key: draftKey,
-        payload_json: body.payload && typeof body.payload === 'object' ? body.payload : {},
+        payload_json: asJson(body.payload && typeof body.payload === 'object' ? body.payload : {}),
         updated_at: new Date().toISOString(),
       },
       {

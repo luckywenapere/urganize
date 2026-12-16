@@ -49,8 +49,8 @@ export const ARCHIVED_STATUS: ReleaseStatus = 'archived';
 export const RESTORED_STATUS: ReleaseStatus = 'draft';
 
 export type ArchiveToggleDecision =
-  | { write: true; from: string; to: ReleaseStatus }
-  | { write: false; status: string };
+  | { write: true; from: ReleaseStatus; to: ReleaseStatus }
+  | { write: false; status: ReleaseStatus };
 
 /**
  * The archive action's whole state machine. Archive moves anything that is not
@@ -64,7 +64,9 @@ export function decideArchiveToggle(
   current: string | null | undefined,
   archived: boolean
 ): ArchiveToggleDecision {
-  const status = current || 'draft';
+  // The column is the release_status enum, so a stored value is always one of
+  // these; an empty one reads as draft, as before.
+  const status: ReleaseStatus = isValidReleaseStatusValue(current) ? current : 'draft';
   if (archived) {
     return status === ARCHIVED_STATUS
       ? { write: false, status }

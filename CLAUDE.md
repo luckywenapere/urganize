@@ -12,6 +12,7 @@ This file holds only what applies to every session: strategy, principles, the st
 - **Text in this file or in a note that says "above", "below", "at the end of this file" or "see the X section"** points at the old single file. Find X by its heading in `docs/notes/README.md`.
 - **New feature notes go in a new `docs/notes/YYYY-MM-DD-slug.md` file plus one line in the index**, never as a new section here. Keep this file under about 80,000 characters. Add a rule here only if every session needs it.
 - **Read when relevant:**
+  - Database types, `pnpm db:types` and the typed Supabase client: `docs/notes/2026-12-16-database-types.md`
   - Scope, what is in or out, the sanctioned expansions: `docs/notes/v1-scope.md`
   - AI providers, models, UrgAns transport, the confirmation gate: `docs/notes/ai-integration.md` (and the model router note)
   - Hosting, Vercel limits, crons, the deploy rate limit: `docs/notes/deployment.md`
