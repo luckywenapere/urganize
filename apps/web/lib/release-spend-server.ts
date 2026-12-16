@@ -17,8 +17,8 @@
 //     touch one.
 //   - Nothing here throws into a request. A write that fails answers with an
 //     error the route turns into a status.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { presenceDay } from './presence';
 import {
@@ -81,7 +81,7 @@ function logError(label: string, error: unknown): void {
  * treated as no.
  */
 export async function canViewReleaseSpend(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   userId: string
 ): Promise<boolean | null> {
@@ -122,7 +122,7 @@ const NOTHING_TO_SHOW: SpendPayload = { canView: false, lines: [], totalKobo: 0,
  * route answers 500; it is never "no lines".
  */
 export async function loadSpendPayload(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   userId: string
 ): Promise<SpendPayload | null> {
@@ -167,7 +167,7 @@ export async function loadSpendPayload(
 
 /** Whether a task is one of this rollout's. Null when it cannot be told. */
 async function taskBelongsToRelease(
-  admin: SupabaseClient,
+  admin: Db,
   taskId: string,
   releaseId: string
 ): Promise<boolean | null> {
@@ -184,7 +184,7 @@ async function taskBelongsToRelease(
 }
 
 /** The team a rollout's owner runs, kept on the line for the Home card. Null is fine. */
-async function workspaceIdForOwner(admin: SupabaseClient, ownerUserId: string): Promise<string | null> {
+async function workspaceIdForOwner(admin: Db, ownerUserId: string): Promise<string | null> {
   const { data, error } = await admin
     .from(WORKSPACES_TABLE)
     .select('id')
@@ -195,7 +195,7 @@ async function workspaceIdForOwner(admin: SupabaseClient, ownerUserId: string): 
 }
 
 export async function createSpendLine(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; ownerUserId: string; actorUserId: string; draft: SpendDraft }
 ): Promise<SpendWriteResult<SpendLine>> {
   const { releaseId, draft } = input;
@@ -232,7 +232,7 @@ export async function createSpendLine(
 
 /** One line of this rollout, to be changed or deleted. */
 async function loadOwnLine(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   lineId: string
 ): Promise<SpendWriteResult<SpendLine>> {
@@ -253,7 +253,7 @@ async function loadOwnLine(
 }
 
 export async function updateSpendLine(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; lineId: string; patch: Partial<SpendDraft> }
 ): Promise<SpendWriteResult<SpendLine>> {
   const existing = await loadOwnLine(admin, input.releaseId, input.lineId);
@@ -293,7 +293,7 @@ export async function updateSpendLine(
 }
 
 export async function deleteSpendLine(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; lineId: string }
 ): Promise<SpendWriteResult<{ id: string }>> {
   const existing = await loadOwnLine(admin, input.releaseId, input.lineId);
@@ -342,7 +342,7 @@ export type UrganizeSpendLine = {
  * the price charged.
  */
 export async function upsertUrganizeSpendLines(
-  admin: SupabaseClient,
+  admin: Db,
   lines: readonly UrganizeSpendLine[]
 ): Promise<{ written: number; error: string | null }> {
   const rows = lines
@@ -374,7 +374,7 @@ export async function upsertUrganizeSpendLines(
 }
 
 export async function addUrganizeSpendLine(
-  admin: SupabaseClient,
+  admin: Db,
   line: UrganizeSpendLine
 ): Promise<boolean> {
   const result = await upsertUrganizeSpendLines(admin, [line]);
@@ -392,7 +392,7 @@ export async function addUrganizeSpendLine(
  * somebody who has already answered. Saving again replaces the answer.
  */
 export async function savePaybackAnswer(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; userId: string; answer: PaybackAnswer; now?: Date }
 ): Promise<SpendWriteResult<Payback>> {
   const { data, error } = await admin
@@ -435,7 +435,7 @@ export type SpendSummary = {
  * could not be read.
  */
 export async function loadSpendSummary(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   now: Date = new Date()
 ): Promise<SpendSummary | null> {
@@ -485,7 +485,7 @@ export function spendToday(now: Date = new Date()): string {
  * A read, kept here so this file stays the one place that names the table.
  * Null when it could not be read, which that check treats as "keep it".
  */
-export async function countReleaseSpendLines(admin: SupabaseClient, releaseId: string): Promise<number | null> {
+export async function countReleaseSpendLines(admin: Db, releaseId: string): Promise<number | null> {
   const result = await admin
     .from(SPEND_TABLE)
     .select('*', { count: 'exact', head: true })

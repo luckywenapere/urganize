@@ -6,9 +6,9 @@
 // Nothing here throws into a request path that matters: the sweeps and the
 // backfill answer with an outcome and log, so a missing migration or a
 // database blip costs the pitch step, never the page it was opened from.
+import { asJson, type Db, type DbEnum } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
   DISTRIBUTION_ORDER_TASK_ID_BY_TEMPLATE,
@@ -133,7 +133,7 @@ export function pitchBlockedBy(
  * somebody from finishing a task they have in fact finished.
  */
 export async function loadPitchBlocker(
-  admin: SupabaseClient,
+  admin: Db,
   task: { metadata: unknown; dependencies?: string[] | null }
 ): Promise<string | null> {
   const templateId = readTemplateOrigin(task.metadata).taskId;
@@ -150,14 +150,14 @@ export async function loadPitchBlocker(
 // ---------------------------------------------------------------------------
 
 export async function savePitchFields(
-  admin: SupabaseClient,
+  admin: Db,
   taskId: string,
   fields: PitchFields
 ): Promise<boolean> {
   const current = await admin.from(TASKS_TABLE).select('metadata').eq('id', taskId).maybeSingle();
   if (current.error || !current.data) return false;
   const next = withPitchTaskMeta((current.data as { metadata: unknown }).metadata, { fields });
-  const update = await admin.from(TASKS_TABLE).update({ metadata: next }).eq('id', taskId);
+  const update = await admin.from(TASKS_TABLE).update({ metadata: asJson(next) }).eq('id', taskId);
   return !update.error;
 }
 
@@ -168,7 +168,7 @@ export async function savePitchFields(
  * several places, while "cancelled" is already handled everywhere.
  */
 export async function skipEditorialPitch(
-  admin: SupabaseClient,
+  admin: Db,
   taskId: string,
   userId: string,
   now: Date = new Date()
@@ -183,7 +183,7 @@ export async function skipEditorialPitch(
   });
   const update = await admin
     .from(TASKS_TABLE)
-    .update({ status: 'cancelled', metadata: next })
+    .update({ status: 'cancelled', metadata: asJson(next) })
     .eq('id', taskId);
   return !update.error;
 }
@@ -250,7 +250,7 @@ function summarisePlan(tasks: readonly PlanTaskRow[]) {
  * row in between is lost.
  */
 export async function ensureEditorialPitchTask(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   now: Date = new Date()
 ): Promise<BackfillResult> {
@@ -317,7 +317,7 @@ export async function ensureEditorialPitchTask(
     if (latest.error || !latest.data) return;
     const restored = { ...asRecord((latest.data as { metadata: unknown }).metadata) };
     delete restored[BACKFILL_METADATA_KEY];
-    await admin.from(RELEASES_TABLE).update({ metadata: restored }).eq('id', releaseId);
+    await admin.from(RELEASES_TABLE).update({ metadata: asJson(restored) }).eq('id', releaseId);
   };
 
   const template = TEMPLATES_BY_ID[templateId] ?? SINGLE_RELEASE_TEMPLATE;
@@ -416,7 +416,7 @@ export async function ensureEditorialPitchTask(
 // The reminders (a passenger on the 07:00 UTC cron, never throws)
 // ---------------------------------------------------------------------------
 
-export const PITCH_REMINDER_TYPE_BY_TIER: Readonly<Record<PitchReminderTier, string>> = {
+export const PITCH_REMINDER_TYPE_BY_TIER: Readonly<Record<PitchReminderTier, DbEnum<'notification_type'>>> = {
   28: 'pitch_reminder_28d',
   14: 'pitch_reminder_14d',
   8: 'pitch_reminder_8d',
@@ -447,7 +447,7 @@ type SweepReleaseRow = {
  * assignee, falling back to the release owner.
  */
 export async function runEditorialPitchReminderSweep(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date()
 ): Promise<{ checked: number; sent: number }> {
   const summary = { checked: 0, sent: 0 };

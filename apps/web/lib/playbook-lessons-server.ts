@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isAiConfigured } from '@/lib/ai/provider';
 import { legacyModelFor } from '@/lib/ai/model-router';
@@ -100,7 +100,7 @@ export function pickLessonCandidates(releases: readonly LessonCandidate[], now: 
     .slice(0, MAX_CANDIDATES);
 }
 
-async function loadSignals(client: SupabaseClient, release: LessonCandidate) {
+async function loadSignals(client: Db, release: LessonCandidate) {
   const [tasksRead, outcomesRead] = await Promise.all([
     client.from('tasks').select('id,title,status,due_date,completed_at,metadata').eq('release_id', release.id),
     client.from('task_outcomes').select('task_id,outcome,note').eq('release_id', release.id),
@@ -131,7 +131,7 @@ async function loadSignals(client: SupabaseClient, release: LessonCandidate) {
 }
 
 async function writeLesson(input: {
-  client: SupabaseClient;
+  client: Db;
   release: LessonCandidate;
   signals: ReturnType<typeof buildLessonSignals>;
   actorUserId: string;
@@ -175,7 +175,7 @@ async function writeLesson(input: {
  * that is due and has something to learn from. Null when there is nothing.
  */
 export async function findOrCreateLessonSuggestion(input: {
-  client: SupabaseClient;
+  client: Db;
   releases: readonly LessonCandidate[];
   actorUserId: string;
   now?: Date;
@@ -229,7 +229,7 @@ export async function findOrCreateLessonSuggestion(input: {
 }
 
 export async function loadLessonRelease(
-  client: SupabaseClient,
+  client: Db,
   lessonId: string
 ): Promise<{ releaseId: string; status: LessonStatus } | null> {
   const { data, error } = await client.from(LESSONS).select('release_id, status').eq('id', lessonId).maybeSingle();
@@ -244,7 +244,7 @@ export async function loadLessonRelease(
  * be answered: zero rows means it was already answered (another tab).
  */
 export async function decideLesson(input: {
-  client: SupabaseClient;
+  client: Db;
   userId: string;
   lessonId: string;
   decision: LessonDecision;
@@ -280,7 +280,7 @@ export async function decideLesson(input: {
 
 /** The team's saved lessons, newest first, for the chat's instructions. Never throws. */
 export async function loadTeamLessons(
-  client: SupabaseClient,
+  client: Db,
   ownerIds: readonly string[]
 ): Promise<Array<{ title: string; body: string; area: PlaybookArea }>> {
   if (ownerIds.length === 0) return [];
@@ -308,7 +308,7 @@ export type AdminSharedLesson = {
 };
 
 /** Shared lessons waiting for a look. Empty, not an error, before the migration is applied. */
-export async function loadSharedLessons(client: SupabaseClient): Promise<AdminSharedLesson[]> {
+export async function loadSharedLessons(client: Db): Promise<AdminSharedLesson[]> {
   const { data, error } = await client
     .from(LESSONS)
     .select('id, area, shared_title, shared_body, created_at')
@@ -340,7 +340,7 @@ export async function loadSharedLessons(client: SupabaseClient): Promise<AdminSh
  * dismiss, and null when someone else already reviewed it.
  */
 export async function reviewSharedLesson(
-  client: SupabaseClient,
+  client: Db,
   userId: string,
   id: string,
   action: 'add' | 'dismiss'

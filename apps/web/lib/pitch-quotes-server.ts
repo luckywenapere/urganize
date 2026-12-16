@@ -17,7 +17,7 @@
  * not import from app/api, which points the dependency the wrong way.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   ARTIST_PITCH_TERMS_VERSION,
   MAX_PITCHES_PER_CHECKOUT,
@@ -70,7 +70,7 @@ export type QuoteRefusal = { ok: false; status: number; error: string; code: str
  * of the release owner's team is caught by the membership read.
  */
 export async function checkPaidCurators(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     curatorUserIds: string[];
     payerUserId: string;
@@ -118,7 +118,7 @@ export async function checkPaidCurators(
  * of any team the payer belongs to.
  */
 export async function curatorsOnTheTeam(
-  admin: SupabaseClient,
+  admin: Db,
   ids: string[],
   input: { payerUserId: string; ownerUserId: string; payerTeamOwnerIds: string[] }
 ): Promise<Set<string> | null> {
@@ -154,7 +154,7 @@ export async function curatorsOnTheTeam(
   return onTeam;
 }
 
-async function loadDisplayNames(admin: SupabaseClient, ids: string[]): Promise<Map<string, string>> {
+async function loadDisplayNames(admin: Db, ids: string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>();
   if (!ids.length) return names;
   const { data } = await admin.from(CURATOR_PROFILES_TABLE).select('user_id,display_name').in('user_id', ids);
@@ -164,7 +164,7 @@ async function loadDisplayNames(admin: SupabaseClient, ids: string[]): Promise<M
   return names;
 }
 
-async function loadOwnerWorkspaceId(admin: SupabaseClient, ownerUserId: string): Promise<string | null> {
+async function loadOwnerWorkspaceId(admin: Db, ownerUserId: string): Promise<string | null> {
   const { data } = await admin
     .from(WORKSPACES_TABLE)
     .select('id')
@@ -184,7 +184,7 @@ async function loadOwnerWorkspaceId(admin: SupabaseClient, ownerUserId: string):
  * needs_review, where the founder refunds it.
  */
 export async function supersedeOpenQuotes(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string | null,
   pitchIds: string[],
   exceptQuoteId?: string
@@ -218,7 +218,7 @@ export async function supersedeOpenQuotes(
  * quotes for the same pitches, and stores the new quote for 30 minutes.
  */
 export async function insertPitchQuote(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     payerUserId: string;
     ownerUserId: string;

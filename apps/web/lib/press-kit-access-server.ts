@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { decideReleaseAccess } from '@/lib/release-access';
 import { buildReadOnlyResponse, loadWorkspaceAccessContext } from '@/lib/tasks-server';
 
@@ -49,7 +50,7 @@ export type PressKitAccessResult =
  * copy-propagation this codebase spent a year undoing.
  */
 export async function ensurePressKitAccess(
-  adminClient: SupabaseClient | null,
+  adminClient: Db | null,
   kitId: string,
   user: User,
   write: boolean

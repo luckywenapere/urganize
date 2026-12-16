@@ -1,3 +1,4 @@
+import { asJson } from '@/lib/supabase/database';
 import { createUsageCollector, sumTokens } from '@/lib/credits/embedded';
 import { isAiConfigured } from '@/lib/ai/provider';
 import { generateRoutedStructuredOutput } from '@/lib/ai/routed';
@@ -232,7 +233,7 @@ export const pressKitDraftSectionAction: UrgansActionDefinition<Input, Output, R
     const { error } = await admin
       .from(SECTIONS_TABLE)
       .update({
-        content,
+        content: asJson(content),
         status: deriveSectionStatus(draft.section, content, { photoCount: 0 }),
         // 'ai', not 'user': a person accepted this, but they did not write it,
         // and autofill must still leave it alone from here on.

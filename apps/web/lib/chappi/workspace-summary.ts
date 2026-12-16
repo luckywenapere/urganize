@@ -10,9 +10,9 @@
 // loadSnapshotMembers is pure, so the shape of the prompt is unit-testable
 // without a database — which matters, because prompt text is the kind of thing
 // that silently drifts.
+import type { Db } from '@/lib/supabase/database';
 
 import { countProgress } from '@/lib/task-progress';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Release } from '@/types/releases';
 import { isTaskClosed, type Task } from '@/types/tasks';
 import { assistantReleaseStatus, dayToDate } from './release-status';
@@ -71,7 +71,7 @@ type ProfileRow = { id: string; name: string | null; email: string | null; role:
  * optional.
  */
 export async function loadSnapshotMembers(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceIds: string[],
   currentUserId: string
 ): Promise<SnapshotMember[]> {

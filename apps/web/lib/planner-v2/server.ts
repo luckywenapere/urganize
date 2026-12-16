@@ -13,8 +13,8 @@
  * (built for, budget split, answers) rides on the document as `planner_v2`.
  */
 
+import { asJson, type Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isAiConfigured } from '../ai/provider';
 import { generateRoutedStructuredOutput } from '../ai/routed';
@@ -40,7 +40,7 @@ import {
   toAssignableMembers,
   type PlannerReleaseRow,
 } from '../release-planning-actions-server';
-import { buildTaskRowsFromDraft, instantiateDraftPlan } from '../release-planning-server';
+import { buildTaskRowsFromDraft, instantiateDraftPlan, toTaskInserts } from '../release-planning-server';
 import { writePlannerPending } from '../release-planner-pending';
 import { writeTemplatePending } from '../release-template-pending';
 import { writePlannedByUrgans } from '../release-planned-by-urgans';
@@ -97,7 +97,7 @@ export type PreviewPlanV2Result =
   | { ok: false; status: number; error: string; code?: string };
 
 export async function previewPlanV2(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     release: PlannerReleaseRow;
     actor: { id: string; email?: string | null };
@@ -289,7 +289,7 @@ export type ApplyPlanV2Result =
   | { ok: false; status: number; error: string; code?: string };
 
 export async function applyPlanV2(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     release: PlannerReleaseRow;
     actor: { id: string; email?: string | null };
@@ -386,7 +386,7 @@ export async function applyPlanV2(
   if (!existingRow.row) {
     const inserted = await admin
       .from('release_plan_drafts')
-      .insert({ owner_user_id: actor.id, release_id: releaseId, status: 'approved', doc, approved_at: approvedAtIso, approved_task_count: null })
+      .insert({ owner_user_id: actor.id, release_id: releaseId, status: 'approved', doc: asJson(doc), approved_at: approvedAtIso, approved_task_count: null })
       .select('id')
       .single();
     if (inserted.error) {
@@ -399,7 +399,7 @@ export async function applyPlanV2(
   } else {
     const claim = await admin
       .from('release_plan_drafts')
-      .update({ status: 'approved', approved_at: approvedAtIso, doc, approved_task_count: null })
+      .update({ status: 'approved', approved_at: approvedAtIso, doc: asJson(doc), approved_task_count: null })
       .eq('id', existingRow.row.id)
       .eq('status', 'draft')
       .select('id');
@@ -443,7 +443,7 @@ export async function applyPlanV2(
 
   const settle = await admin
     .from('releases')
-    .update({ metadata: writePlannedByUrgans(writeTemplatePending(writePlannerPending(release.metadata, false), false), true) })
+    .update({ metadata: asJson(writePlannedByUrgans(writeTemplatePending(writePlannerPending(release.metadata, false), false), true)) })
     .eq('id', releaseId)
     // The rollout's owner, not the actor (#854): a Manager plans rollouts that
     // the team owner owns. loadOwnedRelease already checked they may.
@@ -468,7 +468,7 @@ const UNDATED_BUILD_ANCHOR = '2000-01-01';
  * from the offset.
  */
 export async function insertUndatedPlan(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     doc: ReleasePlanDraftDoc;
     plan: PlanV2;
@@ -502,14 +502,14 @@ export async function insertUndatedPlan(
     metadata.planner_v2 = { offset_days: offset, now, when: relativeWhenLabel(offset, now) };
     return { ...row, due_date: null, metadata };
   });
-  const { data, error } = await admin.from('tasks').insert(undated).select('id');
+  const { data, error } = await admin.from('tasks').insert(toTaskInserts(undated)).select('id');
   if (error) throw new Error(`Failed to insert the undated plan: ${error.message}`);
   return { tasksCreated: (data ?? []).length };
 }
 
 /** The rollout's artist's saved facts as one prompt line, so a plan for an
  *  artist who said no playlist pitching has none. Never throws. */
-async function loadPlannerArtistFacts(admin: SupabaseClient, releaseId: string): Promise<string> {
+async function loadPlannerArtistFacts(admin: Db, releaseId: string): Promise<string> {
   try {
     const { data } = await admin.from('releases').select('artist_id').eq('id', releaseId).maybeSingle();
     const artistId = (data as { artist_id?: string | null } | null)?.artist_id;

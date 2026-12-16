@@ -5,8 +5,9 @@
 // Everything is read through the viewer's own limits: a member limited to one
 // artist or to chosen rollouts sees teammates' tasks only on rollouts they can
 // open, and never the names of rollouts kept from them.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { loadWorkspaceAccessContext, loadWorkspaceMembers } from '@/lib/tasks-server';
 import { loadTeamPresenceMembers } from '@/lib/home/team-presence-server';
 import { listWorkspaceArtists } from '@/lib/artists-server';
@@ -31,7 +32,7 @@ export type TeamPageResult =
   | { ok: true; data: TeamPageResponse }
   | { ok: false; status: number; error: string };
 
-export async function loadTeamPage(adminClient: SupabaseClient, user: User, now: Date = new Date()): Promise<TeamPageResult> {
+export async function loadTeamPage(adminClient: Db, user: User, now: Date = new Date()): Promise<TeamPageResult> {
   const access = await loadWorkspaceAccessContext(adminClient, user);
   const workspace = access.primaryWorkspace;
   const workspaceId = access.primaryWorkspaceId;
@@ -167,7 +168,7 @@ type OwnerRelease = { id: string; title: string; artistId: string; artistName: s
 
 /** The owner's live rollouts, newest release date first. `onlyIds` narrows the read. */
 async function loadOwnerReleases(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   ownerId: string,
   onlyIds: string[] | null
 ): Promise<OwnerRelease[]> {
@@ -191,7 +192,7 @@ async function loadOwnerReleases(
 }
 
 /** Release ids among `ids` that the workspace owner actually owns and has not deleted. */
-export async function ownedReleaseIds(adminClient: SupabaseClient, ownerId: string, ids: string[]): Promise<string[]> {
+export async function ownedReleaseIds(adminClient: Db, ownerId: string, ids: string[]): Promise<string[]> {
   if (!ids.length) return [];
   const releases = await loadOwnerReleases(adminClient, ownerId, ids);
   return releases.map((release) => release.id);
@@ -203,7 +204,7 @@ export async function ownedReleaseIds(adminClient: SupabaseClient, ownerId: stri
  * cancelled tasks keep their history. Returns how many moved; never throws.
  */
 export async function returnOpenTasksToOwner(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { workspaceId: string; fromUserId: string | null; ownerUserId: string }
 ): Promise<number> {
   if (!input.fromUserId || input.fromUserId === input.ownerUserId) return 0;

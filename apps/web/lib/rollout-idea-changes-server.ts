@@ -7,9 +7,9 @@
 // Nothing is deleted and nothing finished is touched. Not charged (like the
 // date adds): the call runs on the router's cheap `planner_quick` surface and
 // is logged in the usage log.
+import { asJson, type Db, type TableInsert } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isAiConfigured } from './ai/provider';
 import { generateRoutedStructuredOutput } from './ai/routed';
@@ -50,7 +50,7 @@ export type ChangeBoard = { tasks: ChangeTask[]; rows: BoardRow[] };
 
 /** Every task on the rollout, with its time as days from release day. */
 export async function loadChangeBoard(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   releaseDate: string | null
 ): Promise<ChangeBoard> {
@@ -80,7 +80,7 @@ export type SuggestResult =
   | { ok: false; status: number; error: string };
 
 export async function suggestIdeaChanges(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     release: { id: string; title: string | null; artist_name: string | null; release_type: string | null; release_date: string | null };
     ownerUserId: string;
@@ -156,7 +156,7 @@ export type ApplyResult =
   | { ok: false; status: number; error: string };
 
 export async function applyIdeaChanges(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     release: { id: string; release_date: string | null };
     ownerUserId: string;
@@ -182,7 +182,7 @@ export async function applyIdeaChanges(
   let added = 0;
   if (changes.adds.length > 0 && workspaceId) {
     const base = board.rows.reduce((max, row) => Math.max(max, Number(row.position) || 0), 0) + 1;
-    const rows = changes.adds.map((add, index) => {
+    const rows = changes.adds.map((add, index): TableInsert<'tasks'> => {
       const dueMs = releaseDate ? Date.parse(`${releaseDate}T00:00:00Z`) + add.offsetDays * MS_DAY : null;
       return {
         id: randomUUID(),
@@ -234,7 +234,7 @@ export async function applyIdeaChanges(
       };
       update = await admin
         .from('tasks')
-        .update({ due_date: new Date(dueMs).toISOString(), metadata })
+        .update({ due_date: new Date(dueMs).toISOString(), metadata: asJson(metadata) })
         .eq('id', row.id)
         .eq('release_id', params.release.id);
     } else {
@@ -243,7 +243,7 @@ export async function applyIdeaChanges(
       metadata.planner_v2 = { ...previous, offset_days: move.offsetDays, now: false };
       update = await admin
         .from('tasks')
-        .update({ metadata })
+        .update({ metadata: asJson(metadata) })
         .eq('id', row.id)
         .eq('release_id', params.release.id);
     }

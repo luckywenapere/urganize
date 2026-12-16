@@ -15,8 +15,8 @@
 // falls all the way through to the release creator when it has no history to
 // work with, so "found nothing" degrades to the exact behaviour the product
 // already had before this feature existed.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PastAssignment } from './task-owners';
 
 /** How far back to look. A generous cap on rows scanned, not on releases —
@@ -35,7 +35,7 @@ function readMetadataField(metadata: unknown, field: 'task_id' | 'role'): string
 /** Past reassignments in this workspace, newest first — the order
  *  lib/task-owners.ts's recency tie-break assumes. */
 export async function loadPastAssignments(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; ownerUserId: string; excludeReleaseId: string }
 ): Promise<PastAssignment[]> {
   try {

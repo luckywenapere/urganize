@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { ClaimWizard } from '@/components/people/ClaimWizard';
@@ -24,7 +25,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (isValidClaimToken(token) && url && key) {
-    preview = await loadClaimPreview(createClient(url, key, { auth: { persistSession: false } }), token);
+    preview = await loadClaimPreview(createClient<Database>(url, key, { auth: { persistSession: false } }), token);
   }
 
   return <ClaimWizard token={token} preview={preview} />;

@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { createClient } from '@supabase/supabase-js';
 import {
   looksLikeCuratorInviteCode,
@@ -46,7 +47,7 @@ export async function loadCuratorInviteState(code: string): Promise<CuratorInvit
   }
 
   try {
-    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const adminClient = createClient<Database>(supabaseUrl, serviceRoleKey);
     const { data, error } = await adminClient
       .from('curator_invites')
       .select(INVITE_COLUMNS)

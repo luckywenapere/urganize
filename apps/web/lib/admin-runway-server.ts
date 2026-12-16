@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { AdminReadSource } from './admin-read-server';
 import { readStoredRunway, RUNWAY_SETTINGS_KEY, type RunwayInput, type RunwaySettings } from './admin-runway';
 
@@ -16,7 +16,7 @@ const TABLE = 'app_settings';
 const SOURCE_NAME = 'app_settings (runway)';
 
 export async function readRunwaySettings(
-  client: SupabaseClient,
+  client: Db,
   now: Date
 ): Promise<{ settings: RunwaySettings | null; source: AdminReadSource }> {
   try {
@@ -44,7 +44,7 @@ export async function readRunwaySettings(
 }
 
 export async function saveRunwaySettings(
-  client: SupabaseClient,
+  client: Db,
   value: RunwayInput,
   adminUserId: string,
   now: Date
@@ -57,7 +57,7 @@ export async function saveRunwaySettings(
   return { ok: true, settings };
 }
 
-export async function clearRunwaySettings(client: SupabaseClient): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function clearRunwaySettings(client: Db): Promise<{ ok: true } | { ok: false; error: string }> {
   const { error } = await client.from(TABLE).delete().eq('key', RUNWAY_SETTINGS_KEY);
   if (error) return { ok: false, error: error.message };
   return { ok: true };

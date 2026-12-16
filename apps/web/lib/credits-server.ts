@@ -9,7 +9,8 @@
  * its other submissions is ever exposed to the public form.
  */
 
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type Database } from '@/lib/supabase/database';
+import { createClient } from '@supabase/supabase-js';
 import { loadCoverArtUrls } from '@/lib/cover-art';
 
 const RELEASE_CREDIT_LINKS_TABLE = 'release_credit_links';
@@ -41,11 +42,11 @@ export type PublicCreditFormLookup =
 
 // Shared by the public page (read) and the public submit route (write) —
 // both run with no user session, so both need the service-role client.
-export function createCreditsServiceClient(): SupabaseClient | null {
+export function createCreditsServiceClient(): Db | null {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!supabaseUrl || !serviceRoleKey) return null;
-  return createClient(supabaseUrl, serviceRoleKey);
+  return createClient<Database>(supabaseUrl, serviceRoleKey);
 }
 
 // Tokens are 24-char base64url, same shape as EPK share tokens; a cheap

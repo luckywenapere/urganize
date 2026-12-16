@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { PAYOUT_RESOLVE_LIMIT_PER_HOUR } from '@/lib/pitch-payments';
 import { PAYOUT_ACCOUNTS_TABLE, RESOLVE_ATTEMPTS_TABLE, getNigerianBanks } from '@/lib/pitch-payments-server';
 import type { CuratorPayoutAccount, PayoutAccountStatus } from '@/types/pitch-payments';
@@ -29,7 +29,7 @@ export function toCuratorPayoutAccount(row: Record<string, unknown>): CuratorPay
 
 /** The curator's current account: the one that is not retired or disabled. */
 export async function loadCurrentPayoutAccount(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserId: string
 ): Promise<{ error: string } | { row: Record<string, unknown> | null }> {
   const { data, error } = await admin
@@ -54,7 +54,7 @@ export async function loadCurrentPayoutAccount(
  * lookup service the limit exists to prevent.
  */
 export async function consumeResolveAttempt(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserId: string,
   now: Date = new Date()
 ): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
@@ -106,7 +106,7 @@ export async function consumeResolveAttempt(
 
 /** A bank code is only accepted if it is on Paystack's own list. */
 export async function findBank(
-  admin: SupabaseClient,
+  admin: Db,
   bankCode: string
 ): Promise<{ code: string; name: string } | null> {
   const banks = await getNigerianBanks(admin);

@@ -11,8 +11,9 @@
 // check — see app/api/home/route.ts) may want to handle differently. This
 // function can throw exactly as the inline body used to; every caller wraps
 // it in its own try/catch.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { loadWorkspaceAccessContext, loadProfilesByIds } from '@/lib/tasks-server';
 import { TaskService } from '@/lib/services/task-service';
 import { ReleaseService } from '@/lib/services/release-service';
@@ -61,7 +62,7 @@ const toActivity = (
  * errors, raw PostgREST error objects); callers own the response mapping.
  */
 export async function loadCommandCenterData(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User,
   options: {
     timings?: Timings;

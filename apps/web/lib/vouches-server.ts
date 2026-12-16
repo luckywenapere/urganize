@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type TableInsert } from '@/lib/supabase/database';
 import type { VouchInput, VouchView, WorkedTogetherRow } from './vouches';
 
 // Reads and writes for Vouch, slice 1. See lib/vouches.ts for what it is.
@@ -41,7 +41,7 @@ export function isMissingSchema(error: unknown): boolean {
 const NOT_READY: Failure = { ok: false, error: 'This is switching on soon.', status: 503 };
 
 /** Does this team have this person in My People? */
-async function teamHasPerson(admin: SupabaseClient, workspaceId: string, personId: string): Promise<boolean | null> {
+async function teamHasPerson(admin: Db, workspaceId: string, personId: string): Promise<boolean | null> {
   const { data, error } = await admin
     .from(RELATIONSHIPS)
     .select('id')
@@ -55,7 +55,7 @@ async function teamHasPerson(admin: SupabaseClient, workspaceId: string, personI
 export type TaskAssignment = { taskId: string; personId: string };
 
 /** Every activity of the team with a person on it. Empty when the column is missing. */
-export async function listAssignments(admin: SupabaseClient, workspaceId: string): Promise<TaskAssignment[]> {
+export async function listAssignments(admin: Db, workspaceId: string): Promise<TaskAssignment[]> {
   try {
     const { data, error } = await admin
       .from(TASKS)
@@ -79,7 +79,7 @@ export async function listAssignments(admin: SupabaseClient, workspaceId: string
  * People. Writes tasks.assigned_person_id and nothing else.
  */
 export async function assignPerson(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; taskId: string; personId: string | null }
 ): Promise<{ ok: true; personId: string | null } | Failure> {
   const { workspaceId, taskId, personId } = input;
@@ -129,7 +129,7 @@ export async function assignPerson(
  * activities and rollouts in Trash are left out.
  */
 export async function listWorkedTogether(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   personId: string
 ): Promise<WorkedTogetherRow[]> {
@@ -176,7 +176,7 @@ export async function listWorkedTogether(
   }
 }
 
-async function loadNames(admin: SupabaseClient, userIds: string[]): Promise<Map<string, string>> {
+async function loadNames(admin: Db, userIds: string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>();
   const ids = [...new Set(userIds.filter(Boolean))];
   if (ids.length === 0) return names;
@@ -204,7 +204,7 @@ const toVouch = (row: Record<string, unknown>, names: Map<string, string>): Vouc
 const VOUCH_COLUMNS = 'id, skill, note, created_by, created_at, updated_at';
 
 /** The team's own vouches for a person, most recent first. Empty when the table is missing. */
-export async function listVouches(admin: SupabaseClient, workspaceId: string, personId: string): Promise<VouchView[]> {
+export async function listVouches(admin: Db, workspaceId: string, personId: string): Promise<VouchView[]> {
   try {
     const { data, error } = await admin
       .from(VOUCHES)
@@ -230,7 +230,7 @@ export async function listVouches(admin: SupabaseClient, workspaceId: string, pe
  * again updates it, and keeps the old note when no new one is written.
  */
 export async function saveVouch(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; personId: string; actorUserId: string; vouch: VouchInput }
 ): Promise<{ ok: true; vouch: VouchView } | Failure> {
   const { workspaceId, personId, actorUserId, vouch } = input;
@@ -250,7 +250,7 @@ export async function saveVouch(
     if (!taskResult.data) return { ok: false, error: 'That activity was not found.', status: 404 };
   }
 
-  const row: Record<string, unknown> = {
+  const row: Omit<TableInsert<typeof VOUCHES>, 'workspace_id'> = {
     person_id: personId,
     skill: vouch.skill,
     created_by: actorUserId,

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { ArtistFact } from '@/lib/artist-facts';
 import type { FactArtist } from '@/lib/artist-facts-server';
 import { logUrgansAction } from '@/lib/urgans-action-log-server';
@@ -9,7 +9,7 @@ import { logUrgansAction } from '@/lib/urgans-action-log-server';
  * the tool dispatcher instead (lib/chappi/dispatch.ts). Never throws.
  */
 export async function logFactEdit(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     tool: 'memory.save_fact' | 'memory.forget_fact';
     userId: string;

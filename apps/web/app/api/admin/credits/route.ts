@@ -1,3 +1,4 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { verifyAdmin } from '../_shared';
@@ -25,7 +26,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type WorkspaceRow = { id: string; owner_id: string | null; name: string | null };
 
-async function loadWorkspace(client: SupabaseClient, workspaceId: string): Promise<WorkspaceRow | null> {
+async function loadWorkspace(client: Db, workspaceId: string): Promise<WorkspaceRow | null> {
   const { data } = await client.from('workspaces').select('id, owner_id, name').eq('id', workspaceId).maybeSingle();
   return (data as WorkspaceRow | null) ?? null;
 }

@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   buildReadOnlyResponse,
   isReadOnlyWorkspaceMember,
@@ -17,7 +17,7 @@ import { loadSongRow, type SongRow } from '@/lib/songs/server';
 // whoever can see the project (the records gate). Guests can listen, not change.
 
 export type ReleaseSongsContext = {
-  admin: SupabaseClient;
+  admin: Db;
   userId: string;
   workspaceId: string;
   releaseId: string;
@@ -57,7 +57,7 @@ export async function releaseSongsGate(
   };
 }
 
-export type SongContext = { admin: SupabaseClient; userId: string; song: SongRow };
+export type SongContext = { admin: Db; userId: string; song: SongRow };
 
 /** A single song, reached through its project or its rollout. */
 export async function songGate(

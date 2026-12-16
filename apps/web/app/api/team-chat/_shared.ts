@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { requireAuthenticatedAdmin } from '@/app/api/_shared/auth';
 import { parseTeamChatRoom } from '@/lib/team-chat';
 import { isTeamChatEnabled, resolveTeamChatRoom, type TeamChatRoomInfo } from '@/lib/team-chat-server';
@@ -8,7 +9,7 @@ import { isTeamChatEnabled, resolveTeamChatRoom, type TeamChatRoomInfo } from '@
 // a well-formed room, and a room this person can open. Anything else is a 404
 // so a room's existence never leaks.
 
-export type TeamChatRouteContext = { adminClient: SupabaseClient; user: User; info: TeamChatRoomInfo };
+export type TeamChatRouteContext = { adminClient: Db; user: User; info: TeamChatRoomInfo };
 
 export const notFound = () => NextResponse.json({ error: 'Not found.' }, { status: 404 });
 

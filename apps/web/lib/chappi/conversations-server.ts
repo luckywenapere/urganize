@@ -13,7 +13,7 @@
  * and the routes 404 before reaching here while the flag is off.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
 import { encodeNoteCursor, takeNotePage, type NoteCursor } from '@/lib/note-paging';
 import {
@@ -85,7 +85,7 @@ function toStoredRow(row: Row): StoredChatRow {
 }
 
 async function readOwnedRow(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   chatId: string
 ): Promise<{ row: Row | null; error: string | null }> {
@@ -102,7 +102,7 @@ async function readOwnedRow(
 /** After a write that matched nothing, the honest answer is whatever the row
  *  looks like NOW: gone (404) or moved on by another tab (409 with its state). */
 async function answerLostRace(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   chatId: string
 ): Promise<ServerResult<never>> {
@@ -123,7 +123,7 @@ async function answerLostRace(
 
 /** One page of the history list, newest first. */
 export async function listChats(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   cursor: NoteCursor | null,
   pageSize: number = CHAT_PAGE_SIZE
@@ -168,7 +168,7 @@ export async function listChats(
 
 /** One whole chat. Missing and somebody else's both answer 404. */
 export async function getChat(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   chatId: string
 ): Promise<ServerResult<ChatDetail>> {
@@ -192,7 +192,7 @@ export async function getChat(
  * that matched nothing gets the row's current state back as a conflict.
  */
 export async function syncChat(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   chatId: string,
   body: ChatSyncBody,
@@ -290,7 +290,7 @@ export async function syncChat(
 
 /** Deletes one chat. Idempotent: deleting something already gone succeeds. */
 export async function deleteChat(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   chatId: string
 ): Promise<ServerResult<null>> {
@@ -314,7 +314,7 @@ export async function deleteChat(
  * the one chat's rebase rule, never by forking.
  */
 export async function archiveMainChat(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   options: { force?: boolean; now?: Date } = {}
 ): Promise<ServerResult<{ moved: number }>> {
@@ -369,7 +369,7 @@ export async function archiveMainChat(
  * again. Retries a lost race a few times, since a tab may be saving at 8am.
  */
 export async function appendToMainChat(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   message: StoredChatMessage,
   now: Date = new Date()
@@ -432,7 +432,7 @@ export type EarlierPage = {
 
 /** One earlier page of the one chat, newest first. Read only. */
 export async function getEarlierPage(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   cursor: NoteCursor | null
 ): Promise<ServerResult<{ page: EarlierPage | null; nextCursor: string | null }>> {

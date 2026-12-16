@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
+  const supabaseAdmin = createClient<Database>(supabaseUrl, serviceRoleKey);
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')

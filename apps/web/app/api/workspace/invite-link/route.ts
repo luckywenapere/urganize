@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   buildInviteUrl,
   buildJoinUrl,
@@ -227,7 +227,7 @@ export async function POST(request: NextRequest) {
  * be read, which the caller treats as "don't block" — a runaway guard must
  * never be the reason a first link can't be minted. */
 async function countActiveLinks(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<number | null> {
   try {
@@ -247,7 +247,7 @@ async function countActiveLinks(
 
 /** Confirm a release belongs to the caller before recording it on a link. */
 async function verifyReleaseOwnership(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   userId: string
 ): Promise<string | null> {

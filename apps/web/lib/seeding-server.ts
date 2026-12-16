@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { createHash, randomBytes } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildIdentifiers, type PersonIdentifier } from './person-identity';
 import { suggestSlug, type PersonProfileInput } from './person-profile';
 import {
@@ -57,7 +57,7 @@ export function hashClaimToken(token: string): string {
  * new one", and the old one must stop working or two live links would exist.
  */
 export async function mintClaimLink(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     personId: string;
     actorUserId: string;
@@ -106,7 +106,7 @@ export type SeedOutcome =
   | { name: string; status: 'already_on_urganize' }
   | { name: string; status: 'failed'; error: string };
 
-async function knownIdentifier(admin: SupabaseClient, identifiers: PersonIdentifier[]): Promise<boolean | null> {
+async function knownIdentifier(admin: Db, identifiers: PersonIdentifier[]): Promise<boolean | null> {
   for (const identifier of identifiers) {
     const found = await admin
       .from(PERSON_IDENTIFIERS)
@@ -130,7 +130,7 @@ async function knownIdentifier(admin: SupabaseClient, identifiers: PersonIdentif
  * rest, and leaves nothing half-made behind.
  */
 export async function seedManagers(
-  admin: SupabaseClient,
+  admin: Db,
   input: { actorUserId: string; rows: SeedRowInput[]; origin: string; now?: Date }
 ): Promise<SeedOutcome[]> {
   const outcomes: SeedOutcome[] = [];
@@ -227,7 +227,7 @@ export type SeededRow = {
 };
 
 export async function listSeeded(
-  admin: SupabaseClient
+  admin: Db
 ): Promise<{ ok: true; rows: SeededRow[] } | { ok: false; error: string }> {
   const result = await admin
     .from(SEEDED)
@@ -292,7 +292,7 @@ export type ClaimView =
       };
     };
 
-async function loadInvite(admin: SupabaseClient, token: string) {
+async function loadInvite(admin: Db, token: string) {
   if (!isPlausibleClaimToken(token)) return null;
   const found = await admin
     .from(CLAIM_INVITES)
@@ -320,7 +320,7 @@ async function loadInvite(admin: SupabaseClient, token: string) {
  * Every failure to find the link answers 'missing', so a guessed address and a
  * deleted one cannot be told apart.
  */
-export async function openClaimLink(admin: SupabaseClient, token: string, now: Date = new Date()): Promise<ClaimView> {
+export async function openClaimLink(admin: Db, token: string, now: Date = new Date()): Promise<ClaimView> {
   const invite = await loadInvite(admin, token);
   if (!invite) return { state: 'missing' };
   const directoryInvite = await loadDirectoryInviteForPerson(admin, invite.personId);
@@ -357,7 +357,7 @@ export async function openClaimLink(admin: SupabaseClient, token: string, now: D
  * matches a row with no opened date, so a refresh or a second tab changes
  * nothing, and a link that cannot be used records nothing.
  */
-export async function recordClaimOpened(admin: SupabaseClient, token: string, now: Date = new Date()): Promise<void> {
+export async function recordClaimOpened(admin: Db, token: string, now: Date = new Date()): Promise<void> {
   const invite = await loadInvite(admin, token);
   if (!invite || claimInviteState(invite, now) !== 'ok') return;
   await admin
@@ -385,7 +385,7 @@ export type ClaimResult =
  * Relationships is built to avoid.
  */
 export async function claimProfile(
-  admin: SupabaseClient,
+  admin: Db,
   input: { token: string; userId: string; body: ClaimBody; now?: Date }
 ): Promise<ClaimResult> {
   const now = input.now ?? new Date();

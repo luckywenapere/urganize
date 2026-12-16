@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { claimInviteState, removalUrgency, type ClaimInviteState, type RemovalUrgency } from './claim';
 import { IN_LIST_CHUNK, inChunks } from './paged-rows';
 import { isCreditSweepEnabled } from './claim-sweep-server';
@@ -47,7 +47,7 @@ export type ClaimsQueue = {
 
 const LIST_LIMIT = 300;
 
-export async function loadClaimsQueue(admin: SupabaseClient, now: Date = new Date()): Promise<ClaimsQueue> {
+export async function loadClaimsQueue(admin: Db, now: Date = new Date()): Promise<ClaimsQueue> {
   const unreadable: string[] = [];
 
   const profileResult = await admin

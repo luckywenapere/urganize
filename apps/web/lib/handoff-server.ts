@@ -6,9 +6,9 @@
 // rollout and the item (handoffTaskId), so two tabs opening the Distribute step
 // at once cannot make two tasks: the second insert collides on the primary key
 // and is ignored. No claim row, no new table.
+import { asJson, type Db, type TableInsert } from '@/lib/supabase/database';
 
 import { handoffTaskId } from './handoff-task-id';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkDistributionFacts } from './distribution-rules';
 import { loadDistributionFacts } from './distribution-server';
 import { splitTotalIsOff, sumSplits } from './credit-split-totals';
@@ -83,7 +83,7 @@ function shouldSyncTasks(release: ReleaseRow): boolean {
   return release.status !== 'archived' && release.status !== 'released';
 }
 
-async function workspaceIdOf(admin: SupabaseClient, ownerUserId: string): Promise<string | null> {
+async function workspaceIdOf(admin: Db, ownerUserId: string): Promise<string | null> {
   const { data, error } = await admin.from('workspaces').select('id').eq('owner_id', ownerUserId).maybeSingle();
   if (error) return null;
   return (data as { id?: string } | null)?.id ?? null;
@@ -95,7 +95,7 @@ async function workspaceIdOf(admin: SupabaseClient, ownerUserId: string): Promis
  * own a row. The owner is always on the list, even with no member row.
  */
 async function loadHandoffMembers(
-  admin: SupabaseClient,
+  admin: Db,
   release: ReleaseRow,
   viewerId: string,
   workspaceId: string | null
@@ -143,7 +143,7 @@ async function loadHandoffMembers(
 /** The rollout's handoff tasks by item, and whether it has a plan at all (any
  *  other task). Null when the read failed. */
 async function loadHandoffTasks(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<{ byItem: Map<HandoffItemKey, TaskRow>; hasPlan: boolean; planWorkspaceId: string | null } | null> {
   const { data, error } = await admin
@@ -194,7 +194,7 @@ export type LoadedHandoff = {
  * worse than an error with Try again.
  */
 export async function loadHandoff(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   viewerId: string,
   options: { sync?: boolean } = {}
@@ -339,7 +339,7 @@ function detailFor(
 }
 
 async function applyTaskOps(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     release: ReleaseRow;
@@ -356,7 +356,7 @@ async function applyTaskOps(
       .order('position', { ascending: false })
       .limit(1);
     const top = Number(((positionResult.data as Array<{ position?: number }> | null) ?? [])[0]?.position ?? 0);
-    const rows = inserts.map((op, index) => ({
+    const rows = inserts.map((op, index): TableInsert<'tasks'> => ({
       id: handoffTaskId(input.releaseId, op.item),
       release_id: input.releaseId,
       workspace_id: input.workspaceId,
@@ -399,20 +399,20 @@ export type HandoffWriteResult =
   | { ok: true }
   | { ok: false; status: number; error: string };
 
-async function writeReleaseMetadata(admin: SupabaseClient, releaseId: string, metadata: Record<string, unknown>) {
-  return admin.from(RELEASES_TABLE).update({ metadata }).eq('id', releaseId);
+async function writeReleaseMetadata(admin: Db, releaseId: string, metadata: Record<string, unknown>) {
+  return admin.from(RELEASES_TABLE).update({ metadata: asJson(metadata) }).eq('id', releaseId);
 }
 
 /** Re-read the release metadata right before writing, so a write lands on the
  *  freshest copy rather than the one read at the start of the request. */
-async function freshMetadata(admin: SupabaseClient, releaseId: string): Promise<Record<string, unknown> | null> {
+async function freshMetadata(admin: Db, releaseId: string): Promise<Record<string, unknown> | null> {
   const { data, error } = await admin.from(RELEASES_TABLE).select('metadata').eq('id', releaseId).maybeSingle();
   if (error || !data) return null;
   return asRecord((data as { metadata?: unknown }).metadata);
 }
 
 export async function applyHandoffAction(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; actorUserId: string; loaded: LoadedHandoff; change: HandoffAction }
 ): Promise<HandoffWriteResult> {
   const { releaseId, actorUserId, loaded, change } = input;

@@ -1,5 +1,6 @@
 'use client';
 
+import type { Db } from '@/lib/supabase/database';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import {
   ArrowUp,
@@ -20,7 +21,7 @@ import { ReplyText } from '@/components/chappi/ReplyText';
 import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
 import { TASKS_CHANGED_EVENT } from '@/components/tasks/TaskUIProvider';
 import { getSupabaseRealtime, supabase } from '@/lib/supabase/client';
-import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuthStore } from '@/lib/auth-store';
 import { useReleaseStore } from '@/stores/useReleaseStore';
 import { ensureAiConsent } from '@/stores/useAiConsentStore';
@@ -182,7 +183,7 @@ export function TeamChat({
     // Realtime is its own chunk, loaded on first use. Without it the chat still
     // reads again when it comes back into view.
     let cancelled = false;
-    let client: SupabaseClient | null = null;
+    let client: Db | null = null;
     let channel: RealtimeChannel | null = null;
     getSupabaseRealtime().then(
       (loaded) => {

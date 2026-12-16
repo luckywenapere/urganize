@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { internalAccountEmails, verifyAdmin } from '../_shared';
 import {
   buildSourceLinkStats,
@@ -58,7 +58,7 @@ function chunks<T>(list: T[], size: number): T[][] {
 }
 
 /** Every sign-up row, newest first. Null when the first page cannot be read. */
-async function readSignups(db: SupabaseClient): Promise<SourceLinkSignupRow[] | null> {
+async function readSignups(db: Db): Promise<SourceLinkSignupRow[] | null> {
   const all: SourceLinkSignupRow[] = [];
   for (let page = 0; page < MAX_SIGNUP_PAGES; page += 1) {
     const from = page * PAGE_SIZE;
@@ -105,7 +105,7 @@ type WorkspaceRow = {
   billing_locked_amount: number | null;
 };
 
-type SubscriptionRow = { user_id: string; status: string | null; expires_at: string | null };
+type SubscriptionRow = { user_id: string | null; status: string | null; expires_at: string | null };
 
 export async function GET(req: NextRequest) {
   const adminResult = await verifyAdmin(req);
@@ -183,7 +183,9 @@ export async function GET(req: NextRequest) {
   }
 
   const subscriptions = new Map<string, SubscriptionRow>();
-  for (const row of subscriptionChunks.flatMap((chunk) => chunk ?? [])) subscriptions.set(row.user_id, row);
+  for (const row of subscriptionChunks.flatMap((chunk) => chunk ?? [])) {
+    if (row.user_id) subscriptions.set(row.user_id, row);
+  }
 
   const today = new Date(now);
   const planByUserId = new Map<string, SourceLinkPlan>();

@@ -13,8 +13,8 @@
  * @see CLAUDE.md "v1 scope" item 4 — file/asset attachment to releases.
  */
 
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AssetCategory } from './asset-constants';
 import { thumbPathFor } from './image-thumb';
 
@@ -75,7 +75,7 @@ const signedUrlCache = new Map<string, { url: string; staleAt: number }>();
  * one signed-URL call hiccups.
  */
 export async function generateSignedUrl(
-  supabaseClient: SupabaseClient,
+  supabaseClient: Db,
   bucket: string,
   path: string,
   ttlSeconds: number
@@ -127,7 +127,7 @@ const missingThumbUntil = new Map<string, number>();
  * call for everything not already cached; never throws.
  */
 export async function generateThumbSignedUrls(
-  supabaseClient: SupabaseClient,
+  supabaseClient: Db,
   bucket: string,
   originalPaths: string[],
   ttlSeconds: number
@@ -186,7 +186,7 @@ export async function generateThumbSignedUrls(
  * any failure: the thumb is optional and must never fail the upload.
  */
 export async function signThumbUploadUrl(
-  supabaseClient: SupabaseClient,
+  supabaseClient: Db,
   bucket: string,
   storagePath: string
 ): Promise<string | null> {

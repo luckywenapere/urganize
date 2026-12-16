@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { readRolloutOrigin } from './rollout-origin';
 import {
   readActivity,
@@ -63,7 +63,7 @@ export type ScoreboardExtras = {
 };
 
 export async function loadScoreboardInput(
-  client: SupabaseClient,
+  client: Db,
   now: Date
 ): Promise<{ input: ScoreboardInput; sources: ScoreboardSource[]; extras: ScoreboardExtras }> {
   const sinceIso = new Date(now.getTime() - ACTIVITY_LOOKBACK_DAYS * DAY_MS).toISOString();

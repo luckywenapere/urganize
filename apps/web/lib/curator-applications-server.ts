@@ -3,9 +3,9 @@
 // The IO half of curator applications (lib/curator-applications.ts holds the
 // rules): hashing the sender's IP for the rate limit, reading a playlist's
 // name from its public page, and minting the single-use invite on approve.
+import type { Db } from '@/lib/supabase/database';
 
 import { createHash } from 'crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   MAX_PLAYLIST_NAME_LENGTH,
   detectApplicationPlatform,
@@ -164,7 +164,7 @@ export function toCuratorApplication(
  * /api/admin/curator-invites makes (code and expiry from lib/curator-invites.ts).
  */
 export async function mintCuratorInvite(
-  client: SupabaseClient,
+  client: Db,
   createdBy: string
 ): Promise<{ id: string; code: string } | { error: string }> {
   const code = generateCuratorInviteCode();

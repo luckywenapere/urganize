@@ -23,8 +23,9 @@
 // are the security layer, and neither depends on this. Locking every team out
 // of the product because one query timed out would be a far worse failure than
 // a walled team getting a few more minutes.
+import { type Db, type Database } from '@/lib/supabase/database';
 
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { getSubscriptionSnapshot } from './subscription-access';
 import { resolveTeamTier } from './entitlements';
 import type { PricingTierId } from '@urganize/pricing';
@@ -52,9 +53,9 @@ const RELEASES_TABLE = 'releases';
 /** Own read client, service-role, mirroring lib/subscription-access.ts's. The
  * gate needs to read another user's (the owner's) rows, which RLS forbids to
  * the anon key by design. */
-const createReadClient = (): SupabaseClient | null => {
+const createReadClient = (): Db | null => {
   if (!supabaseUrl || !serviceRoleKey) return null;
-  return createClient(supabaseUrl, serviceRoleKey, {
+  return createClient<Database>(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 };
@@ -124,7 +125,7 @@ const toBillingFields = (row: WorkspaceRow): WorkspaceBillingFields => ({
  * as "no bonus": strictly the behaviour before the share reward existed.
  */
 export async function readPaidBonusDays(
-  client: SupabaseClient,
+  client: Db,
   workspaceIds: string[]
 ): Promise<Map<string, number>> {
   const out = new Map<string, number>();
@@ -153,7 +154,7 @@ export async function readPaidBonusDays(
  * behaviour before the cancel flow existed (the wall for an ended trial).
  */
 export async function readTrialCancelledAt(
-  client: SupabaseClient,
+  client: Db,
   workspaceIds: string[]
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();

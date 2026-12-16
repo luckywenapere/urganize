@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 
 import { editorialRow, sortEditorialRows, type EditorialRow } from '@/lib/editorial-overview';
 import { isEditorialPitchTask } from '@/lib/editorial-pitch';
@@ -27,7 +27,7 @@ type ReleaseRow = {
  * rollouts are left out, as the backfill leaves them out.
  */
 export async function loadEditorialOverview(
-  admin: SupabaseClient,
+  admin: Db,
   access: WorkspaceAccessContext,
   userId: string,
   now: Date

@@ -6,8 +6,8 @@
 // Nothing here ever lists across pitches for an artist, and nothing returns
 // release, owner or team data to a curator (the playlist_pitches denormalised
 // columns only, the same rule as the curator inbox).
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   DeskAnsweredItem,
   DeskOpenQuestion,
@@ -35,7 +35,7 @@ const DESK_STATUSES: DeskPitchStatus[] = ['new', 'listened', 'added', 'passed'];
 
 export type DeskTermsRecord = { exists: boolean; enabled: boolean; terms: DeskTerms; updatedAt: string | null };
 
-export async function loadDeskTerms(admin: SupabaseClient, curatorUserId: string): Promise<DeskTermsRecord> {
+export async function loadDeskTerms(admin: Db, curatorUserId: string): Promise<DeskTermsRecord> {
   const { data, error } = await admin
     .from(DESK_TERMS_TABLE)
     .select('enabled,terms,updated_at')
@@ -53,7 +53,7 @@ export async function loadDeskTerms(admin: SupabaseClient, curatorUserId: string
 }
 
 export async function saveDeskTerms(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserId: string,
   enabled: boolean,
   terms: DeskTerms
@@ -69,7 +69,7 @@ export async function saveDeskTerms(
  * their own playlists and the reply window they already set. Their own data only.
  */
 export async function loadPagePrefill(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserId: string
 ): Promise<{ terms: DeskTerms; fromPage: { genres: boolean; timing: boolean } }> {
   const [{ data: playlists }, { data: pricing }] = await Promise.all([
@@ -90,7 +90,7 @@ export async function loadPagePrefill(
   return { terms, fromPage: { genres: genres.length > 0, timing: days !== null } };
 }
 
-export async function loadCuratorName(admin: SupabaseClient, curatorUserId: string): Promise<string> {
+export async function loadCuratorName(admin: Db, curatorUserId: string): Promise<string> {
   const { data } = await admin.from('curator_profiles').select('display_name').eq('user_id', curatorUserId).maybeSingle();
   const name = (data as { display_name?: unknown } | null)?.display_name;
   return typeof name === 'string' && name.trim() ? name.trim() : 'The curator';
@@ -124,7 +124,7 @@ export const toDeskPitchRow = (row: Record<string, unknown>): DeskPitchRow => ({
   respondedAt: typeof row.responded_at === 'string' ? row.responded_at : null,
 });
 
-export async function loadDeskPitch(admin: SupabaseClient, pitchId: string): Promise<DeskPitchRow | null> {
+export async function loadDeskPitch(admin: Db, pitchId: string): Promise<DeskPitchRow | null> {
   if (!/^[0-9a-f-]{36}$/i.test(pitchId)) return null;
   const { data, error } = await admin.from('playlist_pitches').select(DESK_PITCH_COLUMNS).eq('id', pitchId).maybeSingle();
   if (error) throw new Error('Could not load the pitch.');
@@ -184,7 +184,7 @@ export const toDeskQuestion = (row: Record<string, unknown>): DeskOpenQuestion =
 const QUESTION_COLUMNS = 'id,pitch_id,items,status,curator_answer,proposed_rule,rule_decision,created_at,answered_at';
 
 /** Every question on ONE pitch, newest first. */
-export async function loadPitchQuestions(admin: SupabaseClient, pitchId: string): Promise<DeskOpenQuestion[]> {
+export async function loadPitchQuestions(admin: Db, pitchId: string): Promise<DeskOpenQuestion[]> {
   const { data, error } = await admin
     .from(DESK_QUESTIONS_TABLE)
     .select(QUESTION_COLUMNS)
@@ -196,7 +196,7 @@ export async function loadPitchQuestions(admin: SupabaseClient, pitchId: string)
 }
 
 /** What UrgAns answered on ONE pitch, newest first. */
-export async function loadPitchAnswered(admin: SupabaseClient, pitchId: string): Promise<DeskAnsweredItem[]> {
+export async function loadPitchAnswered(admin: Db, pitchId: string): Promise<DeskAnsweredItem[]> {
   const { data, error } = await admin
     .from(DESK_ANSWERS_TABLE)
     .select('question,answer,source_kind,source_label,created_at')
@@ -213,7 +213,7 @@ export async function loadPitchAnswered(admin: SupabaseClient, pitchId: string):
 }
 
 export async function recordDeskAnswer(
-  admin: SupabaseClient,
+  admin: Db,
   input: { pitchId: string; curatorUserId: string; askedBy: string | null; intent: string; question: string; answer: string; sourceKind: DeskSourceKind; sourceLabel: string }
 ): Promise<void> {
   // A courtesy log for the curator's "answered N" row; never fails the answer.
@@ -230,7 +230,7 @@ export async function recordDeskAnswer(
 }
 
 /** How many questions this person asked on this pitch in the last hour (rate limit). */
-export async function countRecentAsks(admin: SupabaseClient, pitchId: string, userId: string): Promise<number> {
+export async function countRecentAsks(admin: Db, pitchId: string, userId: string): Promise<number> {
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count } = await admin
     .from(DESK_ANSWERS_TABLE)
@@ -252,7 +252,7 @@ export type EscalateResult =
  * makes two racing first questions safe: the loser re-reads and appends.
  */
 export async function escalateDeskQuestion(
-  admin: SupabaseClient,
+  admin: Db,
   input: { pitchId: string; curatorUserId: string; askedBy: string | null; text: string }
 ): Promise<EscalateResult> {
   const text = draftQuestion(input.text);

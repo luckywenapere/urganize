@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { projectGate } from '../../../../../_shared';
 import {
   INVITE_COLUMNS,
@@ -47,7 +47,7 @@ type ResponseDb = {
   updated_at: string;
 };
 
-async function loadEverything(admin: SupabaseClient, project: ProjectRow, trackId: string) {
+async function loadEverything(admin: Db, project: ProjectRow, trackId: string) {
   const [trackResult, versions, plays, reactions, responses, invites, artist] = await Promise.all([
     admin.from('feedback_tracks').select(TRACK_COLUMNS).eq('id', trackId).eq('project_id', project.id).is('deleted_at', null).maybeSingle(),
     admin.from('feedback_versions').select(VERSION_COLUMNS).eq('track_id', trackId).order('version_number', { ascending: false }),

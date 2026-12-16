@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { isCreditsEnabled } from './config';
 import { creditsStopNotice, embeddedRefusalNotice } from './copy';
 import { getCreditSnapshot, settleTurn, type CreditSnapshot } from './credits-server';
@@ -29,7 +29,7 @@ export type EmbeddedRunGate =
   | { metered: true; ok: false; message: string };
 
 export async function beginEmbeddedRun(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string | null; ownerUserId: string | null; team: TeamForAllowance }
 ): Promise<EmbeddedRunGate> {
   if (!isCreditsEnabled() || !input.workspaceId) return { metered: false };
@@ -60,7 +60,7 @@ export async function beginEmbeddedRun(
  * nothing and writes nothing.
  */
 export async function settleEmbeddedRun(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     gate: EmbeddedRunGate;
     workspaceId: string | null;

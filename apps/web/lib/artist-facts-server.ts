@@ -5,8 +5,8 @@
 // except an artist-scoped member, who sees only their own artist. Both callers
 // (the routes and the UrgAns tools) pass the same FactScope, built from
 // loadWorkspaceAccessContext or the Chappi context, so the rule lives here once.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { ARTISTS_TABLE } from './artists-server';
 import {
   isArtistFactTopic,
@@ -55,7 +55,7 @@ const inScope = (scope: FactScope, workspaceId: string, artistId: string) => {
 
 /** The artist, if the caller may see it. Anything else reads as not found. */
 export async function resolveFactArtist(
-  admin: SupabaseClient,
+  admin: Db,
   scope: FactScope,
   artistId: string
 ): Promise<FactArtist | null> {
@@ -72,7 +72,7 @@ export async function resolveFactArtist(
   return { id: row.id, name: row.name, workspaceId: row.workspace_id };
 }
 
-export async function listArtistFacts(admin: SupabaseClient, artistId: string): Promise<ArtistFact[]> {
+export async function listArtistFacts(admin: Db, artistId: string): Promise<ArtistFact[]> {
   const { data, error } = await admin
     .from(ARTIST_FACTS_TABLE)
     .select(FACT_COLUMNS)
@@ -84,7 +84,7 @@ export async function listArtistFacts(admin: SupabaseClient, artistId: string): 
 
 /** Every fact the caller may see, grouped by artist, for UrgAns's context. */
 export async function listFactsInScope(
-  admin: SupabaseClient,
+  admin: Db,
   scope: FactScope
 ): Promise<{ artistId: string; artistName: string; facts: ArtistFact[] }[]> {
   if (!scope.workspaceIds.length) return [];
@@ -116,7 +116,7 @@ export async function listFactsInScope(
 }
 
 /** Display names for the people who said each fact, keyed by user id. */
-export async function loadFactAuthors(admin: SupabaseClient, facts: ArtistFact[]): Promise<Record<string, string>> {
+export async function loadFactAuthors(admin: Db, facts: ArtistFact[]): Promise<Record<string, string>> {
   const ids = [...new Set(facts.map((f) => f.saidBy).filter((id): id is string => Boolean(id)))];
   if (!ids.length) return {};
   const { data } = await admin.from('profiles').select('id, name').in('id', ids);
@@ -138,7 +138,7 @@ export type SaveFactResult =
  * someone else changed the page cannot save a duplicate.
  */
 export async function saveArtistFact(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     artist: FactArtist;
     topic: ArtistFactTopic;
@@ -173,7 +173,7 @@ export async function saveArtistFact(
 }
 
 export async function deleteArtistFact(
-  admin: SupabaseClient,
+  admin: Db,
   artist: FactArtist,
   factId: string
 ): Promise<{ ok: true; fact: ArtistFact } | { ok: false; status: number; error: string }> {
@@ -186,7 +186,7 @@ export async function deleteArtistFact(
 
 /** Find which visible artist holds a fact, for tools that only get a factId. */
 export async function resolveFactById(
-  admin: SupabaseClient,
+  admin: Db,
   scope: FactScope,
   factId: string
 ): Promise<{ artist: FactArtist; fact: ArtistFact } | null> {

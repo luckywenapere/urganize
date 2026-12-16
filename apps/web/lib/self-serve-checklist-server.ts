@@ -5,12 +5,12 @@
 // Keyed on the team OWNER. Every read fails toward "not done": a step that
 // reads as undone costs one reminder, a step that wrongly reads as done would
 // hide the help someone needed. The card itself is decided in lib/self-serve.ts.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { readTestRelease } from '@/lib/test-release';
 import { isCheckoutPlan, type ChecklistFacts, type CheckoutPlan } from '@/lib/self-serve';
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 export type ChecklistTeam = {
   workspaceId: string;

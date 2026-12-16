@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { Audience, Candidate } from './audience';
 import type { AnnouncementDraft } from './announcement';
 import { EMAIL_BROADCASTS_TABLE, EMAIL_OUTBOX_TABLE, enqueueOutboxRows, loadOutboxCounts } from './outbox-server';
@@ -22,7 +22,7 @@ export function broadcastDedupeKey(broadcastId: string, email: string): string {
 }
 
 export async function createBroadcast(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     audience: Audience;
     audienceLabel: string;
@@ -111,7 +111,7 @@ type BroadcastRow = {
 };
 
 export async function listBroadcasts(
-  admin: SupabaseClient,
+  admin: Db,
   limit = 20
 ): Promise<{ broadcasts: BroadcastSummary[]; error: string | null }> {
   const { data, error } = await admin
@@ -146,7 +146,7 @@ export async function listBroadcasts(
   };
 }
 
-export async function loadBroadcastCounts(admin: SupabaseClient, broadcastId: string): Promise<BroadcastCounts | null> {
+export async function loadBroadcastCounts(admin: Db, broadcastId: string): Promise<BroadcastCounts | null> {
   const rows = await loadOutboxCounts(admin, { batchIds: [broadcastId] });
   if (!rows) return null;
   const counts = emptyCounts();
@@ -154,14 +154,14 @@ export async function loadBroadcastCounts(admin: SupabaseClient, broadcastId: st
   return counts;
 }
 
-export async function broadcastExists(admin: SupabaseClient, broadcastId: string): Promise<boolean> {
+export async function broadcastExists(admin: Db, broadcastId: string): Promise<boolean> {
   const { data } = await admin.from(EMAIL_BROADCASTS_TABLE).select('id').eq('id', broadcastId).maybeSingle();
   return Boolean(data);
 }
 
 /** Stop a broadcast: everything still waiting is cancelled. What already went
  *  out stays out. Returns how many were stopped, or null on failure. */
-export async function cancelBroadcast(admin: SupabaseClient, broadcastId: string): Promise<number | null> {
+export async function cancelBroadcast(admin: Db, broadcastId: string): Promise<number | null> {
   try {
     const { data, error } = await admin
       .from(EMAIL_OUTBOX_TABLE)

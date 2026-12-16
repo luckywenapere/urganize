@@ -5,8 +5,8 @@
 // drain that runs right after it in the same cron sends them, inside the day's
 // email limit, with the unsubscribe link and the log every other email gets.
 // Queued twice is a no-op (the row's dedupe_key is the person). Never throws.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { enqueueOutboxRows } from './outbox-server';
 import {
   buildSignupNudgeRow,
@@ -30,7 +30,7 @@ type ProfileRow = {
 export type SignupNudgeRunResult = { candidates: number; queued: number; skipped: number };
 
 /** Who among these is invited to, or already in, a team somebody else owns. */
-async function loadInSomeoneElsesTeam(admin: SupabaseClient, profiles: ProfileRow[]): Promise<Set<string>> {
+async function loadInSomeoneElsesTeam(admin: Db, profiles: ProfileRow[]): Promise<Set<string>> {
   const found = new Set<string>();
   const ids = profiles.map((row) => row.id);
   const idByEmail = new Map<string, string>();
@@ -67,7 +67,7 @@ async function loadInSomeoneElsesTeam(admin: SupabaseClient, profiles: ProfileRo
   return found;
 }
 
-export async function runSignupNudgeSweep(admin: SupabaseClient, now: Date = new Date()): Promise<SignupNudgeRunResult> {
+export async function runSignupNudgeSweep(admin: Db, now: Date = new Date()): Promise<SignupNudgeRunResult> {
   const result: SignupNudgeRunResult = { candidates: 0, queued: 0, skipped: 0 };
   try {
     const { from, to } = signupNudgeWindow(now);

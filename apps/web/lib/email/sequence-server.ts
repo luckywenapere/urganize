@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { sendEmail, type EmailSendResult } from './index';
 import { EMAIL_LOG_TABLE } from './log-server';
 import {
@@ -15,7 +15,7 @@ import { enqueueOutboxRows, loadOutboxCounts } from './outbox-server';
 // day 1 straight away and queues days 2 to 7 for the morning cron. Never throws.
 
 export async function startOnboardingSequence(
-  admin: SupabaseClient,
+  admin: Db,
   input: { userId: string; email: string; name: string; now?: Date }
 ): Promise<{ dayOne: EmailSendResult; queued: number | null }> {
   const now = input.now ?? new Date();
@@ -56,7 +56,7 @@ const emptyCounts = () => ({ queued: 0, sent: 0, skipped: 0, failed: 0, cancelle
 
 /** What the admin sequence page shows: each step, and how many of it have gone
  *  out. Day 1 is sent directly rather than queued, so it is counted from the log. */
-export async function loadSequenceOverview(admin: SupabaseClient): Promise<SequenceOverview> {
+export async function loadSequenceOverview(admin: Db): Promise<SequenceOverview> {
   const steps: SequenceStepOverview[] = ONBOARDING_STEPS.map((step) => ({
     key: step.key,
     day: step.day,

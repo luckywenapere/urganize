@@ -1,5 +1,6 @@
+import { type Db, type Database } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-constants';
 import { IN_LIST_CHUNK, inChunks, readAllPages, type PageResult } from '@/lib/paged-rows';
 import { revokeAppleSignInForUser } from '@/lib/apple-token-server';
@@ -18,7 +19,7 @@ import { isLiveSubscriptionStatus } from '@/lib/subscription-status';
 // `select` stops at 1,000 rows, and one `.in('task_id', ...)` carrying a
 // thousand task ids is a URL too long to send, so a team of about sixteen
 // rollouts had its attachment files skipped, and orphaned, when it deleted.
-async function removeUserStorageObjects(supabaseAdmin: SupabaseClient, userId: string) {
+async function removeUserStorageObjects(supabaseAdmin: Db, userId: string) {
   const pathsByBucket = new Map<string, Set<string>>();
   const collectPath = (bucket: string, path: unknown) => {
     const storagePath = typeof path === 'string' ? path.trim() : '';
@@ -186,7 +187,7 @@ async function removeUserStorageObjects(supabaseAdmin: SupabaseClient, userId: s
 }
 
 /** Disable every subscription Paystack would still renew. Never throws. */
-async function disableLiveSubscriptionsBeforeDelete(admin: SupabaseClient, userId: string) {
+async function disableLiveSubscriptionsBeforeDelete(admin: Db, userId: string) {
   const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim() || '';
   const { data, error } = await admin
     .from('subscriptions')
@@ -232,7 +233,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const confirmationText = body?.confirmationText as string | undefined;
 
-  const supabaseUserClient = createClient(supabaseUrl, supabaseAnonKey);
+  const supabaseUserClient = createClient<Database>(supabaseUrl, supabaseAnonKey);
   const {
     data: { user },
     error: userError,
@@ -246,7 +247,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Please type DELETE exactly to continue' }, { status: 400 });
   }
 
-  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
+  const supabaseAdmin = createClient<Database>(supabaseUrl, serviceRoleKey);
   const nowIso = new Date().toISOString();
 
   // Stop the card being charged before the subscription row goes. This used

@@ -5,8 +5,8 @@
 // and then links the same artist on the other services: Spotify by one of
 // their songs' ISRC, Apple Music and Deezer by an exact name that also has a
 // song we know is theirs. Anything it is not sure of stays unlinked.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { ARTISTS_TABLE } from '@/lib/artists-server';
 import { isSafeSourceId, type ImportProvider } from '@/lib/artist-import/providers';
 import { spotifyGet } from '@/lib/code-finder/sources';
@@ -120,7 +120,7 @@ async function deezerByName(name: string): Promise<string | null> {
   );
 }
 
-async function loadRow(admin: SupabaseClient, workspaceId: string, artistId: string): Promise<LinkRow | null> {
+async function loadRow(admin: Db, workspaceId: string, artistId: string): Promise<LinkRow | null> {
   const { data, error } = await admin
     .from(ARTISTS_TABLE)
     .select(LINK_COLUMNS)
@@ -141,7 +141,7 @@ export type LinkResult =
  * reads as not found.
  */
 export async function linkArtistStreaming(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; artistId: string; provider: ImportProvider; sourceId: string }
 ): Promise<LinkResult> {
   const row = await loadRow(admin, input.workspaceId, input.artistId);
@@ -180,7 +180,7 @@ export async function linkArtistStreaming(
 
 /** "Not on streaming yet": stop asking until one of their rollouts comes out. */
 export async function skipArtistStreaming(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; artistId: string }
 ): Promise<boolean> {
   const { data, error } = await admin
@@ -198,7 +198,7 @@ export type ArtistToLink = { id: string; name: string };
 
 /** The team's artists the Home popup should ask about, in roster order. */
 export async function listArtistsToLink(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   nowMs = Date.now()
 ): Promise<ArtistToLink[]> {
@@ -234,7 +234,7 @@ export async function listArtistsToLink(
 
 /** An artist's Deezer and Spotify ids, for finding their songs. */
 export async function loadArtistStreamingIds(
-  admin: SupabaseClient,
+  admin: Db,
   artistId: string
 ): Promise<{ deezer: string | null; spotify: string | null }> {
   const { data } = await admin
@@ -248,7 +248,7 @@ export async function loadArtistStreamingIds(
 
 /** Old music brought in from a streaming profile also links the artist (#882). */
 export async function linkAfterImport(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; artistId: string; provider: ImportProvider; sourceId: string }
 ): Promise<void> {
   try {

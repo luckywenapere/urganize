@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   buildReadOnlyResponse,
   isReadOnlyWorkspaceMember,
@@ -17,7 +17,7 @@ import { findReleaseRecordArtist } from '@/lib/next-records-rollout-server';
 // guests are read-only, like everywhere else.
 
 export type RecordsContext = {
-  adminClient: SupabaseClient;
+  adminClient: Db;
   userId: string;
   workspaceId: string;
   artistId: string;

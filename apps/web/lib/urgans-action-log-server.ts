@@ -6,14 +6,14 @@
 //    logging can never undo or block the action it records.
 // 2. Snapshots are best effort: an object type with no table here simply has
 //    no before/after, and the row still records args and the result.
+import { type Db, fromTable, type RelationName } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildActionLogRow, type LogObject, type UrgansActionLogInput } from './urgans-action-log';
 
 export const URGANS_ACTION_LOG_TABLE = 'urgans_action_log';
 
 /** Object types whose rows can be read for a before/after. */
-const SNAPSHOT_TABLES: Record<string, string> = {
+const SNAPSHOT_TABLES: Record<string, RelationName> = {
   task: 'tasks',
   release: 'releases',
   artist: 'artists',
@@ -31,7 +31,7 @@ const MAX_SNAPSHOT_ROWS = 20;
  * array, null when there is no table for the type or nothing was found.
  */
 export async function snapshotLogObject(
-  admin: SupabaseClient,
+  admin: Db,
   object: LogObject | null
 ): Promise<Record<string, unknown> | Record<string, unknown>[] | null> {
   if (!object) return null;
@@ -39,7 +39,7 @@ export async function snapshotLogObject(
   if (!table) return null;
   try {
     const ids = object.ids.slice(0, MAX_SNAPSHOT_ROWS);
-    const { data, error } = await admin.from(table).select('*').in('id', ids);
+    const { data, error } = await fromTable(admin, table).select('*').in('id', ids);
     if (error || !data || data.length === 0) return null;
     const rows = data as Record<string, unknown>[];
     return object.ids.length === 1 ? rows[0] : rows;
@@ -50,7 +50,7 @@ export async function snapshotLogObject(
 }
 
 /** Writes one log row. Never throws. */
-export async function logUrgansAction(admin: SupabaseClient, input: UrgansActionLogInput): Promise<void> {
+export async function logUrgansAction(admin: Db, input: UrgansActionLogInput): Promise<void> {
   try {
     const { error } = await admin.from(URGANS_ACTION_LOG_TABLE).insert(buildActionLogRow(input));
     if (error) console.error('[urgans-action-log] insert failed:', error.message);

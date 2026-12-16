@@ -15,8 +15,8 @@
 // still in the future, so Paystack simply charges on it as it would have. Once
 // the period has ended the app never re-enables; the owner pays through a
 // normal checkout instead, so no money moves without them there.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 const PAYSTACK_SUBSCRIPTION_URL = 'https://api.paystack.co/subscription';
 
@@ -28,7 +28,7 @@ export type PaystackSubscriptionRow = {
 export type PaystackToggleResult = { ok: true } | { ok: false; error: string; status: number };
 
 export async function resolvePaystackEmailToken(
-  admin: SupabaseClient,
+  admin: Db,
   subscription: PaystackSubscriptionRow,
   secretKey: string
 ): Promise<string | null> {
@@ -91,7 +91,7 @@ async function toggle(
 
 /** Stop the next charge. Resolves the email token itself. */
 export async function disablePaystackSubscription(
-  admin: SupabaseClient,
+  admin: Db,
   subscription: PaystackSubscriptionRow,
   secretKey: string
 ): Promise<PaystackToggleResult> {
@@ -110,7 +110,7 @@ export async function disablePaystackSubscription(
 
 /** Undo a disable while the paid period is still running. See the header. */
 export async function enablePaystackSubscription(
-  admin: SupabaseClient,
+  admin: Db,
   subscription: PaystackSubscriptionRow,
   secretKey: string
 ): Promise<PaystackToggleResult> {

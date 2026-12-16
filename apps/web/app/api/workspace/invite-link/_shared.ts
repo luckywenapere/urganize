@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { buildJoinUrl, loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { resolveLoginState, type TeamLogin } from '@/lib/team-logins';
 
@@ -25,7 +26,7 @@ export type ManageableWorkspace = { workspaceId: string };
  * removal routes already use.
  */
 export async function requireLinkManager(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User
 ): Promise<{ error: NextResponse } | ManageableWorkspace> {
   const access = await loadWorkspaceAccessContext(adminClient, user);
@@ -85,7 +86,7 @@ export function toTeamLogin(
  * degrades to an empty map rather than propagating.
  */
 export async function loadReleaseTitles(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: InviteLinkRow[]
 ): Promise<Map<string, string>> {
   const ids = Array.from(

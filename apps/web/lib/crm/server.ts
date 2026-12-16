@@ -3,9 +3,9 @@
 // Every function here takes the service-role client from a route that has
 // already passed verifyAdmin. Decisions live in the pure files beside this one
 // (read, sort, plan, views, csv, ask); this file only reads, writes and calls.
+import { asJson, type Db } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isAiConfigured, type AiJsonSchema } from '@/lib/ai/provider';
 import { legacyModelFor } from '@/lib/ai/model-router';
 import { generateRoutedStructuredOutput } from '@/lib/ai/routed';
@@ -190,7 +190,7 @@ function toFollowup(row: Record<string, unknown>): CrmFollowup {
 export type CrmTeamMember = CrmTeammate & { email: string };
 
 /** Everyone with Admin access who has an account, by first name. */
-export async function loadCrmTeam(client: SupabaseClient, adminEmails: string[]): Promise<CrmTeamMember[]> {
+export async function loadCrmTeam(client: Db, adminEmails: string[]): Promise<CrmTeamMember[]> {
   if (!adminEmails.length) return [];
   const { data } = await client.from('profiles').select('id, name, email').in('email', adminEmails);
   const rows = (data || []) as Array<{ id: string; name: string | null; email: string | null }>;
@@ -206,7 +206,7 @@ export async function loadCrmTeam(client: SupabaseClient, adminEmails: string[])
 
 // ── People ───────────────────────────────────────────────────────────────────
 
-async function loadCompanies(client: SupabaseClient, ids?: string[]): Promise<Map<string, string>> {
+async function loadCompanies(client: Db, ids?: string[]): Promise<Map<string, string>> {
   let query = client.from('crm_companies').select('id, name');
   if (ids) {
     if (!ids.length) return new Map();
@@ -216,7 +216,7 @@ async function loadCompanies(client: SupabaseClient, ids?: string[]): Promise<Ma
   return new Map(((data || []) as Array<{ id: string; name: string }>).map((row) => [row.id, row.name]));
 }
 
-export async function loadPeople(client: SupabaseClient): Promise<CrmPerson[]> {
+export async function loadPeople(client: Db): Promise<CrmPerson[]> {
   const [{ data, error }, companies] = await Promise.all([
     client.from('crm_people').select(PERSON_COLUMNS).order('updated_at', { ascending: false }).limit(PEOPLE_LIMIT),
     loadCompanies(client),
@@ -225,7 +225,7 @@ export async function loadPeople(client: SupabaseClient): Promise<CrmPerson[]> {
   return ((data || []) as CrmPersonRow[]).map((row) => toPerson(row, companies));
 }
 
-export async function loadPerson(client: SupabaseClient, id: string): Promise<CrmPerson | null> {
+export async function loadPerson(client: Db, id: string): Promise<CrmPerson | null> {
   const { data } = await client.from('crm_people').select(PERSON_COLUMNS).eq('id', id).maybeSingle();
   if (!data) return null;
   const row = data as CrmPersonRow;
@@ -245,7 +245,7 @@ export function asKnown(people: CrmPerson[]): KnownPerson[] {
   }));
 }
 
-export async function loadOpenFollowups(client: SupabaseClient): Promise<CrmFollowup[]> {
+export async function loadOpenFollowups(client: Db): Promise<CrmFollowup[]> {
   const { data } = await client
     .from('crm_followups')
     .select('id, person_id, title, due_on, due_time, assignee_user_id, done_at')
@@ -255,7 +255,7 @@ export async function loadOpenFollowups(client: SupabaseClient): Promise<CrmFoll
   return ((data || []) as Record<string, unknown>[]).map(toFollowup);
 }
 
-async function findOrMakeCompany(client: SupabaseClient, name: string | null, userId: string, created: string[]): Promise<string | null> {
+async function findOrMakeCompany(client: Db, name: string | null, userId: string, created: string[]): Promise<string | null> {
   const clean = (name || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (!clean) return null;
   const key = normalizeName(clean);
@@ -275,7 +275,7 @@ async function findOrMakeCompany(client: SupabaseClient, name: string | null, us
 // ── AI ───────────────────────────────────────────────────────────────────────
 
 async function callCrmAi<T>(
-  client: SupabaseClient,
+  client: Db,
   input: {
     actorUserId: string;
     messages: { role: 'system' | 'user'; content: string }[];
@@ -343,7 +343,7 @@ function sourceFor(mode: CrmReading['mode']): 'typed' | 'pasted_chat' | 'pasted_
 }
 
 async function toInbox(
-  client: SupabaseClient,
+  client: Db,
   input: { authorUserId: string; source: string; body: string; reason: 'no_name' | 'newsletter' | 'ai_down' | 'unsure'; detail?: string }
 ): Promise<string> {
   const { data, error } = await client
@@ -357,7 +357,7 @@ async function toInbox(
 
 /** Write a note, paste a chat or an email, or ask: one call for the box. */
 export async function runBox(
-  client: SupabaseClient,
+  client: Db,
   input: { text: string; author: CrmTeamMember; team: CrmTeamMember[]; now?: Date }
 ): Promise<BoxResult> {
   const now = input.now ?? new Date();
@@ -476,7 +476,7 @@ const PERSON_FIELD_COLUMNS: Record<string, string> = {
  * introduced. Never guesses between two people with the same name.
  */
 async function findOrAddIntroducer(
-  client: SupabaseClient,
+  client: Db,
   input: { name: string; savedHere: Array<{ id: string; name: string }>; authorUserId: string; saveId: string; introducedName: string; changes: SaveChanges }
 ): Promise<string | null> {
   const key = normalizeName(input.name);
@@ -504,7 +504,7 @@ async function findOrAddIntroducer(
 }
 
 export async function savePlanItems(
-  client: SupabaseClient,
+  client: Db,
   input: { items: PlanItem[]; author: CrmTeamMember; team: CrmTeamMember[]; source: 'typed' | 'pasted_chat' | 'pasted_email' }
 ): Promise<SavedSummary> {
   const { items, author } = input;
@@ -524,7 +524,7 @@ export async function savePlanItems(
 
   const saveInsert = await client
     .from('crm_saves')
-    .insert({ author_user_id: author.userId, source: input.source, headline: 'Saving', changes })
+    .insert({ author_user_id: author.userId, source: input.source, headline: 'Saving', changes: asJson(changes) })
     .select('id')
     .single();
   if (saveInsert.error) throw new Error(saveInsert.error.message);
@@ -695,7 +695,7 @@ export async function savePlanItems(
   }
 
   const headline = headlineFor(summary);
-  await client.from('crm_saves').update({ headline, changes }).eq('id', saveId);
+  await client.from('crm_saves').update({ headline, changes: asJson(changes) }).eq('id', saveId);
 
   for (const handoff of handoffs) {
     await sendPushToUsers(client, [handoff.userId], {
@@ -710,10 +710,11 @@ export async function savePlanItems(
 }
 
 /** Puts a save back the way it was. Only the most recent change to each field is undone. */
-export async function undoSave(client: SupabaseClient, saveId: string, userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function undoSave(client: Db, saveId: string, userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const { data } = await client.from('crm_saves').select('id, changes, undone_at').eq('id', saveId).maybeSingle();
   if (!data) return { ok: false, error: 'That save is gone.' };
-  const row = data as { changes: SaveChanges; undone_at: string | null };
+  // `changes` is the SaveChanges this file wrote when the save was made.
+  const row = data as unknown as { changes: SaveChanges; undone_at: string | null };
   if (row.undone_at) return { ok: false, error: 'Already undone.' };
   const changes = row.changes;
 
@@ -745,7 +746,7 @@ function noteDate(iso: string): string {
 }
 
 async function notesForAsk(
-  client: SupabaseClient,
+  client: Db,
   personIds: string[] | null,
   people: Map<string, CrmPerson>,
   team: Map<string, string>
@@ -765,7 +766,7 @@ async function notesForAsk(
   }));
 }
 
-async function answerQuestion(client: SupabaseClient, question: string, people: CrmPerson[], author: CrmTeamMember, now: Date): Promise<BoxResult> {
+async function answerQuestion(client: Db, question: string, people: CrmPerson[], author: CrmTeamMember, now: Date): Promise<BoxResult> {
   const known = asKnown(people);
   const candidates = findCandidates({ text: question, emails: [], phones: [] }, known, 6);
   const byId = new Map(people.map((person) => [person.id, person]));
@@ -789,7 +790,7 @@ async function answerQuestion(client: SupabaseClient, question: string, people: 
 
 /** "Where things stand": written again only when a note came in after the last one. */
 export async function ensureSummary(
-  client: SupabaseClient,
+  client: Db,
   input: { subject: string; personIds: string[]; currentSummary: string | null; summaryAt: string | null; lastNoteAt: string | null; actorUserId: string; writeTo: { personId: string } | null }
 ): Promise<{ summary: string | null; noteCount: number }> {
   const { data, count } = await client
@@ -826,7 +827,7 @@ export async function ensureSummary(
 // ── Notes, stages, follow-ups ────────────────────────────────────────────────
 
 export async function addNote(
-  client: SupabaseClient,
+  client: Db,
   input: { personId: string; authorUserId: string | null; body: string; source?: 'typed' | 'app' | 'import' | 'stage' }
 ): Promise<void> {
   const body = input.body.trim().slice(0, 20000);
@@ -838,7 +839,7 @@ export async function addNote(
 }
 
 export async function moveStage(
-  client: SupabaseClient,
+  client: Db,
   input: { personId: string; stage: CrmStage; reason: string | null; note: string | null; userId: string }
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const person = await loadPerson(client, input.personId);
@@ -874,7 +875,7 @@ export type PersonPatch = Partial<{
   introducedByPersonId: string | null;
 }>;
 
-export async function updatePerson(client: SupabaseClient, personId: string, patch: PersonPatch, userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function updatePerson(client: Db, personId: string, patch: PersonPatch, userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const person = await loadPerson(client, personId);
   if (!person) return { ok: false, error: 'That person is gone.' };
   const update: Record<string, unknown> = {};
@@ -910,13 +911,13 @@ export async function updatePerson(client: SupabaseClient, personId: string, pat
 }
 
 /** Deletes a person and every note about them, for good (cascade). */
-export async function removePerson(client: SupabaseClient, personId: string): Promise<boolean> {
+export async function removePerson(client: Db, personId: string): Promise<boolean> {
   const result = await client.from('crm_people').delete().eq('id', personId).select('id');
   return Boolean(result.data?.length);
 }
 
 export async function updateFollowup(
-  client: SupabaseClient,
+  client: Db,
   input: { id: string; userId: string; done?: boolean; dueOn?: string; dueTime?: string | null; assigneeUserId?: string }
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const update: Record<string, unknown> = {};
@@ -948,7 +949,7 @@ export async function updateFollowup(
 }
 
 export async function addFollowup(
-  client: SupabaseClient,
+  client: Db,
   input: { personId: string; title: string; dueOn: string; dueTime: string | null; assigneeUserId: string; userId: string }
 ): Promise<boolean> {
   const result = await client.from('crm_followups').insert({
@@ -968,7 +969,7 @@ export async function addFollowup(
 
 // ── Merging ──────────────────────────────────────────────────────────────────
 
-export async function mergePeople(client: SupabaseClient, keepId: string, dropId: string, userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function mergePeople(client: Db, keepId: string, dropId: string, userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   if (keepId === dropId) return { ok: false, error: 'Pick two different people.' };
   const [keep, drop] = await Promise.all([loadPerson(client, keepId), loadPerson(client, dropId)]);
   if (!keep || !drop) return { ok: false, error: 'One of them is gone.' };
@@ -995,12 +996,12 @@ export async function mergePeople(client: SupabaseClient, keepId: string, dropId
   return { ok: true };
 }
 
-export async function dismissPair(client: SupabaseClient, x: string, y: string, userId: string): Promise<void> {
+export async function dismissPair(client: Db, x: string, y: string, userId: string): Promise<void> {
   const [a, b] = x < y ? [x, y] : [y, x];
   await client.from('crm_merge_dismissals').upsert({ person_a: a, person_b: b, created_by: userId });
 }
 
-export async function loadDismissedPairs(client: SupabaseClient): Promise<Set<string>> {
+export async function loadDismissedPairs(client: Db): Promise<Set<string>> {
   const { data } = await client.from('crm_merge_dismissals').select('person_a, person_b').limit(5000);
   return new Set(((data || []) as Array<{ person_a: string; person_b: string }>).map((row) => `${row.person_a}:${row.person_b}`));
 }
@@ -1015,7 +1016,7 @@ const LINK_BATCH = 25;
  * Trial or Paying by themselves. Run lazily when the CRM opens, a few at a
  * time, each person at most every six hours. Never throws.
  */
-export async function syncLinkedTeams(client: SupabaseClient, people: CrmPerson[], internalEmails: Set<string>): Promise<number> {
+export async function syncLinkedTeams(client: Db, people: CrmPerson[], internalEmails: Set<string>): Promise<number> {
   try {
     const now = Date.now();
     const due = people
@@ -1074,7 +1075,7 @@ const shortDay = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' }).format(new Date(iso));
 
 /** Every team (or those made after `since`) with its owner and plan state, the way Admin, Teams works it out. */
-export async function loadAppTeams(client: SupabaseClient, since?: string): Promise<AppTeam[]> {
+export async function loadAppTeams(client: Db, since?: string): Promise<AppTeam[]> {
   let query = client
     .from('workspaces')
     .select('id, owner_id, name, created_at, trial_started_at, trial_ends_at, comped_at, billing_plan, billing_locked_amount')
@@ -1124,7 +1125,7 @@ export async function loadAppTeams(client: SupabaseClient, since?: string): Prom
   return teams;
 }
 
-async function existingByEmail(client: SupabaseClient, emails: string[]): Promise<Array<{ id: string; email: string | null; linkedWorkspaceId: string | null; leadType: LeadType | null; kind: CrmKind }>> {
+async function existingByEmail(client: Db, emails: string[]): Promise<Array<{ id: string; email: string | null; linkedWorkspaceId: string | null; leadType: LeadType | null; kind: CrmKind }>> {
   const out: Array<{ id: string; email: string | null; linkedWorkspaceId: string | null; leadType: LeadType | null; kind: CrmKind }> = [];
   for (let i = 0; i < emails.length; i += 200) {
     const { data } = await client.from('crm_people').select('id, email, linked_workspace_id, lead_type, kind').in('email', emails.slice(i, i + 200));
@@ -1143,7 +1144,7 @@ export type AppUserPreview = { add: number; link: number; paying: number; trial:
  * accounts are left out. Nothing is sent to anyone.
  */
 export async function bringInAppUsers(
-  client: SupabaseClient,
+  client: Db,
   internalEmails: { has(email: string): boolean },
   author: CrmTeamMember | null
 ): Promise<{ preview: AppUserPreview; saveId: string | null }> {
@@ -1156,7 +1157,7 @@ export async function bringInAppUsers(
 }
 
 async function applyAppTeams(
-  client: SupabaseClient,
+  client: Db,
   teams: AppTeam[],
   internalEmails: { has(email: string): boolean },
   write: { authorUserId: string | null; withSave: boolean } | null
@@ -1182,7 +1183,7 @@ async function applyAppTeams(
   if (write.withSave && write.authorUserId) {
     const save = await client
       .from('crm_saves')
-      .insert({ author_user_id: write.authorUserId, source: 'app', headline: 'Adding app users', changes })
+      .insert({ author_user_id: write.authorUserId, source: 'app', headline: 'Adding app users', changes: asJson(changes) })
       .select('id')
       .single();
     if (save.error) throw new Error(save.error.message);
@@ -1252,7 +1253,7 @@ async function applyAppTeams(
   if (saveId) {
     const parts = [plan.add.length ? `Added ${plan.add.length} app user${plan.add.length === 1 ? '' : 's'}` : '', link.length ? `linked ${link.length}` : ''].filter(Boolean);
     const headline = parts.join(', ').replace(/^linked/, 'Linked');
-    await client.from('crm_saves').update({ headline, changes }).eq('id', saveId);
+    await client.from('crm_saves').update({ headline, changes: asJson(changes) }).eq('id', saveId);
   }
   return { preview, saveId };
 }
@@ -1263,7 +1264,7 @@ function appSourceDetail(slug: string | null | undefined): string | null {
 }
 
 /** Marks "from now on" for new sign-ups, so they are not added twice by the button and the sync. */
-export async function startAppSync(client: SupabaseClient, since: string): Promise<void> {
+export async function startAppSync(client: Db, since: string): Promise<void> {
   await client.from('app_settings').upsert({ key: APP_SYNC_SETTINGS_KEY, value_json: { since } }, { onConflict: 'key' });
 }
 
@@ -1273,7 +1274,7 @@ export async function startAppSync(client: SupabaseClient, since: string): Promi
  * button handles everyone from before. The cursor is claimed before writing,
  * so two people opening the CRM at once add each person once. Never throws.
  */
-export async function syncNewSignups(client: SupabaseClient, internalEmails: { has(email: string): boolean }): Promise<number> {
+export async function syncNewSignups(client: Db, internalEmails: { has(email: string): boolean }): Promise<number> {
   try {
     const { data } = await client.from('app_settings').select('value_json').eq('key', APP_SYNC_SETTINGS_KEY).maybeSingle();
     const since = (data as { value_json?: { since?: unknown } } | null)?.value_json?.since;
@@ -1310,14 +1311,14 @@ const INFLOW_BUDGET_MS = 8_000;
 /** A tagged-template SQL function for the marketing site's Neon database (the waitlist lives there). */
 export type NeonSql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<unknown>;
 
-async function readCursor(client: SupabaseClient, key: string): Promise<Record<string, unknown> | null> {
+async function readCursor(client: Db, key: string): Promise<Record<string, unknown> | null> {
   const { data } = await client.from('app_settings').select('value_json').eq('key', key).maybeSingle();
   const value = (data as { value_json?: unknown } | null)?.value_json;
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
 /** Moves a cursor from `from` to `to`, only if nobody moved it first. False means someone else is on it. */
-async function claimCursor(client: SupabaseClient, key: string, field: string, from: string | null, to: string): Promise<boolean> {
+async function claimCursor(client: Db, key: string, field: string, from: string | null, to: string): Promise<boolean> {
   if (from === null) {
     const inserted = await client.from('app_settings').insert({ key, value_json: { [field]: to } }).select('key');
     return Boolean(inserted.data?.length);
@@ -1333,7 +1334,7 @@ async function claimCursor(client: SupabaseClient, key: string, field: string, f
 
 type PersonByContact = { id: string; email: string | null; phone: string | null; source: string | null; kind: CrmKind };
 
-async function peopleByContact(client: SupabaseClient, emails: string[], phones: string[]): Promise<PersonByContact[]> {
+async function peopleByContact(client: Db, emails: string[], phones: string[]): Promise<PersonByContact[]> {
   const out: PersonByContact[] = [];
   const columns = 'id, email, phone, source, kind';
   if (emails.length) {
@@ -1353,7 +1354,7 @@ async function peopleByContact(client: SupabaseClient, emails: string[], phones:
  * if they have none, the Waitlist source. Our own accounts are left out.
  * Never throws.
  */
-export async function syncWaitlist(client: SupabaseClient, sql: NeonSql | null, internalEmails: { has(email: string): boolean }): Promise<number> {
+export async function syncWaitlist(client: Db, sql: NeonSql | null, internalEmails: { has(email: string): boolean }): Promise<number> {
   if (!sql) return 0;
   try {
     const cursor = await readCursor(client, WAITLIST_SYNC_SETTINGS_KEY);
@@ -1438,7 +1439,7 @@ export async function syncWaitlist(client: SupabaseClient, sql: NeonSql | null, 
  * follow-up for the founder, due the day it came in. Answers with no way to
  * reach the sender are left out. Never throws.
  */
-export async function syncFeedback(client: SupabaseClient, founderUserId: string | null, internalEmails: { has(email: string): boolean }): Promise<number> {
+export async function syncFeedback(client: Db, founderUserId: string | null, internalEmails: { has(email: string): boolean }): Promise<number> {
   try {
     const cursor = await readCursor(client, FEEDBACK_SYNC_SETTINGS_KEY);
     const since = typeof cursor?.since === 'string' && Number.isFinite(Date.parse(cursor.since)) ? cursor.since : null;
@@ -1524,7 +1525,7 @@ const MOVES_LOOKBACK_DAYS = 180;
  * time order. Every move records where it came from, so a week's numbers do
  * not need anything older than the week itself.
  */
-async function loadMoves(client: SupabaseClient, since: string): Promise<WeekMove[]> {
+async function loadMoves(client: Db, since: string): Promise<WeekMove[]> {
   const { data } = await client
     .from('crm_stage_moves')
     .select('person_id, from_stage, to_stage, moved_at')
@@ -1554,7 +1555,7 @@ export type TeamHealthRow = {
 };
 
 /** Health for each person whose linked team pays (#1485, decision 5). Read from the app, never written. */
-export async function loadTeamHealth(client: SupabaseClient, people: CrmPerson[], now: Date = new Date()): Promise<TeamHealthRow[]> {
+export async function loadTeamHealth(client: Db, people: CrmPerson[], now: Date = new Date()): Promise<TeamHealthRow[]> {
   const paying = people.filter((person) => person.kind === 'lead' && person.stage === 'paying' && person.linkedWorkspaceId);
   const workspaceIds = Array.from(new Set(paying.map((person) => person.linkedWorkspaceId as string)));
   if (!workspaceIds.length) return [];
@@ -1650,7 +1651,7 @@ export type WeekView = {
 };
 
 /** Everything the "This week" page shows (#1485, decision 3). */
-export async function loadWeek(client: SupabaseClient, start: string, now: Date = new Date()): Promise<WeekView> {
+export async function loadWeek(client: Db, start: string, now: Date = new Date()): Promise<WeekView> {
   const end = addDays(start, 7);
   const lookback = new Date(now.getTime() - MOVES_LOOKBACK_DAYS * DAY_MS).toISOString();
   const since = addDays(start, -7) < lookback ? addDays(start, -7) : lookback;
@@ -1699,7 +1700,7 @@ export async function loadWeek(client: SupabaseClient, start: string, now: Date 
 
 /** Writes a follow-up from their notes (#1485, decision 4). Never sends it; records that a draft was made. */
 export async function draftFollowup(
-  client: SupabaseClient,
+  client: Db,
   input: { personId: string; channel: DraftChannel; author: CrmTeamMember }
 ): Promise<{ ok: true; message: string; noteCount: number } | { ok: false; error: string }> {
   const person = await loadPerson(client, input.personId);
@@ -1746,7 +1747,7 @@ export async function draftFollowup(
 
 // ── Round and rate ───────────────────────────────────────────────────────────
 
-export async function readRoundAndRate(client: SupabaseClient): Promise<{ round: RoundSettings; ngnPerUsd: number | null; rateUpdatedAt: string | null }> {
+export async function readRoundAndRate(client: Db): Promise<{ round: RoundSettings; ngnPerUsd: number | null; rateUpdatedAt: string | null }> {
   const [roundRow, runway] = await Promise.all([
     client.from('app_settings').select('value_json').eq('key', ROUND_SETTINGS_KEY).maybeSingle(),
     readRunwaySettings(client, new Date()),
@@ -1758,7 +1759,7 @@ export async function readRoundAndRate(client: SupabaseClient): Promise<{ round:
   };
 }
 
-export async function saveRound(client: SupabaseClient, round: RoundSettings): Promise<boolean> {
+export async function saveRound(client: Db, round: RoundSettings): Promise<boolean> {
   const result = await client.from('app_settings').upsert({ key: ROUND_SETTINGS_KEY, value_json: round }, { onConflict: 'key' });
   return !result.error;
 }

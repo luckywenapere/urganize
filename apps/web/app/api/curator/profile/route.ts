@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-constants';
 import {
   CURATOR_PHOTO_SIGNED_URL_TTL_SECONDS,
@@ -19,7 +19,7 @@ import type { CuratorProfile } from '@/types/pitching';
 // browsing playlists, so this is the one place a curator presents themselves.
 
 async function buildProfile(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   row: Record<string, unknown>
 ): Promise<CuratorProfile> {
   const photoPath = typeof row.photo_path === 'string' && row.photo_path ? row.photo_path : null;

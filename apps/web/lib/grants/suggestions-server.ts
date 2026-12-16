@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { parseOpportunityCreate, type OpportunityView } from '@/lib/opportunities';
 import { createOpportunity } from '@/lib/opportunities-server';
 import { programmeFromRow, lagosDay, type GrantProgrammeRow } from './weekly-run';
@@ -28,7 +28,7 @@ type SuggestionRow = {
 };
 
 export async function listGrantSuggestions(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   now: Date = new Date()
 ): Promise<{ ok: true; suggestions: GrantSuggestionView[] } | Failure> {
@@ -65,7 +65,7 @@ export async function listGrantSuggestions(
 }
 
 export async function actOnGrantSuggestion(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; actorUserId: string; suggestionId: string; action: SuggestionAction; now?: Date }
 ): Promise<{ ok: true; opportunity: OpportunityView | null } | Failure> {
   const actedAt = (input.now ?? new Date()).toISOString();

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   RECAP_STAT_LABELS,
   formatRecapNumber,
@@ -77,7 +77,7 @@ const PITCH_ADDED_STATUS = 'added';
  * the selector can tell "no pitching here" from "pitched nothing".
  */
 export async function probePitchStats(
-  client: SupabaseClient,
+  client: Db,
   releaseId: string
 ): Promise<{ pitchesSent: number | null; pitchAdds: number | null }> {
   const absent = { pitchesSent: null, pitchAdds: null };
@@ -124,7 +124,7 @@ export async function probePitchStats(
  * release worked before the column swap still counts its team correctly.
  */
 async function resolveTeamSize(
-  client: SupabaseClient,
+  client: Db,
   tasks: TaskRow[]
 ): Promise<number> {
   const userIds = new Set<string>();
@@ -163,7 +163,7 @@ async function resolveTeamSize(
 }
 
 export async function gatherRecapStats(
-  client: SupabaseClient,
+  client: Db,
   releaseId: string,
   releaseDate: string | null
 ): Promise<RecapRawStats> {

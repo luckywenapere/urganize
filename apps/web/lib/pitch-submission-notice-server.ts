@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { notifyUser } from '@/lib/pitch-payments-server';
 import {
   LATE_PITCH_TITLE,
@@ -44,7 +44,7 @@ const toRow = (row: Record<string, unknown>): PitchRow => ({
  * Best effort and never throws (the inbox is the record). The email carries a
  * per-pitch key, so a retry, or the backfill below, can never send a second one.
  */
-export async function notifyCuratorOfNewPitch(admin: SupabaseClient, pitchId: string): Promise<void> {
+export async function notifyCuratorOfNewPitch(admin: Db, pitchId: string): Promise<void> {
   try {
     const { data } = await admin
       .from(PITCHES_TABLE)
@@ -85,7 +85,7 @@ export type MissedPitchNoticeReport = {
  * already on the log, which makes running this twice harmless.
  */
 export async function sendMissedPitchNotices(
-  admin: SupabaseClient,
+  admin: Db,
   options: { dryRun: boolean; limit?: number; now?: number }
 ): Promise<MissedPitchNoticeReport> {
   const cutoff = new Date((options.now ?? Date.now()) - BACKFILL_MIN_AGE_MS).toISOString();

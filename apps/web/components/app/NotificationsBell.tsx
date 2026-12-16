@@ -1,9 +1,10 @@
 'use client';
 
+import type { Db } from '@/lib/supabase/database';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Bell, ChevronDown, X } from '@/components/icons';
 import { getSupabaseRealtime, supabase } from '@/lib/supabase/client';
-import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuthStore } from '@/lib/auth-store';
 import { useNotificationsDoorStore } from '@/stores/useNotificationsDoorStore';
 import { useTaskUI } from '@/components/tasks/TaskUIProvider';
@@ -229,9 +230,9 @@ export function NotificationsBell() {
     // so it never weighs on first paint. Subscribe once it has loaded, unless
     // the effect was torn down first.
     let cancelled = false;
-    let client: SupabaseClient | null = null;
+    let client: Db | null = null;
     let channel: RealtimeChannel | null = null;
-    const subscribe = (loaded: SupabaseClient) => {
+    const subscribe = (loaded: Db) => {
       if (cancelled) return;
       client = loaded;
       channel = loaded

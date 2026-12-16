@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse, type NextRequest } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient, getAuthenticatedUser } from '@/app/api/_shared/auth';
 import { PRESENCE_TABLE, presenceDay } from '@/lib/presence';
 import {
@@ -44,7 +44,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const notEligible = () => NextResponse.json({ eligible: false });
 
-async function readState(admin: SupabaseClient, userId: string): Promise<NpsState> {
+async function readState(admin: Db, userId: string): Promise<NpsState> {
   const { data, error } = await admin
     .from(TABLE)
     .select('payload_json')
@@ -55,7 +55,7 @@ async function readState(admin: SupabaseClient, userId: string): Promise<NpsStat
   return normalizeNpsState((data as { payload_json?: unknown } | null)?.payload_json ?? EMPTY_NPS_STATE);
 }
 
-async function writeState(admin: SupabaseClient, userId: string, state: NpsState) {
+async function writeState(admin: Db, userId: string, state: NpsState) {
   const { error } = await admin.from(TABLE).upsert(
     {
       user_id: userId,
@@ -75,7 +75,7 @@ async function writeState(admin: SupabaseClient, userId: string, state: NpsState
  * (user_presence_days was not applied everywhere when this shipped) or a read
  * that fails simply contributes nothing.
  */
-async function countActiveDays(admin: SupabaseClient, userId: string, nowMs: number): Promise<number> {
+async function countActiveDays(admin: Db, userId: string, nowMs: number): Promise<number> {
   const since = new Date(nowMs - ACTIVITY_LOOKBACK_DAYS * DAY_MS).toISOString();
   const days = new Set<string>();
   const toDay = (iso: unknown) => {
@@ -121,7 +121,7 @@ async function countActiveDays(admin: SupabaseClient, userId: string, nowMs: num
   return days.size;
 }
 
-async function isCuratorOnly(admin: SupabaseClient, userId: string): Promise<boolean> {
+async function isCuratorOnly(admin: Db, userId: string): Promise<boolean> {
   const { data } = await admin.from('profiles').select('role').eq('id', userId).maybeSingle();
   return (data as { role?: string | null } | null)?.role === 'curator';
 }

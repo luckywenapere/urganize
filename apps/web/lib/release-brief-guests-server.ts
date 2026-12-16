@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'crypto';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { isEmailConfigured, sendEmail } from '@/lib/email';
 import {
   BRIEF_GUESTS_MAX,
@@ -36,7 +37,7 @@ export type BriefGuest = {
 };
 
 /** The owner's team: the workspace a rollout's guests are added to. */
-export async function workspaceIdForOwner(admin: SupabaseClient, ownerId: string): Promise<string | null> {
+export async function workspaceIdForOwner(admin: Db, ownerId: string): Promise<string | null> {
   const { data } = await admin
     .from('workspaces')
     .select('id')
@@ -48,7 +49,7 @@ export async function workspaceIdForOwner(admin: SupabaseClient, ownerId: string
 }
 
 /** The guests a rollout's brief was shared with, newest first. Never throws. */
-export async function listBriefGuests(admin: SupabaseClient, releaseId: string): Promise<BriefGuest[]> {
+export async function listBriefGuests(admin: Db, releaseId: string): Promise<BriefGuest[]> {
   try {
     const { data } = await admin
       .from(WORKSPACE_MEMBERS_TABLE)
@@ -93,7 +94,7 @@ export async function listBriefGuests(admin: SupabaseClient, releaseId: string):
  * is an email; the sharer can always copy it or send it on WhatsApp.
  */
 export async function inviteBriefGuest(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     releaseOwnerId: string;
@@ -193,7 +194,7 @@ export async function inviteBriefGuest(
 
 /** Take a guest off the rollout. Their activities stay in the plan, unassigned. */
 export async function removeBriefGuest(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; memberId: string }
 ): Promise<Result<{ id: string }>> {
   const { data, error } = await admin
@@ -221,7 +222,7 @@ export async function removeBriefGuest(
  * assigned to them, and a placeholder email becomes theirs. Best effort.
  */
 export async function finishBriefGuestJoin(
-  admin: SupabaseClient,
+  admin: Db,
   input: { memberId: string; userId: string; email: string }
 ): Promise<void> {
   try {
@@ -264,7 +265,7 @@ export type BriefGuestPage = {
  * for a link that is wrong, used, removed or expired.
  */
 export async function loadBriefGuestPage(
-  admin: SupabaseClient,
+  admin: Db,
   token: string,
   signCover: (artworkAssetId: string | null, releaseId: string) => Promise<string | null>
 ): Promise<BriefGuestPage | null> {

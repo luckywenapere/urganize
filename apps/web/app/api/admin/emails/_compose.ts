@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { getNeonClient } from '../_shared';
 import { parseAudience } from '@/lib/email/audience';
 import { resolveAudience, type ResolvedAudience, type WaitlistLoader } from '@/lib/email/audience-server';
@@ -26,7 +26,7 @@ export function buildWaitlistLoader(): WaitlistLoader | undefined {
 }
 
 export async function resolveAudienceFromBody(
-  admin: SupabaseClient,
+  admin: Db,
   rawAudience: unknown
 ): Promise<{ parsed: ReturnType<typeof parseAudience>; resolved: ResolvedAudience | null }> {
   const parsed = parseAudience(rawAudience);
@@ -37,7 +37,7 @@ export async function resolveAudienceFromBody(
 
 /** The day's email limit as the admin page shows it: how many have gone out
  *  today, and how many a broadcast may still use. */
-export async function budgetPayload(admin: SupabaseClient) {
+export async function budgetPayload(admin: Db) {
   const { dailyLimit, sentToday } = await readSendBudget(admin);
   return {
     dailyLimit,

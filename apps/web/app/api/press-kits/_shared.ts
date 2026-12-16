@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import {
   ASSET_SIGNED_URL_TTL_SECONDS,
@@ -151,7 +151,7 @@ export const toPressKitAsset = (
  * optimizer's proxying and caching would outlive them.
  */
 export const loadPressKitAssets = async (
-  adminClient: SupabaseClient,
+  adminClient: Db,
   kitId: string
 ): Promise<{ assets: PressKitAsset[] } | { error: string }> => {
   const { data, error } = await adminClient

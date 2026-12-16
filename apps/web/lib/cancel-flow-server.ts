@@ -14,9 +14,9 @@
 //   retention offer billing_events + a founder "SWAP NEEDED" email, nothing else
 //   cancel          Paystack disable (paid / card trial); workspaces.trial_cancelled_at (trials)
 // Every one also writes cancel_flow_events and a PostHog event.
+import type { Db } from '@/lib/supabase/database';
 
 import { isLiveSubscriptionStatus } from '@/lib/subscription-status';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { invalidateSubscriptionSnapshot } from './subscription-access';
 import { getTeamAccessForUser, invalidateAllTeamAccess } from './team-billing-server';
 import { READ_ONLY_REACTIVATE_HREF } from './team-billing';
@@ -142,7 +142,7 @@ function readPlanCodes(): Record<string, string | undefined> {
   return out;
 }
 
-async function readFirstName(admin: SupabaseClient, userId: string): Promise<string> {
+async function readFirstName(admin: Db, userId: string): Promise<string> {
   try {
     const { data } = await admin.from('profiles').select('name').eq('id', userId).maybeSingle();
     return cancelFirstName((data as { name: string | null } | null)?.name ?? '');
@@ -151,7 +151,7 @@ async function readFirstName(admin: SupabaseClient, userId: string): Promise<str
   }
 }
 
-async function load(admin: SupabaseClient, user: { id: string; email?: string | null }, now: Date): Promise<Loaded | CancelFlowUnavailable> {
+async function load(admin: Db, user: { id: string; email?: string | null }, now: Date): Promise<Loaded | CancelFlowUnavailable> {
   const team = await getTeamAccessForUser(user.id, user.email ?? null);
   if (!team.primaryWorkspaceId) return { available: false, reason: 'no_team' };
   if (team.ownerUserId !== user.id) return { available: false, reason: 'not_owner' };
@@ -275,7 +275,7 @@ async function load(admin: SupabaseClient, user: { id: string; email?: string | 
 }
 
 export async function loadCancelFlowContext(
-  admin: SupabaseClient,
+  admin: Db,
   user: { id: string; email?: string | null },
   now: Date = new Date()
 ): Promise<CancelFlowContext | CancelFlowUnavailable> {
@@ -307,7 +307,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** One cancel_flow_events row and one PostHog event. Never throws: losing a
  *  record must never fail the cancel or the offer it describes. */
 export async function recordCancelFlowEvent(
-  admin: SupabaseClient,
+  admin: Db,
   input: CancelFlowRecord & { userId: string; workspaceId: string | null; kind: CancelFlowKind | null }
 ): Promise<void> {
   const flowId = input.flowId && UUID.test(input.flowId) ? input.flowId : crypto.randomUUID();
@@ -359,7 +359,7 @@ const fail = (status: number, error: string): CancelFlowActionResult => ({ ok: f
 
 type ActionUser = { id: string; email?: string | null };
 
-async function loadOrFail(admin: SupabaseClient, user: ActionUser, now: Date): Promise<Loaded | CancelFlowActionResult> {
+async function loadOrFail(admin: Db, user: ActionUser, now: Date): Promise<Loaded | CancelFlowActionResult> {
   try {
     const loaded = await load(admin, user, now);
     if (!('context' in loaded)) {
@@ -375,7 +375,7 @@ async function loadOrFail(admin: SupabaseClient, user: ActionUser, now: Date): P
 const isLoaded = (value: Loaded | CancelFlowActionResult): value is Loaded => 'context' in value;
 
 /** 1. "10% off this month" as 3 bonus days. Once per team, conditional write. */
-export async function takeCancelDiscount(admin: SupabaseClient, user: ActionUser, flowId: string | null, now = new Date()) {
+export async function takeCancelDiscount(admin: Db, user: ActionUser, flowId: string | null, now = new Date()) {
   const loaded = await loadOrFail(admin, user, now);
   if (!isLoaded(loaded)) return loaded;
   const { context, workspace, ownerPaidThrough } = loaded;
@@ -431,7 +431,7 @@ export async function takeCancelDiscount(admin: SupabaseClient, user: ActionUser
 
 /** 2. Trial teams: 7 more days for one fresh invite. The invite itself goes
  *  through the existing /api/workspace/members/invite; this checks it landed. */
-export async function claimInviteExtension(admin: SupabaseClient, user: ActionUser, flowId: string | null, now = new Date()) {
+export async function claimInviteExtension(admin: Db, user: ActionUser, flowId: string | null, now = new Date()) {
   const loaded = await loadOrFail(admin, user, now);
   if (!isLoaded(loaded)) return loaded;
   const { context, workspace } = loaded;
@@ -490,7 +490,7 @@ function paystackKey(): string | null {
  *  runs to the period end as it would for any cancel, then the team is
  *  read-only (paid_at) until they resume. */
 export async function pausePlan(
-  admin: SupabaseClient,
+  admin: Db,
   user: ActionUser,
   flowId: string | null,
   option: PauseOptionId,
@@ -556,7 +556,7 @@ export async function pausePlan(
  * before. After the period, the app never charges by itself: it answers with
  * the checkout link, and paying there brings the team back.
  */
-export async function resumePlan(admin: SupabaseClient, user: ActionUser, flowId: string | null, now = new Date()) {
+export async function resumePlan(admin: Db, user: ActionUser, flowId: string | null, now = new Date()) {
   const loaded = await loadOrFail(admin, user, now);
   if (!isLoaded(loaded)) {
     // Read-only teams (period long over) have no flow context; send them to pay.
@@ -610,7 +610,7 @@ export async function resumePlan(admin: SupabaseClient, user: ActionUser, flowId
  *  automated disable-then-create whose second half fails is a team that stops
  *  being charged without anyone noticing. Their plan keeps running as is. */
 export async function acceptRetentionOffer(
-  admin: SupabaseClient,
+  admin: Db,
   user: ActionUser,
   flowId: string | null,
   band: BudgetBandId,
@@ -648,7 +648,7 @@ export async function acceptRetentionOffer(
 
 /** 7. The last button. */
 export async function cancelPlan(
-  admin: SupabaseClient,
+  admin: Db,
   user: ActionUser,
   flowId: string | null,
   reason: CancelReasonId | null,
@@ -724,7 +724,7 @@ export async function cancelPlan(
 /** Everything else the flow records (screens shown, offers turned down,
  *  answers). Needs the owner, like every action. */
 export async function recordCancelFlowStep(
-  admin: SupabaseClient,
+  admin: Db,
   user: ActionUser,
   record: CancelFlowRecord,
   now = new Date()
@@ -753,7 +753,7 @@ type PausedRow = {
 };
 
 async function sendPauseEmail(
-  admin: SupabaseClient,
+  admin: Db,
   row: PausedRow,
   kind: 'pause_ending' | 'pause_ended'
 ): Promise<boolean> {
@@ -790,7 +790,7 @@ async function sendPauseEmail(
  * Never throws; a missing column (migration not applied) is a no-op.
  */
 export async function runPauseSweep(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date()
 ): Promise<{ scanned: number; reminded: number; ended: number }> {
   const out = { scanned: 0, reminded: 0, ended: 0 };

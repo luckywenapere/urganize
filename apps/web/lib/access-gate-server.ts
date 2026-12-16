@@ -18,9 +18,10 @@
 // always read fresh, so the request right after "Let in" goes through. This
 // cache is separate from getTeamAccessForUser's (which is also positive-only),
 // and approving an account clears that one too.
+import { type Db, type Database } from '@/lib/supabase/database';
 
 import { createHash, randomBytes } from 'crypto';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { isAllowlistedEmail } from '@/lib/paywall-allowlist';
 import { invalidateTeamAccess } from '@/lib/team-billing-server';
 import {
@@ -63,11 +64,11 @@ export function clearAccessApprovalCache(): void {
   approvedCache.clear();
 }
 
-export function createAccessAdminClient(): SupabaseClient | null {
+export function createAccessAdminClient(): Db | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 // Unambiguous alphabet (no 0/O/1/l/I), so a code survives being read aloud.
@@ -90,7 +91,7 @@ export function hashAccessCode(code: string): string {
  * wins and a second call is a no-op. Never throws.
  */
 export async function approveUser(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   source: AccessSource,
   now: Date = new Date()
@@ -114,7 +115,7 @@ export async function approveUser(
   }
 }
 
-async function hasForeignMembership(admin: SupabaseClient, userId: string): Promise<boolean> {
+async function hasForeignMembership(admin: Db, userId: string): Promise<boolean> {
   const memberships = await admin
     .from('workspace_members')
     .select('workspace_id')
@@ -137,7 +138,7 @@ async function hasForeignMembership(admin: SupabaseClient, userId: string): Prom
 }
 
 async function findOpenEmailInvite(
-  admin: SupabaseClient,
+  admin: Db,
   email: string
 ): Promise<{ id: string } | null> {
   if (!email) return null;
@@ -154,7 +155,7 @@ async function findOpenEmailInvite(
   return row && emailBindingIsOpen(row) ? { id: row.id } : null;
 }
 
-async function markInviteUsed(admin: SupabaseClient, inviteId: string, userId: string): Promise<boolean> {
+async function markInviteUsed(admin: Db, inviteId: string, userId: string): Promise<boolean> {
   const result = await admin
     .from(ACCESS_INVITES_TABLE)
     .update({ used_by: userId, used_at: new Date().toISOString() })
@@ -179,7 +180,7 @@ export type AppAccessResult = { allowed: boolean; reason?: 'read_error' };
 export async function getAppAccess(
   userId: string,
   email?: string | null,
-  adminClient?: SupabaseClient | null
+  adminClient?: Db | null
 ): Promise<AppAccessResult> {
   if (!userId) return { allowed: false };
   if (isApprovedCached(userId)) return { allowed: true };
@@ -236,7 +237,7 @@ export async function getAppAccess(
 export async function isAppAccessAllowed(
   userId: string,
   email?: string | null,
-  adminClient?: SupabaseClient | null
+  adminClient?: Db | null
 ): Promise<boolean> {
   return (await getAppAccess(userId, email, adminClient)).allowed;
 }
@@ -249,7 +250,7 @@ export type RedeemOutcome = 'approved' | 'invalid' | 'used' | 'expired' | 'revok
  * same account redeeming its own link again is answered 'approved'.
  */
 export async function redeemAccessCode(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   code: unknown,
   now: Date = new Date()
@@ -283,7 +284,7 @@ export async function redeemAccessCode(
 
 /** What /start/<code> shows before sign-in. No account is touched. */
 export async function peekAccessCode(
-  admin: SupabaseClient,
+  admin: Db,
   code: unknown,
   now: Date = new Date()
 ): Promise<'open' | 'used' | 'expired' | 'revoked' | 'invalid'> {
@@ -314,7 +315,7 @@ export const escapeLike = (value: string): string => value.replace(/[\\%_]/g, (m
  * to the same answer.
  */
 export async function isEmailLetIn(
-  admin: SupabaseClient,
+  admin: Db,
   rawEmail: unknown,
   signupOpen: boolean = SIGNUP_OPEN
 ): Promise<boolean> {

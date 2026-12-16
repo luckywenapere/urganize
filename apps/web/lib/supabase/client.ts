@@ -17,10 +17,12 @@
 // Import AuthClient and PostgrestClient from their own packages, never from
 // @supabase/supabase-js: a static value import of supabase-js anywhere on the
 // shared chain pulls the whole client back into every page.
+import type { Database, TableRow } from '@/lib/supabase/database';
 import { AuthClient } from '@supabase/auth-js';
 import { PostgrestClient } from '@supabase/postgrest-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSharedSessionStorage } from './shared-session';
+import { DEFAULT_PROFILE_ROLE, isProfileRole, type ProfileRole } from '@/lib/profile-roles';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -82,7 +84,7 @@ async function fetchWithAuth(input: RequestInfo | URL, init?: RequestInit): Prom
   return fetch(input, { ...init, headers });
 }
 
-const rest = new PostgrestClient(
+const rest = new PostgrestClient<Database>(
   new URL('rest/v1', `${supabaseUrl.trim().replace(/\/+$/, '')}/`).href,
   {
     headers: { 'X-Client-Info': authOptions.headers['X-Client-Info'] },
@@ -98,10 +100,10 @@ const rest = new PostgrestClient(
  */
 export const supabase = {
   auth,
-  from: ((relation: string) => rest.from(relation)) as PostgrestClient['from'],
+  from: rest.from.bind(rest),
 };
 
-let realtimeClient: Promise<SupabaseClient> | null = null;
+let realtimeClient: Promise<SupabaseClient<Database>> | null = null;
 
 /**
  * Full supabase-js client, for Realtime channels. Loaded on first use (its
@@ -109,13 +111,13 @@ let realtimeClient: Promise<SupabaseClient> | null = null;
  * token from `supabase.auth`, so RLS sees the same user, and it never
  * touches the session itself (no second auth client, no storage writes).
  */
-export function getSupabaseRealtime(): Promise<SupabaseClient> {
+export function getSupabaseRealtime(): Promise<SupabaseClient<Database>> {
   if (!realtimeClient) {
     const url = supabaseUrl as string;
     const key = supabaseAnonKey as string;
     realtimeClient = import('@supabase/supabase-js')
       .then(({ createClient }) => {
-        const client = createClient(url, key, {
+        const client = createClient<Database>(url, key, {
           accessToken: async () => {
             const { data } = await auth.getSession();
             return data.session?.access_token ?? null;
@@ -156,7 +158,7 @@ export type Profile = {
   // 'curator' is the playlist-pitching account type: invited, teamless, and
   // never able to see a release. It routes to /curator instead of /dashboard
   // (see resolveHomePath in lib/home-path.ts).
-  role: 'artist' | 'manager' | 'artist-team' | 'artist-manager' | 'team-member' | 'viewer' | 'curator';
+  role: ProfileRole;
   artist_name?: string | null;
   onboarding_completed?: boolean;
   onboarding_step?: number;
@@ -194,7 +196,7 @@ export type Profile = {
   morning_brief?: boolean;
   /** UNUSED since #1320 (the theme choice sets the wallpaper now); the column
    * stays in the database. Was the Home wallpaper pick (#1305): 'none', 'forest' or 'night_sky'. */
-  home_wallpaper?: string | null;
+  home_wallpaper?: string;
   /** UNUSED since #1320. When a picture was first set. */
   home_wallpaper_set_at?: string | null;
   /** The Settings view override (URG-260, lib/role-views.ts). Null or missing
@@ -207,6 +209,48 @@ export type Profile = {
   updated_at: string;
   is_subscribed?: boolean; 
 };
+
+const ONBOARDING_ROLES: readonly NonNullable<Profile['onboarding_role']>[] = ['artist', 'manager', 'label', 'other'];
+const ONBOARDING_PERSONAS: readonly NonNullable<Profile['onboarding_persona']>[] = [
+  'independent_artist', 'music_manager', 'label_ar', 'producer_beatmaker', 'other',
+];
+const RELEASE_PROCESSES: readonly NonNullable<Profile['onboarding_release_process']>[] = [
+  'spreadsheets_or_notes', 'group_chats_and_dms', 'nothing_structured_yet', 'another_tool',
+];
+const HEADACHES: readonly NonNullable<Profile['onboarding_biggest_headache']>[] = [
+  'keeping_team_aligned', 'tracking_whats_done_and_whats_next', 'collecting_credits_and_metadata',
+  'managing_multiple_releases_at_once',
+];
+const ROLE_VIEWS: readonly NonNullable<Profile['role_view']>[] = [
+  'artist_manager', 'label', 'solo_artist', 'artist_team', 'other',
+];
+
+function oneOf<T extends string>(list: readonly T[], value: string | null | undefined): T | null {
+  return value != null && (list as readonly string[]).includes(value) ? (value as T) : null;
+}
+
+/**
+ * A profiles row as the app's Profile. The database stores these choices as
+ * text; this checks each against the values the app knows, so an unexpected
+ * one reads as unset instead of being passed on as if it were valid. The role
+ * is held to the same list by profiles_role_check, so its fallback (the one
+ * a missing profile gets) is only a guard.
+ */
+export function profileFromRow(row: TableRow<'profiles'>): Profile {
+  return {
+    ...row,
+    role: isProfileRole(row.role) ? row.role : DEFAULT_PROFILE_ROLE,
+    onboarding_role: oneOf(ONBOARDING_ROLES, row.onboarding_role),
+    onboarding_persona: oneOf(ONBOARDING_PERSONAS, row.onboarding_persona),
+    onboarding_release_process: oneOf(RELEASE_PROCESSES, row.onboarding_release_process),
+    onboarding_biggest_headache: oneOf(HEADACHES, row.onboarding_biggest_headache),
+    role_view: oneOf(ROLE_VIEWS, row.role_view),
+    // Both default to now() but allow null; '' keeps a missing one falsy.
+    is_subscribed: row.is_subscribed ?? undefined,
+    created_at: row.created_at ?? '',
+    updated_at: row.updated_at ?? row.created_at ?? '',
+  };
+}
 
 // Helper function to handle Supabase errors
 export function handleSupabaseError(error: unknown): string {

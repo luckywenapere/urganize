@@ -1,10 +1,11 @@
+import type { Db } from '@/lib/supabase/database';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { createAdminClient, requireActiveAuthenticatedUser } from '@/app/api/_shared/auth';
 import { ensureProjectAccess, type ProjectRow } from '@/lib/feedback/server';
 
-export type TeamAuth = { error: NextResponse } | { user: User; admin: SupabaseClient };
+export type TeamAuth = { error: NextResponse } | { user: User; admin: Db };
 
 /** A signed-in team member and the service client, or the error to return. */
 export async function teamAuth(request: NextRequest): Promise<TeamAuth> {
@@ -15,7 +16,7 @@ export async function teamAuth(request: NextRequest): Promise<TeamAuth> {
   return { user: auth.user, admin };
 }
 
-export type ProjectGate = { error: NextResponse } | { user: User; admin: SupabaseClient; project: ProjectRow };
+export type ProjectGate = { error: NextResponse } | { user: User; admin: Db; project: ProjectRow };
 
 /** teamAuth plus the project, checked for read or write. */
 export async function projectGate(request: NextRequest, projectId: string, write: boolean): Promise<ProjectGate> {

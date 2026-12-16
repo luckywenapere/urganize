@@ -1,3 +1,4 @@
+import { type Db, asJson } from '@/lib/supabase/database';
 import { readUndatedTaskMeta, relativeWhenLabel } from '@/lib/planner-v2/when';
 import type { Timings } from '@/lib/server-timing';
 import { readPlanCore, readPlanKey } from '@/lib/plan-focus';
@@ -5,10 +6,7 @@ import { readTaskPhase } from '@/lib/rollout-phases';
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { taskHref } from '@/lib/project-tasks';
-import {
-  type SupabaseClient,
-  type User,
-} from '@supabase/supabase-js';
+import { type User } from '@supabase/supabase-js';
 import {
   DEFAULT_RELEASE_TASK_GROUPS,
   getInitials,
@@ -615,7 +613,7 @@ function mapOrganizationRoleToWorkspaceRole(role: string, isOwner: boolean): Wor
 }
 
 export async function loadProfilesByIds(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userIds: string[]
 ): Promise<Map<string, ProfileRow>> {
   const normalizedIds = Array.from(new Set(userIds.filter(Boolean)));
@@ -666,7 +664,7 @@ function toWorkspaceMember(
 }
 
 async function syncOrganizationMembersIntoWorkspace(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspace: WorkspaceRow,
   owner: DatabaseUser
 ) {
@@ -717,13 +715,13 @@ async function syncOrganizationMembersIntoWorkspace(
         user_id: member.user_id,
         email,
         role: mapOrganizationRoleToWorkspaceRole(member.role, member.user_id === owner.id),
-        status: 'active',
+        status: 'active' as const,
         joined_at: new Date().toISOString(),
         invited_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
     })
-    .filter(Boolean);
+    .filter((row) => row !== null);
 
   if (!inviteRows.length) {
     return;
@@ -754,7 +752,7 @@ export class AccessNotApprovedError extends Error {
 }
 
 export async function ensureOwnedWorkspace(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   owner: DatabaseUser
 ): Promise<WorkspaceRow> {
   // A curator-ONLY account must never get a team of their own by accident.
@@ -922,7 +920,7 @@ export async function ensureOwnedWorkspace(
  * actually activated anything — callers that resolved access concurrently use
  * that to decide if they need to re-resolve (see loadWorkspaceAccessContext). */
 export async function activatePendingWorkspaceInvitesForUser(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: DatabaseUser
 ): Promise<boolean> {
   const email = normalizeEmail(user.email);
@@ -968,7 +966,7 @@ export async function activatePendingWorkspaceInvitesForUser(
 // (workspaces.owner_id) — the role alone is not enough, since a member can
 // be granted role='owner' in someone else's workspace via the members API.
 async function resolveWorkspaceAccessContext(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: DatabaseUser
 ): Promise<{ context: WorkspaceAccessContext; hasProvisionedOwnWorkspace: boolean }> {
   const membershipResult = await adminClient
@@ -1183,7 +1181,7 @@ const EMPTY_WORKSPACE_ACCESS_CONTEXT: WorkspaceAccessContext = {
 /** Reads profiles.role. Never throws: an unreadable profile is treated as a
  * normal account, which is the pre-existing behavior. */
 async function loadAccountRole(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string
 ): Promise<string> {
   try {
@@ -1200,7 +1198,7 @@ async function loadAccountRole(
 }
 
 export async function loadWorkspaceAccessContext(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: DatabaseUser
 ): Promise<WorkspaceAccessContext> {
   // This runs on every task/dashboard read, so it must be read-only on the
@@ -1272,7 +1270,7 @@ export async function loadWorkspaceAccessContext(
 }
 
 export async function loadWorkspaceMembers(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string,
   currentUserId: string,
   /** Sign each member's account photo (one profiles read, one batched
@@ -1326,7 +1324,7 @@ function toTaskGroup(row: TaskGroupRow, taskCount = 0): TaskGroup {
 }
 
 async function loadReleaseSummaries(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseIds: string[]
 ): Promise<Map<string, TaskReleaseSummary>> {
   const normalizedIds = Array.from(new Set(releaseIds.filter(Boolean)));
@@ -1369,7 +1367,7 @@ async function loadReleaseSummaries(
 /** Title and artist of each project a task belongs to (4 Nov 2026). A failed
  * read leaves task.record null, never fails the list. */
 async function loadRecordSummaries(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   recordIds: string[]
 ): Promise<Map<string, TaskRecordSummary>> {
   const ids = Array.from(new Set(recordIds.filter(Boolean)));
@@ -1388,7 +1386,7 @@ async function loadRecordSummaries(
 }
 
 async function loadTaskGroups(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   groupIds: string[]
 ): Promise<Map<string, TaskGroup>> {
   const normalizedIds = Array.from(new Set(groupIds.filter(Boolean)));
@@ -1419,7 +1417,7 @@ async function loadTaskGroups(
 const TASK_COUNT_ID_CHUNK = 150;
 
 async function loadTaskCounts(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   table: typeof TASK_COMMENTS_TABLE | typeof TASK_ATTACHMENTS_TABLE,
   taskIds: string[]
 ): Promise<Map<string, number>> {
@@ -1506,7 +1504,7 @@ function toTask(
 }
 
 export async function loadTasks(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: TaskRow[],
   currentUserId: string,
   preloaded?: {
@@ -1578,7 +1576,7 @@ export async function loadTasks(
 }
 
 export async function ensureWorkspaceAccess(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string,
   user: DatabaseUser,
   // Pass a context the request already resolved to skip re-running the whole
@@ -1594,7 +1592,7 @@ export async function ensureWorkspaceAccess(
 }
 
 export async function ensureTaskAccess(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskId: string,
   user: DatabaseUser
 ): Promise<{ task: TaskRow; access: WorkspaceAccessContext } | { error: NextResponse }> {
@@ -1707,7 +1705,7 @@ export function hasTaskThreadAccess(
 }
 
 export async function ensureTaskThreadAccess(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskId: string,
   user: DatabaseUser
 ): Promise<{ task: TaskRow; access: WorkspaceAccessContext } | { error: NextResponse }> {
@@ -1725,7 +1723,7 @@ export async function ensureTaskThreadAccess(
 }
 
 export async function createDefaultReleaseTaskGroups(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string,
   releaseId: string
 ): Promise<TaskGroupRow[]> {
@@ -1770,7 +1768,7 @@ export async function createDefaultReleaseTaskGroups(
 }
 
 export async function resolveReleaseTaskWorkspace(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   user: DatabaseUser
 ): Promise<{
@@ -1843,7 +1841,7 @@ export async function resolveReleaseTaskWorkspace(
 }
 
 export async function loadReleaseTaskBoard(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   user: DatabaseUser
 ): Promise<ReleaseTasksResponse> {
@@ -1894,7 +1892,7 @@ export async function loadReleaseTaskBoard(
 }
 
 export async function loadTaskComments(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskId: string,
   currentUserId: string
 ): Promise<TaskComment[]> {
@@ -1935,7 +1933,7 @@ export async function loadTaskComments(
 }
 
 export async function loadTaskAttachments(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskId: string
 ): Promise<TaskAttachment[]> {
   const result = await adminClient
@@ -1979,7 +1977,7 @@ export async function loadTaskAttachments(
 }
 
 export async function loadTaskActivity(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskId: string
 ): Promise<TaskActivityEntry[]> {
   const result = await adminClient
@@ -2019,7 +2017,7 @@ export async function loadTaskActivity(
  * task read down with it.
  */
 export async function loadTaskOutcome(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskId: string
 ): Promise<TaskOutcome | null> {
   if (process.env.NEXT_PUBLIC_FEATURE_TASK_OUTCOMES !== 'true') return null;
@@ -2035,7 +2033,7 @@ export async function loadTaskOutcome(
 }
 
 export async function loadTaskDetail(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   taskRow: TaskRow,
   currentUserId: string,
   options?: {
@@ -2076,7 +2074,7 @@ export async function loadTaskDetail(
 }
 
 export async function logTaskActivity(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: {
     taskId: string;
     actorId: string | null;
@@ -2088,7 +2086,7 @@ export async function logTaskActivity(
     task_id: input.taskId,
     actor_id: input.actorId,
     message: input.message,
-    metadata: input.metadata || {},
+    metadata: asJson(input.metadata || {}),
   });
   // A rejected insert comes back as a value, not a throw, so without this a
   // lost row left no trace anywhere.
@@ -2106,7 +2104,7 @@ export async function logTaskActivity(
 // createDueDateNotificationsForAllUsers, which loads presets once per run.
 /** The project a task belongs to, for its links (4 Nov 2026). Never throws. */
 async function loadTaskProject(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   recordId: unknown
 ): Promise<{ id: string; artistId: string; title: string } | null> {
   const id = typeof recordId === 'string' ? recordId : '';
@@ -2155,7 +2153,7 @@ function buildTaskPushPayload(
 }
 
 export async function createTaskNotification(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: {
     userId: string | null;
     type: NotificationType;
@@ -2242,7 +2240,7 @@ export async function createTaskNotification(
 }
 
 async function sendTaskAssignedEmail(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { assigneeUserId: string; actorUserId: string | null; taskId: string }
 ): Promise<void> {
   const [assigneeResult, actorResult, taskResult] = await Promise.all([
@@ -2322,7 +2320,7 @@ async function sendTaskAssignedEmail(
 // meant every bell fetch/dropdown-open re-scanned that user's tasks. A
 // scheduled sweep across all tasks once an hour does the same job without
 // paying that cost on every read.
-export async function createDueDateNotificationsForAllUsers(adminClient: SupabaseClient) {
+export async function createDueDateNotificationsForAllUsers(adminClient: Db) {
   const result = await adminClient
     .from(TASKS_TABLE)
     .select('id,release_id,assigned_to_user_id,due_date,status,metadata')
@@ -2411,7 +2409,7 @@ function buildDeadlineTierCopyOverrides(
 }
 
 export async function listNotifications(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: DatabaseUser
 ): Promise<TaskNotification[]> {
   // Due-date notifications are created by a scheduled sweep now (see

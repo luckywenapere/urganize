@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, asJson } from '@/lib/supabase/database';
 
 import {
   DEFAULT_LIVE_TRANSCRIBE_MODEL,
@@ -298,7 +298,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isVoiceSessionId = (value: unknown): value is string => typeof value === 'string' && UUID.test(value);
 
 export async function createVoiceSession(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;
@@ -332,7 +332,7 @@ export async function createVoiceSession(
  * missing, never as forbidden, so ids cannot be probed.
  */
 export async function loadVoiceSession(
-  client: SupabaseClient,
+  client: Db,
   sessionId: string,
   userId: string
 ): Promise<VoiceSessionRow | null> {
@@ -353,7 +353,7 @@ export async function loadVoiceSession(
  * counter here; the per-call cap still holds).
  */
 export async function teamMinutesToday(
-  client: SupabaseClient,
+  client: Db,
   workspaceId: string,
   excludeId: string | null,
   now: number = Date.now()
@@ -367,7 +367,7 @@ export async function teamMinutesToday(
 }
 
 export async function updateVoiceSession(
-  client: SupabaseClient,
+  client: Db,
   sessionId: string,
   patch: Partial<{
     status: 'ended';
@@ -383,7 +383,14 @@ export async function updateVoiceSession(
     tokens_text: number | null;
   }>
 ): Promise<boolean> {
-  const { error } = await client.from(VOICE_SESSIONS_TABLE).update(patch).eq('id', sessionId);
+  const { pending_action, ...rest } = patch;
+  const { error } = await client
+    .from(VOICE_SESSIONS_TABLE)
+    .update({
+      ...rest,
+      ...(pending_action === undefined ? {} : { pending_action: pending_action ? asJson(pending_action) : null }),
+    })
+    .eq('id', sessionId);
   if (error) console.error('[urgans-voice] could not update a voice session:', error.message);
   return !error;
 }
@@ -406,7 +413,7 @@ export type BillResult = {
  * charges once.
  */
 export async function billOwedMinutes(
-  client: SupabaseClient,
+  client: Db,
   input: {
     session: VoiceSessionRow;
     actorUserId: string;

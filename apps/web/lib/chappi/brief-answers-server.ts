@@ -8,8 +8,8 @@
 // answer its question.
 //
 // Imports stay light on purpose: only the pure brief modules, never the job.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sanitizeBriefPrefs, type BriefPrefs } from './brief-questions';
 import { MORNING_BRIEFS_TABLE, sanitizeMorningBrief, type MorningBrief } from './morning-brief';
 
@@ -17,7 +17,7 @@ const MAX_ATTEMPTS = 4;
 
 type Row = { brief_prefs?: unknown };
 
-export async function readBriefPrefs(admin: SupabaseClient, userId: string): Promise<BriefPrefs | null> {
+export async function readBriefPrefs(admin: Db, userId: string): Promise<BriefPrefs | null> {
   const { data, error } = await admin.from('profiles').select('brief_prefs').eq('id', userId).maybeSingle();
   if (error) return null;
   return sanitizeBriefPrefs((data as Row | null)?.brief_prefs);
@@ -30,7 +30,7 @@ export async function readBriefPrefs(admin: SupabaseClient, userId: string): Pro
  * `change` returns prefs: null when there is nothing to save.
  */
 export async function updateBriefPrefs<T>(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   change: (current: BriefPrefs) => { prefs: BriefPrefs | null; value: T }
 ): Promise<{ ok: true; prefs: BriefPrefs; value: T } | { ok: false }> {
@@ -55,7 +55,7 @@ export async function updateBriefPrefs<T>(
 }
 
 /** The brief the server wrote for this person on `date`, or null. */
-export async function readStoredBrief(admin: SupabaseClient, userId: string, date: string): Promise<MorningBrief | null> {
+export async function readStoredBrief(admin: Db, userId: string, date: string): Promise<MorningBrief | null> {
   const { data, error } = await admin
     .from(MORNING_BRIEFS_TABLE)
     .select('payload')

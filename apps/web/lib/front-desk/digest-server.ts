@@ -11,8 +11,8 @@
 //   3. Flag: a curator who is not on the front desk list, or who switched it
 //      off, gets nothing.
 // Never throws. Bounded by a small time budget.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail } from '@/lib/email';
 import { APP_URL } from '@/lib/email/links';
 import { isFrontDeskEnabledFor } from './flag';
@@ -35,7 +35,7 @@ const lagosDay = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 
 export async function runFrontDeskDigest(
-  admin: SupabaseClient,
+  admin: Db,
   options: { timeBudgetMs?: number; now?: Date } = {}
 ): Promise<{ curators: number; sent: number; skipped: number; errors: number }> {
   const startedAt = Date.now();

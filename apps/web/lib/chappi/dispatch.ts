@@ -2,8 +2,8 @@
 // the caller's workspace access set) and routes a single validated tool call to
 // its registry entry, normalizing any thrown error into a ChappiToolResult so
 // one failing tool never crashes the agent loop.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { isLoggedLevel, resolveLogObject } from '@/lib/urgans-action-log';
 import { logUrgansAction, snapshotLogObject } from '@/lib/urgans-action-log-server';
@@ -14,7 +14,7 @@ type WorkspaceUser = Parameters<typeof loadWorkspaceAccessContext>[1];
 
 export async function resolveChappiContext(params: {
   user: WorkspaceUser;
-  adminClient: SupabaseClient;
+  adminClient: Db;
   origin: string;
   authToken: string;
   /** See ChappiToolContext.urgansPass. */

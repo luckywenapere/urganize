@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 export {
   createAdminClient,
@@ -16,7 +16,7 @@ export {
 
 export const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type AdminClient = SupabaseClient;
+export type AdminClient = Db;
 
 export const badRequest = (error: string): NextResponse =>
   NextResponse.json({ error }, { status: 400 });

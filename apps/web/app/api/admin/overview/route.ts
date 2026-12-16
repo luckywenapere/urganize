@@ -1,3 +1,4 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { internalAccountEmails, verifyAdmin } from '../_shared';
@@ -81,7 +82,7 @@ export async function GET(request: NextRequest) {
 }
 
 /** Accounts with a curator profile; null when it could not be fully read. */
-async function readCuratorProfileIds(client: SupabaseClient): Promise<Set<string> | null> {
+async function readCuratorProfileIds(client: Db): Promise<Set<string> | null> {
   try {
     const { rows, source } = await readAll(
       'curator_profiles',

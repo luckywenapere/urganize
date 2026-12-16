@@ -9,8 +9,8 @@
 // passes because a read failed would let a broken rollout through, so any read
 // that errors makes checkReleaseForDistribution answer null, and the route
 // treats null as "could not check", never as "all clear".
+import { type Db, jsonValue } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { logBillingEvent } from './billing-events-server';
 import {
   checkDistributionFacts,
@@ -68,7 +68,7 @@ function readImageSize(metadata: unknown): { width: number | null; height: numbe
  * not there or ANY read failed (see the note at the top of this file).
  */
 export async function loadDistributionFacts(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<DistributionFacts | null> {
   const [releaseResult, metadataResult, creditsResult] = await Promise.all([
@@ -139,7 +139,7 @@ export async function loadDistributionFacts(
  * so losing it shows a warning again, never hides an error (and the check keeps
  * working in the window before the column's migration is applied).
  */
-async function loadSkippedWarnings(admin: SupabaseClient, releaseId: string): Promise<string[]> {
+async function loadSkippedWarnings(admin: Db, releaseId: string): Promise<string[]> {
   const { data, error } = await admin
     .from('releases')
     .select('skipped_distribution_warnings')
@@ -152,7 +152,7 @@ async function loadSkippedWarnings(admin: SupabaseClient, releaseId: string): Pr
 
 /** Add one warning code to the rollout's skipped list. Returns whether it saved. */
 export async function skipDistributionWarning(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   code: string
 ): Promise<boolean> {
@@ -181,7 +181,7 @@ export async function skipDistributionWarning(
  * wrong": the caller must refuse to proceed on it.
  */
 export async function checkReleaseForDistribution(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   now: Date = new Date()
 ): Promise<DistributionCheckResult | null> {
@@ -193,7 +193,7 @@ export async function checkReleaseForDistribution(
 /** What the distributor has sent back for this rollout. A read that fails
  *  answers "none": this is shown beside the check, never used to decide it. */
 export async function loadRejections(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<DistributionRejection[]> {
   const { data, error } = await admin
@@ -212,7 +212,7 @@ export async function loadRejections(
   }));
 }
 
-async function loadLastHandoff(admin: SupabaseClient, releaseId: string): Promise<string | null> {
+async function loadLastHandoff(admin: Db, releaseId: string): Promise<string | null> {
   const { data, error } = await admin
     .from('billing_events')
     .select('created_at')
@@ -228,7 +228,7 @@ async function loadLastHandoff(admin: SupabaseClient, releaseId: string): Promis
 /** Everything the Distribute scene and the rollout's status show, in one read.
  *  Null when the check itself could not run. */
 export async function loadDistributionPayload(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   now: Date = new Date()
 ): Promise<DistributionPayload | null> {
@@ -242,7 +242,7 @@ export async function loadDistributionPayload(
   return { ...check, rejections, lastHandoffAt, skippedWarnings };
 }
 
-export async function workspaceIdOf(admin: SupabaseClient, ownerUserId: string): Promise<string | null> {
+export async function workspaceIdOf(admin: Db, ownerUserId: string): Promise<string | null> {
   try {
     const { data } = await admin.from('workspaces').select('id').eq('owner_id', ownerUserId).maybeSingle();
     return (data as { id?: string } | null)?.id ?? null;
@@ -265,7 +265,7 @@ export async function workspaceIdOf(admin: SupabaseClient, ownerUserId: string):
  * opened the partner's page by the time this runs.
  */
 export async function recordDistributionHandoff(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     ownerUserId: string;
@@ -299,7 +299,7 @@ export async function recordDistributionHandoff(
  * Never throws. Returns the new row's id, or null when it could not be written.
  */
 export async function recordDistributionRejection(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     ownerUserId: string;
@@ -319,7 +319,7 @@ export async function recordDistributionRejection(
         partner: input.partner?.trim() || PARTNER_KEY,
         reason_code: input.reasonCode?.trim().slice(0, 120) || null,
         reason_text: input.reasonText?.trim().slice(0, 2000) || null,
-        raw: input.raw !== undefined && input.raw !== null ? input.raw : {},
+        raw: jsonValue(input.raw) ?? {},
       })
       .select('id')
       .maybeSingle();

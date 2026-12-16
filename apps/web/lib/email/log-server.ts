@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { EmailCategory } from './registry';
 import type { EmailTemplateId } from './templates/props';
 
@@ -61,7 +61,7 @@ function rowFromInsert(input: EmailLogInsert, status: EmailLogStatus, error?: st
 /** Insert a 'pending' row and return its id (null if the write failed — the send
  *  still proceeds; a missing log row is better than a blocked courtesy email). */
 export async function insertPendingEmailLog(
-  admin: SupabaseClient,
+  admin: Db,
   input: EmailLogInsert
 ): Promise<string | null> {
   try {
@@ -84,7 +84,7 @@ export async function insertPendingEmailLog(
 /** Insert a terminal row directly (used for 'skipped' and for a 'failed' render,
  *  where there was never a pending row). */
 export async function insertTerminalEmailLog(
-  admin: SupabaseClient,
+  admin: Db,
   input: EmailLogInsert,
   status: EmailLogStatus,
   error?: string
@@ -100,7 +100,7 @@ export async function insertTerminalEmailLog(
 }
 
 export async function markEmailLogSent(
-  admin: SupabaseClient,
+  admin: Db,
   id: string,
   resendId: string | null
 ): Promise<void> {
@@ -115,7 +115,7 @@ export async function markEmailLogSent(
 }
 
 export async function markEmailLogFailed(
-  admin: SupabaseClient,
+  admin: Db,
   id: string,
   error: string
 ): Promise<void> {

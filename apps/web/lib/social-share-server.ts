@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-helpers';
 import { MAX_EMBEDDED_COVER_BYTES, isEmbeddableCoverArt } from '@/lib/social-share';
 
@@ -17,7 +17,7 @@ import { MAX_EMBEDDED_COVER_BYTES, isEmbeddableCoverArt } from '@/lib/social-sha
  * its art, never the image.
  */
 export async function loadShareCoverArtDataUrl(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artworkAssetId: string | null
 ): Promise<string | null> {
   if (!artworkAssetId) return null;

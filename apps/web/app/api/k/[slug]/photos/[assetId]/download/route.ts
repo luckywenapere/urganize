@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -44,7 +45,7 @@ export async function GET(
     return NextResponse.json({ error: 'Not found.' }, { status: 404 });
   }
 
-  const client = createClient(supabaseUrl, serviceRoleKey);
+  const client = createClient<Database>(supabaseUrl, serviceRoleKey);
   const { data, error } = await client.storage
     .from(photo.storageBucket)
     .createSignedUrl(photo.storagePath, DOWNLOAD_URL_TTL_SECONDS, {

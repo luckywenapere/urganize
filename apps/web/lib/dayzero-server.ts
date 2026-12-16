@@ -3,8 +3,8 @@
 //
 // Env (set on Vercel, never in the repo): DAYZERO_CLIENT_ID,
 // DAYZERO_CLIENT_SECRET, DAYZERO_API_KEY, DAYZERO_ORIGIN (https://dayzero.ltd).
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   hasLiveCardPlan,
   isLicenseKey,
@@ -103,7 +103,7 @@ const toLicenseRow = (row: DbRow): LicenseRow => ({
   lastEventMs: row.last_event_ms === null ? null : Number(row.last_event_ms),
 });
 
-async function readRow(admin: SupabaseClient, licenseKey: string): Promise<DbRow | null> {
+async function readRow(admin: Db, licenseKey: string): Promise<DbRow | null> {
   const { data, error } = await admin
     .from(TABLE)
     .select('license_key, status, user_id, last_event_ms')
@@ -125,7 +125,7 @@ function forgetAccess(userId: string | null) {
  * it first. Returns the row's user (for cache invalidation) or null.
  */
 async function moveLicense(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     licenseKey: string;
     event: 'activate' | 'deactivate';
@@ -182,7 +182,7 @@ async function moveLicense(
 
 /** Apply one verified, non-test webhook event. Throws on a database error so
  * the route can answer 500 and Day Zero retries. */
-export async function applyDayzeroWebhook(admin: SupabaseClient, event: DayzeroWebhookPayload): Promise<void> {
+export async function applyDayzeroWebhook(admin: Db, event: DayzeroWebhookPayload): Promise<void> {
   const { licenseKey, eventTimestamp: eventMs } = event;
 
   if (event.event === 'purchase') {
@@ -249,7 +249,7 @@ export async function applyDayzeroWebhook(admin: SupabaseClient, event: DayzeroW
  * be able to land after it), and it never brings back a refunded license: the
  * webhook is the authority on refunds.
  */
-export async function markDayzeroLicenseActive(admin: SupabaseClient, licenseKey: string): Promise<void> {
+export async function markDayzeroLicenseActive(admin: Db, licenseKey: string): Promise<void> {
   const { error: insertError } = await admin
     .from(TABLE)
     .upsert(
@@ -275,7 +275,7 @@ export type AttachResult = 'attached' | 'other_account' | 'expired' | 'error';
  * the same license cannot both win.
  */
 export async function attachDayzeroLicense(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   licenseKey: string
 ): Promise<AttachResult> {
@@ -313,7 +313,7 @@ export async function attachDayzeroLicense(
 
 // ── Founder ledger and the card-plan email ──────────────────────────────────
 
-async function ownedWorkspaceId(admin: SupabaseClient, userId: string): Promise<string | null> {
+async function ownedWorkspaceId(admin: Db, userId: string): Promise<string | null> {
   const { data } = await admin
     .from('workspaces')
     .select('id')
@@ -325,7 +325,7 @@ async function ownedWorkspaceId(admin: SupabaseClient, userId: string): Promise<
 }
 
 async function logOwnerEvent(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   type: 'dayzero_activated' | 'dayzero_refunded',
   metadata: Record<string, unknown>
@@ -339,7 +339,7 @@ async function logOwnerEvent(
   }
 }
 
-async function afterFirstAttach(admin: SupabaseClient, userId: string, licenseKey: string) {
+async function afterFirstAttach(admin: Db, userId: string, licenseKey: string) {
   await logOwnerEvent(admin, userId, 'dayzero_activated', { licenseKey });
   try {
     const { data } = await admin

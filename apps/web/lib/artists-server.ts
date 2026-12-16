@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { loadAddonExtras } from './addons-server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { normalizeReleaseSlug } from '@/lib/release-ops';
 import { checkLimit, type LimitVerdict } from '@/lib/entitlements';
 import { getWorkspaceTier } from '@/lib/team-billing-server';
@@ -42,7 +42,7 @@ function toWorkspaceArtist(row: Record<string, unknown>): WorkspaceArtist {
  * and the caller that matters (Settings) has its own error surface anyway.
  */
 export async function listWorkspaceArtists(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<WorkspaceArtist[]> {
   if (!workspaceId) return [];
@@ -64,7 +64,7 @@ export async function listWorkspaceArtists(
  * briefly allowing one too many.
  */
 export async function countWorkspaceArtists(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<number | null> {
   if (!workspaceId) return null;
@@ -100,7 +100,7 @@ export async function countWorkspaceArtists(
  * many.
  */
 export async function checkArtistAllowance(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<LimitVerdict> {
   const allowed: LimitVerdict = { allowed: true, limit: null, current: 0, remaining: null };
@@ -129,7 +129,7 @@ export async function checkArtistAllowance(
  * them.
  */
 export async function createWorkspaceArtist(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { workspaceId: string; ownerUserId: string; name: string; createdVia?: 'manual' | 'import' }
 ): Promise<{ data: WorkspaceArtist | null; error: string | null; conflict?: boolean }> {
   const trimmed = input.name.trim();
@@ -198,7 +198,7 @@ export async function createWorkspaceArtist(
  * Anything that needs the whole roster wants `listWorkspaceArtists`.
  */
 export async function getWorkspaceArtist(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<WorkspaceArtist | null> {
   const { data, error } = await adminClient
@@ -249,7 +249,7 @@ type RenameOutcome = {
  * mutations happen but the function still returns the canonical artist row.
  */
 export async function renameWorkspaceArtist(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistId: string,
   newName: string
 ): Promise<RenameOutcome> {
@@ -410,7 +410,7 @@ export async function renameWorkspaceArtist(
  * the actor and `artistId` is on their roster.
  */
 export async function reassignReleaseArtist(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { releaseId: string; artist: WorkspaceArtist }
 ): Promise<{ error: string | null }> {
   const now = new Date().toISOString();
@@ -479,7 +479,7 @@ export type ArtistDeletionBlocker = {
  * whereas the cost of a spurious refusal is that a manager retries.
  */
 export async function countArtistDeletionBlockers(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistId: string
 ): Promise<ArtistDeletionBlocker | null> {
   if (!artistId) return null;
@@ -551,7 +551,7 @@ export function describeArtistDeletionBlock(
  * its UPDATE.
  */
 export async function deleteWorkspaceArtist(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { artistId: string; workspaceId: string }
 ): Promise<{ error: string | null }> {
   // Shows go first (Oyin, Oct 17, 2026: Shows were removed from Urganize, so an
@@ -602,7 +602,7 @@ const DELETE_CHUNK = 200;
  * and any person-directory credits pointing at them.
  */
 export async function deleteArtistShows(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistId: string
 ): Promise<{ error: string | null }> {
   if (!artistId) return { error: null };
@@ -642,7 +642,7 @@ export async function deleteArtistShows(
  * rather than swallowed.
  */
 export async function deleteArtistCatalog(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistId: string
 ): Promise<{ error: string | null }> {
   if (!artistId) return { error: null };

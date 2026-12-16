@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type {
   OpportunityCreate,
   OpportunityCurrency,
@@ -56,7 +56,7 @@ const fail = (error: string, status: number): Failure => ({ ok: false, error, st
  * and one that does not exist answer the same.
  */
 async function checkLinks(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   links: { artistId?: string | null; releaseId?: string | null }
 ): Promise<Failure | null> {
@@ -93,7 +93,7 @@ async function checkLinks(
 }
 
 export async function listOpportunities(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string
 ): Promise<{ ok: true; opportunities: OpportunityView[] } | Failure> {
   const { data, error } = await admin
@@ -107,7 +107,7 @@ export async function listOpportunities(
 }
 
 export async function createOpportunity(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; actorUserId: string; data: OpportunityCreate }
 ): Promise<{ ok: true; opportunity: OpportunityView } | Failure> {
   const d = input.data;
@@ -155,7 +155,7 @@ function patchToColumns(patch: OpportunityPatch): Record<string, unknown> {
 }
 
 export async function updateOpportunity(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   opportunityId: string,
   patch: OpportunityPatch
@@ -175,7 +175,7 @@ export async function updateOpportunity(
 }
 
 export async function removeOpportunity(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   opportunityId: string
 ): Promise<{ ok: true } | Failure> {

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { loadScoreboardInput } from './scoreboard-server';
 
 // Read the Scoreboard's rows once for both admin pages (iteration 5,
@@ -27,11 +27,11 @@ import { loadScoreboardInput } from './scoreboard-server';
 export const SCOREBOARD_READ_TTL_MS = 60_000;
 
 type Loaded = Awaited<ReturnType<typeof loadScoreboardInput>>;
-type Loader = (client: SupabaseClient, now: Date) => Promise<Loaded>;
+type Loader = (client: Db, now: Date) => Promise<Loaded>;
 
 export type ScoreboardReadCache = {
   /** The cached read, or a new one when it is older than the TTL or `fresh`. */
-  get: (client: SupabaseClient, options?: { fresh?: boolean }) => Promise<Loaded>;
+  get: (client: Db, options?: { fresh?: boolean }) => Promise<Loaded>;
   /** Forget the cached read. */
   clear: () => void;
 };

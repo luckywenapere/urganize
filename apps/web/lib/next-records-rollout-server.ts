@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { asJson, type Db } from '@/lib/supabase/database';
 import { isOpenRecord, OPEN_RECORD_STATUSES, type NextRecord } from '@/lib/next-records';
 import { carryOverTaskUpdates, madeFromLine, recordCredits, creditRolesFor } from '@/lib/next-records-rollout';
 import { isTaskClosed } from '@/types/tasks';
@@ -30,7 +30,7 @@ const CREDIT_SUBMISSIONS_TABLE = 'release_credit_submissions';
 
 /** Point a record still being made at the rollout the user just made for it. */
 export async function linkRecordRelease(
-  admin: SupabaseClient,
+  admin: Db,
   ctx: { workspaceId: string; userId: string; artistId: string },
   recordId: string,
   releaseId: string
@@ -62,7 +62,7 @@ export async function linkRecordRelease(
 }
 
 /** The team a rollout belongs to, through its artist. Null for a rollout with no artist. */
-async function releaseTeam(admin: SupabaseClient, releaseId: string): Promise<{ workspaceId: string; artistId: string } | null> {
+async function releaseTeam(admin: Db, releaseId: string): Promise<{ workspaceId: string; artistId: string } | null> {
   const { data: release } = await admin.from(RELEASES_TABLE).select('artist_id').eq('id', releaseId).maybeSingle();
   const artistId = text((release as Row | null)?.artist_id);
   if (!artistId) return null;
@@ -75,7 +75,7 @@ async function releaseTeam(admin: SupabaseClient, releaseId: string): Promise<{ 
  * The record a rollout is being planned from, still In the making, or null.
  * Never fails the planner: any read error means "no record".
  */
-export async function findPlanningRecord(admin: SupabaseClient, releaseId: string): Promise<NextRecord | null> {
+export async function findPlanningRecord(admin: Db, releaseId: string): Promise<NextRecord | null> {
   try {
     const team = await releaseTeam(admin, releaseId);
     if (!team) return null;
@@ -100,7 +100,7 @@ export async function findPlanningRecord(admin: SupabaseClient, releaseId: strin
  * Titles of the project's open tasks, so the plan does not add a song's finish
  * job twice (recordLeadTasks). Empty on any failure: a duplicate is the worst case.
  */
-export async function openProjectTaskTitles(admin: SupabaseClient, releaseId: string, recordId: string): Promise<string[]> {
+export async function openProjectTaskTitles(admin: Db, releaseId: string, recordId: string): Promise<string[]> {
   try {
     const team = await releaseTeam(admin, releaseId);
     if (!team) return [];
@@ -122,7 +122,7 @@ export async function openProjectTaskTitles(admin: SupabaseClient, releaseId: st
  * that repeats moves nothing twice.
  */
 async function carryOverProjectTasks(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; recordId: string; releaseId: string }
 ): Promise<number> {
   const { data, error } = await admin
@@ -141,7 +141,7 @@ async function carryOverProjectTasks(
   for (const update of updates) {
     const result = await admin
       .from(TASKS_TABLE)
-      .update({ release_id: input.releaseId, record_id: null, metadata: update.metadata, updated_at: new Date().toISOString() })
+      .update({ release_id: input.releaseId, record_id: null, metadata: asJson(update.metadata), updated_at: new Date().toISOString() })
       .eq('id', update.id)
       .eq('workspace_id', input.workspaceId)
       .eq('record_id', input.recordId);
@@ -157,7 +157,7 @@ async function carryOverProjectTasks(
  * Best effort after the plan is in: a failure here is logged, never undoes it.
  */
 export async function completeRecordRollout(
-  admin: SupabaseClient,
+  admin: Db,
   input: { record: NextRecord; releaseId: string; ownerUserId: string }
 ): Promise<void> {
   const { record, releaseId, ownerUserId } = input;
@@ -216,7 +216,7 @@ export type ReleaseRecordLink = { recordId: string; artistId: string; line: stri
 
 /** "Made from your record" on the rollout: the record that became it, or null. */
 export async function readReleaseRecord(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   releaseId: string
 ): Promise<RecordsResult<ReleaseRecordLink | null>> {
@@ -237,7 +237,7 @@ export async function readReleaseRecord(
 
 /** The record linked to a rollout, for the gate's scope check. */
 export async function findReleaseRecordArtist(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   releaseId: string
 ): Promise<string | null> {

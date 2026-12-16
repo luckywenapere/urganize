@@ -17,9 +17,10 @@
 //    conditional UPDATE that IS the claim. Anything that reads the row first
 //    and writes 'applied' second, unconditionally, would recreate the exact
 //    race decideApplyClaim exists to close.
+import { asJson, type Db, jsonValue } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import type { PricingTierId } from '@urganize/pricing';
 import { PRICING_TIERS } from '@urganize/pricing';
@@ -84,7 +85,7 @@ export type ResolveActionScopeResult =
  *  findOwnedWorkspaceId is the established convention for exactly this
  *  query, and it stays private to its own module too. */
 async function findOwnedWorkspaceId(
-  admin: SupabaseClient,
+  admin: Db,
   ownerUserId: string
 ): Promise<string | null> {
   try {
@@ -145,7 +146,7 @@ async function unwrapAccessError(
  * must never be refused an action it may already be paying for.
  */
 export async function resolveActionScope(
-  admin: SupabaseClient,
+  admin: Db,
   action: { access: UrgansActionAccessLevel; objectTypes: UrgansActionObjectType[] },
   objectId: string,
   user: User
@@ -262,7 +263,7 @@ export async function resolveActionScope(
  * team sees none), while runUrgansAction still makes the real decision.
  */
 export async function canRunEmbeddedAction(
-  admin: SupabaseClient,
+  admin: Db,
   actionType: string,
   objectId: string,
   user: User
@@ -303,7 +304,7 @@ export type RunActionResult =
  * data is written here; that is Apply's job.
  */
 export async function runUrgansAction(
-  admin: SupabaseClient,
+  admin: Db,
   params: RunActionParams
 ): Promise<RunActionResult> {
   const action = getUrgansAction(params.actionType);
@@ -411,13 +412,13 @@ export async function runUrgansAction(
       // can be decided later from real runs: model, input, cached and output
       // tokens per call, and what was charged.
       input_summary: outcome.ok
-        ? {
+        ? asJson({
             ...outcome.inputSummary,
             usage: embeddedUsageSummary(outcome.usageCalls ?? [], embeddedCharge(outcome.usageCalls ?? [])),
-          }
+          })
         : {},
-      output: outcome.ok ? outcome.output : null,
-      applied_result: oneShot ? (outcome as { output: unknown }).output : null,
+      output: outcome.ok ? jsonValue(outcome.output) : null,
+      applied_result: oneShot ? jsonValue((outcome as { output: unknown }).output) : null,
       applied_at: oneShot ? new Date().toISOString() : null,
       model: outcome.ok ? outcome.model : null,
       prompt_version: action.promptVersion,
@@ -552,7 +553,7 @@ const URGANS_ACTION_ROW_COLUMNS =
   'id,workspace_id,owner_user_id,action_type,object_type,object_id,status,output,applied_result,updated_at';
 
 async function loadActionRow(
-  admin: SupabaseClient,
+  admin: Db,
   actionId: string
 ): Promise<{ error: { status: number; error: string } } | { row: UrgansActionRow }> {
   const { data, error } = await admin
@@ -583,7 +584,7 @@ export type ApplyActionResult =
  * this is the step that actually writes.
  */
 export async function applyUrgansAction(
-  admin: SupabaseClient,
+  admin: Db,
   params: ApplyActionParams
 ): Promise<ApplyActionResult> {
   const loaded = await loadActionRow(admin, params.actionId);
@@ -705,7 +706,7 @@ export async function applyUrgansAction(
 
   const settle = await admin
     .from(URGANS_ACTIONS_TABLE)
-    .update({ applied_result: applyOutcome.result, applied_at: new Date().toISOString() })
+    .update({ applied_result: jsonValue(applyOutcome.result), applied_at: new Date().toISOString() })
     .eq('id', row.id)
     .eq('status', 'applied')
     .is('applied_result', null);
@@ -732,7 +733,7 @@ export type DiscardActionResult = { ok: true } | { ok: false; status: number; er
  * (release_plan_drafts' DELETE ... WHERE status='draft').
  */
 export async function discardUrgansAction(
-  admin: SupabaseClient,
+  admin: Db,
   params: DiscardActionParams
 ): Promise<DiscardActionResult> {
   const loaded = await loadActionRow(admin, params.actionId);

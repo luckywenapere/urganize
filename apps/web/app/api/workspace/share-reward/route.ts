@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse, type NextRequest } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient, getAuthenticatedUser } from '@/app/api/_shared/auth';
 import { getSubscriptionSnapshot } from '@/lib/subscription-access';
 import { getTeamAccessForUser, invalidateAllTeamAccess } from '@/lib/team-billing-server';
@@ -49,7 +49,7 @@ type WorkspaceRewardRow = {
 
 const notEligible = () => NextResponse.json({ eligible: false, claimed: false });
 
-async function readWorkspace(admin: SupabaseClient, workspaceId: string): Promise<WorkspaceRewardRow | null> {
+async function readWorkspace(admin: Db, workspaceId: string): Promise<WorkspaceRewardRow | null> {
   const { data, error } = await admin
     .from('workspaces')
     .select('id, owner_id, trial_ends_at, share_reward_claimed_at, paid_bonus_days')
@@ -61,7 +61,7 @@ async function readWorkspace(admin: SupabaseClient, workspaceId: string): Promis
 
 /** Does this team have a real rollout, not just test ones? Rollouts are owned
  *  by the person who created them, so every active member counts. */
-async function hasRealRollout(admin: SupabaseClient, workspaceId: string, ownerId: string): Promise<boolean> {
+async function hasRealRollout(admin: Db, workspaceId: string, ownerId: string): Promise<boolean> {
   const { data: members, error: membersError } = await admin
     .from('workspace_members')
     .select('user_id')

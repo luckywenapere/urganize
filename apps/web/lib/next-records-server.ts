@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type TableInsert } from '@/lib/supabase/database';
 import { isProjectType, isStageForType, startingTypeAndStage, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
 import { mergeProjectDetails, parseProjectDetails, readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
@@ -56,7 +56,7 @@ const fail = (status: number, error: string): { ok: false; status: number; error
 
 /** The artist must be on this team; a scoped teammate only reaches their own artist. */
 export async function findTeamArtist(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   artistId: string
 ): Promise<{ id: string; name: string } | null> {
@@ -76,7 +76,7 @@ export async function findTeamArtist(
  * effort: the work itself is already saved, so a failure here is logged and
  * the project simply stays an idea until the next change.
  */
-export async function startMakingIfIdea(admin: SupabaseClient, workspaceId: string, recordId: string): Promise<void> {
+export async function startMakingIfIdea(admin: Db, workspaceId: string, recordId: string): Promise<void> {
   const { error } = await admin
     .from(RECORDS_TABLE)
     .update({ status: 'making', type: 'song', stage: 'writing' })
@@ -94,7 +94,7 @@ export async function startMakingIfIdea(admin: SupabaseClient, workspaceId: stri
  * (Idea or Making) takes tasks, the same rule as the add-a-task route.
  */
 export async function seedSongChecklist(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; recordId: string; userId: string; stage?: SongStage }
 ): Promise<RecordsResult<{ added: number }>> {
   const [record, songs, tasks] = await Promise.all([
@@ -116,7 +116,7 @@ export async function seedSongChecklist(
   if (rows.length === 0) return { ok: true, value: { added: 0 } };
   const now = new Date().toISOString();
   const { error } = await admin.from(TASKS_TABLE).insert(
-    rows.map((row) => ({
+    rows.map((row): TableInsert<'tasks'> => ({
       workspace_id: input.workspaceId,
       record_id: input.recordId,
       release_id: null,
@@ -140,7 +140,7 @@ export async function seedSongChecklist(
 
 /** Projects still open (Idea or Making) for one artist, as the artist page's rows. */
 export async function listArtistRecords(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   artistId: string
 ): Promise<RecordsResult<RecordSummary[]>> {
@@ -161,7 +161,7 @@ export async function listArtistRecords(
 }
 
 export async function createRecord(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     workspaceId: string;
     artistId: string;
@@ -224,7 +224,7 @@ export async function createRecord(
 
 /** One record with its songs and sessions, or 404 when it is not this team's. */
 export async function readRecord(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string
 ): Promise<RecordsResult<NextRecord>> {
@@ -241,7 +241,7 @@ export async function readRecord(
  * Takes a record that loadRecords already read on the team, never a bare id:
  * the feedback tables have no workspace_id, so the team check is that read.
  */
-async function loadFeedbackSummary(admin: SupabaseClient, record: NextRecord): Promise<RecordFeedback | null> {
+async function loadFeedbackSummary(admin: Db, record: NextRecord): Promise<RecordFeedback | null> {
   const link = await admin
     .from('project_feedback')
     .select('id')
@@ -274,7 +274,7 @@ async function loadFeedbackSummary(admin: SupabaseClient, record: NextRecord): P
   };
 }
 
-async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: string[]): Promise<NextRecord[] | null> {
+async function loadRecords(admin: Db, workspaceId: string, ids: string[]): Promise<NextRecord[] | null> {
   if (ids.length === 0) return [];
   const [records, songs, sessions] = await Promise.all([
     admin
@@ -390,7 +390,7 @@ async function loadRecords(admin: SupabaseClient, workspaceId: string, ids: stri
 
 /** The record's artist, for the scope check, without loading the rest. */
 export async function findRecordArtist(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string
 ): Promise<string | null> {
@@ -404,7 +404,7 @@ export async function findRecordArtist(
 }
 
 export async function updateRecord(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string,
   patch: RecordPatch
@@ -413,7 +413,8 @@ export async function updateRecord(
   // on the stored type so two taps cannot both land. Tasks, files, chat and
   // songs hang off the same row, so nothing moves.
   if (patch.type) {
-    const { type, ...rest } = patch;
+    // parseRecordPatch refuses a type change together with a step or details.
+    const { type, stage: _stage, details: _details, ...rest } = patch;
     const turned = await admin
       .from(RECORDS_TABLE)
       .update({ ...rest, ...startingTypeAndStage(type), status: 'making', updated_at: new Date().toISOString() })
@@ -482,7 +483,7 @@ export async function updateRecord(
  * A replaced picture is removed from storage, best effort.
  */
 export async function updateRecordCover(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string,
   patch: Partial<{ coverPath: string | null; coverColor: string | null }>
@@ -505,7 +506,7 @@ export async function updateRecordCover(
 }
 
 export async function addSong(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string,
   song: { title: string; stage: SongStage }
@@ -527,7 +528,7 @@ export async function addSong(
 }
 
 export async function updateSong(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string,
   songId: string,
@@ -547,7 +548,7 @@ export async function updateSong(
 }
 
 export async function deleteSong(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string,
   songId: string
@@ -571,7 +572,7 @@ export async function deleteSong(
  * names.
  */
 async function linkPeople(
-  admin: SupabaseClient,
+  admin: Db,
   ctx: { workspaceId: string; userId: string; canUseContacts: boolean },
   people: SessionInput['people']
 ): Promise<SessionInput['people']> {
@@ -614,7 +615,7 @@ async function linkPeople(
 
 /** Create (sessionId null) or replace a whole session: its day, people and songs. */
 export async function saveSession(
-  admin: SupabaseClient,
+  admin: Db,
   ctx: { workspaceId: string; userId: string; canUseContacts: boolean },
   recordId: string,
   sessionId: string | null,
@@ -696,7 +697,7 @@ export async function saveSession(
 }
 
 export async function deleteSession(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   recordId: string,
   sessionId: string
@@ -721,7 +722,7 @@ export type RecordInScope = { id: string; title: string; artistId: string; artis
  * on the routes. Null when the read fails.
  */
 export async function listRecordsInMaking(
-  admin: SupabaseClient,
+  admin: Db,
   scope: {
     workspaceIds: string[];
     artistScopeByWorkspaceId: Record<string, string>;
@@ -764,7 +765,7 @@ export async function listRecordsInMaking(
 }
 
 /** Guests are read-only, and so is anyone with no live membership, as on the routes. */
-export async function isReadOnlyOnTeam(admin: SupabaseClient, workspaceId: string, userId: string): Promise<boolean> {
+export async function isReadOnlyOnTeam(admin: Db, workspaceId: string, userId: string): Promise<boolean> {
   const { data } = await admin
     .from(WORKSPACE_MEMBERS_TABLE)
     .select('role')
@@ -784,7 +785,7 @@ export async function isReadOnlyOnTeam(admin: SupabaseClient, workspaceId: strin
 const ARTISTS_TABLE = 'artists';
 
 export async function loadHomeRecordAsk(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; scopeArtistId: string | null; releases: readonly AskRelease[]; now: Date }
 ): Promise<RecordAsk | null> {
   try {
@@ -873,7 +874,7 @@ export async function loadHomeRecordAsk(
 
 /** "Nothing yet, ask me in 2 weeks": the artist must already be the team's (the gate checked). */
 export async function snoozeRecordAsk(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   artistId: string,
   until: string

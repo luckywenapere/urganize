@@ -14,8 +14,8 @@
  * @see CLAUDE.md "Hand-crafted release templates" and "Build sequence priority"
  */
 
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Template, TemplateTask } from './types';
 import { rolloutPhaseForOffset } from '../rollout-phases';
@@ -114,7 +114,7 @@ export async function instantiateTemplate(params: {
   releaseDate: string | null;
   workspaceId: string;
   ownerUserId: string;
-  supabaseClient: SupabaseClient;
+  supabaseClient: Db;
 }): Promise<{
   tasksCreated: number;
   taskIds: string[];
@@ -294,8 +294,8 @@ export function buildTaskRow(params: BuildTaskRowParams) {
     assigned_collaborator_id: null,
     title: task.title,
     description: task.description,
-    status: 'todo',
-    priority: 'none',
+    status: 'todo' as const,
+    priority: 'none' as const,
     state: 'planning',
     position: index,
     auto_generated: true,

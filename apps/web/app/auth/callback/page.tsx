@@ -273,15 +273,14 @@ export default function AuthCallbackPage() {
           typeof roleFromMetadata === 'string' && ALLOWED_ROLES.has(roleFromMetadata)
             ? roleFromMetadata
             : 'artist-manager';
-        const profilePayload = {
-          id: session.user.id,
-          name: fallbackName,
-          role: fallbackRole,
-          ...(session.user.email ? { email: session.user.email } : {}),
-        };
-        const { error: upsertError } = await supabase
-          .from('profiles')
-          .upsert(profilePayload, { onConflict: 'id', ignoreDuplicates: true });
+        // profiles.email is required, so with no address there is no row to
+        // make here (the insert used to fail and only log a warning).
+        const { error: upsertError } = session.user.email
+          ? await supabase.from('profiles').upsert(
+              { id: session.user.id, name: fallbackName, role: fallbackRole, email: session.user.email },
+              { onConflict: 'id', ignoreDuplicates: true }
+            )
+          : { error: null };
         if (upsertError) {
           // PostgrestError from supabase-js exposes code/details/hint directly.
           console.warn('Profile sync warning:', {

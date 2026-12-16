@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { createAdminClient, getAuthenticatedUser, requireAuthenticatedAdmin } from '@/app/api/_shared/auth';
 import { requireCuratorUser } from '@/app/api/curator/_shared';
 import { ensureReleaseVisible } from '@/app/api/pitching/_shared';
@@ -21,7 +22,7 @@ import { loadDeskPitch, type DeskPitchRow } from '@/lib/front-desk/server';
 type Fail = { error: NextResponse };
 type Ok<T> = { error?: undefined } & T;
 type Gate<T> = Promise<Fail | Ok<T>>;
-type DeskAuth = { user: User; adminClient: SupabaseClient };
+type DeskAuth = { user: User; adminClient: Db };
 
 export const notFound = () => NextResponse.json({ error: 'Not found.' }, { status: 404 });
 

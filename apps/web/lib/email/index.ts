@@ -9,9 +9,9 @@
 // land in the ~55-file graph that imports tasks-server. A guard test enforces
 // that only transport.ts references api.resend.com and that nothing outside
 // lib/email imports the transport.
+import type { Db } from '@/lib/supabase/database';
 
 import type { ReactElement } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { readEmailConfig } from './config';
 import { composeFromHeader, composeReplyTo } from './headers';
 import { getEmailTemplateMeta, resolveTemplateSender } from './registry';
@@ -69,7 +69,7 @@ export type EmailSendResult = {
 };
 
 export async function sendEmail<Id extends EmailTemplateId>(
-  admin: SupabaseClient,
+  admin: Db,
   params: SendEmailParams<Id>
 ): Promise<EmailSendResult> {
   const meta = getEmailTemplateMeta(params.templateId);

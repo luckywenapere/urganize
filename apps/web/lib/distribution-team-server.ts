@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { resolveBillingInterval } from './billing-plans';
 import { decideDistributionAccess, type DistributionAccess } from './distribution-entitlement';
 import { getTeamAccessForUser } from './team-billing-server';
@@ -12,7 +12,7 @@ import { readTrmFeeConfig } from './trm/partner-fee';
  * disagree about who is on a plan.
  */
 export async function loadTeamDistribution(
-  admin: SupabaseClient,
+  admin: Db,
   ownerUserId: string
 ): Promise<{
   decision: DistributionAccess;

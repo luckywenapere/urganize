@@ -16,8 +16,9 @@
 // DELIBERATELY NOT COUPLED TO NextResponse — see the header of
 // lib/release-planning-actions-server.ts for why: an action runner is not an
 // HTTP handler, so every result here is a plain discriminated union.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import type { PricingTierId } from '@urganize/pricing';
 import type { FailedCall } from '../ai/usage-log';
 import type { UsageCall } from '../credits/pricing';
@@ -62,7 +63,7 @@ export type UrgansActionActor = {
 };
 
 export type UrgansActionRunInput<Input> = {
-  admin: SupabaseClient;
+  admin: Db;
   objectId: string;
   actor: UrgansActionActor;
   ownerUserId: string;
@@ -102,7 +103,7 @@ export type UrgansActionRunOutcome<Output> =
     };
 
 export type UrgansActionApplyInput<Output> = {
-  admin: SupabaseClient;
+  admin: Db;
   objectId: string;
   actor: UrgansActionActor;
   ownerUserId: string;
@@ -178,7 +179,7 @@ export type UrgansActionDefinition<Input, Output, Result = Output> = {
    *  discardUrgansAction's own "already applied and cannot be discarded"
    *  refusal is reached before this would ever be called. */
   discard?(params: {
-    admin: SupabaseClient;
+    admin: Db;
     objectId: string;
     actor: UrgansActionActor;
     ownerUserId: string;

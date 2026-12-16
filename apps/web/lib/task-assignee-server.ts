@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 
 /**
  * Whether a user may be handed work on a team: an ACTIVE member, or the
@@ -15,7 +15,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * and a wrong "no" is a retry. The caller turns a throw into its usual 500.
  */
 export async function isTeamAssignee(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string,
   userId: string
 ): Promise<boolean> {

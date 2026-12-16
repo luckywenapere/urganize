@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { TRIAL_CARD_PLAN, classifyTrialCardFailure } from '@/lib/trial-card';
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });
   }
 
-  const admin = createClient(supabaseUrl, serviceRoleKey);
+  const admin = createClient<Database>(supabaseUrl, serviceRoleKey);
   const { data, error } = await admin
     .from('payments')
     .select('status,plan,amount,paystack_response')

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { DirectoryRole } from './directory-roles';
 import { workRequestCutoff } from './work-requests';
 
@@ -39,7 +39,7 @@ export type WorkRequestExpirySweepResult = { expired: number; error?: string };
  * closes nothing.
  */
 export async function runWorkRequestExpirySweep(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date | number = Date.now()
 ): Promise<WorkRequestExpirySweepResult> {
   try {
@@ -73,7 +73,7 @@ export async function runWorkRequestExpirySweep(
  * say the real thing if the guard still fires.
  */
 export async function expireStaleRequestsForPair(
-  admin: SupabaseClient,
+  admin: Db,
   pair: { workspaceId: string | null; recipientUserId: string; role: DirectoryRole },
   now: Date | number = Date.now()
 ): Promise<void> {

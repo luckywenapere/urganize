@@ -38,6 +38,7 @@
 // workspace card uses. See ../types.ts's UrgansActionAccessLevel comment for
 // the full reasoning and what a non-owner team member sees instead — the same
 // 404 a stranger would, never a 403 that would confirm ownership.
+import type { Db } from '@/lib/supabase/database';
 
 import {
   createReleasePlan,
@@ -53,7 +54,6 @@ import { resolveReleaseTaskWorkspace } from '../../tasks-server';
 import { createUsageCollector, sumTokens } from '../../credits/embedded';
 import { isFirstPlanFreeForTeam } from '../../credits/first-plan-server';
 import type { WorkspaceMember } from '@/types/auth';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { UrgansActionDefinition } from '../types';
 
 export type ReleaseDraftPlanInput = {
@@ -81,7 +81,7 @@ export type ReleaseDraftPlanOutput = CreatedPlan;
  * decided whether this caller may act on this release.
  */
 async function loadReleaseRow(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<PlannerReleaseRow | null> {
   const { data, error } = await admin
@@ -99,7 +99,7 @@ async function loadReleaseRow(
  *  owner-history heuristic both degrade gracefully to "everything stays with
  *  the owner" rather than failing the whole run. */
 async function loadTeamForRelease(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actor: { id: string; email?: string | null }
 ): Promise<{ ok: true; workspaceId: string; members: WorkspaceMember[] } | { ok: false }> {

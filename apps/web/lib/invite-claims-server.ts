@@ -25,8 +25,9 @@
 // its auth to stay off the paywalled @/app/api/_shared/auth chain — an
 // invitee joining a paid team has no subscription of their own. Import
 // nothing here that is not itself a leaf.
+import { type Db, type TableInsert, isDbEnum } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import {
   isInviteLinkToken,
   looksLikeInviteLinkCode,
@@ -120,7 +121,7 @@ export function resolveLegacyInviteClaim(
 // wrong for them and, being a non-dismissible full-screen takeover, traps
 // them after acceptance. Best-effort: a failure must never block the join.
 async function markInviteeOnboardingComplete(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<void> {
   try {
@@ -151,7 +152,7 @@ type LinkRow = {
 
 /** Look up a short /join/<code> link row. Null when the code doesn't match a
  * row OR the table isn't migrated yet (tolerant read). */
-async function loadLinkByCode(admin: SupabaseClient, code: string): Promise<LinkRow | null> {
+async function loadLinkByCode(admin: Db, code: string): Promise<LinkRow | null> {
   try {
     const result = await admin
       .from(INVITE_LINKS_TABLE)
@@ -180,7 +181,7 @@ const INVALID_MESSAGE = 'Invite not found.';
  * activated instead of failing. Extracted verbatim from the route's
  * joinWorkspaceViaLink, minus the NextResponse wrapping. */
 async function joinWorkspaceAsMember(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     workspaceId: string;
     userId: string;
@@ -233,11 +234,13 @@ async function joinWorkspaceAsMember(
   }
 
   const nowIso = new Date().toISOString();
-  const insertPayload: Record<string, unknown> = {
+  const insertPayload: TableInsert<typeof WORKSPACE_MEMBERS_TABLE> = {
     workspace_id: workspaceId,
     user_id: userId,
     email,
-    role,
+    // A link's role is stored as text; anything the member enum does not know
+    // joins as a plain member instead of failing the insert.
+    role: isDbEnum('workspace_member_role', role) ? role : 'member',
     status: 'active',
     invite_token: null,
     invite_expires_at: null,
@@ -286,7 +289,7 @@ async function joinWorkspaceAsMember(
  * the accept page handles: stateless wl.* link tokens, short /join/<code>
  * links, and legacy per-email member-row tokens. */
 export async function claimWorkspaceInvite(
-  admin: SupabaseClient,
+  admin: Db,
   params: { token: string; userId: string; email: string }
 ): Promise<InviteClaimResult> {
   const token = String(params.token || '').trim();
@@ -432,7 +435,7 @@ export async function claimWorkspaceInvite(
  * Settings, and reopening the link shows the invitee the message itself.
  */
 export async function claimPendingWorkspaceInvite(
-  admin: SupabaseClient,
+  admin: Db,
   user: Pick<User, 'id' | 'email' | 'user_metadata'>
 ): Promise<boolean> {
   const token = readPendingInviteToken(user);

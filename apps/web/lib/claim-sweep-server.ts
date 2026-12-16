@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { buildIdentifiers } from './person-identity';
 import { identifierKey } from './person-match';
 import { isRecapEligible } from './recap-eligibility';
@@ -84,7 +84,7 @@ function roleLabel(roles: unknown): string {
  * so "has this come out" has one answer.
  */
 export async function deliveredReleaseIds(
-  admin: SupabaseClient,
+  admin: Db,
   releases: Map<string, Record<string, unknown>>,
   now: Date = new Date()
 ): Promise<Set<string> | null> {
@@ -131,7 +131,7 @@ export async function deliveredReleaseIds(
 /** Reads what the planner needs. Returns null when a read it cannot do
  *  without fails, so the run does nothing instead of guessing. */
 async function loadSweepInput(
-  admin: SupabaseClient
+  admin: Db
 ): Promise<{ credits: LoadedCredit[]; context: SweepContext; truncated: boolean } | null> {
   const submissionResult = await admin
     .from(SUBMISSIONS)
@@ -236,7 +236,7 @@ async function loadSweepInput(
   };
 }
 
-async function ensureSlug(admin: SupabaseClient, personId: string, name: string): Promise<void> {
+async function ensureSlug(admin: Db, personId: string, name: string): Promise<void> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const slug = unclaimedSlug(name, randomSlugTail());
     const result = await admin
@@ -257,7 +257,7 @@ async function ensureSlug(admin: SupabaseClient, personId: string, name: string)
  * handled on its own: one bad credit costs that credit, never the run.
  */
 export async function runCreditProfileSweep(
-  admin: SupabaseClient,
+  admin: Db,
   options: { dryRun: boolean; maxProfiles?: number }
 ): Promise<SweepReport> {
   const report = EMPTY_REPORT(options.dryRun);
@@ -338,7 +338,7 @@ export async function runCreditProfileSweep(
 
 /** The daily run writes only while this is on. Off until the admin has read a
  *  dry run, like the directory backfill. */
-export async function isCreditSweepEnabled(admin: SupabaseClient): Promise<boolean> {
+export async function isCreditSweepEnabled(admin: Db): Promise<boolean> {
   try {
     const { data } = await admin.from(SETTINGS).select('value_json').eq('key', SETTINGS_KEY).maybeSingle();
     return asRow(asRow(data).value_json).enabled === true;
@@ -348,7 +348,7 @@ export async function isCreditSweepEnabled(admin: SupabaseClient): Promise<boole
 }
 
 export async function setCreditSweepEnabled(
-  admin: SupabaseClient,
+  admin: Db,
   enabled: boolean,
   updatedBy: string
 ): Promise<boolean> {
@@ -364,7 +364,7 @@ export async function setCreditSweepEnabled(
 }
 
 /** The cron passenger: writes only when the admin has switched it on. */
-export async function runCreditProfileSweepIfEnabled(admin: SupabaseClient): Promise<SweepReport | { skipped: true }> {
+export async function runCreditProfileSweepIfEnabled(admin: Db): Promise<SweepReport | { skipped: true }> {
   if (!(await isCreditSweepEnabled(admin))) return { skipped: true };
   return runCreditProfileSweep(admin, { dryRun: false });
 }

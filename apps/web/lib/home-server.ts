@@ -15,6 +15,7 @@
 // helpers in lib/pitching.ts) rather than duplicating them, and writes its
 // own aggregate queries on top — never touching or modifying the routes
 // themselves. (Shows, setlists and DJ packs were deleted Oct 17, 2026.)
+import type { Db } from '@/lib/supabase/database';
 
 import { loadTeamPresenceMembers } from '@/lib/home/team-presence-server';
 import { loadHomeOpportunities } from '@/lib/home/opportunities-server';
@@ -22,7 +23,7 @@ import { canSeeRecordAsks, type AskRelease, type RecordAsk } from '@/lib/home/re
 import { loadHomeRecordAsk } from '@/lib/next-records-server';
 import { releaseLiveAt } from '@/lib/scoreboard';
 import type { Timings } from '@/lib/server-timing';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
 import { getSubscriptionSnapshot } from '@/lib/subscription-access';
@@ -78,7 +79,7 @@ type RoleFacts = {
   viewerName: string | null;
 };
 
-async function loadRoleFacts(adminClient: SupabaseClient, user: User, access: WorkspaceAccessContext): Promise<RoleFacts> {
+async function loadRoleFacts(adminClient: Db, user: User, access: WorkspaceAccessContext): Promise<RoleFacts> {
   const [teamSnapshot, profileResult] = await Promise.all([
     getTeamAccessForUser(user.id, user.email),
     adminClient.from(PROFILES_TABLE).select('name,role').eq('id', user.id).maybeSingle(),
@@ -118,7 +119,7 @@ async function loadRoleFacts(adminClient: SupabaseClient, user: User, access: Wo
 // ── Placements (pitching) ───────────────────────────────────────────────────
 
 async function loadTeamPitches(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User,
   access: WorkspaceAccessContext,
   releasesPromise: Promise<readonly ExecutionRelease[]>
@@ -193,7 +194,7 @@ export type HomeLoadResult = {
 };
 
 export async function loadHomeData(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User,
   timings?: Timings
 ): Promise<HomeLoadResult> {
@@ -360,7 +361,7 @@ export async function loadHomeData(
  * scoreboard's releaseLiveAt, the recap-eligibility rule answering WHEN.
  */
 async function loadRecordAsk(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   access: Awaited<ReturnType<typeof loadWorkspaceAccessContext>>,
   data: CommandCenterData,
   primaryOwnerId: string,

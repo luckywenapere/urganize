@@ -7,8 +7,9 @@
 // the routes answer with a 503 and the scene shows as its error state, rather
 // than a crash. The rules (what counts as a key date, who is on what, which
 // history rows to trim) are pure and live in lib/release-brief.ts.
+import { asJson, type Db, type TableInsert, type Database } from '@/lib/supabase/database';
 
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 
 import { briefButtonLine, briefProgress, type BriefFeel, type BriefFeelPatch } from '@/lib/brief-board';
 import {
@@ -92,7 +93,7 @@ export function briefToday(now: Date = new Date()): string {
 // ── Who may manage the view link ─────────────────────────────────────────────
 
 export async function canUserManageBriefShare(
-  admin: SupabaseClient,
+  admin: Db,
   releaseOwnerId: string,
   user: User
 ): Promise<boolean> {
@@ -112,7 +113,7 @@ export async function canUserManageBriefShare(
 
 /** Lead (may manage sharing) and guest (read-only but for their part), from one access read. */
 async function briefViewerRights(
-  admin: SupabaseClient,
+  admin: Db,
   releaseOwnerId: string,
   user: User
 ): Promise<{ canManageShare: boolean; isGuest: boolean }> {
@@ -131,7 +132,7 @@ async function briefViewerRights(
 
 // ── Reads ────────────────────────────────────────────────────────────────────
 
-async function loadProfiles(admin: SupabaseClient, ids: string[]): Promise<BriefProfile[]> {
+async function loadProfiles(admin: Db, ids: string[]): Promise<BriefProfile[]> {
   const unique = [...new Set(ids.filter(Boolean))];
   if (unique.length === 0) return [];
   const { data, error } = await admin.from('profiles').select('id,name,email').in('id', unique);
@@ -159,7 +160,7 @@ function toReference(row: Record<string, unknown>): BriefReference {
 // Uploaded photos are private; each read signs them for an hour, like the cover art.
 const BRIEF_IMAGE_LINK_SECONDS = 60 * 60;
 
-async function signUploads(admin: SupabaseClient, rows: Record<string, unknown>[]): Promise<Map<string, string>> {
+async function signUploads(admin: Db, rows: Record<string, unknown>[]): Promise<Map<string, string>> {
   const paths = rows.map((row) => textOrNull(row.storage_path)).filter((path): path is string => Boolean(path));
   if (paths.length === 0) return new Map();
   try {
@@ -187,7 +188,7 @@ type BriefRow = {
 const textList = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : [];
 
-async function readBriefRow(admin: SupabaseClient, releaseId: string): Promise<BriefResult<BriefRow | null>> {
+async function readBriefRow(admin: Db, releaseId: string): Promise<BriefResult<BriefRow | null>> {
   const { data, error } = await admin
     .from(BRIEFS_TABLE)
     .select('idea,updated_by,updated_at,share_token,share_enabled,headline,feels_like,not_this,palette')
@@ -214,7 +215,7 @@ async function readBriefRow(admin: SupabaseClient, releaseId: string): Promise<B
   };
 }
 
-async function readReferences(admin: SupabaseClient, releaseId: string): Promise<BriefResult<BriefReference[]>> {
+async function readReferences(admin: Db, releaseId: string): Promise<BriefResult<BriefReference[]>> {
   const { data, error } = await admin
     .from(BRIEF_REFERENCES_TABLE)
     .select('id,kind,url,title,position,created_by,created_at,storage_path')
@@ -235,7 +236,7 @@ async function readReferences(admin: SupabaseClient, releaseId: string): Promise
   };
 }
 
-async function readTasks(admin: SupabaseClient, releaseId: string): Promise<BriefTaskRow[]> {
+async function readTasks(admin: Db, releaseId: string): Promise<BriefTaskRow[]> {
   const { data, error } = await admin
     .from('tasks')
     .select('id,title,status,due_date,assigned_to_user_id,metadata,position,description')
@@ -261,7 +262,7 @@ async function readTasks(admin: SupabaseClient, releaseId: string): Promise<Brie
  * surface itself can be switched off (its own routes 404 then), and the brief
  * still shows what was already written against this rollout.
  */
-async function readNotes(admin: SupabaseClient, releaseId: string): Promise<BriefNote[]> {
+async function readNotes(admin: Db, releaseId: string): Promise<BriefNote[]> {
   const { data, error } = await admin
     .from('notes')
     .select('id,body,created_at,archived_at')
@@ -282,7 +283,7 @@ async function readNotes(admin: SupabaseClient, releaseId: string): Promise<Brie
  * What the rollout's approved plan (planner v2) already says, for an empty
  * brief to offer. Read only; any failure reads as "nothing to offer".
  */
-export async function loadPlanSeed(admin: SupabaseClient, releaseId: string): Promise<BriefPlanSeed | null> {
+export async function loadPlanSeed(admin: Db, releaseId: string): Promise<BriefPlanSeed | null> {
   const [planRead, notes] = await Promise.all([
     admin
       .from('release_plan_drafts')
@@ -300,7 +301,7 @@ export async function loadPlanSeed(admin: SupabaseClient, releaseId: string): Pr
 }
 
 export async function loadBriefPayload(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     releaseOwnerId: string;
@@ -449,7 +450,7 @@ export async function loadBriefPayload(
  * write must not turn a saved edit into an error.
  */
 export async function recordBriefRevision(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; block: BriefBlock; actorId: string | null; actorLabel?: string | null }
 ): Promise<void> {
   if (!(BRIEF_BLOCKS as readonly string[]).includes(input.block)) return;
@@ -506,7 +507,7 @@ export async function recordBriefRevision(
 // ── Writes ───────────────────────────────────────────────────────────────────
 
 export async function saveBriefIdea(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; idea: string; actorId: string; actorLabel?: string | null }
 ): Promise<BriefResult<{ idea: string; updatedAt: string }>> {
   const updatedAt = new Date().toISOString();
@@ -531,7 +532,7 @@ export async function saveBriefIdea(
  * row labelled UrgAns when anything was filled. Best effort.
  */
 export async function fillBriefFeelFromUrgans(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; feel: Omit<BriefFeel, 'palette'>; actorId: string }
 ): Promise<boolean> {
   try {
@@ -564,10 +565,10 @@ export async function fillBriefFeelFromUrgans(
 }
 
 export async function saveBriefFeel(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; patch: BriefFeelPatch; actorId: string }
 ): Promise<BriefResult<BriefFeelPatch>> {
-  const row: Record<string, unknown> = {
+  const row: TableInsert<typeof BRIEFS_TABLE> = {
     release_id: input.releaseId,
     updated_by: input.actorId,
     updated_at: new Date().toISOString(),
@@ -586,7 +587,7 @@ export async function saveBriefFeel(
 
 /** Just enough for the plan's Brief button: the line under the word, and whether anything is written. */
 export async function loadBriefSummary(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<BriefResult<{ line: string; written: boolean }>> {
   const { data, error } = await admin
@@ -610,7 +611,7 @@ type StickyRow = { id: string; key: ReturnType<typeof noteKey>; text: string; cr
  * board with no notes.
  */
 async function readBoard(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<{ layout: BoardLayout | null; stickies: StickyRow[] }> {
   const { data, error } = await admin
@@ -635,7 +636,7 @@ async function readBoard(
 
 /** Save the whole board in one upsert, so a push-down never leaves half the cards moved. */
 export async function saveBoardLayout(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; layout: BoardLayout; actorId: string }
 ): Promise<BriefResult<BoardLayout>> {
   // A note in the layout must still exist: a move saved after someone deleted
@@ -663,7 +664,7 @@ export async function saveBoardLayout(
 }
 
 /** Back to the default layout. Notes (phase 2) keep their rows. */
-export async function resetBoardLayout(admin: SupabaseClient, releaseId: string): Promise<BriefResult<null>> {
+export async function resetBoardLayout(admin: Db, releaseId: string): Promise<BriefResult<null>> {
   const { error } = await admin.from(BRIEF_CARDS_TABLE).delete().eq('release_id', releaseId).neq('kind', 'note');
   if (error) return failure(error, 'Could not reset the board.');
   return { ok: true, value: null };
@@ -674,7 +675,7 @@ export async function resetBoardLayout(admin: SupabaseClient, releaseId: string)
 export const BRIEF_VIEWS_TABLE = 'release_brief_views';
 
 /** Note that this person opened the brief now. Best effort: a failed write never fails the read. */
-export async function recordBriefView(admin: SupabaseClient, input: { releaseId: string; userId: string }): Promise<void> {
+export async function recordBriefView(admin: Db, input: { releaseId: string; userId: string }): Promise<void> {
   try {
     await admin
       .from(BRIEF_VIEWS_TABLE)
@@ -691,7 +692,7 @@ const NOBODY_SEEN: BriefSeen = { people: [], total: 0, line: '' };
  * members of the owner's workspace. Never throws; a failure shows no line.
  */
 async function loadBriefSeen(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; releaseOwnerId: string; viewerId: string }
 ): Promise<BriefSeen> {
   try {
@@ -728,7 +729,7 @@ async function loadBriefSeen(
 
 /** Put a task on the brief's What we're making, or take it off. The task must be this rollout's. */
 export async function setTaskOnBrief(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; taskId: string; show: boolean }
 ): Promise<BriefResult<{ id: string; show: boolean }>> {
   const { data, error } = await admin.from('tasks').select('id,release_id,metadata').eq('id', input.taskId).maybeSingle();
@@ -737,7 +738,7 @@ export async function setTaskOnBrief(
   if (!row || text(row.release_id) !== input.releaseId) return { ok: false, status: 404, error: 'Not found.' };
   const { error: updateError } = await admin
     .from('tasks')
-    .update({ metadata: withBriefShow(row.metadata, input.show) })
+    .update({ metadata: asJson(withBriefShow(row.metadata, input.show)) })
     .eq('id', input.taskId);
   if (updateError) return failure(updateError, 'Could not update the activity.');
   return { ok: true, value: { id: input.taskId, show: input.show } };
@@ -747,7 +748,7 @@ export async function setTaskOnBrief(
 
 /** Add a note at the bottom of the board. Anyone on the team who can edit. */
 export async function addBriefSticky(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; text: string; actorId: string }
 ): Promise<BriefResult<StickyRow>> {
   const { count, error: countError } = await admin
@@ -779,7 +780,7 @@ export async function addBriefSticky(
 }
 
 async function ownedSticky(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; noteId: string; user: User; releaseOwnerId: string }
 ): Promise<BriefResult<null>> {
   const { data, error } = await admin
@@ -801,7 +802,7 @@ async function ownedSticky(
 }
 
 export async function setBriefStickyText(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; noteId: string; text: string; user: User; releaseOwnerId: string }
 ): Promise<BriefResult<{ id: string; text: string }>> {
   const allowed = await ownedSticky(admin, input);
@@ -812,7 +813,7 @@ export async function setBriefStickyText(
 }
 
 export async function deleteBriefSticky(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; noteId: string; user: User; releaseOwnerId: string }
 ): Promise<BriefResult<{ id: string }>> {
   const allowed = await ownedSticky(admin, input);
@@ -823,7 +824,7 @@ export async function deleteBriefSticky(
 }
 
 export async function addBriefReference(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; draft: ReferenceDraft; actorId: string }
 ): Promise<BriefResult<BriefReference>> {
   const { count, error: countError } = await admin
@@ -862,9 +863,9 @@ export async function addBriefReference(
  * owner can delete any").
  */
 async function deleteOwnedRow(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
-    table: string;
+    table: typeof BRIEF_REFERENCES_TABLE | typeof BRIEF_DECISIONS_TABLE;
     block: BriefBlock;
     releaseId: string;
     rowId: string;
@@ -893,7 +894,7 @@ async function deleteOwnedRow(
 }
 
 export async function deleteBriefReference(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; rowId: string; user: User; releaseOwnerId: string }
 ) {
   const { data } = await admin.from(BRIEF_REFERENCES_TABLE).select('storage_path').eq('id', input.rowId).maybeSingle();
@@ -906,7 +907,7 @@ export async function deleteBriefReference(
 
 /** Change a picture's or link's caption: whoever added it, or a lead. */
 export async function setBriefReferenceCaption(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; rowId: string; caption: string; user: User; releaseOwnerId: string }
 ): Promise<BriefResult<{ id: string; title: string | null }>> {
   const { data, error } = await admin
@@ -929,14 +930,14 @@ export async function setBriefReferenceCaption(
 }
 
 export function deleteBriefDecision(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; rowId: string; user: User; releaseOwnerId: string }
 ) {
   return deleteOwnedRow(admin, { ...input, table: BRIEF_DECISIONS_TABLE, block: 'decisions' });
 }
 
 export async function addBriefDecision(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; body: string; actorId: string }
 ): Promise<BriefResult<{ id: string; body: string; createdBy: string; createdAt: string }>> {
   const { data, error } = await admin
@@ -960,7 +961,7 @@ export async function addBriefDecision(
  * the brief says.
  */
 export async function setBriefShare(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; enabled: boolean; actorId: string }
 ): Promise<BriefResult<{ enabled: boolean; token: string | null }>> {
   const current = await readBriefRow(admin, input.releaseId);
@@ -986,11 +987,11 @@ export async function setBriefShare(
 
 // ── The public view link ─────────────────────────────────────────────────────
 
-function publicAdminClient(): SupabaseClient | null {
+function publicAdminClient(): Db | null {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false } });
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { asJson, type Db } from '@/lib/supabase/database';
 import { deriveSectionStatus, normalizeKitSlug, shouldCoalesceVersion } from '@/lib/press-kits';
 import { applyAutofill } from '@/lib/press-kit-autofill-server';
 import { kitLinkPath } from '@/lib/press-kit-public';
@@ -49,7 +49,7 @@ export function hasEmailableContact(content: unknown): boolean {
 }
 
 async function createKit(
-  admin: SupabaseClient,
+  admin: Db,
   artist: { id: string; name: string; workspaceId: string; ownerUserId: string }
 ): Promise<Record<string, unknown> | null> {
   for (const slug of slugCandidates(artist.name, artist.id)) {
@@ -110,7 +110,7 @@ async function createKit(
  * Make sure the rollout's artist has a live kit, and hand back the link for
  * this rollout. The caller has already checked write access to the release.
  */
-export async function publishReleaseKit(admin: SupabaseClient, releaseId: string): Promise<PublishKitResult> {
+export async function publishReleaseKit(admin: Db, releaseId: string): Promise<PublishKitResult> {
   const release = await admin.from('releases').select('id,artist_id').eq('id', releaseId).maybeSingle();
   if (release.error) return { ok: false, status: 500, error: 'Could not load the rollout.' };
   const artistId = text(asRow(release.data).artist_id);
@@ -166,7 +166,7 @@ export async function publishReleaseKit(admin: SupabaseClient, releaseId: string
   for (const row of sections) {
     const { error } = await admin
       .from(SECTIONS)
-      .update({ published_content: row.content ?? {} })
+      .update({ published_content: asJson(row.content ?? {}) })
       .eq('id', text(row.id))
       .eq('kit_id', kitId);
     if (error) return { ok: false, status: 500, error: 'Could not publish the kit.' };
@@ -233,7 +233,7 @@ export function firstContactEmail(content: unknown): string {
 }
 
 export async function saveReleaseKitArtist(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; actorUserId: string; patch: ArtistKitPatch }
 ): Promise<SaveArtistKitResult> {
   const { patch } = input;
@@ -319,7 +319,7 @@ export async function saveReleaseKitArtist(
         await admin.from('press_kit_section_versions').insert({
           owner_user_id: text(row.owner_user_id),
           section_id: text(row.id),
-          content: before,
+          content: asJson(before),
           saved_by: input.actorUserId,
         });
       }

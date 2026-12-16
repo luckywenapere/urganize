@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { verifyAdmin } from '../_shared';
 import { formatNaira } from '@/lib/pitch-payments';
 import {
@@ -167,7 +167,7 @@ export async function GET(request: NextRequest) {
 }
 
 async function loadNames(
-  admin: SupabaseClient,
+  admin: Db,
   userIds: string[]
 ): Promise<Map<string, { displayName: string; profileName: string }>> {
   const names = new Map<string, { displayName: string; profileName: string }>();

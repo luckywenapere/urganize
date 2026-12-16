@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { asJson, type Db } from '@/lib/supabase/database';
 import { deriveSectionStatus } from '@/lib/press-kits';
 import { loadWorkspaceMembers } from '@/lib/tasks-server';
 import { readStoredFields } from '@/lib/release-epk';
@@ -85,7 +85,7 @@ export type LoadSourcesInput = {
  * whichever release is newest; everything after that goes out together.
  */
 export async function loadPressKitSources(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   { artistId, workspaceId, ownerUserId }: LoadSourcesInput
 ): Promise<AutofillSources> {
   if (!artistId) return EMPTY_SOURCES;
@@ -251,7 +251,7 @@ export type AutofillResult = {
  * a section out of reach — see buildAutofillPatch.
  */
 export async function applyAutofill(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: LoadSourcesInput & { kitId: string; sections: readonly PressKitSection[] }
 ): Promise<AutofillResult> {
   const sources = await loadPressKitSources(adminClient, input);
@@ -262,7 +262,7 @@ export async function applyAutofill(
     const { error } = await adminClient
       .from('press_kit_sections')
       .update({
-        content: patch.content,
+        content: asJson(patch.content),
         status: deriveSectionStatus(patch.section, patch.content, { photoCount: 0 }),
       })
       .eq('kit_id', input.kitId)

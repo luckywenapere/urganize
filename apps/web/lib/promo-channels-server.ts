@@ -4,8 +4,8 @@
 //
 // A missing table (the migration not applied yet) reads as "not ready" and the
 // screens show a quiet empty state; see isMissingTableError in lib/promo-channels.ts.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
   PROMO_CHANNEL_COLUMNS,
@@ -25,7 +25,7 @@ export type PromoDirectoryRead =
   | { ok: true; channels: PromoChannel[] }
   | { ok: false; reason: 'not_ready' | 'error'; message: string };
 
-export async function listListedPromoChannels(admin: SupabaseClient): Promise<PromoDirectoryRead> {
+export async function listListedPromoChannels(admin: Db): Promise<PromoDirectoryRead> {
   const { data, error } = await admin
     .from(PROMO_CHANNELS_TABLE)
     .select(PROMO_CHANNEL_COLUMNS)
@@ -44,7 +44,7 @@ export async function listListedPromoChannels(admin: SupabaseClient): Promise<Pr
 
 /** The rollout's genre from its metadata row, or null. Best effort: a failed
  *  read means no genre, never an error, because it only ranks suggestions. */
-export async function loadReleaseGenre(admin: SupabaseClient, releaseId: string): Promise<string | null> {
+export async function loadReleaseGenre(admin: Db, releaseId: string): Promise<string | null> {
   try {
     const { data, error } = await admin
       .from('release_metadata')
@@ -67,7 +67,7 @@ export type PromoSuggestionResult =
   | { ok: false; status: number; message: string };
 
 export async function createPromoSuggestion(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   input: PromoSuggestionInput
 ): Promise<PromoSuggestionResult> {
@@ -127,7 +127,7 @@ type AdminRow = PromoChannelRow & {
   created_at: string;
 };
 
-export async function loadAdminPromoChannels(admin: SupabaseClient): Promise<AdminPromoPayload> {
+export async function loadAdminPromoChannels(admin: Db): Promise<AdminPromoPayload> {
   const { data, error } = await admin
     .from(PROMO_CHANNELS_TABLE)
     .select(`${PROMO_CHANNEL_COLUMNS},status,suggestion_note,suggested_by,created_at`)
@@ -179,7 +179,7 @@ export type PromoReviewDecision = 'list' | 'reject' | 'unlist';
  * rejected), so two admins acting at once cannot undo each other silently.
  */
 export async function reviewPromoChannel(
-  admin: SupabaseClient,
+  admin: Db,
   id: string,
   decision: PromoReviewDecision,
   adminUserId: string

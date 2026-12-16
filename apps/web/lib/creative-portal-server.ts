@@ -10,8 +10,8 @@
 // The pure rules live in lib/creative-portal.ts. This file is the I/O around
 // them and borrows the pitch payments plumbing where it is generic: the
 // payment_events dedupe table, the founder alert and the user notice.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   CREATIVE_REQUEST_CREATIVE_COLUMNS,
   CREATIVE_KIND_LABELS,
@@ -61,7 +61,7 @@ export type CreativeProfile = {
 };
 
 export async function loadCreativeProfile(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<{ error: string } | { profile: CreativeProfile | null }> {
   const { data, error } = await admin
@@ -89,7 +89,7 @@ export async function loadCreativeProfile(
  * Idempotent (an upsert), so the join's resume path can call it again.
  */
 export async function seedCreativeProfileFromInvite(
-  admin: SupabaseClient,
+  admin: Db,
   inviteId: string,
   userId: string
 ): Promise<{ seeded: boolean; error?: string }> {
@@ -121,7 +121,7 @@ export async function seedCreativeProfileFromInvite(
 
 /** The creative's current bank account, when money can be routed to it. */
 export async function loadActivePayout(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<{ id: string; subaccountCode: string } | null> {
   const { data } = await admin
@@ -141,7 +141,7 @@ export async function loadActivePayout(
 /** What a creative still owes from missed jobs. Fails toward zero on a read
  *  error: a missed recovery is a few naira for a human to put right, a wrong
  *  one cuts a creative's pay. */
-export async function loadOwedKobo(admin: SupabaseClient, userId: string): Promise<number> {
+export async function loadOwedKobo(admin: Db, userId: string): Promise<number> {
   const { data, error } = await admin
     .from(CREATIVE_RECOVERIES_TABLE)
     .select('owed_kobo,recovered_kobo')
@@ -154,7 +154,7 @@ export async function loadOwedKobo(admin: SupabaseClient, userId: string): Promi
   );
 }
 
-export async function countActiveJobs(admin: SupabaseClient, userId: string): Promise<number> {
+export async function countActiveJobs(admin: Db, userId: string): Promise<number> {
   const { count } = await admin
     .from(CREATIVE_REQUESTS_TABLE)
     .select('id', { count: 'exact', head: true })
@@ -175,7 +175,7 @@ function jobName(row: Record<string, unknown>): string {
 }
 
 export async function noticeToTeam(
-  admin: SupabaseClient,
+  admin: Db,
   row: Record<string, unknown>,
   notice: { title: string; body: string; trigger: string; dedupe: string }
 ): Promise<void> {
@@ -193,7 +193,7 @@ export async function noticeToTeam(
 }
 
 export async function noticeToCreative(
-  admin: SupabaseClient,
+  admin: Db,
   row: Record<string, unknown>,
   notice: { title: string; body: string; trigger: string; dedupe: string; quote?: string }
 ): Promise<void> {
@@ -228,7 +228,7 @@ const SETTLE_COLUMNS = `${CREATIVE_REQUEST_CREATIVE_COLUMNS},release_id,owner_us
  * a claim, this is the confirmation.
  */
 export async function settleCreativeCheckout(
-  admin: SupabaseClient,
+  admin: Db,
   reference: string,
   source: 'webhook' | 'callback'
 ): Promise<CreativeSettleOutcome> {
@@ -334,7 +334,7 @@ export async function settleCreativeCheckout(
   return { state: 'paid' };
 }
 
-async function applyRecoveryToDebts(admin: SupabaseClient, userId: string, amountKobo: number): Promise<void> {
+async function applyRecoveryToDebts(admin: Db, userId: string, amountKobo: number): Promise<void> {
   const { data } = await admin
     .from(CREATIVE_RECOVERIES_TABLE)
     .select('id,owed_kobo,recovered_kobo')
@@ -364,7 +364,7 @@ async function applyRecoveryToDebts(admin: SupabaseClient, userId: string, amoun
 // ─── webhook entry points ────────────────────────────────────────────────────
 
 export async function handleCreativeChargeEvent(
-  admin: SupabaseClient,
+  admin: Db,
   data: Record<string, unknown>
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const reference = String(data.reference || '');
@@ -384,7 +384,7 @@ export async function handleCreativeChargeEvent(
 /** refund.processed / refund.failed on a creative job. One job per charge, so
  *  the reference alone finds the payment. */
 export async function handleCreativeRefundEvent(
-  admin: SupabaseClient,
+  admin: Db,
   event: string,
   data: Record<string, unknown>
 ): Promise<{ status: number; body: Record<string, unknown> }> {
@@ -434,7 +434,7 @@ export async function handleCreativeRefundEvent(
  * that reached Paystack but failed to save is adopted, never repeated.
  */
 export async function requestCreativeRefund(
-  admin: SupabaseClient,
+  admin: Db,
   payment: { id: string; price_kobo: number; paystack_reference: string; refund_attempts: number; paystack_refund_id: number | null }
 ): Promise<{ ok: boolean; error?: string }> {
   if (payment.paystack_refund_id) return { ok: true };
@@ -494,7 +494,7 @@ const SWEEP_BATCH = 100;
  *   2. A paid job never delivered, two days past its due date, is refunded.
  *   3. A refund that did not go through is tried again.
  */
-export async function runCreativeSweep(admin: SupabaseClient, now: Date = new Date()): Promise<CreativeSweepResult> {
+export async function runCreativeSweep(admin: Db, now: Date = new Date()): Promise<CreativeSweepResult> {
   const result: CreativeSweepResult = { released: 0, refunded: 0, retried: 0, errors: 0 };
 
   // 1. Unpaid picks.
@@ -628,7 +628,7 @@ export async function runCreativeSweep(admin: SupabaseClient, now: Date = new Da
 
 /** The split for a checkout: the creative's share less what they owe. */
 export async function planCreativeSplit(
-  admin: SupabaseClient,
+  admin: Db,
   creativeUserId: string,
   budgetKobo: number
 ): Promise<

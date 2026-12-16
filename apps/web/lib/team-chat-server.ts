@@ -6,9 +6,10 @@
 // project's chat is open to everyone who can see the project (the same rule as
 // app/api/records/_shared.ts). Changing the plan is a separate check made by
 // the tool UrgAns runs, against the person who asked.
+import { type Db, asJson } from '@/lib/supabase/database';
 
 import { NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { ensureReleaseTeamReadAccess } from '@/lib/release-access-server';
 import { decideReleaseAccess } from '@/lib/release-access';
 import { loadProfilesByIds, loadWorkspaceAccessContext } from '@/lib/tasks-server';
@@ -71,7 +72,7 @@ const roomColumn = (room: TeamChatRoom) => (room.kind === 'rollout' ? 'release_i
 
 /** Can this person open this room? Every route asks first. */
 export async function resolveTeamChatRoom(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   room: TeamChatRoom
 ): Promise<{ error: NextResponse } | { info: TeamChatRoomInfo }> {
@@ -117,7 +118,7 @@ export async function resolveTeamChatRoom(
 }
 
 /** Everyone who can open the room: the @ picker and who a tag can reach. */
-export async function loadTeamChatPeople(admin: SupabaseClient, info: TeamChatRoomInfo): Promise<ReleaseChatPerson[]> {
+export async function loadTeamChatPeople(admin: Db, info: TeamChatRoomInfo): Promise<ReleaseChatPerson[]> {
   if (info.room.kind === 'rollout') {
     return loadReleaseChatPeople(admin, { ownerUserId: info.ownerUserId, artistId: info.artistId, id: info.room.id });
   }
@@ -153,7 +154,7 @@ export async function loadTeamChatPeople(admin: SupabaseClient, info: TeamChatRo
   return people.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function nameMap(admin: SupabaseClient, ids: Array<string | null | undefined>): Promise<Map<string, string>> {
+async function nameMap(admin: Db, ids: Array<string | null | undefined>): Promise<Map<string, string>> {
   const unique = Array.from(new Set(ids.filter((id): id is string => Boolean(id))));
   const profiles = await loadProfilesByIds(admin, unique);
   const names = new Map<string, string>();
@@ -201,7 +202,7 @@ export function toTeamChatMessages(rows: TeamChatRow[], names: Map<string, strin
 
 /** The newest page of a room (or the page before `before`), oldest first. */
 export async function loadTeamChatPage(
-  admin: SupabaseClient,
+  admin: Db,
   room: TeamChatRoom,
   currentUserId: string,
   options: { before?: string | null; limit?: number } = {}
@@ -224,13 +225,13 @@ export async function loadTeamChatPage(
   return { messages: toTeamChatMessages(rows, names, currentUserId), hasMore: (data || []).length > limit };
 }
 
-export async function loadTeamChatRow(admin: SupabaseClient, room: TeamChatRoom, messageId: string): Promise<TeamChatRow | null> {
+export async function loadTeamChatRow(admin: Db, room: TeamChatRoom, messageId: string): Promise<TeamChatRow | null> {
   const { data } = await admin.from(TEAM_CHAT_TABLE).select(COLUMNS).eq('id', messageId).eq(roomColumn(room), room.id).maybeSingle();
   return (data as TeamChatRow | null) ?? null;
 }
 
 /** What UrgAns reads when it is asked in this room. */
-export async function loadTeamChatHistory(admin: SupabaseClient, room: TeamChatRoom): Promise<ChappiMessage[]> {
+export async function loadTeamChatHistory(admin: Db, room: TeamChatRoom): Promise<ChappiMessage[]> {
   const { data, error } = await admin
     .from(TEAM_CHAT_TABLE)
     .select(COLUMNS)
@@ -248,7 +249,7 @@ const roomFields = (room: TeamChatRoom) =>
   room.kind === 'rollout' ? { release_id: room.id, record_id: null } : { release_id: null, record_id: room.id };
 
 export async function insertPersonMessage(
-  admin: SupabaseClient,
+  admin: Db,
   room: TeamChatRoom,
   userId: string,
   content: string
@@ -263,7 +264,7 @@ export async function insertPersonMessage(
 }
 
 export async function insertUrgansMessage(
-  admin: SupabaseClient,
+  admin: Db,
   room: TeamChatRoom,
   input: { content: string; answeringUserId: string }
 ): Promise<string | null> {
@@ -284,7 +285,7 @@ export async function insertUrgansMessage(
  * person who asked.
  */
 export async function insertChangeMessage(
-  admin: SupabaseClient,
+  admin: Db,
   room: TeamChatRoom,
   input: { askedBy: string; pending: ChappiPendingConfirmation }
 ): Promise<string> {
@@ -296,14 +297,14 @@ export async function insertChangeMessage(
       answering_user_id: input.askedBy,
       kind: 'change',
       content: '',
-      change: {
+      change: asJson({
         toolName: input.pending.toolName,
         args: input.pending.args,
         title: input.pending.title,
         detail: input.pending.detail ?? null,
         confirmLabel: input.pending.confirmLabel,
         cancelLabel: input.pending.cancelLabel ?? null,
-      },
+      }),
       change_status: 'pending',
       asked_by: input.askedBy,
     })
@@ -319,7 +320,7 @@ export async function insertChangeMessage(
  * first, so the caller must not run the action.
  */
 export async function moveChangeStatus(
-  admin: SupabaseClient,
+  admin: Db,
   room: TeamChatRoom,
   input: { messageId: string; userId: string; from: TeamChatChangeStatus; to: TeamChatChangeStatus }
 ): Promise<boolean> {
@@ -344,7 +345,7 @@ export function storedChangeAction(row: TeamChatRow): { toolName: string; args: 
   return { toolName: change.toolName, args };
 }
 
-export async function markTeamChatRead(admin: SupabaseClient, userId: string, room: TeamChatRoom): Promise<void> {
+export async function markTeamChatRead(admin: Db, userId: string, room: TeamChatRoom): Promise<void> {
   await admin
     .from(TEAM_CHAT_READS_TABLE)
     .upsert({ user_id: userId, room_key: teamChatRoomKey(room), last_read_at: new Date().toISOString() }, { onConflict: 'user_id,room_key' });
@@ -377,7 +378,7 @@ export async function pingTeamChat(room: TeamChatRoom): Promise<void> {
  * message sends nothing. Never throws: the message is already saved.
  */
 export async function notifyTeamChatMessage(
-  admin: SupabaseClient,
+  admin: Db,
   input: { info: TeamChatRoomInfo; messageId: string; authorId: string; content: string }
 ): Promise<void> {
   try {
@@ -451,7 +452,7 @@ type SummaryRow = Pick<TeamChatRowLike, 'author_kind' | 'user_id' | 'kind' | 'co
  * days, at most 2,000 messages per kind.
  */
 export async function loadTeamChatSummaries(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   input: { releaseIds: string[]; recordIds: string[] }
 ): Promise<Record<string, TeamChatRoomSummary>> {
@@ -550,7 +551,7 @@ export async function loadTeamChatSummaries(
 
 /** Unread counts per rollout (the rollouts list's dots and the morning brief). */
 export async function loadRolloutUnread(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   releaseIds: string[]
 ): Promise<Record<string, number>> {

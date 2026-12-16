@@ -22,8 +22,8 @@
 //    partial failure measures from the NEW date, finds nothing to move, and
 //    leaves the stragglers for a person to drag — worse than perfect, much
 //    better than moving half the plan twice.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { inferPlanReleaseDate, planActivityShift, type PlanDateTask } from '@/lib/plan-dates';
 
 const TASKS_TABLE = 'tasks';
@@ -67,7 +67,7 @@ export function toPlanDateTask(row: Record<string, unknown>): PlanDateTask {
 }
 
 async function loadPlanTasks(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string
 ): Promise<PlanDateTask[] | null> {
   const { data, error } = await adminClient
@@ -82,7 +82,7 @@ async function loadPlanTasks(
 }
 
 export async function alignPlanToReleaseDate(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   params: {
     releaseId: string;
     /** The release date BEFORE this save, YYYY-MM-DD, or null if it had none. */

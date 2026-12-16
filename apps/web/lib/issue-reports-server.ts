@@ -17,7 +17,7 @@
  * little of the thing being reported as possible.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { CURRENT_VERSION } from '@urganize/changelog';
 import type { IssueReportContext } from './issue-reports';
 import { getWorkspaceTier } from './team-billing-server';
@@ -59,7 +59,7 @@ const text = (value: unknown): string | null =>
  * onto the Linear board.
  */
 export async function resolveReporterContext(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: { id: string; email?: string | null },
   clientContext: { pagePath?: string | null; releaseId?: string | null }
 ): Promise<ResolvedReporter> {
@@ -174,7 +174,7 @@ export async function resolveReporterContext(
  * worse than wrongly allowing an eleventh one.
  */
 export async function hasExceededIssueReportRate(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string
 ): Promise<boolean> {
   try {

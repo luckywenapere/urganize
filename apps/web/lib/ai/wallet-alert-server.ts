@@ -9,7 +9,7 @@
  * in billing_events is the dedupe ledger, as for every founder alert.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { classifyAiFailure } from './gateway-error';
 import { notifyFounder } from '../billing-alerts-server';
 
@@ -28,7 +28,7 @@ export function shouldSendWalletAlert(lastAlertAtIso: string | null, now: Date):
   return now.getTime() - last >= WALLET_ALERT_COOLDOWN_MS;
 }
 
-async function lastWalletAlertAt(admin: SupabaseClient): Promise<string | null> {
+async function lastWalletAlertAt(admin: Db): Promise<string | null> {
   try {
     const { data, error } = await admin
       .from('billing_events')
@@ -46,7 +46,7 @@ async function lastWalletAlertAt(admin: SupabaseClient): Promise<string | null> 
 
 /** Never throws. */
 export async function reportAiWalletEmpty(
-  admin: SupabaseClient,
+  admin: Db,
   input: { feature: string; workspaceId: string | null; ownerUserId: string | null; actorUserId: string | null; now?: Date }
 ): Promise<void> {
   console.error(`[ai-wallet] RodiumAi balance is empty: ${input.feature} fell back. Top up the AI wallet.`);

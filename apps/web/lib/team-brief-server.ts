@@ -7,8 +7,8 @@
 // Deliberately leaf: it imports the pure module and the workspace resolver and
 // nothing paywall-adjacent, so the prompt builder can call it on every request
 // without dragging the billing chain in behind it.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   TEAM_BRIEF_SECTIONS,
   briefCompletion,
@@ -39,7 +39,7 @@ type Row = {
  * brief", not to a broken assistant.
  */
 export async function loadTeamBriefEntries(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<TeamBriefEntry[]> {
   if (!workspaceId) return [];
@@ -85,7 +85,7 @@ export async function loadTeamBriefEntries(
 }
 
 async function loadNames(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userIds: string[]
 ): Promise<Map<string, string>> {
   const ids = Array.from(new Set(userIds));
@@ -107,7 +107,7 @@ async function loadNames(
  *  (migration not applied) reads as false, which is the permissive default the
  *  spec asks for. */
 export async function loadBriefEditRestricted(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<boolean> {
   if (!workspaceId) return false;
@@ -126,7 +126,7 @@ export async function loadBriefEditRestricted(
 
 /** The whole brief plus whether this caller may edit it. */
 export async function loadTeamBrief(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string,
   workspaceRole: string | null
 ): Promise<TeamBrief> {
@@ -153,7 +153,7 @@ export async function loadTeamBrief(
  * default and an edit made seconds later would look older than it is.
  */
 export async function saveTeamBriefSection(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: {
     workspaceId: string;
     section: TeamBriefSection;
@@ -192,7 +192,7 @@ export async function saveTeamBriefSection(
  * down because a brief could not be counted.
  */
 export async function loadBriefCompletionByWorkspace(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceIds: string[]
 ): Promise<Map<string, TeamBriefCompletion>> {
   const result = new Map<string, TeamBriefCompletion>();

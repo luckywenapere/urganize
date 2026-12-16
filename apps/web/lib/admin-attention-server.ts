@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { AdminAttention } from '@/lib/admin-overview';
 import { ISSUE_REPORTS_TABLE } from '@/lib/issue-reports-server';
 import { PAYMENTS_TABLE, PAYOUT_ACCOUNTS_TABLE, QUOTES_TABLE } from '@/lib/pitch-payments-server';
@@ -21,7 +21,7 @@ async function countRows(
   }
 }
 
-export async function readAdminAttention(client: SupabaseClient): Promise<AdminAttention> {
+export async function readAdminAttention(client: Db): Promise<AdminAttention> {
   const head = { count: 'exact' as const, head: true };
   const [reports, payouts, quotes, refunds, curatorApplications, playbookFlags] = await Promise.all([
     countRows(client.from(ISSUE_REPORTS_TABLE).select('id', head).in('status', ['pending', 'failed'])),

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type TableInsert, asJson } from '@/lib/supabase/database';
 import {
   ASSET_SIGNED_URL_TTL_SECONDS,
   RELEASE_ASSETS_BUCKET,
@@ -62,7 +62,7 @@ export type PitchKitPayload = {
  * a live read can never disagree about what "the kit" means.
  */
 export async function readKitSummaries(
-  admin: SupabaseClient,
+  admin: Db,
   kitRows: Array<Record<string, unknown>>
 ): Promise<Map<string, KitSnapshot>> {
   const summaries = new Map<string, KitSnapshot>();
@@ -103,7 +103,7 @@ export async function readKitSummaries(
 }
 
 export async function loadPitchKit(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<{ error: string; status: number } | { pitchKit: PitchKitPayload }> {
   const releaseResult = await admin
@@ -211,7 +211,7 @@ export async function loadPitchKit(
 
 /** Upsert a sparse patch. Stamped with the RELEASE owner, never the actor. */
 export async function savePitchKitFields(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     ownerUserId: string;
@@ -219,14 +219,14 @@ export async function savePitchKitFields(
     patch: Partial<ReleaseEpkFields>;
   }
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const row: Record<string, unknown> = {
+  const row: TableInsert<typeof RELEASE_EPK_FIELDS_TABLE> = {
     release_id: input.releaseId,
     owner_user_id: input.ownerUserId,
     updated_by: input.actorUserId,
   };
   if (input.patch.story !== undefined) row.story = input.patch.story;
   if (input.patch.storySource !== undefined) row.story_source = input.patch.storySource;
-  if ('credits' in input.patch) row.credits = input.patch.credits;
+  if ('credits' in input.patch) row.credits = input.patch.credits ? asJson(input.patch.credits) : input.patch.credits;
 
   const { error } = await admin
     .from(RELEASE_EPK_FIELDS_TABLE)

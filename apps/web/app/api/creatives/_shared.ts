@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { ensureReleaseTeamReadAccess, ensureReleaseTeamWriteAccess } from '@/lib/release-access-server';
 import { loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { CREATIVE_REQUEST_TEAM_COLUMNS } from '@/lib/creative-portal';
@@ -23,7 +24,7 @@ export const TEAM_SELECT = `${CREATIVE_REQUEST_TEAM_COLUMNS},workspace_id,create
  * 404 for anything they cannot see, never 403 that confirms it exists.
  */
 export async function loadTeamRequest(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User,
   requestId: string,
   write: boolean
@@ -55,13 +56,13 @@ export async function loadTeamRequest(
   return context.releaseOwnerIds.includes(owner) ? { row } : notFound;
 }
 
-export async function loadWorkspaceIdForOwner(adminClient: SupabaseClient, ownerUserId: string): Promise<string | null> {
+export async function loadWorkspaceIdForOwner(adminClient: Db, ownerUserId: string): Promise<string | null> {
   const { data } = await adminClient.from('workspaces').select('id').eq('owner_id', ownerUserId).maybeSingle();
   return data ? String((data as Record<string, unknown>).id) : null;
 }
 
 export async function loadCreativeWorkUrls(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userIds: string[]
 ): Promise<Map<string, string>> {
   const ids = Array.from(new Set(userIds.filter(Boolean)));

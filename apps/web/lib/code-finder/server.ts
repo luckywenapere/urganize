@@ -10,9 +10,9 @@
 // reaches the smart link, until the person answers "Yes, this is my song"
 // (answerCodes). Then the codes are saved where a typed code would go and
 // syncSmartLink makes the link exactly as it would for a typed one.
+import type { Db } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isAiConfigured } from '@/lib/ai/provider';
 import { legacyModelFor } from '@/lib/ai/model-router';
 import { generateRoutedStructuredOutput } from '@/lib/ai/routed';
@@ -47,7 +47,7 @@ type LookupRow = {
   release_id: string;
   status: LookupStatus;
   candidate: CodeCandidate | null;
-  rejected_keys: string[] | null;
+  rejected_keys: string[];
   matched_by: 'rules' | 'ai' | null;
   attempts: number;
   checked_at: string | null;
@@ -56,7 +56,7 @@ type LookupRow = {
 };
 
 /** The release's artist's linked Deezer and Spotify ids, if any. */
-async function loadLinkedIds(admin: SupabaseClient, releaseId: string): Promise<{ deezer: string | null; spotify: string | null }> {
+async function loadLinkedIds(admin: Db, releaseId: string): Promise<{ deezer: string | null; spotify: string | null }> {
   const { data } = await admin.from('releases').select('artist_id').eq('id', releaseId).maybeSingle();
   const artistId = (data as { artist_id?: string | null } | null)?.artist_id;
   return artistId ? loadArtistStreamingIds(admin, artistId) : { deezer: null, spotify: null };
@@ -80,13 +80,13 @@ export type FindContext = {
   fetchImpl?: typeof fetch;
 };
 
-async function loadRow(admin: SupabaseClient, releaseId: string): Promise<LookupRow | null> {
+async function loadRow(admin: Db, releaseId: string): Promise<LookupRow | null> {
   const { data, error } = await admin.from(CODE_LOOKUPS_TABLE).select(COLUMNS).eq('release_id', releaseId).maybeSingle();
   if (error) throw new Error(error.message);
   return (data as LookupRow | null) ?? null;
 }
 
-async function saveRow(admin: SupabaseClient, releaseId: string, fields: Partial<LookupRow>) {
+async function saveRow(admin: Db, releaseId: string, fields: Partial<LookupRow>) {
   const { error } = await admin.from(CODE_LOOKUPS_TABLE).upsert({ release_id: releaseId, ...fields }, { onConflict: 'release_id' });
   if (error) throw new Error(error.message);
 }
@@ -99,7 +99,7 @@ function viewOf(row: LookupRow | null): CodeFinderView {
 
 /** Asks the model which listing is the song. Null when it says none, or cannot answer. */
 async function pickWithAi(
-  admin: SupabaseClient,
+  admin: Db,
   target: CodeTarget,
   options: ScoredCandidate[],
   context: FindContext & { releaseId: string }
@@ -143,7 +143,7 @@ async function pickWithAi(
  * Looks the song up when it is due, and answers with what there is to show.
  * Never looks before release day: an unreleased song is not on streaming yet.
  */
-export async function findCodes(admin: SupabaseClient, releaseId: string, context: FindContext): Promise<CodeFinderView> {
+export async function findCodes(admin: Db, releaseId: string, context: FindContext): Promise<CodeFinderView> {
   const now = context.now ?? Date.now();
   const facts = await loadSmartLinkFacts(admin, releaseId);
   if (!facts) return { status: 'not_out' };
@@ -223,7 +223,7 @@ export async function findCodes(admin: SupabaseClient, releaseId: string, contex
 
 /** Saves the codes, makes the smart link and emails the team on release day. */
 async function confirmCandidate(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   candidate: CodeCandidate,
   context: FindContext & { now: number }
@@ -244,7 +244,7 @@ async function confirmCandidate(
 }
 
 /** Saves the codes where a typed code would go: release_metadata. */
-async function saveCodes(admin: SupabaseClient, releaseId: string, candidate: CodeCandidate, title: string, artist: string) {
+async function saveCodes(admin: Db, releaseId: string, candidate: CodeCandidate, title: string, artist: string) {
   const upc = normalizeUpc(candidate.upc);
   const isrc = normalizeIsrc(candidate.isrc);
   const codes = { ...(upc ? { upc } : {}), ...(isrc ? { isrc } : {}) };
@@ -269,7 +269,7 @@ export type AnswerResult = { view: CodeFinderView; link: SyncOutcome['kind'] | n
  * and look again straight away for another.
  */
 export async function answerCodes(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   accept: boolean,
   context: FindContext

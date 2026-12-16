@@ -9,8 +9,8 @@
 //     an exception would cost a customer their payment confirmation.
 //   - attachReferral decides who gets paid, so it fails closed: anything it
 //     cannot establish is a refusal, and the founder can still tag by hand.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { afterResponse } from './after-response';
 import { logBillingEvent } from './billing-events-server';
@@ -97,7 +97,7 @@ export type ChargeSource = 'initial' | 'renewal' | 'plan_change' | 'manual';
  * top-ups owe nothing: they pay for days already covered.
  */
 export async function recordSubscriptionCharge(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     userId: string;
     reference: string;
@@ -168,7 +168,7 @@ export async function recordSubscriptionCharge(
  * table counts as no starting-price payments, so a team that paid before gets
  * full price rather than an open-ended discount.
  */
-export async function loadIntroMonthsLeft(admin: SupabaseClient, userId: string): Promise<number> {
+export async function loadIntroMonthsLeft(admin: Db, userId: string): Promise<number> {
   const [profile, charges] = await Promise.all([
     admin.from('profiles').select('paid_at').eq('id', userId).maybeSingle(),
     admin
@@ -189,7 +189,7 @@ export async function loadIntroMonthsLeft(admin: SupabaseClient, userId: string)
  * empty map, and the page falls back to the team's payment_method.
  */
 export async function loadLatestChargeChannels(
-  admin: SupabaseClient,
+  admin: Db,
   userIds: readonly string[]
 ): Promise<Map<string, PaymentChannel>> {
   const out = new Map<string, PaymentChannel>();
@@ -239,7 +239,7 @@ function refused(reason: AttachRefusal): AttachResult {
  *  own code. Reads only; tagging still happens through attachReferral once the
  *  team exists. Null for anything unknown or a switched-off partner. */
 export async function lookupReferralCode(
-  admin: SupabaseClient,
+  admin: Db,
   code: string,
   options: { teams: boolean }
 ): Promise<{ kind: 'partner' | 'team'; name: string } | null> {
@@ -266,7 +266,7 @@ export async function lookupReferralCode(
  * ambiguity.
  */
 export async function attachReferral(
-  admin: SupabaseClient,
+  admin: Db,
   input: { ownerUserId: string; rawCode: unknown; byAdmin?: { userId: string }; now?: Date }
 ): Promise<AttachResult> {
   const now = input.now ?? new Date();
@@ -408,7 +408,7 @@ export async function attachReferral(
 /** The team's own invite code and what it has earned. Creates the code the first
  *  time it is asked for. Returns null when it cannot be established. */
 export async function getOrCreatePersonalReferral(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string
 ): Promise<{ code: string; stats: ReferralStats } | null> {
   try {
@@ -476,7 +476,7 @@ export async function getOrCreatePersonalReferral(
  * paid reward unmarked, and the ledger key stops a second payment.
  */
 export async function rewardReferrerOnFirstPayment(
-  admin: SupabaseClient,
+  admin: Db,
   input: { payerUserId: string; reference: string }
 ): Promise<void> {
   if (!isReferralsEnabled() || !isReferralCreditsEnabled()) return;
@@ -551,7 +551,7 @@ export async function rewardReferrerOnFirstPayment(
  * Not the in-app bell: it is task-scoped and desktop-only.
  */
 async function notifyReferrerOfReward(
-  admin: SupabaseClient,
+  admin: Db,
   input: { ownerUserId: string; credits: number; referredWorkspaceId: string }
 ): Promise<void> {
   const push = buildReferralRewardPush(input.credits, input.referredWorkspaceId);
@@ -606,7 +606,7 @@ async function notifyReferrerOfReward(
  * key naming the invited team, and the referral row is only stamped once.
  */
 export async function handleRefundForReferrals(
-  admin: SupabaseClient,
+  admin: Db,
   input: { reference: string; refundAmountKobo: number }
 ): Promise<void> {
   try {
@@ -643,7 +643,7 @@ export async function handleRefundForReferrals(
 }
 
 async function reverseRewardForRefund(
-  admin: SupabaseClient,
+  admin: Db,
   input: { referredWorkspaceId: string; reference: string; chargeAmountKobo: number; refundAmountKobo: number }
 ): Promise<void> {
   const referral = await admin
@@ -758,7 +758,7 @@ export type PartnerOverview = {
 };
 
 export async function loadReferralOverview(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date,
   appOrigin?: string
 ): Promise<PartnerOverview[]> {
@@ -874,7 +874,7 @@ function escapeLike(value: string): string {
 }
 
 export async function applyReferralAdminAction(
-  admin: SupabaseClient,
+  admin: Db,
   action: ReferralAdminAction,
   adminUserId: string
 ): Promise<AdminActionResult> {

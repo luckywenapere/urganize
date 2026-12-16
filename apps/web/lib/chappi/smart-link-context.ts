@@ -9,8 +9,8 @@
 //
 // The formatting is pure and tested; loadSmartLinkPromptFacts is the one read.
 // Product copy rule: "smart link", never "pre-save link".
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isAltlinkEnabled, isReleasedOn, normalizeIsrc, normalizeUpc, readStats } from '@/lib/altlink/rules';
 import { SMART_LINKS_TABLE } from '@/lib/altlink/server';
 import { isSmartLinkTask } from '@/lib/smart-link-task';
@@ -72,7 +72,7 @@ type LinkRow = { release_id: string; url: string | null; status: string; presave
  * leaves UrgAns knowing nothing about smart links, which is the safe default.
  */
 export async function loadSmartLinkPromptFacts(
-  admin: SupabaseClient,
+  admin: Db,
   releases: Release[],
   tasks: Task[]
 ): Promise<SmartLinkPromptFacts[]> {

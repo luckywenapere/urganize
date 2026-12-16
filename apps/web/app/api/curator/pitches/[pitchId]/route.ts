@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   CURATOR_INBOX_STATUSES,
   PITCHES_TABLE,
@@ -141,7 +141,7 @@ export async function PATCH(
 
 const isDecided = (value: unknown): boolean => value === 'added' || value === 'passed';
 
-async function loadOwnShare(admin: SupabaseClient, curatorUserId: string, pitchId: string): Promise<number | null> {
+async function loadOwnShare(admin: Db, curatorUserId: string, pitchId: string): Promise<number | null> {
   const { data } = await admin
     .from(PAYMENTS_TABLE)
     .select('curator_share_kobo')
@@ -159,7 +159,7 @@ async function loadOwnShare(admin: SupabaseClient, curatorUserId: string, pitchI
  * require the pitch to still be waiting, and only one can find it so.
  */
 async function updatePaidPitch(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserId: string,
   pitchId: string,
   current: Record<string, unknown>,
@@ -238,7 +238,7 @@ async function updatePaidPitch(
 }
 
 /** The conditional write found nothing: say which of the two reasons it was. */
-async function explainLostRace(admin: SupabaseClient, curatorUserId: string, pitchId: string) {
+async function explainLostRace(admin: Db, curatorUserId: string, pitchId: string) {
   const { data } = await admin
     .from(PITCHES_TABLE)
     .select('status')
@@ -251,7 +251,7 @@ async function explainLostRace(admin: SupabaseClient, curatorUserId: string, pit
 }
 
 /** A curator answered a pitch paid with credits: tell the person who sent it. */
-async function notifyArtistOfCreditReply(admin: SupabaseClient, curatorUserId: string, pitchId: string): Promise<void> {
+async function notifyArtistOfCreditReply(admin: Db, curatorUserId: string, pitchId: string): Promise<void> {
   try {
     const [{ data: pitch }, { data: profile }] = await Promise.all([
       admin

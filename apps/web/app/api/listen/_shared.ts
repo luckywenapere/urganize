@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   cleanClientId,
   createServiceClient,
@@ -24,7 +24,7 @@ export function gone() {
 
 export type ListenGate =
   | { error: NextResponse }
-  | { admin: SupabaseClient; link: ListenLink; listenerKey: string; track: TrackRow; version: VersionRow };
+  | { admin: Db; link: ListenLink; listenerKey: string; track: TrackRow; version: VersionRow };
 
 /** The link, the listener and the track they are on, or the error to return. */
 export async function listenGate(token: string, clientIdRaw: unknown, trackId: unknown): Promise<ListenGate> {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { Database, Db } from '@/lib/supabase/database';
+import { type Database, type Db } from '@/lib/supabase/database';
 import { createClient } from '@supabase/supabase-js';
 import { requireActiveAccount, requireApprovedAccount } from '@/app/api/_shared/paywall';
 import { getMcpConfig, isMcpConnectEnabled, verifyMcpAccessKey } from '@/lib/mcp/config';
@@ -36,7 +36,7 @@ export async function getAuthenticatedUser(request: NextRequest) {
     return { error: NextResponse.json({ error: 'Unauthorized: No token provided' }, { status: 401 }) };
   }
 
-  const authClient = createClient(supabaseUrl, supabaseAnonKey);
+  const authClient = createClient<Database>(supabaseUrl, supabaseAnonKey);
   const {
     data: { user },
     error: userError,

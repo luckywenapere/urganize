@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, asJson } from '@/lib/supabase/database';
 import { isEmailConfigured, sendEmail, type EmailSendResult } from './index';
 import { EMAIL_LOG_TABLE } from './log-server';
 import { isOnboardingSequenceEnabled } from './onboarding-sequence';
@@ -49,14 +49,17 @@ export type OutboxInsert = {
 
 /** Queue rows. A row whose dedupe_key is already queued is skipped, so queuing
  *  twice is a no-op. Returns how many were written, or null on failure. */
-export async function enqueueOutboxRows(admin: SupabaseClient, rows: OutboxInsert[]): Promise<number | null> {
+export async function enqueueOutboxRows(admin: Db, rows: OutboxInsert[]): Promise<number | null> {
   let written = 0;
   try {
     for (let start = 0; start < rows.length; start += INSERT_CHUNK) {
       const chunk = rows.slice(start, start + INSERT_CHUNK);
       const { data, error } = await admin
         .from(EMAIL_OUTBOX_TABLE)
-        .upsert(chunk, { onConflict: 'dedupe_key', ignoreDuplicates: true })
+        .upsert(
+          chunk.map((row) => ({ ...row, props: asJson(row.props) })),
+          { onConflict: 'dedupe_key', ignoreDuplicates: true }
+        )
         .select('id');
       if (error) {
         console.error('[email-outbox] enqueue failed', error.message);
@@ -72,7 +75,7 @@ export async function enqueueOutboxRows(admin: SupabaseClient, rows: OutboxInser
 }
 
 /** How many emails Resend has taken today (UTC). Null when it cannot be read. */
-export async function countEmailsSentToday(admin: SupabaseClient, now: Date): Promise<number | null> {
+export async function countEmailsSentToday(admin: Db, now: Date): Promise<number | null> {
   try {
     const { count, error } = await admin
       .from(EMAIL_LOG_TABLE)
@@ -92,7 +95,7 @@ export async function countEmailsSentToday(admin: SupabaseClient, now: Date): Pr
 
 export type SendBudget = { dailyLimit: number; sentToday: number | null };
 
-export async function readSendBudget(admin: SupabaseClient, now = new Date()): Promise<SendBudget> {
+export async function readSendBudget(admin: Db, now = new Date()): Promise<SendBudget> {
   return { dailyLimit: readDailyEmailLimit(), sentToday: await countEmailsSentToday(admin, now) };
 }
 
@@ -128,7 +131,7 @@ const EMPTY_RESULT: DrainResult = {
   stoppedReason: null,
 };
 
-async function update(admin: SupabaseClient, ids: string[], values: Record<string, unknown>) {
+async function update(admin: Db, ids: string[], values: Record<string, unknown>) {
   if (!ids.length) return;
   const { error } = await admin.from(EMAIL_OUTBOX_TABLE).update(values).in('id', ids);
   if (error) console.error('[email-outbox] update failed', error.message);
@@ -136,7 +139,7 @@ async function update(admin: SupabaseClient, ids: string[], values: Record<strin
 
 /** A row claimed by a sender that died. At most once beats at least once for
  *  mail like this, so it is failed rather than sent again. */
-async function failAbandonedClaims(admin: SupabaseClient, now: Date) {
+async function failAbandonedClaims(admin: Db, now: Date) {
   const { error } = await admin
     .from(EMAIL_OUTBOX_TABLE)
     .update({ status: 'failed', last_error: 'interrupted' })
@@ -152,7 +155,7 @@ async function failAbandonedClaims(admin: SupabaseClient, now: Date) {
  * inside a request.
  */
 export async function drainEmailOutbox(
-  admin: SupabaseClient,
+  admin: Db,
   options: { batchId?: string; timeBudgetMs?: number; maxSends?: number; now?: Date } = {}
 ): Promise<DrainResult> {
   const result: DrainResult = { ...EMPTY_RESULT };
@@ -284,7 +287,7 @@ export async function drainEmailOutbox(
   }
 }
 
-async function sendOne(admin: SupabaseClient, row: OutboxRow): Promise<{ row: OutboxRow; send: EmailSendResult }> {
+async function sendOne(admin: Db, row: OutboxRow): Promise<{ row: OutboxRow; send: EmailSendResult }> {
   const template = readOutboxTemplate(row);
   if (!template) return { row, send: { ok: false, error: 'template_load_failed' } };
 
@@ -307,7 +310,7 @@ async function sendOne(admin: SupabaseClient, row: OutboxRow): Promise<{ row: Ou
 
 /** Someone unsubscribed part way through the sequence: stop the rest now,
  *  rather than logging a skipped send for each of them. */
-async function cancelRemainingSequence(admin: SupabaseClient, recipient: string) {
+async function cancelRemainingSequence(admin: Db, recipient: string) {
   const { error } = await admin
     .from(EMAIL_OUTBOX_TABLE)
     .update({ status: 'cancelled', last_error: 'unsubscribed' })
@@ -321,13 +324,14 @@ export type OutboxCountRow = { batch_id: string | null; step: string | null; sta
 
 /** The queue grouped by broadcast, sequence step and status, in one round trip. */
 export async function loadOutboxCounts(
-  admin: SupabaseClient,
+  admin: Db,
   filter: { batchIds?: string[]; template?: string }
 ): Promise<OutboxCountRow[] | null> {
   try {
     const { data, error } = await admin.rpc('email_outbox_counts', {
-      p_batch_ids: filter.batchIds ?? null,
-      p_template: filter.template ?? null,
+      // Both default to null in SQL, so leaving one out means "all".
+      p_batch_ids: filter.batchIds,
+      p_template: filter.template,
     });
     if (error) {
       console.error('[email-outbox] counts failed', error.message);

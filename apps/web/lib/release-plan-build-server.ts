@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { PlannerOnboardingContext, ReleasePlanIntake } from './release-planning';
 import {
@@ -34,7 +34,7 @@ export type BuildRolloutPlanResult =
   | { ok: false; status: 429; error: string; code: 'out_of_credits' };
 
 export async function buildRolloutPlan(
-  admin: SupabaseClient,
+  admin: Db,
   params: {
     release: PlannerReleaseRow;
     actor: { id: string; email?: string | null };

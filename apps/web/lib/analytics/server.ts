@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { PostHog } from 'posthog-node';
 import { getPostHogProjectKey, type AnalyticsEvent } from './shared';
 import { resolvePostHogIngestHost } from './posthog-proxy';
@@ -19,7 +20,7 @@ async function isInternalUserId(userId: string): Promise<boolean> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return false;
   try {
-    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const db = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data } = await db.from('profiles').select('email').eq('id', userId).maybeSingle();
     const internal = isExcludedFromMetrics((data as { email?: string | null } | null)?.email ?? null);
     if (internalById.size > 5_000) internalById.clear();

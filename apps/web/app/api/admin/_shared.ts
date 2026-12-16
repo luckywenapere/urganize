@@ -1,5 +1,6 @@
+import { type Db, type Database } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { neon } from '@neondatabase/serverless';
 import { BUILT_IN_INTERNAL_EMAILS, InternalEmailSet } from '@/lib/internal-accounts';
 
@@ -40,16 +41,11 @@ export const internalAccountEmails = (): Set<string> => {
   return new InternalEmailSet([...BUILT_IN_INTERNAL_EMAILS, ...parseAdminEmails(), ...extra]);
 };
 
-// supabaseAdmin is annotated `SupabaseClient` rather than inferred via
-// ReturnType<typeof createClient>, matching createAdminClient in
-// app/api/_shared/auth.ts. The inferred form resolves to a client whose schema
-// declares no tables, so EVERY table's row type collapses to `never`: reads
-// still compile where a route casts the result to Record<string, unknown> (as
-// most admin routes do), but any .insert()/.update() with an object literal, or
-// any direct field access off .maybeSingle(), fails to type check. Keep the
-// annotation.
+// supabaseAdmin is `Db`, the client typed with the generated database
+// (lib/supabase/database.ts, #1589), the same as createAdminClient in
+// app/api/_shared/auth.ts.
 export const verifyAdmin = async (req: NextRequest): Promise<
-  | { ok: true; supabaseAdmin: SupabaseClient; userId: string; email: string }
+  | { ok: true; supabaseAdmin: Db; userId: string; email: string }
   | { ok: false; response: NextResponse }
 > => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -76,7 +72,7 @@ export const verifyAdmin = async (req: NextRequest): Promise<
     return { ok: false, response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
   }
 
-  const supabaseUserClient = createClient(supabaseUrl, serviceRoleKey);
+  const supabaseUserClient = createClient<Database>(supabaseUrl, serviceRoleKey);
   const {
     data: { user },
     error: userError,
@@ -93,7 +89,7 @@ export const verifyAdmin = async (req: NextRequest): Promise<
 
   return {
     ok: true,
-    supabaseAdmin: createClient(supabaseUrl, serviceRoleKey),
+    supabaseAdmin: createClient<Database>(supabaseUrl, serviceRoleKey),
     userId: user.id,
     // The admin's own address: where the email composer sends a test.
     email: normalizedEmail,

@@ -22,6 +22,7 @@
 // One row per CONNECTION, not per token pair: rotation updates the row rather
 // than inserting a successor, so an hourly refresh does not fill the owner's
 // Settings list with dead entries.
+import type { Db } from '@/lib/supabase/database';
 
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -44,7 +45,6 @@ import {
   readOauthFormBody,
   requireMcpConnectEnabled,
 } from '@/app/api/oauth/_shared';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** One shared description for every attack-shaped failure. See lib/mcp/oauth.ts. */
 const OPAQUE_GRANT_FAILURE = 'The authorization grant is not valid.';
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
 }
 
 async function exchangeAuthorizationCode(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   form: Record<string, string>
 ): Promise<NextResponse> {
   const code = (form.code || '').trim();
@@ -185,7 +185,7 @@ async function exchangeAuthorizationCode(
 }
 
 async function rotateRefreshToken(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   form: Record<string, string>
 ): Promise<NextResponse> {
   const refreshToken = (form.refresh_token || '').trim();

@@ -38,8 +38,9 @@
 // cannot see, and the two doors cannot disagree about whose team a run
 // belongs to. The alternative — reading the owner here — would be a second
 // copy of a rule that has already been consolidated once.
+import { type Db, asJson, jsonValue } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 
 import { getUrgansAction } from './registry';
 import { URGANS_ACTIONS_TABLE, isUrgansActionsEnabled, resolveActionScope } from './server';
@@ -84,7 +85,7 @@ const CHAT_PROMPT_VERSION = 'chat';
  * would cost the user the answer they actually asked for.
  */
 export async function recordChatActionRun(
-  admin: SupabaseClient,
+  admin: Db,
   input: RecordChatActionInput
 ): Promise<string | null> {
   // First, and before any work: the table does not exist until the embedded
@@ -121,8 +122,8 @@ export async function recordChatActionRun(
         object_id: input.objectId,
         source: 'chat',
         status,
-        input_summary: input.inputSummary ?? {},
-        output: input.output ?? null,
+        input_summary: asJson(input.inputSummary ?? {}),
+        output: jsonValue(input.output),
         prompt_version: CHAT_PROMPT_VERSION,
         applied_at: status === 'applied' ? new Date().toISOString() : null,
       })

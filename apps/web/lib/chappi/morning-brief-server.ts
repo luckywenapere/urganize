@@ -13,11 +13,12 @@
 // recorded in morning_briefs (the once-a-day lock) and pushed.
 //
 // The brief is NOT charged to anyone's credits: nobody asked for it.
+import type { Db } from '@/lib/supabase/database';
 
 import { isTeamChatOn } from '@/lib/team-chat';
 import { loadRolloutUnread } from '@/lib/team-chat-server';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { isAiConfigured } from '@/lib/ai/provider';
 import { legacyModelFor } from '@/lib/ai/model-router';
 import { generateRoutedStructuredOutput } from '@/lib/ai/routed';
@@ -67,7 +68,7 @@ export function areMorningBriefsOn(env: Record<string, string | undefined> = pro
 }
 
 /** People who used Urganize in the last 14 days. */
-async function loadActiveUserIds(admin: SupabaseClient, now: Date): Promise<Set<string>> {
+async function loadActiveUserIds(admin: Db, now: Date): Promise<Set<string>> {
   const since = new Date(now.getTime() - ACTIVE_DAYS * 24 * 3600_000).toISOString();
   const active = new Set<string>();
   const [opens, chats] = await Promise.all([
@@ -89,7 +90,7 @@ async function loadActiveUserIds(admin: SupabaseClient, now: Date): Promise<Set<
 }
 
 /** Who still needs today's brief, in a stable order. */
-export async function loadBriefCandidates(admin: SupabaseClient, now: Date): Promise<string[]> {
+export async function loadBriefCandidates(admin: Db, now: Date): Promise<string[]> {
   const date = lagosDateKey(now);
   const active = await loadActiveUserIds(admin, now);
   if (active.size === 0) return [];
@@ -108,7 +109,7 @@ export async function loadBriefCandidates(admin: SupabaseClient, now: Date): Pro
 }
 
 /** AI's wording for the brief, or null. Never throws. */
-async function wordBrief(admin: SupabaseClient, brief: MorningBrief, userId: string, workspaceId: string | null) {
+async function wordBrief(admin: Db, brief: MorningBrief, userId: string, workspaceId: string | null) {
   if (!isAiConfigured()) return null;
   const collector = createUsageCollector(legacyModelFor('morning_brief') ?? null);
   let wording = null;
@@ -146,7 +147,7 @@ async function wordBrief(admin: SupabaseClient, brief: MorningBrief, userId: str
 
 /** Writes one person's brief. 'written', 'skipped' (already done today) or 'failed'. */
 export async function writeMorningBrief(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   now: Date
 ): Promise<'written' | 'skipped' | 'failed'> {
@@ -290,7 +291,7 @@ export async function writeMorningBrief(
 
 /** One run of the job: writes missing briefs until the time budget is spent. */
 export async function runMorningBriefs(
-  admin: SupabaseClient,
+  admin: Db,
   options: { timeBudgetMs: number; now?: Date }
 ): Promise<MorningBriefRunResult> {
   const now = options.now ?? new Date();

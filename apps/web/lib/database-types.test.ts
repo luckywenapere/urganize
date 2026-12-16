@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HASH_LINE, migrationsHash } from '../../../scripts/migrations-hash.mjs';
-import { asJson, isDbEnum, type Db } from './supabase/database';
+import { asJson, enumOrUndefined, isDbEnum, jsonObject, jsonValue, nullableArg, type Db } from './supabase/database';
 
 const WEB = join(__dirname, '..');
 const REPO = join(WEB, '..', '..');
@@ -26,6 +26,32 @@ describe('isDbEnum', () => {
     expect(isDbEnum('collaborator_role', 'Producer')).toBe(false);
     expect(isDbEnum('release_status', 'archived')).toBe(true);
     expect(isDbEnum('release_status', 42)).toBe(false);
+  });
+});
+
+describe('enumOrUndefined', () => {
+  it('keeps a known value and drops anything else', () => {
+    expect(enumOrUndefined('task_status', 'done')).toBe('done');
+    expect(enumOrUndefined('task_status', 'finished')).toBeUndefined();
+    expect(enumOrUndefined('task_priority', '')).toBeUndefined();
+  });
+});
+
+describe('jsonObject', () => {
+  it('reads only a plain object as an object', () => {
+    expect(jsonObject({ a: 1 })).toEqual({ a: 1 });
+    expect(jsonObject(null)).toEqual({});
+    expect(jsonObject(undefined)).toEqual({});
+    expect(jsonObject([1, 2])).toEqual({});
+    expect(jsonObject('text')).toEqual({});
+  });
+});
+
+describe('jsonValue and nullableArg', () => {
+  it('store undefined as null and pass everything else through', () => {
+    expect(jsonValue(undefined)).toBeNull();
+    expect(jsonValue({ a: [1] })).toEqual({ a: [1] });
+    expect(nullableArg<string>(null)).toBeNull();
   });
 });
 

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { readAll, str, type AdminReadSource, type Row } from './admin-read-server';
 import { CREDIT_WEEKS, type AiUsageRow, type CreditLedgerRow } from './admin-urgans-usage';
 
@@ -60,7 +60,7 @@ export function toCreditLedgerRows(rows: Row[]): CreditLedgerRow[] {
 }
 
 export async function loadUrgansUsageRows(
-  client: SupabaseClient,
+  client: Db,
   now: Date
 ): Promise<{ usage: AiUsageRow[] | null; ledger: CreditLedgerRow[] | null; sources: AdminReadSource[] }> {
   const sinceIso = new Date(now.getTime() - CREDIT_WEEKS * 7 * DAY_MS).toISOString();

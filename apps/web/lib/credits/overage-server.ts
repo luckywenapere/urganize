@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomBytes } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { logBillingEvent } from '../billing-events-server';
 import { chargeSavedCard, verifyPaystackTransaction } from '../paystack-server';
 import type { TeamForAllowance } from './allowance';
@@ -9,7 +9,7 @@ import { buildOverageState, overageCostKobo, overageRateKobo, OVERAGE_REFERENCE_
 // credit_cap_kobo. The rules are in overage.ts. The ledger itself is written by
 // credits-server.ts only (credits-guard.test.ts).
 
-type Client = SupabaseClient;
+type Client = Db;
 
 const OVERAGE = 'credit_overage';
 const PREFS = 'team_billing_prefs';

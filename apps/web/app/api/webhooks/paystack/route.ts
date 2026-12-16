@@ -1,3 +1,4 @@
+import { type Database, jsonObject, asJson } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { PRICE_LIST_VERSION, isPricingTierId, type BillingInterval } from '@urganize/pricing';
 import { createClient } from '@supabase/supabase-js';
@@ -139,7 +140,7 @@ const createAdminClient = () => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceRoleKey) return null;
-  return createClient(supabaseUrl, serviceRoleKey);
+  return createClient<Database>(supabaseUrl, serviceRoleKey);
 };
 
 type AdminClient = NonNullable<ReturnType<typeof createAdminClient>>;
@@ -517,7 +518,7 @@ async function applyRenewal(
       amount: amountMinorUnit,
       paystack_reference: reference,
       expires_at: nextEnd.toISOString(),
-      ...(applyPending
+      ...(applyPending && pending.plan
         ? {
             plan: pending.plan,
             billing_interval: pending.interval ?? billingInterval,
@@ -818,7 +819,7 @@ async function handleTrialCardCharge(
   const { error: auditError } = await admin
     .from('payments')
     .update({
-      paystack_response: {
+      paystack_response: asJson({
         ...(payment.paystack_response || {}),
         authorization: authorization.raw,
         customer_code: customerCode,
@@ -826,7 +827,7 @@ async function handleTrialCardCharge(
         email_token: emailToken,
         trial_ends_at: trialEnd.toISOString(),
         refund,
-      },
+      }),
     })
     .eq('id', payment.id);
   if (auditError) {
@@ -867,7 +868,7 @@ async function handleChargeSuccess(payload: PaystackWebhookPayload) {
   //    This path covers the first charge of a new subscription. Plan is
   //    written on the payments row at start-checkout time and is the
   //    source of truth here.
-  const { data: payment, error: paymentLookupError } = await admin
+  const { data: paymentRow, error: paymentLookupError } = await admin
     .from('payments')
     .select('id,user_id,plan,status,amount,paystack_response')
     .eq('reference', reference)
@@ -877,6 +878,10 @@ async function handleChargeSuccess(payload: PaystackWebhookPayload) {
     console.error('[paystack-webhook] payments lookup error:', paymentLookupError.message);
     return ack({ event: 'charge.success', error: 'payments_lookup_failed' });
   }
+  // The jsonb this app wrote at checkout, read as an object (or {}).
+  const payment = paymentRow
+    ? { ...paymentRow, paystack_response: jsonObject(paymentRow.paystack_response) }
+    : null;
 
   if (payment?.user_id && payment.plan) {
     const userId = payment.user_id;
@@ -896,14 +901,14 @@ async function handleChargeSuccess(payload: PaystackWebhookPayload) {
     // period the team already paid for, which is the one thing an upgrade
     // promises not to do. Keyed on the jsonb source, not on `plan`.
     if (readChargeSource(payment.paystack_response) === PLAN_CHANGE_SOURCE) {
-      return handlePlanChangeCharge(admin, payment, reference, now, payload.data?.channel);
+      return handlePlanChangeCharge(admin, { ...payment, user_id: userId, plan: planString }, reference, now, payload.data?.channel);
     }
 
     // A one-time bank-transfer checkout (self-serve, when no dedicated account
     // could be made). MUST divert before the recurring branch: `plan` is a real
     // tier id, but this money pays an invoice, not a card subscription.
     if (readChargeSource(payment.paystack_response) === TRANSFER_CHECKOUT_SOURCE) {
-      return handleTransferCheckoutCharge(admin, payment, reference, amountMinorUnit, now);
+      return handleTransferCheckoutCharge(admin, { ...payment, user_id: userId }, reference, amountMinorUnit, now);
     }
 
     // Flip the reserved row to success (idempotent — re-deliveries hit this).

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   isBrandColorsEnabled,
   normalizeHexColor,
@@ -37,7 +37,7 @@ function toBrandColors(row: BrandRow): BrandColors {
 
 /** Brand colors for several artists at once, keyed by artist id. */
 export async function loadArtistBrandColors(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistIds: string[]
 ): Promise<Map<string, BrandColors>> {
   const result = new Map<string, BrandColors>();
@@ -64,7 +64,7 @@ export async function loadArtistBrandColors(
 
 /** One artist's brand colors, or null for "draw it in Urganize's colors". */
 export async function loadArtistBrandColorsFor(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistId: string | null | undefined
 ): Promise<BrandColors | null> {
   if (!artistId) return null;
@@ -79,7 +79,7 @@ export async function loadArtistBrandColorsFor(
  * the "did it save?" moment this product promises not to have.
  */
 export async function saveArtistBrandColors(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   artistId: string,
   colors: BrandColors
 ): Promise<{ ok: true; value: BrandColors } | { ok: false }> {

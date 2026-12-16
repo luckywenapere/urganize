@@ -8,8 +8,8 @@
 // FAILS OPEN: `countBillingEventsSince` returns 0 on a read error by its own
 // design, so an infrastructure blip grants the run rather than refusing a
 // paying customer. Consistent with every other guard in this codebase.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { countBillingEventsSince, latestBillingEventAt } from '../billing-events-server';
 import { notifyFounder } from '../billing-alerts-server';
 import {
@@ -24,7 +24,7 @@ import {
  * once per team per 24h) the founder alert on a trip — the caller does not
  * need to know that happened; it just gets the allow/refuse answer. */
 export async function checkEmbeddedActionsGuard(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;

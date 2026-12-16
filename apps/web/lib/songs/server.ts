@@ -1,8 +1,8 @@
 // Songs you pick and pitch (#1501): reads and writes. Every query here runs on
 // the service role, so callers check access first (app/api/songs/_shared.ts).
+import type { Db } from '@/lib/supabase/database';
 
 import { randomBytes } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET, generateSignedUrl } from '@/lib/asset-helpers';
 import type { SongStage } from '@/lib/next-records';
 import { MAX_SONGS_PER_ROLLOUT, type SongFileSummary, type SongSummary } from './rules';
@@ -47,7 +47,7 @@ const toFile = (row: Row): SongFileSummary => ({
   token: text(row.listen_token),
 });
 
-export async function loadSongRow(admin: SupabaseClient, songId: string): Promise<SongRow | null> {
+export async function loadSongRow(admin: Db, songId: string): Promise<SongRow | null> {
   const { data } = await admin
     .from(SONGS_TABLE)
     .select('id,workspace_id,record_id,release_id,title,stage')
@@ -57,7 +57,7 @@ export async function loadSongRow(admin: SupabaseClient, songId: string): Promis
 }
 
 /** The newest file of each song, keyed by song id. */
-export async function newestFiles(admin: SupabaseClient, songIds: string[]): Promise<Map<string, SongFileSummary>> {
+export async function newestFiles(admin: Db, songIds: string[]): Promise<Map<string, SongFileSummary>> {
   const out = new Map<string, SongFileSummary>();
   if (songIds.length === 0) return out;
   const { data } = await admin
@@ -76,7 +76,7 @@ export async function newestFiles(admin: SupabaseClient, songIds: string[]): Pro
  * A rollout's songs: the ones on it, plus the songs of the project that became
  * it (in case a link was never written), project order first.
  */
-export async function listReleaseSongs(admin: SupabaseClient, releaseId: string): Promise<SongSummary[] | null> {
+export async function listReleaseSongs(admin: Db, releaseId: string): Promise<SongSummary[] | null> {
   const [direct, records] = await Promise.all([
     admin.from(SONGS_TABLE).select('id,workspace_id,record_id,release_id,title,stage,position,created_at').eq('release_id', releaseId),
     admin.from('projects').select('id').eq('release_id', releaseId),
@@ -107,7 +107,7 @@ export async function listReleaseSongs(admin: SupabaseClient, releaseId: string)
 
 /** Add a song straight to a rollout (a rollout made with no project). */
 export async function addReleaseSong(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; releaseId: string; title: string }
 ): Promise<{ ok: true; songId: string } | { ok: false; status: number; error: string }> {
   const existing = await listReleaseSongs(admin, input.releaseId);
@@ -134,7 +134,7 @@ export async function addReleaseSong(
 
 /** Record an uploaded file as the song's next version. Retries once if two uploads race. */
 export async function saveSongFile(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     song: SongRow;
     path: string;
@@ -184,7 +184,7 @@ export type ListenSong = {
 };
 
 /** What the curator's page needs, from its token. Null when the file or song is gone. */
-export async function loadListenSong(admin: SupabaseClient, token: string): Promise<ListenSong | null> {
+export async function loadListenSong(admin: Db, token: string): Promise<ListenSong | null> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
   const { data: file } = await admin
     .from(SONG_FILES_TABLE)
@@ -218,6 +218,6 @@ export async function loadListenSong(admin: SupabaseClient, token: string): Prom
   };
 }
 
-export async function signedSongAudioUrl(admin: SupabaseClient, path: string): Promise<string | null> {
+export async function signedSongAudioUrl(admin: Db, path: string): Promise<string | null> {
   return generateSignedUrl(admin, SONG_BUCKET, path, SONG_STREAM_TTL_SECONDS);
 }

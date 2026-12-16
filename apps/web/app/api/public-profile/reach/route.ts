@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient, getAuthenticatedUser } from '@/app/api/_shared/auth';
 import { resolveRelationshipsContext } from '@/app/api/relationships/_shared';
 import { loadWorkspaceAccessContext } from '@/lib/tasks-server';
@@ -27,7 +27,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 const notFound = () => NextResponse.json({ error: 'Not found.' }, { status: 404 });
 const noStore = { 'cache-control': 'no-store' };
 
-async function loadPublicProfile(admin: SupabaseClient, raw: unknown) {
+async function loadPublicProfile(admin: Db, raw: unknown) {
   const slug = text(raw).trim().toLowerCase();
   if (!slug || slug.length > 80) return null;
   const { data } = await admin

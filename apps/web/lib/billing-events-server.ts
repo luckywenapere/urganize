@@ -8,8 +8,8 @@
 // happened — the payment landed, the wall rendered, the admin comped the team.
 // Losing the row is regrettable; failing the request that carried it would turn
 // a successful payment into an error page. Same posture as lib/email.ts.
+import { type Db, asJson } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BillingEventType } from './billing-events';
 
 export const BILLING_EVENTS_TABLE = 'billing_events';
@@ -26,7 +26,7 @@ export type LogBillingEventInput = {
 /** Insert one event. Returns whether it landed, for callers that want to log a
  * miss; never throws, and never blocks the caller's real work. */
 export async function logBillingEvent(
-  admin: SupabaseClient,
+  admin: Db,
   input: LogBillingEventInput
 ): Promise<boolean> {
   try {
@@ -35,7 +35,7 @@ export async function logBillingEvent(
       owner_user_id: input.ownerUserId,
       actor_user_id: input.actorUserId,
       type: input.type,
-      metadata: input.metadata ?? {},
+      metadata: asJson(input.metadata ?? {}),
     });
     if (error) {
       console.warn('[billing-events] insert failed:', error.message);
@@ -52,7 +52,7 @@ export async function logBillingEvent(
  * Errors answer `false`, which biases toward recording — a duplicate row is
  * cheaper than a lost signal. */
 export async function hasBillingEvent(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   type: BillingEventType
 ): Promise<boolean> {
@@ -72,7 +72,7 @@ export async function hasBillingEvent(
 
 /** When this team last produced this event, or null. */
 export async function latestBillingEventAt(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   type: BillingEventType
 ): Promise<string | null> {
@@ -95,7 +95,7 @@ export async function latestBillingEventAt(
 /** When this specific person last produced this event on this team. Powers the
  * per-actor notify-admin cooldown. */
 export async function latestBillingEventAtForActor(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   actorUserId: string,
   type: BillingEventType
@@ -121,7 +121,7 @@ export async function latestBillingEventAtForActor(
  * per-team daily cap. Errors answer the cap value's worst case (0) so a broken
  * read never blocks a legitimate first notification. */
 export async function countBillingEventsSince(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   type: BillingEventType,
   sinceIso: string

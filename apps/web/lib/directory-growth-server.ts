@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { readAll, str, type AdminReadSource, type Row } from './admin-read-server';
 import { IN_LIST_CHUNK, inChunks } from './paged-rows';
 import { readTestRelease } from './test-release';
@@ -35,7 +35,7 @@ const TABLE_CAP = 20_000;
 export type DirectoryGrowthExclusion = { workspaceIds: Set<string>; userIds: Set<string> };
 
 export async function loadDirectoryGrowth(
-  client: SupabaseClient,
+  client: Db,
   input: ScoreboardInput,
   exclusion?: DirectoryGrowthExclusion
 ): Promise<{ growth: DirectoryGrowth; sources: AdminReadSource[] }> {
@@ -170,7 +170,7 @@ export async function loadDirectoryGrowth(
  * and the live-from-the-directory numbers say "Not tracked" rather than zero.
  */
 async function readRequests(
-  client: SupabaseClient,
+  client: Db,
   since: string
 ): Promise<{ rows: Row[]; source: AdminReadSource; acceptedTracked: boolean }> {
   const query = (columns: string) => (from: number, to: number) =>

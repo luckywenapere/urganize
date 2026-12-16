@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { readAll, str, type AdminReadSource, type Row } from './admin-read-server';
 import { RODI_PER_USD } from './credits/pricing';
 import { PRESENCE_TABLE, parseSurface } from './presence';
@@ -62,7 +62,7 @@ function num(value: unknown): number | null {
 
 /** Every account from the auth admin API: email, sign-in and creation times. */
 async function readAuthUsers(
-  client: SupabaseClient
+  client: Db
 ): Promise<{ users: Array<{ id: string; email: string | null; lastSignInAt: string | null; createdAt: string | null }>; source: AdminReadSource }> {
   const users: Array<{ id: string; email: string | null; lastSignInAt: string | null; createdAt: string | null }> = [];
   const perPage = 1000;
@@ -91,7 +91,7 @@ async function readAuthUsers(
 }
 
 export async function loadUsageMetrics(
-  client: SupabaseClient,
+  client: Db,
   now: Date,
   options: {
     hiddenEmails: Set<string>;
