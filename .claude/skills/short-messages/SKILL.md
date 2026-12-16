@@ -12,6 +12,7 @@ Oyin wants messages he can send as is. Straight to the point.
 - 1 or 2 lines. 3 at most.
 - Say what happened, then the ask. Nothing else.
 - No "hope you're well", no "when you have a moment", no "let me know if you need anything", no "thank you" padding.
+- Never write "please". State the ask directly: "Redeploy it", not "Please redeploy it".
 - No numbered steps, no bullets, no background or reasons unless the reader can't act without them.
 - One ask per message.
 - No em dashes. No signature or name line.
@@ -22,7 +23,7 @@ Oyin wants messages he can send as is. Straight to the point.
 
 Bad: "Hi, hope you're well. I added Fashion designer to the service list and merged it into main (pull request #5, tests and build passed). It isn't showing yet... When you have a moment, could you please: 1. Redeploy... 2. Check..."
 
-Good: "Fashion designer is merged into main but not live. Please redeploy the iService landing page on Vercel and check it's still linked to the GitHub repo."
+Good: "Fashion designer is merged into main but not live. Redeploy the iService landing page on Vercel and check it's still linked to the GitHub repo."
 
 ## Chat replies to Oyin
 
