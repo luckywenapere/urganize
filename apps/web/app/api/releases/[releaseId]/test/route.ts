@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireActiveAuthenticatedUser, createAdminClient } from '@/app/api/_shared/auth';
 import { ensureReleaseOwnership } from '@/app/api/releases/_shared';
 import { writeTestReleaseByPerson } from '@/lib/test-release';
+import { asJson } from '@/lib/supabase/database';
 
 // POST /api/releases/[releaseId]/test — the owner says a rollout is a test, or
 // that it is real after all (#1442, 2026-11-28). Body: { isTest: boolean }.
@@ -58,7 +59,7 @@ export async function POST(
 
   const { error } = await adminClient
     .from('releases')
-    .update({ metadata, updated_at: new Date().toISOString() })
+    .update({ metadata: asJson(metadata), updated_at: new Date().toISOString() })
     .eq('id', releaseId)
     .eq('owner_user_id', ownership.release.ownerUserId);
 

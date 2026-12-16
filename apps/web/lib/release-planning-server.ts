@@ -24,6 +24,7 @@ import {
   type DraftTask,
   type ReleasePlanDraftDoc,
 } from './release-planning';
+import type { DbEnum } from '@/lib/supabase/database';
 
 const TASKS_TABLE = 'tasks';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -50,8 +51,8 @@ export type PlanTaskRow = {
   assigned_collaborator_id: null;
   title: string;
   description: string;
-  status: string;
-  priority: string;
+  status: DbEnum<'task_status'>;
+  priority: DbEnum<'task_priority'>;
   state: string;
   position: number;
   auto_generated: boolean;

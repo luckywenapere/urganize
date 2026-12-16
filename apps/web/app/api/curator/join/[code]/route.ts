@@ -201,15 +201,15 @@ export async function POST(
   // fallback row with role 'artist-manager', which has to become 'curator' or
   // the account lands on the team dashboard instead of the curator surface.
   if (!teamCheck.hasFootprint) {
-    const { error: profileError } = await adminClient.from('profiles').upsert(
-      {
-        id: userId,
-        name: displayName,
-        role: 'curator',
-        ...(auth.user.email ? { email: auth.user.email } : {}),
-      },
-      { onConflict: 'id' }
-    );
+    // profiles.email is NOT NULL, so a row can only be created with one. An
+    // account with no email (rare) already has its row from sign-in, so it is
+    // updated in place instead of upserted with a missing column.
+    const email = auth.user.email;
+    const { error: profileError } = email
+      ? await adminClient
+          .from('profiles')
+          .upsert({ id: userId, name: displayName, role: 'curator', email }, { onConflict: 'id' })
+      : await adminClient.from('profiles').update({ name: displayName, role: 'curator' }).eq('id', userId);
 
     if (profileError) {
       // The invite is already consumed at this point, and it stays that way:

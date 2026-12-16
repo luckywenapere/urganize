@@ -19,6 +19,7 @@ import {
   requireActiveAuthenticatedUser,
   toPersonProfile,
 } from '../_shared';
+import type { TableUpdate } from '@/lib/supabase/database';
 
 /**
  * Your own directory profile.
@@ -151,7 +152,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Add your name to get started.' }, { status: 400 });
   }
 
-  const patch: Record<string, unknown> = {};
+  const patch: TableUpdate<'person_profiles'> = {};
   if (input.displayName !== undefined) patch.display_name = input.displayName;
   if (input.roles !== undefined) patch.roles = input.roles;
   if (input.city !== undefined) patch.city = input.city;
@@ -173,7 +174,7 @@ export async function PATCH(request: NextRequest) {
     patch.slug = suggestSlug(String(displayName || input.displayName || ''));
   }
 
-  const write = (body: Record<string, unknown>) =>
+  const write = (body: TableUpdate<'person_profiles'>) =>
     existing
       ? adminClient
           .from(PERSON_PROFILES_TABLE)
@@ -183,7 +184,8 @@ export async function PATCH(request: NextRequest) {
           .maybeSingle()
       : adminClient
           .from(PERSON_PROFILES_TABLE)
-          .insert({ user_id: auth.user.id, ...body })
+          // A new profile always has a name: the check above refuses one without.
+          .insert({ ...body, user_id: auth.user.id, display_name: body.display_name ?? input.displayName ?? '' })
           .select(PERSON_PROFILE_COLUMNS)
           .maybeSingle();
 

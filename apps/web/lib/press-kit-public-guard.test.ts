@@ -130,7 +130,10 @@ describe('publishing', () => {
 
   it('copies content into published_content rather than the other way round', () => {
     const source = read(PUBLISH_ROUTE);
-    expect(source).toContain('published_content: section.content');
+    // The value written to published_content is the section's content, with or
+    // without a type wrapper around it; never the reverse direction.
+    expect(source).toMatch(/published_content:\s*(?:\w+\()?section\.content\)?/);
+    expect(source).not.toMatch(/content:\s*(?:\w+\()?section\.published_content/);
   });
 
   it('leaves the published copy in place when a kit is taken down', () => {

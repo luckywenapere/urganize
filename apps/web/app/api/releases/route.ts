@@ -744,12 +744,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: releaseCap.verdict.message, limitKey: releaseCap.verdict.key, upgradeTo: releaseCap.verdict.upgradeTo }, { status: 409 });
     }
 
+    // Every path above finds, makes or refuses the artist, and the column is
+    // NOT NULL; this states it so the insert below is typed as having one.
+    if (!artistIdToUse) {
+      return NextResponse.json({ error: 'Artist name is required.' }, { status: 400 });
+    }
+
     const releaseResult = await adminClient
       .from('releases')
       .insert({
         // Owned by the team it was made in (#854, lib/release-team.ts).
         owner_user_id: releaseOwnerId,
-        artist_id: artistIdToUse || null,
+        artist_id: artistIdToUse,
         artist_name: artistName,
         title,
         slug,

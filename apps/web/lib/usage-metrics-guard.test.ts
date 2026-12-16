@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isGeneratedSource } from './generated-files';
 
 // Structural guards for the "last seen" ping and /admin/metrics (2026-10-07).
 // They read the real source rather than trusting a comment. Comments are
@@ -20,6 +21,7 @@ function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name === '.next') continue;
     const full = join(dir, name);
+    if (isGeneratedSource(full)) continue;
     if (statSync(full).isDirectory()) walk(full, out);
     else if (/\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name)) out.push(full);
   }

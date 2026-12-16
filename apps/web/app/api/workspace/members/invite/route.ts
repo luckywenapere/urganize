@@ -22,6 +22,7 @@ import {
   createServerPostHogClient,
   shutdownServerAnalytics,
 } from '@/lib/posthog';
+import type { TableInsert } from '@/lib/supabase/database';
 
 type InviteWorkspaceMemberBody = {
   email?: unknown;
@@ -240,7 +241,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: seats.message, limitKey: seats.key, upgradeTo: seats.upgradeTo }, { status: 409 });
       }
 
-      const insertPayload: Record<string, unknown> = {
+      const insertPayload: TableInsert<'workspace_members'> = {
         workspace_id: workspaceId,
         user_id: null,
         email,

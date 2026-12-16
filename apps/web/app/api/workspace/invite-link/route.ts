@@ -26,6 +26,7 @@ import {
   toTeamLogin,
   type InviteLinkRow,
 } from './_shared';
+import type { TableInsert } from '@/lib/supabase/database';
 
 /**
  * GET — list this workspace's sign-in links, newest first (the "team logins"
@@ -169,7 +170,7 @@ export async function POST(request: NextRequest) {
       Date.now() + INVITE_LINK_TTL_DAYS * 24 * 60 * 60 * 1000
     ).toISOString();
 
-    const basePayload: Record<string, unknown> = {
+    const basePayload: TableInsert<'workspace_invite_links'> = {
       workspace_id: workspaceId,
       code,
       role: 'member',

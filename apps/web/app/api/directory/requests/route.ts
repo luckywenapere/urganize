@@ -284,12 +284,16 @@ export async function POST(request: NextRequest) {
   // sent is never blocked. A request past its seven days is closed even if the
   // daily sweep has not got to it, so it does not count. Fails open on an
   // unreadable count.
-  const { count, error: countError } = await adminClient
-    .from(WORK_REQUESTS_TABLE)
-    .select('id', { count: 'exact', head: true })
-    .eq('workspace_id', team.primaryWorkspaceId)
-    .eq('status', 'new')
-    .gte('created_at', workRequestCutoff());
+  // No team means no requests to count (the filter used to compare against
+  // null, which Postgres refused, and the cap failed open on the error).
+  const { count, error: countError } = team.primaryWorkspaceId
+    ? await adminClient
+        .from(WORK_REQUESTS_TABLE)
+        .select('id', { count: 'exact', head: true })
+        .eq('workspace_id', team.primaryWorkspaceId)
+        .eq('status', 'new')
+        .gte('created_at', workRequestCutoff())
+    : { count: 0, error: null };
 
   if (!withinOpenRequestCap(countError ? null : count ?? 0)) {
     return NextResponse.json(

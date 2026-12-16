@@ -18,6 +18,7 @@ import {
   requireActiveAuthenticatedUser,
   toPressKitSection,
 } from '../../../_shared';
+import { asJson } from '@/lib/supabase/database';
 
 type Context = { params: Promise<{ kitId: string; section: string }> };
 
@@ -112,7 +113,7 @@ export async function PATCH(request: NextRequest, context: Context) {
       await admin.from(PRESS_KIT_SECTION_VERSIONS_TABLE).insert({
         owner_user_id: access.ownerUserId,
         section_id: existing.id,
-        content: existing.content,
+        content: asJson(existing.content),
         saved_by: auth.user.id,
       });
 

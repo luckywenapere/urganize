@@ -18,6 +18,7 @@
     "db:local:stop": "npx -y supabase@2 stop",
     "db:local:reset": "node scripts/local-db.mjs reset",
     "db:local:seed": "node scripts/local-db.mjs seed",
+    "db:types": "node scripts/gen-db-types.mjs",
     "dev:local": "node scripts/dev-local.mjs",
     "mobile:start": "pnpm --filter @urganize/mobile start",
     "mobile:build:android": "pnpm --filter @urganize/mobile build:android",

@@ -13,6 +13,7 @@ import { computeTaskYmd, isTaskPreCompletedByReady, type DraftTask, type Release
 import { buildSuggestionTaskRow } from '@/lib/release-planning-server';
 import { TASKS_SELECT_COLUMNS, loadTasks } from '@/lib/tasks-server';
 import type { WorkspaceMember } from '@/types/auth';
+import { asJson } from '@/lib/supabase/database';
 
 /**
  * A smaller plan's suggestions (URG-318): what the plan kept but did not make
@@ -153,7 +154,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
     nowMs: Date.now(),
   });
 
-  const inserted = await ctx.admin.from('tasks').insert(row).select(TASKS_SELECT_COLUMNS).single();
+  const inserted = await ctx.admin.from('tasks').insert({ ...row, metadata: asJson(row.metadata) }).select(TASKS_SELECT_COLUMNS).single();
   if (inserted.error || !inserted.data) {
     console.error('[plan] could not add suggestion for rollout', releaseId, inserted.error);
     return NextResponse.json({ error: 'Could not add it. Try again.' }, { status: 500 });
