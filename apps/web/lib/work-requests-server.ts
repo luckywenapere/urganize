@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { isEmailConfigured, sendEmail } from './email';
 import { APP_URL } from './email/links';
 import { DIRECTORY_ROLE_LABELS, type DirectoryRole } from './directory-roles';
@@ -26,7 +26,7 @@ const PERSON_PROFILES_TABLE = 'person_profiles';
 const settingsUrl = () => `${APP_URL}/settings#${DIRECTORY_SETTINGS_ANCHOR}`;
 
 async function lookupPerson(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<{ email: string; name: string } | null> {
   try {
@@ -48,7 +48,7 @@ async function lookupPerson(
  * worse than linking nothing. Never throws.
  */
 async function lookupPublicProfileUrl(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<string | undefined> {
   try {
@@ -65,7 +65,7 @@ async function lookupPublicProfileUrl(
 }
 
 export async function notifyWorkRequest(
-  admin: SupabaseClient,
+  admin: Db,
   input: { recipientUserId: string; senderName: string; role: string; note: string }
 ): Promise<void> {
   try {
@@ -95,7 +95,7 @@ export async function notifyWorkRequest(
 }
 
 export async function notifyWorkRequestAnswer(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     senderUserId: string;
     recipientUserId: string;

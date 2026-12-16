@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireAuthenticatedAdmin } from '@/app/api/_shared/auth';
 import { loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import {
@@ -79,7 +79,7 @@ export async function requireTeamUser(request: NextRequest) {
  * not learn that a release they cannot see exists.
  */
 export async function ensureReleaseVisible(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   user: { id: string; email?: string | null }
 ): Promise<{ error: NextResponse } | { ownerUserId: string; artistName: string; title: string }> {
@@ -249,7 +249,7 @@ export function parsePitchSongFields(
 
 /** The name the curator sees on the card. Falls back to the email handle. */
 export async function resolvePitcherName(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: { id: string; email?: string | null }
 ): Promise<string> {
   const { data } = await adminClient
@@ -272,7 +272,7 @@ export async function resolvePitcherName(
  * the embed syntax to traverse.
  */
 export async function loadCuratorNames(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   curatorUserIds: string[]
 ): Promise<Map<string, string>> {
   const names = new Map<string, string>();
@@ -302,7 +302,7 @@ export async function loadCuratorNames(
  * in one batched call and falls back to the original for older uploads.
  */
 export async function loadCuratorPhotoUrls(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   curatorUserIds: string[]
 ): Promise<Map<string, string>> {
   const urls = new Map<string, string>();

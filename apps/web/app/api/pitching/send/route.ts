@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { listReleaseSongs } from '@/lib/songs/server';
 import { decidePitchSong, isSongOut } from '@/lib/songs/rules';
 import { loadLiveSmartLinkUrl } from '@/lib/altlink/server';
@@ -350,7 +350,7 @@ async function sendFreeBeforeMigration(input: {
 }
 
 async function resolvePickedSong(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   songId: string
 ): Promise<{ error: NextResponse } | { songTitle: string; songUrl: string }> {

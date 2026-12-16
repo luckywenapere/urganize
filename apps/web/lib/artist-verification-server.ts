@@ -4,8 +4,8 @@
 // arrives, an admin decides, the team is told. Every email and push is best
 // effort and never throws: the status has already changed by the time we tell
 // anyone, and a failed email must never undo or fail that change.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isEmailConfigured, sendEmail } from './email';
 import { sendPushToUsers } from './push-server';
 import { signPhotoPath } from './profile-photo-server';
@@ -46,7 +46,7 @@ const asRow = (value: unknown): Record<string, unknown> =>
  * because of it. An artist whose row cannot be read comes back "not verified".
  */
 export async function loadVerificationStates(
-  admin: SupabaseClient,
+  admin: Db,
   artistIds: string[]
 ): Promise<Map<string, VerificationState>> {
   const states = new Map<string, VerificationState>();
@@ -70,7 +70,7 @@ export async function loadVerificationStates(
   return states;
 }
 
-async function loadArtist(admin: SupabaseClient, artistId: string): Promise<ArtistRow | null> {
+async function loadArtist(admin: Db, artistId: string): Promise<ArtistRow | null> {
   const { data, error } = await admin
     .from(ARTISTS)
     .select('id,name,workspace_id,owner_user_id,verification_status,verification_note')
@@ -82,7 +82,7 @@ async function loadArtist(admin: SupabaseClient, artistId: string): Promise<Arti
 
 /** Whether an artist is taken down. False when it cannot be read, so a failed
  *  read never hides anyone. */
-export async function isArtistTakenDown(admin: SupabaseClient, artistId: string): Promise<boolean> {
+export async function isArtistTakenDown(admin: Db, artistId: string): Promise<boolean> {
   try {
     const { data } = await admin.from(ARTISTS).select('verification_status').eq('id', artistId).maybeSingle();
     return parseVerificationStatus(asRow(data).verification_status) === 'taken_down';
@@ -92,7 +92,7 @@ export async function isArtistTakenDown(admin: SupabaseClient, artistId: string)
 }
 
 async function recordEvent(
-  admin: SupabaseClient,
+  admin: Db,
   event: { artistId: string; action: string; statusAfter: ArtistVerificationStatus; note: string | null; actorId: string | null }
 ): Promise<void> {
   try {
@@ -110,7 +110,7 @@ async function recordEvent(
 
 /** The people who hear about an artist: the team's owner and whoever last sent
  *  a screenshot. */
-async function recipientsFor(admin: SupabaseClient, artist: ArtistRow): Promise<string[]> {
+async function recipientsFor(admin: Db, artist: ArtistRow): Promise<string[]> {
   const ids = new Set<string>();
   if (artist.workspace_id) {
     const { data: workspace } = await admin.from('workspaces').select('owner_id').eq('id', artist.workspace_id).maybeSingle();
@@ -140,7 +140,7 @@ const PUSH_TITLE: Record<VerificationEmailKind, (name: string) => string> = {
 
 /** Email and push to the team. Never throws. */
 export async function notifyTeam(
-  admin: SupabaseClient,
+  admin: Db,
   artist: { id: string; name: string; workspace_id: string | null; owner_user_id: string | null },
   kind: VerificationEmailKind,
   note: string | null,
@@ -203,7 +203,7 @@ export type SubmitResult = { ok: true; status: ArtistVerificationStatus } | { ok
 
 /** A screenshot arrives. The artist moves to "checking" (or stays taken down
  *  until an admin decides) and the team is told it was received. */
-export async function submitVerification(admin: SupabaseClient, input: SubmitInput): Promise<SubmitResult> {
+export async function submitVerification(admin: Db, input: SubmitInput): Promise<SubmitResult> {
   const provider: VerificationProvider | null = parseProvider(input.provider);
   if (!provider) return { ok: false, error: 'Pick Spotify for Artists or Apple Music for Artists.', status: 400 };
 
@@ -259,7 +259,7 @@ export type AdminActionResult = { ok: true; status: ArtistVerificationStatus } |
 
 /** An admin decides. Only an admin can reach this, and only take down hides an
  *  artist. The team gets an email and a push for every action. */
-export async function runAdminAction(admin: SupabaseClient, input: AdminActionInput): Promise<AdminActionResult> {
+export async function runAdminAction(admin: Db, input: AdminActionInput): Promise<AdminActionResult> {
   const artist = await loadArtist(admin, input.artistId);
   if (!artist) return { ok: false, error: 'Artist not found.', status: 404 };
 
@@ -334,7 +334,7 @@ export type QueueItem = {
 
 /** Every artist that is waiting, needs a fix, is verified or is taken down,
  *  newest first, with the latest screenshot signed so the admin can open it. */
-export async function loadVerificationQueue(admin: SupabaseClient): Promise<QueueItem[]> {
+export async function loadVerificationQueue(admin: Db): Promise<QueueItem[]> {
   const { data: artists } = await admin
     .from(ARTISTS)
     .select('id,name,workspace_id,verification_status,verification_note,spotify_artist_id,apple_artist_id,deezer_artist_id')

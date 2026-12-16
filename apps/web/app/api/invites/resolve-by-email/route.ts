@@ -1,6 +1,7 @@
+import { type Db, type Database } from '@/lib/supabase/database';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 
 // Legacy-invite escape hatch.
 //
@@ -74,8 +75,8 @@ const readSupabaseConfig = (): SupabaseConfig | null => {
   return { supabaseUrl, serviceRoleKey };
 };
 
-const createAdmin = (config: SupabaseConfig): SupabaseClient =>
-  createClient(config.supabaseUrl, config.serviceRoleKey);
+const createAdmin = (config: SupabaseConfig): Db =>
+  createClient<Database>(config.supabaseUrl, config.serviceRoleKey);
 
 const isValidEmail = (value: string): boolean => /\S+@\S+\.\S+/.test(value);
 
@@ -93,7 +94,7 @@ async function padToMinDuration(start: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, MIN_RESPONSE_MS - elapsed));
 }
 
-async function resolveToken(admin: SupabaseClient, email: string): Promise<string> {
+async function resolveToken(admin: Db, email: string): Promise<string> {
   // Most recent pending invite for this email across all workspaces.
   // Multi-workspace invitees: client gets routed to the latest one and
   // the auth.users INSERT trigger handles the others by email match

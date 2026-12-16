@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomBytes } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { addonUnitPriceNaira, isPricingTierId, type AddonInterval, type AddonKind, type PricingTierId } from '@urganize/pricing';
 import {
   CARD_CHECK_KOBO,
@@ -37,7 +37,7 @@ import { recordTrmAddonPayment } from './trm/partner-ledger-server';
 // @urganize/pricing, and an add-on goes live only once Paystack's own record
 // says it was paid, to the kobo.
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 const ADDONS = 'team_addons';
 const PREFS = 'team_billing_prefs';

@@ -1,4 +1,5 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type Database } from '@/lib/supabase/database';
+import { createClient } from '@supabase/supabase-js';
 import {
   isInviteLinkToken,
   looksLikeInviteLinkCode,
@@ -33,7 +34,7 @@ type InviteRow = {
   joined_at: string | null;
 };
 
-async function loadInvite(admin: SupabaseClient, token: string): Promise<InviteRow | null> {
+async function loadInvite(admin: Db, token: string): Promise<InviteRow | null> {
   const result = await admin
     .from(WORKSPACE_MEMBERS_TABLE)
     .select('id,workspace_id,user_id,email,role,status,invite_token,invite_expires_at,joined_at')
@@ -57,7 +58,7 @@ function isExpired(expiresAt: string | null): boolean {
 // Shared context lookup for both invite kinds: workspace name + the owner's
 // display name for the "invited to X by Y" line on the accept page.
 async function loadWorkspaceContext(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string
 ): Promise<{ workspaceName: string; inviterName: string | null }> {
   const [workspaceResult, ownerProfileResult] = await Promise.all([
@@ -99,7 +100,7 @@ type LinkRow = {
 
 /** Look up a short /join/<code> link row. Null when the code doesn't match
  * a row OR the table isn't migrated yet (tolerant read). */
-async function loadLinkByCode(admin: SupabaseClient, code: string): Promise<LinkRow | null> {
+async function loadLinkByCode(admin: Db, code: string): Promise<LinkRow | null> {
   try {
     const result = await admin
       .from('workspace_invite_links')
@@ -125,7 +126,7 @@ export async function loadInviteMetadata(rawToken: unknown): Promise<InviteMetad
     return { status: 400, body: { error: 'Missing invite token.' } };
   }
 
-  const admin = createClient(supabaseUrl, serviceRoleKey);
+  const admin = createClient<Database>(supabaseUrl, serviceRoleKey);
 
   // Shareable LINK tokens (wl.*) are stateless — verified by signature, not
   // a DB row. Multi-use until expiry; whoever holds one joins as a member.

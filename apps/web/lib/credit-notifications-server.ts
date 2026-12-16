@@ -24,8 +24,8 @@
 // 4. NOT `scheduled_notifications`. Its only flusher is a DAILY cron on the
 //    Hobby plan, shortened only by some unrelated user happening to log in.
 //    Up to ~24h is wrong for "someone just submitted".
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { getNotificationPresets } from '@/lib/notification-presets-server';
 import { isEmailConfigured, sendEmail } from '@/lib/email';
 import { sendPushToUsers } from '@/lib/push-server';
@@ -54,7 +54,7 @@ export type NotifyCreditSubmissionInput = Omit<CreditSubmissionNotice, 'releaseT
  * unauthenticated request can trigger a push at all.
  */
 export async function notifyCreditSubmission(
-  client: SupabaseClient,
+  client: Db,
   input: NotifyCreditSubmissionInput
 ): Promise<void> {
   try {
@@ -100,7 +100,7 @@ export async function notifyCreditSubmission(
 }
 
 async function sendCreditEmail(
-  client: SupabaseClient,
+  client: Db,
   ownerEmail: string,
   notice: CreditSubmissionNotice,
   ownerUserId: string

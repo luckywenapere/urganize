@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { loadSavedCard, runAddonRenewals, type RenewalSummary } from './addons-server';
 import { chargeEndedOverage, type OverageRunSummary } from './credits/overage-server';
 import { isPaystackConfigured } from './paystack-server';
@@ -7,7 +7,7 @@ import { isPaystackConfigured } from './paystack-server';
 // allowance for every credit window that ended. A passenger on the due-date
 // cron (two Hobby schedule slots, both taken). Never throws.
 
-async function ownerEmail(admin: SupabaseClient, workspaceId: string): Promise<string | null> {
+async function ownerEmail(admin: Db, workspaceId: string): Promise<string | null> {
   const team = await admin.from('workspaces').select('owner_id').eq('id', workspaceId).maybeSingle();
   const ownerId = (team.data as { owner_id: string | null } | null)?.owner_id;
   if (!ownerId) return null;
@@ -15,12 +15,12 @@ async function ownerEmail(admin: SupabaseClient, workspaceId: string): Promise<s
   return user?.data?.user?.email?.toLowerCase() ?? null;
 }
 
-export function cardLoader(admin: SupabaseClient) {
+export function cardLoader(admin: Db) {
   return async (workspaceId: string) => loadSavedCard(admin, workspaceId, await ownerEmail(admin, workspaceId));
 }
 
 export async function runDailyBilling(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date()
 ): Promise<{ addons: RenewalSummary | null; overage: OverageRunSummary | null; skipped?: string }> {
   if (!isPaystackConfigured()) return { addons: null, overage: null, skipped: 'paystack not configured' };

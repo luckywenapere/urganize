@@ -9,9 +9,9 @@
 //
 // THE MASTER NEVER LANDS HERE. presignMaster hands the browser a short-lived
 // R2 PUT URL; the bytes go browser -> R2. Urganize keeps the asset id only.
+import { asJson, type Db } from '@/lib/supabase/database';
 
 import { createHash, randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { logBillingEvent } from '../billing-events-server';
 import { recordDistributionRejection, workspaceIdOf } from '../distribution-server';
 import { loadHandoff, type LoadedHandoff } from '../handoff-server';
@@ -78,8 +78,8 @@ const DELIVERIES = 'partner_webhook_deliveries';
 const TASKS = 'tasks';
 export const TRM_REJECTION_TASK_TAG = 'trm_rejection';
 
-type Json = Record<string, unknown>;
-const asRecord = (v: unknown): Json => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : {});
+type JsonObject = Record<string, unknown>;
+const asRecord = (v: unknown): JsonObject => (v && typeof v === 'object' && !Array.isArray(v) ? (v as JsonObject) : {});
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const asNumber = (v: unknown): number | null => {
   if (v === null || v === undefined || v === '') return null;
@@ -88,7 +88,7 @@ const asNumber = (v: unknown): number | null => {
 };
 
 /** A release_tracks row, read defensively. Own credits are [{name, roles, masterSplit}]. */
-export function readTrackRow(row: Json): TrmTrackRow {
+export function readTrackRow(row: JsonObject): TrmTrackRow {
   const credits = Array.isArray(row.credits) ? (row.credits as unknown[]) : [];
   return {
     id: String(row.id),
@@ -151,7 +151,7 @@ type ArtworkSource = { id: string; bucket: string; path: string; mimeType: strin
 
 export type LoadedTrmFacts = { facts: TrmFacts; artistId: string | null; ownerUserId: string; artworkSource: ArtworkSource | null };
 
-export async function loadTrmFacts(admin: SupabaseClient, releaseId: string): Promise<LoadedTrmFacts | null> {
+export async function loadTrmFacts(admin: Db, releaseId: string): Promise<LoadedTrmFacts | null> {
   const [releaseResult, metadataResult, creditsResult, tracksResult] = await Promise.all([
     admin
       .from('releases')
@@ -175,7 +175,7 @@ export async function loadTrmFacts(admin: SupabaseClient, releaseId: string): Pr
       .order('position', { ascending: true }),
   ]);
   if (releaseResult.error || metadataResult.error || creditsResult.error || tracksResult.error) return null;
-  const release = releaseResult.data as Json | null;
+  const release = releaseResult.data as JsonObject | null;
   if (!release) return null;
   const metadata = asRecord(metadataResult.data);
 
@@ -189,7 +189,7 @@ export async function loadTrmFacts(admin: SupabaseClient, releaseId: string): Pr
       .eq('id', artworkId)
       .maybeSingle();
     if (art.error) return null;
-    const row = art.data as Json | null;
+    const row = art.data as JsonObject | null;
     if (row) {
       const image = asRecord(asRecord(row.metadata).image);
       artwork = {
@@ -229,13 +229,13 @@ export async function loadTrmFacts(admin: SupabaseClient, releaseId: string): Pr
     featuredArtists: asText(metadata.featured_artists),
     lyrics: asText(metadata.lyrics),
     artwork,
-    credits: ((creditsResult.data as Json[] | null) ?? []).map((row) => ({
+    credits: ((creditsResult.data as JsonObject[] | null) ?? []).map((row) => ({
       name: asText(row.stage_name) ?? asText(row.legal_name) ?? '',
       roles: Array.isArray(row.roles) ? row.roles.filter((r): r is string => typeof r === 'string') : [],
       songwriterSplit: asNumber(row.songwriter_split),
       masterSplit: asNumber(row.master_split),
     })),
-    tracks: ((tracksResult.data as Json[] | null) ?? []).map(readTrackRow),
+    tracks: ((tracksResult.data as JsonObject[] | null) ?? []).map(readTrackRow),
   };
   return {
     facts,
@@ -254,7 +254,7 @@ export type SubmissionRow = {
   partner_release_id: string | null;
   status: SubmissionStatus;
   history: TrmHistoryEntry[];
-  settings: Json;
+  settings: JsonObject;
   artwork_asset_id: string | null;
   artwork_source_id: string | null;
   audio_asset_id: string | null;
@@ -280,7 +280,7 @@ const toRow = (data: unknown): SubmissionRow | null => {
   return { ...r, history: Array.isArray(r.history) ? r.history : [], settings: asRecord(r.settings), track_audio: readTrackAudio(r.track_audio) };
 };
 
-export async function loadSubmission(admin: SupabaseClient, releaseId: string): Promise<SubmissionRow | null | 'error'> {
+export async function loadSubmission(admin: Db, releaseId: string): Promise<SubmissionRow | null | 'error'> {
   const { data, error } = await admin
     .from(SUBMISSIONS)
     .select(SUBMISSION_COLUMNS)
@@ -292,7 +292,7 @@ export async function loadSubmission(admin: SupabaseClient, releaseId: string): 
 }
 
 /** The artist's TRM email from any earlier rollout of theirs. */
-async function rememberedArtistEmail(admin: SupabaseClient, artistId: string | null): Promise<string | null> {
+async function rememberedArtistEmail(admin: Db, artistId: string | null): Promise<string | null> {
   if (!artistId) return null;
   const { data } = await admin
     .from(SUBMISSIONS)
@@ -302,18 +302,25 @@ async function rememberedArtistEmail(admin: SupabaseClient, artistId: string | n
     .not('artist_email', 'is', null)
     .order('updated_at', { ascending: false })
     .limit(1);
-  return asText((data as Json[] | null)?.[0]?.artist_email);
+  return asText((data as JsonObject[] | null)?.[0]?.artist_email);
 }
 
 async function saveSubmission(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   patch: Partial<Omit<SubmissionRow, 'id' | 'release_id' | 'partner'>> & { created_by?: string; submitted_by?: string }
 ): Promise<SubmissionRow | null> {
+  const { settings, ...rest } = patch;
   const { data, error } = await admin
     .from(SUBMISSIONS)
     .upsert(
-      { release_id: releaseId, partner: TRM_PARTNER, ...patch, updated_at: new Date().toISOString() },
+      {
+        release_id: releaseId,
+        partner: TRM_PARTNER,
+        ...rest,
+        ...(settings === undefined ? {} : { settings: asJson(settings) }),
+        updated_at: new Date().toISOString(),
+      },
       { onConflict: 'release_id,partner' }
     )
     .select(SUBMISSION_COLUMNS)
@@ -397,7 +404,7 @@ function memberById(loaded: LoadedHandoff | null, userId: string | null): TrmOwn
   return member ? { name: member.isYou ? 'You' : member.name, initial: member.initial, isYou: member.isYou } : null;
 }
 
-async function loadFixes(admin: SupabaseClient, releaseId: string, submission: SubmissionRow, loaded: LoadedHandoff | null): Promise<TrmFixRow[]> {
+async function loadFixes(admin: Db, releaseId: string, submission: SubmissionRow, loaded: LoadedHandoff | null): Promise<TrmFixRow[]> {
   const lastRejected = [...submission.history].reverse().find((h) => h.status === 'rejected') as
     | (TrmHistoryEntry & { rejectionIds?: string[] })
     | undefined;
@@ -407,12 +414,12 @@ async function loadFixes(admin: SupabaseClient, releaseId: string, submission: S
     admin.from('distribution_rejections').select('id,reason_code,reason_text').in('id', ids),
     admin.from(TASKS).select('id,status,assigned_to_user_id,due_date,completed_at,metadata').eq('release_id', releaseId),
   ]);
-  const byRejection = new Map<string, Json>();
-  for (const task of (tasks.data as Json[] | null) ?? []) {
+  const byRejection = new Map<string, JsonObject>();
+  for (const task of (tasks.data as JsonObject[] | null) ?? []) {
     const tag = asText(asRecord(task.metadata)[TRM_REJECTION_TASK_TAG]);
     if (tag) byRejection.set(tag, task);
   }
-  return ((rejections.data as Json[] | null) ?? []).map((r) => {
+  return ((rejections.data as JsonObject[] | null) ?? []).map((r) => {
     const id = String(r.id);
     const code = asText(r.reason_code);
     const reason = asText(r.reason_text) ?? TRM_NO_REASON;
@@ -431,7 +438,7 @@ async function loadFixes(admin: SupabaseClient, releaseId: string, submission: S
 }
 
 export async function loadTrmPayload(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   viewer: { id: string; email: string | null },
   now: Date = new Date()
@@ -505,11 +512,11 @@ export async function loadTrmPayload(
 // ---------------------------------------------------------------------------
 
 export type TrmActor = { id: string; email: string | null };
-export type TrmResult<T = Json> = { ok: true; data: T } | { ok: false; status: number; code: string; error: string };
+export type TrmResult<T = JsonObject> = { ok: true; data: T } | { ok: false; status: number; code: string; error: string };
 
 const fail = (status: number, code: string, error: string): TrmResult<never> => ({ ok: false, status, code, error });
 
-async function logEvent(admin: SupabaseClient, ownerUserId: string, actorUserId: string | null, type: BillingEventType, metadata: Json) {
+async function logEvent(admin: Db, ownerUserId: string, actorUserId: string | null, type: BillingEventType, metadata: JsonObject) {
   const workspaceId = await workspaceIdOf(admin, ownerUserId);
   await logBillingEvent(admin, { workspaceId, ownerUserId, actorUserId, type, metadata: { partner: TRM_PARTNER, ...metadata } });
 }
@@ -518,7 +525,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Save the artist's TRM email and the rights & policy choices. */
 export async function saveTrmSettings(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actor: TrmActor,
   input: { artistEmail?: unknown; settings?: unknown }
@@ -535,7 +542,7 @@ export async function saveTrmSettings(
     if (loaded?.artistId) patch.artist_id = loaded.artistId;
   }
   if (input.settings !== undefined) {
-    patch.settings = readTrmSettings({ ...asRecord(current?.settings), ...asRecord(input.settings) }) as unknown as Json;
+    patch.settings = readTrmSettings({ ...asRecord(current?.settings), ...asRecord(input.settings) }) as unknown as JsonObject;
   }
   if (!current) {
     patch.status = 'preparing';
@@ -546,7 +553,7 @@ export async function saveTrmSettings(
 }
 
 /** A team outside the allowlist pressed Send: remember it, call nobody. */
-export async function recordTrmInterest(admin: SupabaseClient, releaseId: string, actor: TrmActor, ownerUserId: string): Promise<TrmResult> {
+export async function recordTrmInterest(admin: Db, releaseId: string, actor: TrmActor, ownerUserId: string): Promise<TrmResult> {
   const current = await loadSubmission(admin, releaseId);
   if (current === 'error') return fail(500, 'read_failed', 'Could not save. Try again.');
   if (current?.status !== 'waitlisted') {
@@ -593,7 +600,7 @@ function trmMessage(error: unknown): string {
 
 /** TRM's plan rule for this release (single always; EP on a monthly or yearly
  *  plan; album on a yearly plan). Null when it may go. */
-async function storeAccessRefusal(admin: SupabaseClient, loaded: LoadedTrmFacts, releaseId: string): Promise<TrmResult<never> | null> {
+async function storeAccessRefusal(admin: Db, loaded: LoadedTrmFacts, releaseId: string): Promise<TrmResult<never> | null> {
   const kind = releaseKindOf(loaded.facts);
   if (kind === 'single') return null;
   const team = loaded.ownerUserId ? await loadTeamDistribution(admin, loaded.ownerUserId).catch(() => null) : null;
@@ -623,7 +630,7 @@ async function storeAccessRefusal(admin: SupabaseClient, loaded: LoadedTrmFacts,
  * the artwork is re-sent only when the rollout's artwork changed.
  */
 export async function prepareTrmDraft(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actor: TrmActor,
   input: { artistEmail: unknown; termsAccepted: unknown }
@@ -737,7 +744,7 @@ const AUDIO_MIME = ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave', 
 
 /** A short-lived PUT URL for the browser to send the master straight to TRM. */
 export async function presignMaster(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actor: TrmActor,
   input: { fileName: unknown; mimeType: unknown; sizeBytes: unknown; sha256: unknown; trackSequence?: unknown }
@@ -776,7 +783,7 @@ export async function presignMaster(
 }
 
 export async function completeMaster(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actor: TrmActor,
   input: { assetId: unknown; fileName: unknown; trackSequence?: unknown }
@@ -808,7 +815,7 @@ export async function completeMaster(
 }
 
 /** Mark the handoff rows sent and close their tasks, so reminders stop. */
-async function markHandoffSent(admin: SupabaseClient, releaseId: string, actorId: string) {
+async function markHandoffSent(admin: Db, releaseId: string, actorId: string) {
   const loaded = await loadHandoff(admin, releaseId, actorId, { sync: false }).catch(() => null);
   if (!loaded) return;
   const nowIso = new Date().toISOString();
@@ -820,17 +827,17 @@ async function markHandoffSent(admin: SupabaseClient, releaseId: string, actorId
   const { data } = await admin.from('releases').select('metadata').eq('id', releaseId).maybeSingle();
   const metadata = asRecord(asRecord(data).metadata);
   const handoff = asRecord(metadata.handoff);
-  const next: Json = { ...handoff };
+  const next: JsonObject = { ...handoff };
   for (const item of ['master', 'cover_art', 'metadata']) {
     const record = asRecord(handoff[item]);
     if (!asText(record.sentAt)) next[item] = { ...record, sentAt: nowIso, sentBy: actorId };
   }
-  await admin.from('releases').update({ metadata: { ...metadata, handoff: next } }).eq('id', releaseId);
+  await admin.from('releases').update({ metadata: asJson({ ...metadata, handoff: next }) }).eq('id', releaseId);
 }
 
 /** Submit to stores. Allowlisted accounts only (see the top of this file). */
 export async function submitToTrm(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actor: TrmActor,
   options: { ownPlan?: boolean } = {}
@@ -898,7 +905,7 @@ export async function submitToTrm(
 
 /** Fallback poll for when a webhook is late. */
 export async function refreshFromTrm(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<TrmResult<{ status: SubmissionStatus; received: boolean }>> {
   const current = await loadSubmission(admin, releaseId);
@@ -1001,7 +1008,7 @@ export function reasonsFromTrmRelease(release: { validation_errors?: unknown; re
     if (typeof value === 'string') return push(field, value);
     if (Array.isArray(value)) return value.forEach((v) => read(v, field, depth + 1));
     if (typeof value !== 'object') return;
-    const r = value as Json;
+    const r = value as JsonObject;
     const message = asText(r.message) ?? asText(r.reason) ?? asText(r.detail) ?? asText(r.text) ?? asText(r.notes) ?? asText(r.comment);
     if (message) return push(asText(r.code) ?? asText(r.field) ?? field, message);
     for (const [k, v] of Object.entries(r)) {
@@ -1014,7 +1021,7 @@ export function reasonsFromTrmRelease(release: { validation_errors?: unknown; re
   return out;
 }
 
-async function applyStatus(admin: SupabaseClient, current: SubmissionRow, change: StatusChange): Promise<void> {
+async function applyStatus(admin: Db, current: SubmissionRow, change: StatusChange): Promise<void> {
   const releaseId = current.release_id;
   const facts = await loadTrmFacts(admin, releaseId);
   const ownerUserId = facts?.ownerUserId ?? '';
@@ -1106,9 +1113,9 @@ export type WebhookOutcome = 'applied' | 'duplicate' | 'stale' | 'no_release' | 
  * primary key is the dedupe: a replay loses the insert and changes nothing.
  */
 export async function applyTrmWebhook(
-  admin: SupabaseClient,
+  admin: Db,
   event: TrmWebhookEvent,
-  input: { headers: Json; payload: unknown; signedAt: number }
+  input: { headers: JsonObject; payload: unknown; signedAt: number }
 ): Promise<WebhookOutcome> {
   const deliveryId = event.deliveryId ?? `sig:${sha256Hex(JSON.stringify(input.payload)).slice(0, 40)}`;
   const insert = await admin.from(DELIVERIES).insert({
@@ -1118,8 +1125,9 @@ export async function applyTrmWebhook(
     verified: true,
     partner_release_id: event.releaseId,
     outcome: 'received',
-    headers: input.headers,
-    payload: input.payload as Json,
+    headers: asJson(input.headers),
+    // A verified webhook body is parsed JSON.
+    payload: asJson(input.payload as object),
   });
   if (insert.error) {
     if (insert.error.code === '23505') return 'duplicate';
@@ -1205,7 +1213,7 @@ export async function applyTrmWebhook(
 }
 
 /** A refused delivery: keep header names and a capped body to learn the shape. */
-export async function recordRefusedDelivery(admin: SupabaseClient, headers: Json, rawBody: string, reason: string): Promise<void> {
+export async function recordRefusedDelivery(admin: Db, headers: JsonObject, rawBody: string, reason: string): Promise<void> {
   try {
     // Bounded: a flood of junk requests keeps at most 50 an hour.
     const since = new Date(Date.now() - 3_600_000).toISOString();
@@ -1221,7 +1229,7 @@ export async function recordRefusedDelivery(admin: SupabaseClient, headers: Json
       delivery_id: `refused:${randomUUID()}`,
       verified: false,
       outcome: `refused:${reason}`,
-      headers,
+      headers: asJson(headers),
       payload: { raw: rawBody.slice(0, 4000) },
     });
   } catch {

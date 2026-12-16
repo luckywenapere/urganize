@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import { type SupabaseClient } from '@supabase/supabase-js';
 import {
   ARTISTS_TABLE,
   COLLABORATORS_TABLE,
@@ -225,7 +225,7 @@ export const toMetadataSnapshot = (row: Record<string, unknown> | null | undefin
 };
 
 export async function loadReleaseCommandCenterData(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   release: ReleaseSummary
 ) {
   const [collaboratorsResult, metadataResult, metadataViewedResult] = await Promise.all([

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { isMissingTableError } from './promo-channels';
 import { isValidNextMoveKey } from './next-moves';
 import { PITCHES_TABLE } from './pitch-payments-server';
@@ -15,7 +15,7 @@ export const NEXT_MOVE_DISMISSALS_TABLE = 'next_move_dismissals';
 /** Enough for every rollout a person will ever have open at once. */
 export const NEXT_MOVE_DISMISSALS_READ_LIMIT = 500;
 
-export async function readNextMoveDismissals(adminClient: SupabaseClient, userId: string): Promise<string[]> {
+export async function readNextMoveDismissals(adminClient: Db, userId: string): Promise<string[]> {
   const { data, error } = await adminClient
     .from(NEXT_MOVE_DISMISSALS_TABLE)
     .select('move_key')
@@ -33,7 +33,7 @@ export async function readNextMoveDismissals(adminClient: SupabaseClient, userId
 
 export type DismissResult = { ok: true; stored: boolean } | { ok: false; status: 400; error: string };
 
-export async function dismissNextMove(adminClient: SupabaseClient, userId: string, rawKey: unknown): Promise<DismissResult> {
+export async function dismissNextMove(adminClient: Db, userId: string, rawKey: unknown): Promise<DismissResult> {
   if (!isValidNextMoveKey(rawKey)) return { ok: false, status: 400, error: 'Unknown move.' };
   const key = rawKey.toLowerCase();
   const { error } = await adminClient
@@ -48,7 +48,7 @@ export async function dismissNextMove(adminClient: SupabaseClient, userId: strin
 
 /** How many pitches a rollout has, and how long ago the newest one went out. */
 export async function readRolloutPitchFacts(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   now: Date = new Date()
 ): Promise<{ count: number; lastSentDaysAgo: number | null } | null> {
@@ -77,7 +77,7 @@ export async function readRolloutPitchFacts(
  * user has invited their team before it should not be popping up"). Null when
  * the read fails, which the client treats as "don't ask".
  */
-export async function readHasTeam(adminClient: SupabaseClient, userId: string): Promise<boolean | null> {
+export async function readHasTeam(adminClient: Db, userId: string): Promise<boolean | null> {
   const workspace = await adminClient.from('workspaces').select('id').eq('owner_id', userId).maybeSingle();
   if (workspace.error) return null;
   const workspaceId = (workspace.data as { id?: string } | null)?.id;

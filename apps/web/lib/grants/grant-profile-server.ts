@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { grantProfileFromRow, type GrantProfile, type GrantProfileRow } from './grant-profile';
 
 // Reads and writes a team's grant profile with the service role. The route that
@@ -10,7 +10,7 @@ const COLUMNS = 'country, stage, applicant_types, genres, needs';
 type Failure = { ok: false; error: string; status: number };
 
 export async function loadGrantProfile(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string
 ): Promise<{ ok: true; profile: GrantProfile; saved: boolean } | Failure> {
   const { data, error } = await admin.from(TABLE).select(COLUMNS).eq('workspace_id', workspaceId).maybeSingle();
@@ -19,7 +19,7 @@ export async function loadGrantProfile(
 }
 
 export async function saveGrantProfile(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; actorUserId: string; profile: GrantProfile }
 ): Promise<{ ok: true; profile: GrantProfile } | Failure> {
   const { profile } = input;

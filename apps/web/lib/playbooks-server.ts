@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   FEEDBACK_REASONS,
   isPlaybookArea,
@@ -86,7 +86,7 @@ export function clearLivePlaybookCache() {
   liveCache = null;
 }
 
-export async function loadLivePlaybookCards(client: SupabaseClient, now = Date.now()): Promise<PlaybookCard[]> {
+export async function loadLivePlaybookCards(client: Db, now = Date.now()): Promise<PlaybookCard[]> {
   if (liveCache && now - liveCache.at < LIVE_TTL_MS) return liveCache.cards;
   const { data, error } = await client.from(CARDS).select(CARD_COLUMNS).eq('status', 'live').limit(500);
   if (error) throw new Error(error.message);
@@ -96,7 +96,7 @@ export async function loadLivePlaybookCards(client: SupabaseClient, now = Date.n
 }
 
 /** One card, for the "tap a card to read it" sheet. Only live cards are shown to users. */
-export async function loadLivePlaybookCard(client: SupabaseClient, id: string): Promise<PlaybookCard | null> {
+export async function loadLivePlaybookCard(client: Db, id: string): Promise<PlaybookCard | null> {
   const { data, error } = await client.from(CARDS).select(CARD_COLUMNS).eq('id', id).eq('status', 'live').maybeSingle();
   if (error) throw new Error(error.message);
   return data ? rowToCard(data as CardRow) : null;
@@ -105,7 +105,7 @@ export async function loadLivePlaybookCard(client: SupabaseClient, id: string): 
 // ---------- feedback ----------
 
 export async function recordPlaybookFeedback(
-  client: SupabaseClient,
+  client: Db,
   userId: string,
   input: FeedbackInput
 ): Promise<void> {
@@ -149,7 +149,7 @@ export type AdminPlaybookPayload = {
 
 const isMissingTable = (message: string) => /relation .* does not exist|could not find the table/i.test(message);
 
-export async function loadAdminPlaybooks(client: SupabaseClient, canPublish: boolean): Promise<AdminPlaybookPayload> {
+export async function loadAdminPlaybooks(client: Db, canPublish: boolean): Promise<AdminPlaybookPayload> {
   const cardsRead = await client.from(CARDS).select(CARD_COLUMNS).order('area').order('title').limit(1000);
   if (cardsRead.error) {
     if (isMissingTable(cardsRead.error.message)) return { ready: false, canPublish, cards: [], flags: [], votes: {} };
@@ -196,7 +196,7 @@ export async function loadAdminPlaybooks(client: SupabaseClient, canPublish: boo
   return { ready: true, canPublish, cards, flags, votes };
 }
 
-export async function createPlaybookCard(client: SupabaseClient, userId: string, input: CardInput): Promise<string> {
+export async function createPlaybookCard(client: Db, userId: string, input: CardInput): Promise<string> {
   const { data, error } = await client
     .from(CARDS)
     .insert({ ...cardToColumns(input), status: 'draft', created_by: userId, updated_by: userId })
@@ -212,7 +212,7 @@ export async function createPlaybookCard(client: SupabaseClient, userId: string,
  * answers without a publisher's yes. Returns false when the card is gone.
  */
 export async function updatePlaybookCard(
-  client: SupabaseClient,
+  client: Db,
   userId: string,
   id: string,
   input: CardInput,
@@ -228,7 +228,7 @@ export async function updatePlaybookCard(
 
 /** Moves a card between draft, live and archived. Only a publisher calls this with 'live'. */
 export async function setPlaybookCardStatus(
-  client: SupabaseClient,
+  client: Db,
   userId: string,
   id: string,
   status: PlaybookStatus
@@ -246,7 +246,7 @@ export async function setPlaybookCardStatus(
 
 /** Closes a flag as fixed or dismissed. Zero rows means someone else closed it first. */
 export async function resolvePlaybookFlag(
-  client: SupabaseClient,
+  client: Db,
   userId: string,
   id: string,
   outcome: 'fixed' | 'dismissed'
@@ -262,7 +262,7 @@ export async function resolvePlaybookFlag(
 }
 
 /** For the admin menu's red count. Null when it cannot be read, never 0. */
-export async function countOpenPlaybookFlags(client: SupabaseClient): Promise<number | null> {
+export async function countOpenPlaybookFlags(client: Db): Promise<number | null> {
   const { count, error } = await client.from(FEEDBACK).select('id', { count: 'exact', head: true }).eq('status', 'open');
   return error ? null : (count ?? 0);
 }

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { logBillingEvent } from '../billing-events-server';
 import { verifyPaystackTransaction } from '../paystack-server';
 import { creditPurchase } from './credits-server';
@@ -27,7 +27,7 @@ export type SettleOutcome =
   | { state: 'error'; transient: boolean };
 
 export async function settleCreditsPurchase(
-  admin: SupabaseClient,
+  admin: Db,
   reference: string,
   via: 'webhook' | 'callback'
 ): Promise<SettleOutcome> {

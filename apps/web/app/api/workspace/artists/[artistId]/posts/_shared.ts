@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   loadWorkspaceAccessContext,
   loadWorkspaceMembers,
@@ -16,7 +16,7 @@ export const isPostingPlanOn = () =>
   process.env.NEXT_PUBLIC_FEATURE_WORKSPACE === 'true';
 
 export type PostingScope = {
-  adminClient: SupabaseClient;
+  adminClient: Db;
   userId: string;
   workspaceId: string;
   artistName: string;

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { asJson, type Db } from '@/lib/supabase/database';
 import { isAiConfigured } from '@/lib/ai/provider';
 import { generateRoutedStructuredOutput } from '@/lib/ai/routed';
 import { legacyModelFor, summarizeTrace, type RoutingTrace } from '@/lib/ai/model-router';
@@ -65,7 +65,7 @@ const obj = (value: unknown): Record<string, unknown> =>
     : {};
 
 async function loadSectionContents(
-  admin: SupabaseClient,
+  admin: Db,
   kitId: string
 ): Promise<Record<string, { id: string; content: Record<string, unknown> }> | null> {
   const { data, error } = await admin
@@ -225,7 +225,7 @@ export const epkFillBothAction: UrgansActionDefinition<Input, Output, Result> = 
         const { error } = await admin
           .from(SECTIONS_TABLE)
           .update({
-            content,
+            content: asJson(content),
             status: deriveSectionStatus(
               key as 'header' | 'bios' | 'latest_release',
               content,

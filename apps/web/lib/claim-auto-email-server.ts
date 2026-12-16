@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, fromTable, type RelationName } from '@/lib/supabase/database';
 import { isEmailConfigured } from './email';
 import { countEmailsSentToday } from './email/outbox-server';
 import { BULK_RESERVE, readDailyEmailLimit } from './email/outbox';
@@ -97,15 +97,15 @@ type Loaded = {
 };
 
 async function selectIn(
-  admin: SupabaseClient,
-  table: string,
+  admin: Db,
+  table: RelationName,
   columns: string,
   column: string,
   ids: string[]
 ): Promise<Record<string, unknown>[] | null> {
   const out: Record<string, unknown>[] = [];
   for (const group of inChunks(ids, IN_LIST_CHUNK)) {
-    const result = await admin.from(table).select(columns).in(column, group);
+    const result = await fromTable(admin, table).select(columns).in(column, group);
     if (result.error) return null;
     out.push(...(result.data || []).map(asRow));
   }
@@ -115,7 +115,7 @@ async function selectIn(
 /** Everything the rules need, for the people worth looking at today: the ones
  *  with a fresh-enough credit, and the ones whose first email is a week old.
  *  Null when any read fails. */
-async function loadPeople(admin: SupabaseClient, now: Date): Promise<Loaded | null> {
+async function loadPeople(admin: Db, now: Date): Promise<Loaded | null> {
   const recent = await admin
     .from(SUBMISSIONS)
     .select('person_id')
@@ -275,7 +275,7 @@ type SendOutcome = 'sent' | 'lost' | 'suppressed' | 'failed' | 'retry' | 'stop';
 
 /** Reserve, make the link, send, record. One person, one kind. */
 async function sendOne(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     kind: AutoEmailKind;
     personId: string;
@@ -357,7 +357,7 @@ async function sendOne(
  * who has not claimed. Never throws.
  */
 export async function runClaimAutoEmailSweep(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date()
 ): Promise<ClaimAutoEmailReport> {
   if (!isClaimAutoEmailEnabled()) return emptyReport('off');

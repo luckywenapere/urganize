@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { parseRemovalContact, parseRemovalNote } from '@/lib/claim';
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (url && key) {
-    const admin = createClient(url, key, { auth: { persistSession: false } });
+    const admin = createClient<Database>(url, key, { auth: { persistSession: false } });
     await requestRemoval(admin, { slug, contact, note: parseRemovalNote(body.note) });
   }
   return NextResponse.json({ ok: true });

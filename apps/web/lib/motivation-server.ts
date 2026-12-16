@@ -19,8 +19,8 @@
 // WELCOME_STEP already uses for an immediate (non-delayed) send. That gives
 // this sweep the "last sent" and "how many sent so far" queries for free
 // from a table that already exists.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendPushToUsers } from '@/lib/push-server';
 import { getNotificationPresets } from '@/lib/notification-presets-server';
 
@@ -32,7 +32,7 @@ type ProfileRow = { id: string };
 /** Sends the next motivational nudge to every user who hasn't had
  * one in the last 7 days, up to `limit` per run. Never throws. */
 export async function sendWeeklyMotivationalNudges(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   limit = 200
 ): Promise<{ sent: number }> {
   try {

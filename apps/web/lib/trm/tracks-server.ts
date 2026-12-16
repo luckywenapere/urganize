@@ -8,13 +8,13 @@
 //
 // Nothing changes while the release is with TRM: the songs sent are the songs
 // TRM has.
+import { type Db, type TableInsert } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { IN_FLIGHT, kindForCount } from './release';
 import { loadSubmission, TRACKS, type TrmActor, type TrmResult } from './server';
 
-type Json = Record<string, unknown>;
-const asRecord = (v: unknown): Json => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : {});
+type JsonObject = Record<string, unknown>;
+const asRecord = (v: unknown): JsonObject => (v && typeof v === 'object' && !Array.isArray(v) ? (v as JsonObject) : {});
 const asText = (v: unknown, max = 200): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const fail = (status: number, code: string, error: string): TrmResult<never> => ({ ok: false, status, code, error });
 
@@ -49,7 +49,7 @@ export function cleanCredits(value: unknown): Array<{ name: string; roles: strin
     .slice(0, 30);
 }
 
-async function lockedRefusal(admin: SupabaseClient, releaseId: string): Promise<TrmResult<never> | null> {
+async function lockedRefusal(admin: Db, releaseId: string): Promise<TrmResult<never> | null> {
   const current = await loadSubmission(admin, releaseId);
   if (current === 'error') return fail(500, 'read_failed', 'Could not check this rollout. Try again.');
   if (current && (IN_FLIGHT.includes(current.status) || current.status === 'published')) {
@@ -58,14 +58,14 @@ async function lockedRefusal(admin: SupabaseClient, releaseId: string): Promise<
   return null;
 }
 
-async function trackIds(admin: SupabaseClient, releaseId: string): Promise<string[] | null> {
+async function trackIds(admin: Db, releaseId: string): Promise<string[] | null> {
   const { data, error } = await admin.from(TRACKS).select('id').eq('release_id', releaseId).order('position', { ascending: true });
   if (error) return null;
-  return ((data as Json[] | null) ?? []).map((r) => String(r.id));
+  return ((data as JsonObject[] | null) ?? []).map((r) => String(r.id));
 }
 
 /** Number the songs 1..n in the given order and set the rollout's type. */
-async function renumber(admin: SupabaseClient, releaseId: string, ids: string[]): Promise<boolean> {
+async function renumber(admin: Db, releaseId: string, ids: string[]): Promise<boolean> {
   for (let i = 0; i < ids.length; i += 1) {
     const { error } = await admin.from(TRACKS).update({ position: i + 1 }).eq('id', ids[i]).eq('release_id', releaseId);
     if (error) return false;
@@ -76,14 +76,14 @@ async function renumber(admin: SupabaseClient, releaseId: string, ids: string[])
   return true;
 }
 
-export async function addTrack(admin: SupabaseClient, releaseId: string, actor: TrmActor): Promise<TrmResult<{ trackId: string }>> {
+export async function addTrack(admin: Db, releaseId: string, actor: TrmActor): Promise<TrmResult<{ trackId: string }>> {
   const locked = await lockedRefusal(admin, releaseId);
   if (locked) return locked;
   const ids = await trackIds(admin, releaseId);
   if (!ids) return fail(500, 'read_failed', 'Could not add the song. Try again.');
   if (ids.length >= MAX_SONGS) return fail(409, 'too_many', `A rollout holds up to ${MAX_SONGS} songs.`);
 
-  const rows: Json[] = [];
+  const rows: Array<TableInsert<typeof TRACKS>> = [];
   if (ids.length === 0) {
     // Song 1 is the rollout itself until now: copy it over.
     const [release, metadata] = await Promise.all([
@@ -108,22 +108,22 @@ export async function addTrack(admin: SupabaseClient, releaseId: string, actor: 
   rows.push({ release_id: releaseId, position: Math.max(ids.length, rows.length) + 1, title: '', created_by: actor.id });
   const { data, error } = await admin.from(TRACKS).insert(rows).select('id,position');
   if (error || !data) return fail(500, 'write_failed', 'Could not add the song. Try again.');
-  const inserted = (data as Json[]).sort((a, b) => Number(a.position) - Number(b.position));
+  const inserted = (data as JsonObject[]).sort((a, b) => Number(a.position) - Number(b.position));
   const newId = String(inserted[inserted.length - 1].id);
   await renumber(admin, releaseId, [...ids, ...inserted.map((r) => String(r.id))]);
   return { ok: true, data: { trackId: newId } };
 }
 
 export async function saveTrack(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
-  input: Json
+  input: JsonObject
 ): Promise<TrmResult> {
   const trackId = asText(input.trackId);
   if (!trackId) return fail(400, 'bad_track', 'That song is not on this rollout.');
   const locked = await lockedRefusal(admin, releaseId);
   if (locked) return locked;
-  const patch: Json = {};
+  const patch: JsonObject = {};
   if (input.title !== undefined) patch.title = asText(input.title) ?? '';
   if (input.version !== undefined) patch.version = asText(input.version, 120);
   if (input.featuredArtists !== undefined) patch.featured_artists = asText(input.featuredArtists, 300);
@@ -143,7 +143,7 @@ export async function saveTrack(
   return { ok: true, data: {} };
 }
 
-export async function removeTrack(admin: SupabaseClient, releaseId: string, input: Json): Promise<TrmResult> {
+export async function removeTrack(admin: Db, releaseId: string, input: JsonObject): Promise<TrmResult> {
   const trackId = asText(input.trackId);
   if (!trackId) return fail(400, 'bad_track', 'That song is not on this rollout.');
   const locked = await lockedRefusal(admin, releaseId);
@@ -155,7 +155,7 @@ export async function removeTrack(admin: SupabaseClient, releaseId: string, inpu
   return { ok: true, data: {} };
 }
 
-export async function orderTracks(admin: SupabaseClient, releaseId: string, input: Json): Promise<TrmResult> {
+export async function orderTracks(admin: Db, releaseId: string, input: JsonObject): Promise<TrmResult> {
   const wanted = Array.isArray(input.trackIds) ? input.trackIds.filter((x): x is string => typeof x === 'string') : [];
   const locked = await lockedRefusal(admin, releaseId);
   if (locked) return locked;

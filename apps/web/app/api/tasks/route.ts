@@ -16,6 +16,7 @@ import {
   type TaskRow,
 } from '@/lib/tasks-server';
 import { TaskService } from '@/lib/services/task-service';
+import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS, type TaskPriority, type TaskStatus } from '@/types/tasks';
 import { ASSIGN_OUTSIDE_TEAM_MESSAGE, isTeamAssignee } from '@/lib/task-assignee-server';
 import { decideTaskOwner } from '@/lib/project-tasks';
 import { isOpenRecord, isUuid, type RecordStatus } from '@/lib/next-records';
@@ -76,8 +77,16 @@ export async function GET(request: NextRequest) {
     // still decides what this member may see.
     const recordParam = request.nextUrl.searchParams.get('recordId');
     const recordId = recordParam && isUuid(recordParam) ? recordParam : null;
-    const priority = request.nextUrl.searchParams.get('priority') || undefined;
-    const status = request.nextUrl.searchParams.get('status') || undefined;
+    // Unknown values are ignored rather than sent to Postgres, where an enum
+    // column rejects them with a 500.
+    const priorityParam = request.nextUrl.searchParams.get('priority');
+    const statusParam = request.nextUrl.searchParams.get('status');
+    const priority = (TASK_PRIORITY_OPTIONS as readonly string[]).includes(priorityParam ?? '')
+      ? (priorityParam as TaskPriority)
+      : undefined;
+    const status = (TASK_STATUS_OPTIONS as readonly string[]).includes(statusParam ?? '')
+      ? (statusParam as TaskStatus)
+      : undefined;
     const mineOnly = request.nextUrl.searchParams.get('mine') === '1';
 
     const tasks = await taskService.getTasksForUser(auth.user.id, access, {

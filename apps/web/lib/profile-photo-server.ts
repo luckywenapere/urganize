@@ -1,6 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   ASSET_UPLOAD_URL_TTL_SECONDS,
   RELEASE_ASSETS_BUCKET,
@@ -38,7 +38,7 @@ const asRow = (value: unknown): Row => (value && typeof value === 'object' ? (va
  * original for photos uploaded before thumbs existed.
  */
 export async function signPhotoPathsPreferThumb(
-  admin: SupabaseClient,
+  admin: Db,
   rows: Array<{ key: string; path: string }>
 ): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
@@ -61,7 +61,7 @@ export async function signPhotoPathsPreferThumb(
 }
 
 /** Signed photo URLs for these artists, keyed by artist id. */
-export async function loadArtistPhotoUrls(admin: SupabaseClient, artistIds: string[]): Promise<Map<string, string>> {
+export async function loadArtistPhotoUrls(admin: Db, artistIds: string[]): Promise<Map<string, string>> {
   const ids = Array.from(new Set(artistIds.filter(Boolean)));
   if (!ids.length) return new Map();
   try {
@@ -80,7 +80,7 @@ export async function loadArtistPhotoUrls(admin: SupabaseClient, artistIds: stri
 }
 
 /** Signed avatar URLs for these directory people, keyed by user id. */
-export async function loadPersonPhotoUrls(admin: SupabaseClient, userIds: string[]): Promise<Map<string, string>> {
+export async function loadPersonPhotoUrls(admin: Db, userIds: string[]): Promise<Map<string, string>> {
   const ids = Array.from(new Set(userIds.filter(Boolean)));
   if (!ids.length) return new Map();
   try {
@@ -102,14 +102,14 @@ export async function loadPersonPhotoUrls(admin: SupabaseClient, userIds: string
 }
 
 /** One signed URL for one stored path, or null. */
-export async function signPhotoPath(admin: SupabaseClient, path: unknown): Promise<string | null> {
+export async function signPhotoPath(admin: Db, path: unknown): Promise<string | null> {
   if (typeof path !== 'string' || !path) return null;
   return generateSignedUrl(admin, RELEASE_ASSETS_BUCKET, path, PROFILE_PHOTO_SIGNED_URL_TTL_SECONDS);
 }
 
 /** Best effort: drop a replaced or cleared photo so storage does not keep
  *  every face somebody ever tried. Never fails the save that called it. */
-export async function removePhotoObject(admin: SupabaseClient, path: unknown): Promise<void> {
+export async function removePhotoObject(admin: Db, path: unknown): Promise<void> {
   if (typeof path !== 'string' || !path) return;
   try {
     // Its small display copy goes with it (lib/image-thumb.ts).
@@ -125,7 +125,7 @@ export async function removePhotoObject(admin: SupabaseClient, path: unknown): P
  * owner's prefix. The client PUTs the bytes, then saves the returned path.
  */
 export async function signProfilePhotoUpload(
-  admin: SupabaseClient,
+  admin: Db,
   prefix: string,
   body: unknown,
   logTag: string

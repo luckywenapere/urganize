@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-constants';
 import { thumbPathFor } from '@/lib/image-thumb';
 import { MAX_PROFILE_PHOTO_BYTES, PROFILE_PHOTO_SIGNED_URL_TTL_SECONDS } from '@/lib/profile-photo';
@@ -25,7 +25,7 @@ import {
 type Row = Record<string, unknown>;
 
 /** The stored path for one user, or null. */
-export async function loadAccountPhotoPath(admin: SupabaseClient, userId: string): Promise<string | null> {
+export async function loadAccountPhotoPath(admin: Db, userId: string): Promise<string | null> {
   try {
     const { data, error } = await admin.from('profiles').select('avatar_path').eq('id', userId).maybeSingle();
     if (error || !data) return null;
@@ -41,7 +41,7 @@ export async function loadAccountPhotoPath(admin: SupabaseClient, userId: string
  * signed-URL cache in asset-helpers: a cached URL can be 48 minutes old, and
  * the browser keeps this one for up to 45 minutes before asking again.
  */
-export async function signFreshAccountPhoto(admin: SupabaseClient, path: string): Promise<string | null> {
+export async function signFreshAccountPhoto(admin: Db, path: string): Promise<string | null> {
   try {
     const { data, error } = await admin.storage
       .from(RELEASE_ASSETS_BUCKET)
@@ -55,7 +55,7 @@ export async function signFreshAccountPhoto(admin: SupabaseClient, path: string)
 }
 
 /** Your own photo, freshly signed, or null. */
-export async function loadAccountPhotoUrl(admin: SupabaseClient, userId: string): Promise<string | null> {
+export async function loadAccountPhotoUrl(admin: Db, userId: string): Promise<string | null> {
   const path = await loadAccountPhotoPath(admin, userId);
   return path ? signFreshAccountPhoto(admin, path) : null;
 }
@@ -67,7 +67,7 @@ export async function loadAccountPhotoUrl(admin: SupabaseClient, userId: string)
  * minutes left, and teammates' faces are never refreshed on the page.
  */
 export async function signFreshAccountPhotos(
-  admin: SupabaseClient,
+  admin: Db,
   rows: Array<{ key: string; path: string }>
 ): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
@@ -94,7 +94,7 @@ export async function signFreshAccountPhotos(
 
 /** Signed photo URLs for teammates, keyed by user id. One profiles read and
  *  one fresh batched signing call (signFreshAccountPhotos). */
-export async function loadAccountPhotoUrls(admin: SupabaseClient, userIds: string[]): Promise<Map<string, string>> {
+export async function loadAccountPhotoUrls(admin: Db, userIds: string[]): Promise<Map<string, string>> {
   const ids = Array.from(new Set(userIds.filter(Boolean)));
   if (!ids.length) return new Map();
   try {
@@ -113,7 +113,7 @@ export type SaveAccountPhotoResult = { ok: true; photoUrl: string | null } | { o
 
 /** Save (or clear) the path with the service role and drop the file it replaces. */
 export async function saveAccountPhotoPath(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   nextPath: string | null
 ): Promise<SaveAccountPhotoResult> {
@@ -140,7 +140,7 @@ export async function saveAccountPhotoPath(
 }
 
 /** Every file under account/<uid>/photo/, thumbs included (account deletion). */
-export async function listAccountPhotoObjects(admin: SupabaseClient, userId: string): Promise<string[]> {
+export async function listAccountPhotoObjects(admin: Db, userId: string): Promise<string[]> {
   const prefix = accountPhotoPathPrefix(userId);
   try {
     const { data, error } = await admin.storage
@@ -157,7 +157,7 @@ export async function listAccountPhotoObjects(admin: SupabaseClient, userId: str
 
 /** The Google picture on this account's identities, read with the admin
  *  client (never from the request), already through the host allowlist. */
-export async function loadGooglePhotoSuggestion(admin: SupabaseClient, userId: string): Promise<string | null> {
+export async function loadGooglePhotoSuggestion(admin: Db, userId: string): Promise<string | null> {
   try {
     const { data, error } = await admin.auth.admin.getUserById(userId);
     if (error || !data?.user) return null;
@@ -219,7 +219,7 @@ const EXTENSION: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'p
 
 /** Copy the Google photo into account/<uid>/photo/ and save it. */
 export async function saveGooglePhoto(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<SaveAccountPhotoResult> {

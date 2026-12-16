@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { bad, readJson, teamAuth } from '../_shared';
 import {
   PROJECT_COLUMNS,
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ project: { id: toProjectRow(data).id } }, { status: 201 });
 }
 
-async function findProjectLink(admin: SupabaseClient, projectId: string): Promise<string | null> {
+async function findProjectLink(admin: Db, projectId: string): Promise<string | null> {
   const { data } = await admin
     .from('project_feedback')
     .select('id')

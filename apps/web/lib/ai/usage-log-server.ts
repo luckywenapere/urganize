@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 
 import type { UsageCall } from '@/lib/credits/pricing';
 
@@ -39,7 +39,7 @@ function report(error: unknown): void {
 }
 
 /** Write rows. Never throws. */
-export async function recordAiUsage(client: SupabaseClient, rows: readonly UsageEventRow[]): Promise<void> {
+export async function recordAiUsage(client: Db, rows: readonly UsageEventRow[]): Promise<void> {
   if (rows.length === 0) return;
   try {
     const { error } = await client
@@ -53,7 +53,7 @@ export async function recordAiUsage(client: SupabaseClient, rows: readonly Usage
 
 /** Build and write one request's rows. Never throws. */
 export async function recordRequestUsage(
-  client: SupabaseClient,
+  client: Db,
   input: {
     context: UsageLogContext;
     calls: readonly UsageCall[];

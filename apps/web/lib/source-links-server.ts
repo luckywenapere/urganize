@@ -1,4 +1,5 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type Database } from '@/lib/supabase/database';
+import { createClient } from '@supabase/supabase-js';
 import { afterResponse } from './after-response';
 import { buildSourceLinkEventRow, type SourceLinkEventKind, type SourceLinkEventRow } from './source-links';
 
@@ -17,11 +18,11 @@ import { buildSourceLinkEventRow, type SourceLinkEventKind, type SourceLinkEvent
 
 export const SOURCE_LINK_EVENTS_TABLE = 'source_link_events';
 
-function adminClient(): SupabaseClient | null {
+function adminClient(): Db | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false } });
 }
 
 async function insertRow(row: SourceLinkEventRow): Promise<void> {

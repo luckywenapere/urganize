@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { profileRoles } from './person-profile';
 import { DIRECTORY_ROLES, type DirectoryRole } from './directory-roles';
 import type { DirectoryEntry } from './directory-search';
@@ -54,7 +54,7 @@ const asRole = (value: unknown): DirectoryRole | null =>
 
 /** Published profiles for these ids, shaped exactly like a directory card. */
 async function loadPublishedPeople(
-  admin: SupabaseClient,
+  admin: Db,
   profileIds: string[]
 ): Promise<Map<string, DirectoryShelfPerson>> {
   const people = new Map<string, DirectoryShelfPerson>();
@@ -105,7 +105,7 @@ async function loadPublishedPeople(
 }
 
 export async function loadViewerKind(
-  admin: SupabaseClient,
+  admin: Db,
   viewerUserId: string,
   viewerProfileType: string | null = null
 ): Promise<ViewerKind> {
@@ -130,7 +130,7 @@ export type ShelvesPayload = {
 
 /** Both shelves for one viewer. Never throws; a read that fails is an empty shelf. */
 export async function loadShelves(
-  admin: SupabaseClient,
+  admin: Db,
   viewerUserId: string,
   now: Date = new Date(),
   viewerProfileType: string | null = null
@@ -183,7 +183,7 @@ export type AdminFeaturedPayload = {
 };
 
 /** What the picker shows: both quarters, who is in them, and who could be. */
-export async function loadAdminFeatured(admin: SupabaseClient, now: Date = new Date()): Promise<AdminFeaturedPayload> {
+export async function loadAdminFeatured(admin: Db, now: Date = new Date()): Promise<AdminFeaturedPayload> {
   const current = quarterBounds(now, 0);
   const next = quarterBounds(now, 1);
 
@@ -270,7 +270,7 @@ export type AddFeaturedResult =
 
 /** The one insert path. Checks the rules, then lets the trigger check them again. */
 export async function addFeatured(
-  admin: SupabaseClient,
+  admin: Db,
   input: { profileId: string; role: string; quarter: 'current' | 'next'; adminUserId: string },
   now: Date = new Date()
 ): Promise<AddFeaturedResult> {
@@ -323,7 +323,7 @@ export async function addFeatured(
   return { ok: true, id: String(asRow(data).id) };
 }
 
-export async function removeFeatured(admin: SupabaseClient, id: string): Promise<boolean> {
+export async function removeFeatured(admin: Db, id: string): Promise<boolean> {
   const { error } = await admin.from(FEATURED_TABLE).delete().eq('id', id);
   return !error;
 }
@@ -343,7 +343,7 @@ export type RiseSweepResult =
  * Writes the new month's picks first, then removes other months', so the shelf
  * is never empty between the two. Never throws.
  */
-export async function runOnTheRiseSweep(admin: SupabaseClient, now: Date = new Date()): Promise<RiseSweepResult> {
+export async function runOnTheRiseSweep(admin: Db, now: Date = new Date()): Promise<RiseSweepResult> {
   try {
     const { data: setting, error: settingError } = await admin
       .from('app_settings')
@@ -400,7 +400,7 @@ export async function runOnTheRiseSweep(admin: SupabaseClient, now: Date = new D
 }
 
 async function loadRiseInput(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date
 ): Promise<{ candidates: RiseCandidate[]; releases: RiseRelease[]; records: RiseRecord[]; activity: RiseActivity[] } | null> {
   const since = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000).toISOString();

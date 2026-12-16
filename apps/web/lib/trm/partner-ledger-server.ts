@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { BillingInterval } from '@urganize/pricing';
 import { afterResponse } from '../after-response';
 import { notifyFounder } from '../billing-alerts-server';
@@ -30,7 +30,7 @@ import {
 // Before 20261022170000_trm_fee_and_price_lock.sql is applied the table is
 // missing: the write logs once per call and returns.
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 export async function recordTrmFeeForPayment(
   admin: Admin,

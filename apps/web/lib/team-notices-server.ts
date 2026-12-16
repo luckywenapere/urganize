@@ -13,8 +13,8 @@
 // id, or the workspace id for a comp with no row. Before sending, the backfill
 // looks for a log row with that key that is still pending, sent or delivered,
 // and skips it. A run that is interrupted, or pressed twice, sends nothing twice.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isEmailConfigured, sendEmail } from './email';
 import type { TeamAdminNoticeKind } from './email/templates/TeamAdminNoticeEmail';
 
@@ -54,7 +54,7 @@ export type SendTeamNoticeResult = 'sent' | 'skipped' | 'failed';
 
 /** Emails a team's owner about one change. Never throws. */
 export async function sendTeamAdminNotice(
-  admin: SupabaseClient,
+  admin: Db,
   input: SendTeamNoticeInput
 ): Promise<SendTeamNoticeResult> {
   try {
@@ -124,7 +124,7 @@ export type BackfillPlan = {
 };
 
 /** Reads what should have been emailed and what already was. Writes nothing. */
-export async function planTeamNoticeBackfill(admin: SupabaseClient): Promise<BackfillPlan> {
+export async function planTeamNoticeBackfill(admin: Db): Promise<BackfillPlan> {
   const candidates: BackfillItem[] = [];
   const coveredWorkspaces = new Set<string>();
   let noOwner = 0;
@@ -184,7 +184,7 @@ export async function planTeamNoticeBackfill(admin: SupabaseClient): Promise<Bac
   return { toSend, alreadySent: candidates.length - toSend.length, noOwner };
 }
 
-async function loadDoneKeys(admin: SupabaseClient, keys: string[]): Promise<Set<string>> {
+async function loadDoneKeys(admin: Db, keys: string[]): Promise<Set<string>> {
   const done = new Set<string>();
   for (let start = 0; start < keys.length; start += 100) {
     const chunk = keys.slice(start, start + 100);
@@ -205,7 +205,7 @@ export type BackfillRunResult = { sent: number; skipped: number; failed: number;
 
 /** Sends up to BACKFILL_RUN_LIMIT of the plan, one at a time. */
 export async function runTeamNoticeBackfill(
-  admin: SupabaseClient,
+  admin: Db,
   items: BackfillItem[],
   actorUserId: string
 ): Promise<BackfillRunResult> {

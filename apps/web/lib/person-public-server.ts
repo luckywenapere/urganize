@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { createClient } from '@supabase/supabase-js';
 import { signPhotoPath } from './profile-photo-server';
 import { profileRoles } from './person-profile';
@@ -53,7 +54,7 @@ function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false } });
 }
 
 export async function loadPublicPerson(slug: string): Promise<PublicPerson | null> {

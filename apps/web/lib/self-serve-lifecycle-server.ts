@@ -11,8 +11,8 @@
 // failed send is never retried (one missed note beats two). Both steps keep
 // inside the day's email budget, leaving BULK_RESERVE for everyday mail, and
 // never throw. No email address or name is logged.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail } from '@/lib/email';
 import { BULK_RESERVE, computeSendBudget, readDailyEmailLimit } from '@/lib/email/outbox';
 import { countEmailsSentToday } from '@/lib/email/outbox-server';
@@ -32,7 +32,7 @@ import {
   type NudgeVariant,
 } from '@/lib/self-serve';
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 const MAX_PER_RUN = 25;
 const NUDGE_WINDOW_DAYS = 10;

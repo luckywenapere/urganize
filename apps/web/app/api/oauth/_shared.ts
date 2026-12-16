@@ -13,9 +13,10 @@
 // Table access is service-role throughout, which is the access control rather
 // than a convenience: all three mcp_oauth_* tables have RLS enabled with no
 // policies at all, so nothing here is readable from a browser.
+import { type Db, type Database } from '@/lib/supabase/database';
 
 import { NextResponse } from 'next/server';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { isMcpConnectEnabled } from '@/lib/mcp/config';
 import { oauthError, oauthErrorStatus, type OauthErrorCode } from '@/lib/mcp/oauth';
 
@@ -51,11 +52,11 @@ export function oauthErrorResponse(error: OauthErrorCode, description: string): 
 }
 
 /** Service-role client, or null when the environment is incomplete. */
-export function createOauthAdminClient(): SupabaseClient | null {
+export function createOauthAdminClient(): Db | null {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!supabaseUrl || !serviceRoleKey) return null;
-  return createClient(supabaseUrl, serviceRoleKey);
+  return createClient<Database>(supabaseUrl, serviceRoleKey);
 }
 
 export type OauthClientRow = {
@@ -70,7 +71,7 @@ export type OauthClientRow = {
  * caller apart from an outage is not information they can act on.
  */
 export async function loadOauthClient(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   clientId: string
 ): Promise<OauthClientRow | null> {
   if (!clientId) return null;

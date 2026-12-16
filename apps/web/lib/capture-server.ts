@@ -13,7 +13,8 @@
  * page.
  */
 
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type Database } from '@/lib/supabase/database';
+import { createClient } from '@supabase/supabase-js';
 import {
   ASSET_SIGNED_URL_TTL_SECONDS,
   RELEASE_ASSETS_BUCKET,
@@ -59,11 +60,11 @@ export type PublicCapturePage = {
   isCollecting: boolean;
 };
 
-export function createCaptureServiceClient(): SupabaseClient | null {
+export function createCaptureServiceClient(): Db | null {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!supabaseUrl || !serviceRoleKey) return null;
-  return createClient(supabaseUrl, serviceRoleKey);
+  return createClient<Database>(supabaseUrl, serviceRoleKey);
 }
 
 /**
@@ -79,7 +80,7 @@ export function createCaptureServiceClient(): SupabaseClient | null {
  * suggestion the thing that fixes it.
  */
 async function resolveGraphicUrl(
-  client: SupabaseClient,
+  client: Db,
   releaseId: string,
   graphicAssetId: string,
   artworkAssetId: string | null

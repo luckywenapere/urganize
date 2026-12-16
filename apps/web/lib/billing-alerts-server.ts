@@ -16,8 +16,8 @@
 // NOTHING HERE THROWS. These fire from inside a payment webhook, a cron sweep
 // and page-mount telemetry; an alert failing must never fail the thing that
 // caused it.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isEmailConfigured, sendEmail } from './email';
 import type { FounderAlertContext, FounderAlertKind } from './email/alert-types';
 import { logBillingEvent, hasBillingEvent } from './billing-events-server';
@@ -43,7 +43,7 @@ const alertRecipient = (): string | null => {
  * rather than a misleading zero.
  */
 export async function buildTeamAlertContext(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   extra: Partial<FounderAlertContext> = {}
 ): Promise<FounderAlertContext> {
@@ -115,9 +115,11 @@ export async function buildTeamAlertContext(
       let taskQuery = admin
         .from('tasks')
         // Inner join on the rollout so tasks of a rollout in Trash do not count.
-        .select('id, releases!inner(deleted_at)', { count: 'exact', head: true })
+        // Tasks have no owner column: the owner is the rollout's (#1589; the
+        // old filter named a column that does not exist, so this was blank).
+        .select('id, releases!inner(deleted_at, owner_user_id)', { count: 'exact', head: true })
         .is('releases.deleted_at', null)
-        .eq('owner_user_id', workspace.owner_id);
+        .eq('releases.owner_user_id', workspace.owner_id);
       if (since) taskQuery = taskQuery.gte('created_at', since);
       const taskCount = await taskQuery;
       base.tasksDuringTrial = taskCount.error ? null : (taskCount.count ?? 0);
@@ -136,7 +138,7 @@ export async function buildTeamAlertContext(
  * warrant an interrupt (a trial starting, an admin's own comp action).
  */
 export async function notifyFounder(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     kind: FounderAlertKind;
     workspaceId: string;
@@ -204,7 +206,7 @@ export async function notifyFounder(
  * checked against the resolver's own inputs rather than re-deriving them.
  */
 export async function runTrialEndingSweep(
-  admin: SupabaseClient
+  admin: Db
 ): Promise<{ scanned: number; notified: number }> {
   if (!isHardPaywallEnabled()) return { scanned: 0, notified: 0 };
 

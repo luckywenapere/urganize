@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, fromTable, type RelationName } from '@/lib/supabase/database';
 import { readInChunks } from './paged-rows';
 import { readTestRelease } from './test-release';
 import {
@@ -27,8 +27,8 @@ const asRow = (value: unknown): Row =>
   value && typeof value === 'object' ? (value as Row) : {};
 
 async function readByUsers(
-  admin: SupabaseClient,
-  table: string,
+  admin: Db,
+  table: RelationName,
   select: string,
   column: string,
   userIds: string[],
@@ -36,8 +36,7 @@ async function readByUsers(
 ): Promise<Row[]> {
   try {
     const { rows } = await readInChunks<string, unknown>(userIds, (group, from, to) =>
-      admin
-        .from(table)
+      fromTable(admin, table)
         .select(select)
         .in(column, group)
         .order(orderBy, { ascending: true })
@@ -50,7 +49,7 @@ async function readByUsers(
 }
 
 export async function loadLeadStats(
-  admin: SupabaseClient,
+  admin: Db,
   userIds: string[]
 ): Promise<Map<string, LeadStats>> {
   const stats = new Map<string, LeadStats>();

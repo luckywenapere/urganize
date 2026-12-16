@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { INTERVAL_MONTHS, isPricingTierId } from '@urganize/pricing';
 import { isPaymentChannel, type PaymentChannel } from './billing-margin';
 import { resolveBillingInterval } from './billing-plans';
@@ -82,7 +82,7 @@ export function trmOwedMonthKobo(input: {
  * or a card Bachs charges by itself. Their fee is the dollar-card one. A read
  * that fails leaves the set short, which prices that team at the Naira rate.
  */
-async function loadDollarPayers(admin: SupabaseClient, ownerIds: string[]): Promise<Set<string>> {
+async function loadDollarPayers(admin: Db, ownerIds: string[]): Promise<Set<string>> {
   const payers = new Set<string>();
   if (!ownerIds.length) return payers;
   const ids = ownerIds.slice(0, 1000);
@@ -98,7 +98,7 @@ async function loadDollarPayers(admin: SupabaseClient, ownerIds: string[]): Prom
 }
 
 export async function loadBillingMargin(
-  admin: SupabaseClient,
+  admin: Db,
   input: { now: Date; isInternalEmail: (email: string) => boolean; env?: Record<string, string | undefined> }
 ): Promise<BillingMarginView> {
   const env = input.env ?? process.env;

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { asJson, type Db } from '@/lib/supabase/database';
 
 import {
   PLANNER_AUTO_KEY,
@@ -33,7 +33,7 @@ const RELEASES_TABLE = 'releases';
 const RELEASE_COLUMNS =
   'id,owner_user_id,title,artist_name,release_date,release_type,release_context,metadata';
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 /** Claim the rollout for an auto build. Returns the row as claimed, or null when someone else has. */
 export async function claimPlannerAuto(
@@ -61,7 +61,7 @@ export async function claimPlannerAuto(
   // The condition is the lock: only one writer finds planner_auto absent.
   const claim = await admin
     .from(RELEASES_TABLE)
-    .update({ metadata: claimedMetadata })
+    .update({ metadata: asJson(claimedMetadata) })
     .eq('id', releaseId)
     .eq('owner_user_id', ownerUserId)
     .is(`metadata->${PLANNER_AUTO_KEY}`, null)
@@ -92,7 +92,7 @@ export async function finishPlannerAuto(
     if (outcome.state === 'done') delete next.code;
     const update = await admin
       .from(RELEASES_TABLE)
-      .update({ metadata: writePlannerAuto(metadata, next) })
+      .update({ metadata: asJson(writePlannerAuto(metadata, next)) })
       .eq('id', releaseId);
     if (update.error) console.error('[plan-auto] could not record the outcome for rollout', releaseId, update.error);
   } catch (error) {

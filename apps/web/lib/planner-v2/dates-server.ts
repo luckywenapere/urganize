@@ -16,8 +16,8 @@
  * Never throws: the date is already saved.
  */
 
+import { asJson, type Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isAiConfigured } from '../ai/provider';
 import { generateRoutedStructuredOutput } from '../ai/routed';
@@ -26,7 +26,7 @@ import { recordRequestUsage } from '../ai/usage-log-server';
 import { reportAiWalletEmpty } from '../ai/wallet-alert-server';
 import { createUsageCollector } from '../credits/embedded';
 import { parseDraftDoc } from '../release-planning';
-import { buildTaskRowsFromDraft } from '../release-planning-server';
+import { buildTaskRowsFromDraft, toTaskInserts } from '../release-planning-server';
 import { daysBetween, parsePlannerV2Answers } from './answers';
 import {
   DATE_ADDS_JSON_SCHEMA,
@@ -57,7 +57,7 @@ type TaskRow = {
 };
 
 export async function datePlanV2OnSchedule(
-  admin: SupabaseClient,
+  admin: Db,
   params: { releaseId: string; releaseDate: string; actorUserId: string; todayYmd: string; startedAt?: number }
 ): Promise<DatePlanResult> {
   const result: DatePlanResult = { dated: 0, added: 0 };
@@ -82,7 +82,7 @@ export async function datePlanV2OnSchedule(
         ...((metadata.template ?? {}) as Record<string, unknown>),
         compressed_runway: Date.parse(due) < nowMs,
       };
-      const update = await admin.from('tasks').update({ due_date: due, metadata }).eq('id', row.id).is('due_date', null);
+      const update = await admin.from('tasks').update({ due_date: due, metadata: asJson(metadata) }).eq('id', row.id).is('due_date', null);
       if (!update.error) {
         result.dated += 1;
         row.due_date = due;
@@ -199,7 +199,7 @@ export async function datePlanV2OnSchedule(
     const base = rows.reduce((max, row) => Math.max(max, Number(row.position) || 0), 0) + 1;
     const inserted = await admin
       .from('tasks')
-      .insert(newRows.map((row, index) => ({ ...row, position: base + index })))
+      .insert(toTaskInserts(newRows.map((row, index) => ({ ...row, position: base + index }))))
       .select('id');
     if (inserted.error) {
       console.error('[plan-v2] date tasks could not be added for', params.releaseId, inserted.error.message);
@@ -210,7 +210,7 @@ export async function datePlanV2OnSchedule(
 
     // The plan record learns them too, so every reader of the plan agrees.
     const nextDoc = { ...doc, tasks: [...doc.tasks, ...addDoc.tasks], generated_for_release_date: params.releaseDate };
-    const stamp = await admin.from('release_plan_drafts').update({ doc: nextDoc }).eq('id', draftId);
+    const stamp = await admin.from('release_plan_drafts').update({ doc: asJson(nextDoc) }).eq('id', draftId);
     if (stamp.error) console.error('[plan-v2] date tasks added but the plan record did not update:', stamp.error.message);
     return result;
   } catch (error) {

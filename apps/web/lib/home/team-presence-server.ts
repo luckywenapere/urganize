@@ -1,4 +1,5 @@
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
+import type { User } from '@supabase/supabase-js';
 import { loadWorkspaceMembers } from '@/lib/tasks-server';
 import { PRESENCE_TABLE, presenceDay } from '@/lib/presence';
 import { latestSeenByUser, sortTeamPresence, type TeamPresenceMember } from './team-presence';
@@ -13,7 +14,7 @@ const LOOKBACK_DAYS = 120;
  * even when presence cannot be read, so a failure is an empty list.
  */
 export async function loadTeamPresenceMembers(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User,
   workspaceId: string | null,
   now: Date = new Date()

@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { aiConsentRefusalBody, hasAiConsent, isAiConsentEnabled } from '@/lib/ai-consent';
 
@@ -17,7 +17,7 @@ import { aiConsentRefusalBody, hasAiConsent, isAiConsentEnabled } from '@/lib/ai
  * this existed. With the flag off nothing is read at all.
  */
 export async function hasUserAiConsent(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string
 ): Promise<boolean> {
   if (!isAiConsentEnabled()) return true;
@@ -42,7 +42,7 @@ export async function hasUserAiConsent(
 
 /** null means "go ahead"; otherwise the 403 to return straight away. */
 export async function aiConsentRefusal(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string
 ): Promise<NextResponse | null> {
   if (await hasUserAiConsent(adminClient, userId)) return null;

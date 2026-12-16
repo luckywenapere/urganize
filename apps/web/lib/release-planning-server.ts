@@ -12,8 +12,8 @@
  * working with no special cases.
  */
 
+import { asJson, type Db, type DbEnum, type TableInsert } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { rolloutPhaseForOffset } from './rollout-phases';
 
 import {
@@ -24,7 +24,6 @@ import {
   type DraftTask,
   type ReleasePlanDraftDoc,
 } from './release-planning';
-import type { DbEnum } from '@/lib/supabase/database';
 
 const TASKS_TABLE = 'tasks';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -60,6 +59,14 @@ export type PlanTaskRow = {
   dependencies: string[];
   metadata: Record<string, unknown>;
 };
+
+/** Plan rows as the tasks table takes them (metadata as plain JSON). An
+ *  undated plan's rows carry a null due date. */
+export function toTaskInserts(
+  rows: Array<Omit<PlanTaskRow, 'due_date'> & { due_date: string | null }>
+): Array<TableInsert<'tasks'>> {
+  return rows.map((row) => ({ ...row, metadata: asJson(row.metadata) }));
+}
 
 export type BuildTaskRowsResult = {
   rows: PlanTaskRow[];
@@ -299,13 +306,13 @@ export async function instantiateDraftPlan(params: {
   ownerUserId: string;
   assignableUserIds: Set<string>;
   approvedAtMs: number;
-  supabaseClient: SupabaseClient;
+  supabaseClient: Db;
 }): Promise<{ tasksCreated: number; taskIds: string[]; warnings: string[] }> {
   const { supabaseClient, ...buildParams } = params;
 
   const { rows, warnings } = buildTaskRowsFromDraft(buildParams);
 
-  const { data, error } = await supabaseClient.from(TASKS_TABLE).insert(rows).select('id');
+  const { data, error } = await supabaseClient.from(TASKS_TABLE).insert(toTaskInserts(rows)).select('id');
 
   if (error) {
     throw new PlanApprovalError(

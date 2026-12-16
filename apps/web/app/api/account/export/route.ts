@@ -1,6 +1,6 @@
+import { type Db, fromTable, type RelationName } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, createAdminClient } from '@/app/api/_shared/auth';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-constants';
 import { toCsv } from '@/lib/csv';
 import { readInChunks } from '@/lib/paged-rows';
@@ -51,7 +51,7 @@ const FEATURE_ENABLED = process.env.NEXT_PUBLIC_FEATURE_DATA_EXPORT === 'true';
 const ASSET_URL_TTL_SECONDS = 60 * 60;
 
 type Query = {
-  table: string;
+  table: RelationName;
   column: string;
   values: readonly string[];
   /** A unique column to page by. Defaults to `id`; two tables have no such column. */
@@ -68,7 +68,7 @@ type Query = {
  * unavailable. One row past the cap is read so `buildSection` can tell a list
  * that hit it from a list that ended there. */
 async function readSection(
-  admin: SupabaseClient,
+  admin: Db,
   { table, column, values, orderBy = 'id' }: Query
 ): Promise<ExportSection> {
   if (values.length === 0) return buildSection([]);
@@ -76,8 +76,7 @@ async function readSection(
     const { rows } = await readInChunks<string, ExportRow>(
       values,
       (group, from, to) =>
-        admin
-          .from(table)
+        fromTable(admin, table)
           .select('*')
           .in(column, group)
           .order(orderBy, { ascending: true })
@@ -96,7 +95,7 @@ async function readSection(
  * usable rather than a list of paths. Signing is best-effort per row: one
  * unsignable object must not cost the user the other 200. */
 async function withDownloadUrls(
-  admin: SupabaseClient,
+  admin: Db,
   section: ExportSection
 ): Promise<ExportSection> {
   if (section.unavailable || section.rows.length === 0) return section;

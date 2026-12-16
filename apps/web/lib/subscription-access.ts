@@ -1,3 +1,4 @@
+import { type Database } from '@/lib/supabase/database';
 import { createClient } from '@supabase/supabase-js';
 import { applyLifetimeLicense } from './dayzero-shared';
 
@@ -58,7 +59,7 @@ const createReadClient = () => {
     return null;
   }
 
-  return createClient(supabaseUrl, accessKey, {
+  return createClient<Database>(supabaseUrl, accessKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

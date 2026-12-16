@@ -1,5 +1,5 @@
+import { type Db, fromTable, type RelationName } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   RELEASE_EVENTS_TABLE,
   RELEASE_METADATA_TABLE,
@@ -65,7 +65,7 @@ const isMissingOptionalFeatureTable = (error: unknown) => {
   );
 };
 async function loadReleaseRetentionSummary(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   userId: string
 ): Promise<ReleaseRetentionSummary> {
@@ -351,12 +351,11 @@ export async function PATCH(
 
 /** Rows of one child table for this release. Null when the read failed. */
 async function countReleaseRows(
-  adminClient: SupabaseClient,
-  table: string,
+  adminClient: Db,
+  table: RelationName,
   releaseId: string
 ): Promise<number | null> {
-  const result = await adminClient
-    .from(table)
+  const result = await fromTable(adminClient, table)
     .select('*', { count: 'exact', head: true })
     .eq('release_id', releaseId);
   if (result.error) return null;
@@ -365,7 +364,7 @@ async function countReleaseRows(
 
 /** Reads what decideDraftDiscard needs. Any failed read reaches it as null. */
 async function checkUntouchedDraft(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   createdTitle: string | null
 ): Promise<DraftDiscardDecision> {

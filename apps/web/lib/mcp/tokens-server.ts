@@ -13,8 +13,8 @@
 // answers 401. That is deliberate on two counts: an outage must not be
 // distinguishable from a bad credential, and a revoked token must look exactly
 // like one that never existed.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterResponse } from '../after-response';
 import { hashSecret, isTokenUsable, looksLikeOauthSecret } from './oauth';
 
@@ -39,7 +39,7 @@ export type McpTokenActor = {
  * call it is describing.
  */
 export async function resolveMcpToken(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   token: string
 ): Promise<McpTokenActor | null> {
   if (!token || !looksLikeOauthSecret(token)) return null;
@@ -79,7 +79,7 @@ export async function resolveMcpToken(
   }
 }
 
-async function touchLastUsed(adminClient: SupabaseClient, tokenId: string): Promise<void> {
+async function touchLastUsed(adminClient: Db, tokenId: string): Promise<void> {
   try {
     await adminClient
       .from(MCP_OAUTH_TOKENS_TABLE)

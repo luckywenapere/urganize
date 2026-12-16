@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   AltlinkError,
   createAltlinkClient,
@@ -42,7 +42,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  * Returns how many rows are still to look up.
  */
 export async function enrichCatalogueCodes(
-  admin: SupabaseClient,
+  admin: Db,
   artistId: string,
   options: { sleep?: (ms: number) => Promise<void>; lookup?: typeof fetchDeezerCodes } = {}
 ): Promise<number> {
@@ -89,13 +89,13 @@ export async function enrichCatalogueCodes(
 
 // ── The daily cap ───────────────────────────────────────────────────────────
 
-export async function readDailyLimit(admin: SupabaseClient): Promise<number> {
+export async function readDailyLimit(admin: Db): Promise<number> {
   const { data } = await admin.from('app_settings').select('value_json').eq('key', LINKS_PER_DAY_SETTING_KEY).maybeSingle();
   return readLinksPerDay((data as { value_json?: unknown } | null)?.value_json);
 }
 
 /** Links made today (Lagos) by a team, plus claims still in flight, so a burst cannot slip past. */
-export async function readLinksUsedToday(admin: SupabaseClient, workspaceId: string, nowMs: number = Date.now()): Promise<number> {
+export async function readLinksUsedToday(admin: Db, workspaceId: string, nowMs: number = Date.now()): Promise<number> {
   const since = lagosDayStartIso(nowMs);
   const fresh = new Date(nowMs - STALE_PENDING_MS).toISOString();
   const [made, inFlight] = await Promise.all([
@@ -115,7 +115,7 @@ export async function readLinksUsedToday(admin: SupabaseClient, workspaceId: str
   return (made.count ?? 0) + (inFlight.count ?? 0);
 }
 
-export async function readLinkCap(admin: SupabaseClient, workspaceId: string, nowMs: number = Date.now()): Promise<LinkCapVerdict> {
+export async function readLinkCap(admin: Db, workspaceId: string, nowMs: number = Date.now()): Promise<LinkCapVerdict> {
   const [limit, used] = await Promise.all([readDailyLimit(admin), readLinksUsedToday(admin, workspaceId, nowMs)]);
   return decideLinkCap({ used, limit });
 }
@@ -153,7 +153,7 @@ type CatalogueRow = {
  * makes one link. Only links that were made count toward the cap.
  */
 export async function makeCatalogueLink(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseRowId: string; workspaceIds: string[]; userId: string; userEmail: string | null; client?: AltlinkClient; nowMs?: number }
 ): Promise<MakeLinkOutcome> {
   const nowMs = input.nowMs ?? Date.now();

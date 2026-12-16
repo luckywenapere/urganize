@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   CURATOR_PLAYLISTS_TABLE,
   PITCHES_TABLE,
@@ -206,7 +206,7 @@ async function readWithPaymentColumns(read: (columns: string) => PromiseLike<Pit
 
 /** What was paid for each paid pitch in the list, from the payment rows. */
 async function loadPaidPrices(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: Array<Record<string, unknown>>
 ): Promise<Map<string, number>> {
   const prices = new Map<string, number>();
@@ -221,7 +221,7 @@ async function loadPaidPrices(
 
 /** The releases a set of pitches point at, for the access filter and the title. */
 async function loadPitchReleases(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseIds: string[]
 ): Promise<Map<string, { ownerUserId: string; artistId: string; title: string }>> {
   const found = new Map<string, { ownerUserId: string; artistId: string; title: string }>();
@@ -439,7 +439,7 @@ export async function POST(request: NextRequest) {
   );
 }
 
-async function hasUnpaidPitch(adminClient: SupabaseClient, releaseId: string, playlistId: string) {
+async function hasUnpaidPitch(adminClient: Db, releaseId: string, playlistId: string) {
   const { data } = await adminClient
     .from(PITCHES_TABLE)
     .select('id')

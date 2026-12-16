@@ -4,9 +4,9 @@
 //
 // Never throws: it runs when a rollout is opened, and a failed read or write
 // costs these three tasks, never the page. The next open tries again.
+import { asJson, type Db, type TableInsert } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { checkReleaseForDistribution } from './distribution-server';
 import {
@@ -59,7 +59,7 @@ type TaskRow = {
 
 /** The team the rollout's tasks go in: its other tasks', else its artist's,
  *  else the owner's own team. */
-async function resolveWorkspaceId(admin: SupabaseClient, release: ReleaseRow, rows: TaskRow[]) {
+async function resolveWorkspaceId(admin: Db, release: ReleaseRow, rows: TaskRow[]) {
   if (rows[0]?.workspace_id) return rows[0].workspace_id;
   if (release.artist_id) {
     const artist = await admin.from('artists').select('workspace_id').eq('id', release.artist_id).maybeSingle();
@@ -79,7 +79,7 @@ async function resolveWorkspaceId(admin: SupabaseClient, release: ReleaseRow, ro
 export type PrepSyncResult = { changed: boolean };
 
 export async function syncDistributionPrepTasks(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   now: Date = new Date()
 ): Promise<PrepSyncResult> {
@@ -159,7 +159,7 @@ export async function syncDistributionPrepTasks(
       if (change.auto) nextMetadata = { ...nextMetadata, [PREP_TASK_METADATA_KEY]: change.auto };
       const update = await admin
         .from(TASKS_TABLE)
-        .update({ ...(change.auto ? { due_date: change.dueDate ?? null } : {}), metadata: nextMetadata })
+        .update({ ...(change.auto ? { due_date: change.dueDate ?? null } : {}), metadata: asJson(nextMetadata) })
         .eq('id', change.id);
       if (!update.error) changed = true;
     }
@@ -184,7 +184,7 @@ export async function syncDistributionPrepTasks(
 
       let position = rows.reduce((max, row) => Math.max(max, row.position ?? 0), 0);
       const insert = await admin.from(TASKS_TABLE).insert(
-        plan.insert.map(({ def, dueDate, phase, auto }) => {
+        plan.insert.map(({ def, dueDate, phase, auto }): TableInsert<'tasks'> => {
           position += 1;
           return {
             id: randomUUID(),
@@ -206,7 +206,7 @@ export async function syncDistributionPrepTasks(
             auto_generated: false,
             due_date: dueDate,
             dependencies: [],
-            metadata: withTaskPhase(
+            metadata: asJson(withTaskPhase(
               {
                 template: {
                   task_id: def.stepId,
@@ -220,7 +220,7 @@ export async function syncDistributionPrepTasks(
                 [PREP_TASK_METADATA_KEY]: auto,
               },
               phase
-            ),
+            )),
           };
         })
       );
@@ -231,7 +231,7 @@ export async function syncDistributionPrepTasks(
         if (!latest.error && latest.data) {
           const restored = { ...asRecord((latest.data as { metadata: unknown }).metadata) };
           restored[PREP_ADDED_METADATA_KEY] = added;
-          await admin.from(RELEASES_TABLE).update({ metadata: restored }).eq('id', releaseId);
+          await admin.from(RELEASES_TABLE).update({ metadata: asJson(restored) }).eq('id', releaseId);
         }
         return { changed };
       }

@@ -1,3 +1,4 @@
+import { type TableInsert } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { listenGate } from '../../_shared';
 import { parseComment, sanitizeChips } from '@/lib/feedback/rules';
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ to
   if ('error' in gate) return gate.error;
   const { admin, link, listenerKey, track, version } = gate;
 
-  const row: Record<string, unknown> = {
+  const row: TableInsert<'feedback_responses'> = {
     project_id: link.project.id,
     track_id: track.id,
     version_id: version.id,

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   buildDeliveryRecords,
   planReconcile,
@@ -68,7 +68,7 @@ export type DeliveryScan = {
  * arrive with some of them missing, and a missing task is a missing credential.
  */
 export async function loadDeliveryScan(
-  admin: SupabaseClient,
+  admin: Db,
   options: { ownerUserId?: string } = {}
 ): Promise<DeliveryScan> {
   try {
@@ -172,7 +172,7 @@ function report(
  * nothing and a re-run after a rule change corrects rows in place.
  */
 export async function runDeliveryBackfill(
-  admin: SupabaseClient,
+  admin: Db,
   options: { write?: boolean; ownerUserId?: string; now?: Date } = {}
 ): Promise<DeliveryBackfillReport> {
   const scan = await loadDeliveryScan(admin, { ownerUserId: options.ownerUserId });
@@ -227,7 +227,7 @@ export type DeliveryReconcileResult = {
  * with it, so the caller gets zeroes and the next run tries again.
  */
 export async function runDeliveryReconcile(
-  admin: SupabaseClient,
+  admin: Db,
   options: { now?: Date } = {}
 ): Promise<DeliveryReconcileResult> {
   try {

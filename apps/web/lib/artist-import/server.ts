@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { checkArtistAllowance, createWorkspaceArtist, ARTISTS_TABLE } from '@/lib/artists-server';
 import { normalizeReleaseSlug } from '@/lib/release-ops';
 import { fetchImportArtistPhotoUrl, fetchImportReleases } from './fetch';
@@ -24,7 +24,7 @@ export type ImportOutcome =
  * that artist instead, so "Babyboy Dorian" can land on "Dorian".
  */
 export async function importArtistCatalogue(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: {
     workspaceId: string;
     userId: string;
@@ -120,7 +120,7 @@ export async function importArtistCatalogue(
  * initials tile and never fails the import.
  */
 async function rememberStreamingProfile(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { artistId: string; provider: ImportProvider; sourceId: string }
 ): Promise<void> {
   const { error } = await adminClient
@@ -162,7 +162,7 @@ export type StreamingProfile = {
 
 /** Rows newly added (existing ones are refreshed, not counted), or null on a write error. */
 async function saveCatalogueRows(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { workspaceId: string; artistId: string; userId: string; releases: readonly ImportRelease[] }
 ): Promise<number | null> {
   if (input.releases.length === 0) return 0;

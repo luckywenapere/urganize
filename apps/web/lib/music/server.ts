@@ -9,8 +9,9 @@
  * cannot load songs shows an empty list with a retry, never a stack trace.
  */
 
+import { type Db, type Database } from '@/lib/supabase/database';
 import { createHash } from 'node:crypto';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import type { NextRequest } from 'next/server';
 
 import { ASSET_SIGNED_URL_TTL_SECONDS, RELEASE_ASSETS_BUCKET, generateSignedUrl } from '@/lib/asset-helpers';
@@ -81,11 +82,11 @@ export type OwnerTrack = {
 
 /** A service client for the public routes, which have no signed-in user to
  *  borrow a URL from. Null when the server is not configured. */
-export function createMusicServiceClient(): SupabaseClient | null {
+export function createMusicServiceClient(): Db | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return createClient(url, key);
+  return createClient<Database>(url, key);
 }
 
 /**
@@ -99,7 +100,7 @@ export async function optionalUserId(request: NextRequest): Promise<string | nul
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   if (!url || !anon || !token) return null;
   try {
-    const { data, error } = await createClient(url, anon).auth.getUser(token);
+    const { data, error } = await createClient<Database>(url, anon).auth.getUser(token);
     return error || !data.user?.id ? null : data.user.id;
   } catch {
     return null;
@@ -138,7 +139,7 @@ const LIVE_COLUMNS =
  * say "12 songs" and know whether another page exists.
  */
 export async function loadLiveTracks(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   options: { query?: string; ids?: string[]; offset?: number; limit?: number; nowMs?: number } = {}
 ): Promise<{ tracks: PublicTrack[]; artists: ArtistHit[]; total: number; failed: boolean }> {
   const nowMs = options.nowMs ?? Date.now();
@@ -207,7 +208,7 @@ export async function loadLiveTracks(
 
 /** The storage location of a song, only if it may be heard right now. */
 export async function loadStreamableTrack(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   trackId: string,
   nowMs: number = Date.now()
 ): Promise<{ bucket: string; path: string } | null> {
@@ -250,7 +251,7 @@ export function listenerKeyFor(trackId: string, userId: string | null, anonId: s
 /** Write one play, unless this listener already added one inside the window.
  *  Never throws: a play that cannot be written is not worth failing a page for. */
 export async function recordPlay(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   params: { trackId: string; userId: string | null; anonId: string | null; nowMs?: number }
 ): Promise<'counted' | 'repeat' | 'skipped'> {
   const nowMs = params.nowMs ?? Date.now();
@@ -305,7 +306,7 @@ export const OWNER_TRACK_COLUMNS =
 
 /** Play counts for a set of songs, in one query. A song with none reads 0. */
 export async function loadPlayCounts(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   trackIds: string[]
 ): Promise<Map<string, number>> {
   const counts = new Map<string, number>(trackIds.map((id) => [id, 0]));
@@ -324,7 +325,7 @@ export async function loadPlayCounts(
 }
 
 export async function toOwnerTracks(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: OwnerRow[],
   release: { releaseDate: string | null; deletedAt: string | null },
   nowMs: number = Date.now()
@@ -370,7 +371,7 @@ export async function toOwnerTracks(
 }
 
 export async function loadOwnerTracks(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releaseId: string,
   release: { releaseDate: string | null; deletedAt: string | null }
 ): Promise<OwnerTrack[] | null> {

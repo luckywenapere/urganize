@@ -1,10 +1,10 @@
 // Onboarding rules, the server half (2026-10-26). A clearance is the founder's
 // payment link: one email may pay for one plan and period. Service role only.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isSelfServePurchase, type BillingInterval, type PricingTierId } from '@urganize/pricing';
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 /** True when this person already pays for exactly this plan and period, which
  *  makes the payment a renewal of something that began with a call. */

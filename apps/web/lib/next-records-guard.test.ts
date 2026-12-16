@@ -76,7 +76,7 @@ describe.each(SERVERS)('next record server %s', (file) => {
 
   it('reads feedback only for a record already read on the team', () => {
     if (!/'project_feedback'/.test(source)) return;
-    expect(source).toMatch(/async function loadFeedbackSummary\(admin: SupabaseClient, record: NextRecord\)/);
+    expect(source).toMatch(/async function loadFeedbackSummary\(admin: \w+, record: NextRecord\)/);
     for (const call of source.match(/loadFeedbackSummary\(admin, [^)]*\)/g) ?? []) {
       if (call.includes('record: NextRecord')) continue;
       expect(call).toMatch(/loadFeedbackSummary\(admin, records\[0\]\)/);

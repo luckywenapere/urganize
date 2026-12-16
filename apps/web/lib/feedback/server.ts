@@ -1,9 +1,10 @@
 // SERVER ONLY. Feedback links (#1460): reading and writing the tables, access,
 // tokens and signed links. The rules with no I/O live in ./rules.ts.
+import { type Db, type Database } from '@/lib/supabase/database';
 
 import { createHash, randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import { decideReleaseAccess } from '@/lib/release-access';
 import { buildReadOnlyResponse, loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { listWorkspaceArtists, type WorkspaceArtist } from '@/lib/artists-server';
@@ -49,11 +50,11 @@ export function cleanClientId(value: unknown): string | null {
   return /^[A-Za-z0-9_-]{8,64}$/.test(clean) ? clean : null;
 }
 
-export function createServiceClient(): SupabaseClient | null {
+export function createServiceClient(): Db | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return createClient(url, key);
+  return createClient<Database>(url, key);
 }
 
 // ── Row shapes ───────────────────────────────────────────────────────────────
@@ -201,7 +202,7 @@ export type ArtistAccess = { error: NextResponse } | { artist: WorkspaceArtist; 
  * team is indistinguishable from one that does not exist.
  */
 export async function ensureArtistOnRoster(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   artistId: string,
   write: boolean
@@ -232,7 +233,7 @@ export type ProjectAccess = { error: NextResponse } | { project: ProjectRow };
  * is not theirs answers 404, never 403, so nothing confirms it exists.
  */
 export async function ensureProjectAccess(
-  admin: SupabaseClient,
+  admin: Db,
   projectId: string,
   user: User,
   write: boolean
@@ -277,7 +278,7 @@ export type ListenLink = {
  * What a link token opens, or null for a link that does not exist, is closed,
  * or belongs to a deleted project. Never says which. Never throws.
  */
-export async function resolveListenLink(admin: SupabaseClient, token: string): Promise<ListenLink | null> {
+export async function resolveListenLink(admin: Db, token: string): Promise<ListenLink | null> {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
   try {
     const invite = await admin.from('feedback_invites').select(INVITE_COLUMNS).eq('token', token).maybeSingle();
@@ -309,7 +310,7 @@ export async function resolveListenLink(admin: SupabaseClient, token: string): P
 
 /** The project's tracks with their current version, in order, only those with audio. */
 export async function loadPlayableTracks(
-  admin: SupabaseClient,
+  admin: Db,
   projectId: string
 ): Promise<Array<{ track: TrackRow; version: VersionRow }>> {
   const tracks = await admin
@@ -331,11 +332,11 @@ export async function loadPlayableTracks(
     .filter((entry): entry is { track: TrackRow; version: VersionRow } => Boolean(entry.version));
 }
 
-export async function signedAudioUrl(admin: SupabaseClient, path: string): Promise<string | null> {
+export async function signedAudioUrl(admin: Db, path: string): Promise<string | null> {
   return generateSignedUrl(admin, FEEDBACK_BUCKET, path, FEEDBACK_STREAM_TTL_SECONDS);
 }
 
-export async function signedCoverUrl(admin: SupabaseClient, path: string | null): Promise<string | null> {
+export async function signedCoverUrl(admin: Db, path: string | null): Promise<string | null> {
   if (!path) return null;
   return generateSignedUrl(admin, FEEDBACK_BUCKET, path, FEEDBACK_COVER_TTL_SECONDS);
 }

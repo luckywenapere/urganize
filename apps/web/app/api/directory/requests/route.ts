@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse, type NextRequest } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
 import {
   MAX_OPEN_REQUESTS_PER_TEAM,
@@ -56,7 +56,7 @@ import {
  * with a name of last resort. The row is the record; this is decoration on it.
  */
 async function decorateSentRequests(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: Record<string, unknown>[]
 ): Promise<Record<string, unknown>[]> {
   const recipientIds = [
@@ -126,7 +126,7 @@ async function decorateSentRequests(
  * never selected for a row that has not earned it.
  */
 async function withRevealedReleaseNotes(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: Record<string, unknown>[]
 ): Promise<Record<string, unknown>[]> {
   const ids = rows

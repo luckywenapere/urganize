@@ -4,9 +4,9 @@
 // it is one friend (waitlist_referrals, one row per friend, referred_id unique
 // so a friend is credited to one sharer, once). At FRIENDS_NEEDED friends the
 // sharer is approved with source 'friends'.
+import type { Db } from '@/lib/supabase/database';
 
 import { randomBytes } from 'crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { approveUser } from '@/lib/access-gate-server';
 import { sendEmail, isEmailConfigured } from '@/lib/email';
 import {
@@ -29,7 +29,7 @@ export type ShareState = {
   name: string;
 };
 
-async function countFriends(admin: SupabaseClient, userId: string): Promise<number> {
+async function countFriends(admin: Db, userId: string): Promise<number> {
   const result = await admin
     .from(REFERRALS_TABLE)
     .select('referred_id', { count: 'exact', head: true })
@@ -38,7 +38,7 @@ async function countFriends(admin: SupabaseClient, userId: string): Promise<numb
   return result.count ?? 0;
 }
 
-async function placeInLine(admin: SupabaseClient, userId: string): Promise<number | null> {
+async function placeInLine(admin: Db, userId: string): Promise<number | null> {
   const result = await admin.rpc('waitlist_place_in_line', { p_user: userId });
   if (result.error || typeof result.data !== 'number') return null;
   return result.data;
@@ -46,7 +46,7 @@ async function placeInLine(admin: SupabaseClient, userId: string): Promise<numbe
 
 /** The code for this account, made on first ask. `created` is true only then. */
 async function getOrCreateCode(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<{ code: string; created: boolean }> {
   const existing = await admin.from(CODES_TABLE).select('code').eq('user_id', userId).maybeSingle();
@@ -68,7 +68,7 @@ async function getOrCreateCode(
 }
 
 export async function getShareState(
-  admin: SupabaseClient,
+  admin: Db,
   user: { id: string; email?: string | null },
   origin: string
 ): Promise<ShareState> {
@@ -107,7 +107,7 @@ export type FriendOutcome = 'counted' | 'ignored' | 'error';
  * Never throws.
  */
 export async function recordFriend(
-  admin: SupabaseClient,
+  admin: Db,
   referredId: string,
   rawCode: unknown
 ): Promise<FriendOutcome> {

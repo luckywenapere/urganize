@@ -10,8 +10,8 @@
 //
 // runOutNowSweep: the daily check (on the morning cron), for songs out today or
 // yesterday: match the linked ones, then email any team not emailed yet.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isEmailConfigured, sendEmail } from '@/lib/email';
 import { loadLiveSmartLinkUrl, loadSmartLinkFacts } from '@/lib/altlink/server';
 import { lagosYmd } from '@/lib/altlink/rules';
@@ -30,7 +30,7 @@ const SWEEP_BUDGET_MS = 20_000;
 type Recipient = { userId: string; email: string; name: string };
 
 /** Everyone on the artist's team who can see this artist, with an email. */
-async function loadRecipients(admin: SupabaseClient, artistId: string): Promise<Recipient[]> {
+async function loadRecipients(admin: Db, artistId: string): Promise<Recipient[]> {
   const { data: artist } = await admin.from('artists').select('workspace_id').eq('id', artistId).maybeSingle();
   const workspaceId = (artist as { workspace_id?: string | null } | null)?.workspace_id;
   if (!workspaceId) return [];
@@ -67,7 +67,7 @@ export type OutNowEmailOutcome = 'sent' | 'already' | 'not_due' | 'no_link' | 'n
 
 /** Emails the team once, when the song is out and its smart link exists. */
 export async function emailTeamOutNow(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   now = Date.now()
 ): Promise<OutNowEmailOutcome> {
@@ -117,7 +117,7 @@ export async function emailTeamOutNow(
 }
 
 /** Never throws: a failed email must not undo the link it is about. */
-export async function emailTeamOutNowQuietly(admin: SupabaseClient, releaseId: string, now = Date.now()): Promise<void> {
+export async function emailTeamOutNowQuietly(admin: Db, releaseId: string, now = Date.now()): Promise<void> {
   try {
     await emailTeamOutNow(admin, releaseId, now);
   } catch (error) {
@@ -127,7 +127,7 @@ export async function emailTeamOutNowQuietly(admin: SupabaseClient, releaseId: s
 
 /** Matches every out rollout of a just-linked artist that has no code yet. */
 export async function fillArtistRollouts(
-  admin: SupabaseClient,
+  admin: Db,
   artistId: string,
   now = Date.now()
 ): Promise<{ checked: number; confirmed: number }> {
@@ -161,7 +161,7 @@ export async function fillArtistRollouts(
 }
 
 /** The morning check: songs out today or yesterday. Never throws. */
-export async function runOutNowSweep(admin: SupabaseClient, now = Date.now()): Promise<{ matched: number; emailed: number }> {
+export async function runOutNowSweep(admin: Db, now = Date.now()): Promise<{ matched: number; emailed: number }> {
   const result = { matched: 0, emailed: 0 };
   try {
     const { findCodes } = await import('@/lib/code-finder/server');

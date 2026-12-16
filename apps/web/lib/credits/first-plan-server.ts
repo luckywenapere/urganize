@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { isFirstPlanFree, type FirstPlanFacts } from './first-plan';
 
 /**
@@ -8,7 +8,7 @@ import { isFirstPlanFree, type FirstPlanFacts } from './first-plan';
  * rule treats as "not free".
  */
 export async function readFirstPlanFacts(
-  admin: SupabaseClient,
+  admin: Db,
   ownerUserId: string | null
 ): Promise<FirstPlanFacts> {
   if (!ownerUserId) return { approvedPlans: null, plannedRollouts: null };
@@ -37,7 +37,7 @@ export async function readFirstPlanFacts(
 
 /** True when this run of `actionId` is the team's free first plan. */
 export async function isFirstPlanFreeForTeam(
-  admin: SupabaseClient,
+  admin: Db,
   actionId: string,
   ownerUserId: string | null
 ): Promise<boolean> {

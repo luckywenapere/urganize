@@ -24,6 +24,7 @@
 //
 // Origin/DNS-rebinding checks the spec recommends for local unauthenticated
 // servers are unnecessary here: every request must carry a bearer credential.
+import type { Db } from '@/lib/supabase/database';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { CURRENT_VERSION } from '@urganize/changelog';
@@ -60,7 +61,6 @@ import {
   resolveMcpToolAccessMethod,
 } from '@/lib/mcp/tools';
 import { resolveAppBaseUrl } from '@/lib/tasks-server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 // A tools/call can proxy a ~20s AI status generation or instantiate a 64-task
 // release template, so the default function ceiling is too tight. Matches the
@@ -112,7 +112,7 @@ type McpActor = {
  * have to equal MCP_ACCESS_KEY to be mistaken for it.
  */
 async function resolveMcpActor(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   token: string
 ): Promise<McpActor | null> {
   const config = getMcpConfig();

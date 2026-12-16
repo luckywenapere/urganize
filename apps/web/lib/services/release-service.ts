@@ -1,4 +1,4 @@
-import { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, jsonObject } from '@/lib/supabase/database';
 import { normalizePipelineState } from '@/lib/release-execution';
 import { DEFAULT_RELEASE_TITLE, isDbReleaseType, type ReleaseStatus } from '@/types/releases';
 import { loadCoverArtUrls, type ReleaseCoverInput } from '@/lib/cover-art';
@@ -7,7 +7,7 @@ import { readTemplatePending } from '@/lib/release-template-pending';
 import { isReleaseInScope } from '@/lib/release-access';
 
 export class ReleaseService {
-  constructor(private adminClient: SupabaseClient) {}
+  constructor(private adminClient: Db) {}
 
   /**
    * Releases visible to this user. `visibleOwnerIds` implements the
@@ -101,7 +101,7 @@ export class ReleaseService {
         readinessScore: Number(row.readiness_score || 0),
         createdAt: String(row.created_at || ''),
         updatedAt: String(row.updated_at || ''),
-        metadata: row.metadata || {},
+        metadata: jsonObject(row.metadata),
         coverArtUrl: coverByReleaseId.get(id)?.url ?? workspaceLogoUrl,
         // The 384px copy for rows, pickers and tiles; null means "use
         // coverArtUrl" (an older upload, or the workspace-logo fallback).

@@ -14,8 +14,8 @@
  * Gated by NEXT_PUBLIC_FEATURE_WORKSPACE, same as the workspace artist.
  */
 
+import type { Db } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   ASSET_SIGNED_URL_TTL_SECONDS,
   RELEASE_ASSETS_BUCKET,
@@ -46,7 +46,7 @@ export function workspaceLogoPathPrefix(workspaceId: string): string {
  * use loadWorkspaceLogoFallbackUrl instead).
  */
 export async function getWorkspaceLogo(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<WorkspaceLogo | null> {
   const { data, error } = await adminClient
@@ -78,7 +78,7 @@ export async function getWorkspaceLogo(
  * logic lives in exactly one place.
  */
 export async function buildWorkspaceLogoPayload(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string
 ): Promise<{ fileName: string | null; url: string } | null> {
   // getWorkspaceLogo rethrows query errors by design, but this builder's own
@@ -122,7 +122,7 @@ export async function buildWorkspaceLogoPayload(
  * Cover art must degrade to the neutral placeholder, not 500 the list.
  */
 export async function loadWorkspaceLogoFallbackUrl(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   ownerUserId: string
 ): Promise<string | null> {
   if (!isWorkspaceFeatureEnabled()) {

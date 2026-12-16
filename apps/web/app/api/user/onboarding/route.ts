@@ -1,3 +1,5 @@
+import { type Database } from '@/lib/supabase/database';
+import { DEFAULT_PROFILE_ROLE, isProfileRole } from '@/lib/profile-roles';
 import { NextRequest, NextResponse } from 'next/server';
 import { HEARD_FROM_METADATA_KEY, isHeardFromSource } from '@/lib/heard-from';
 import { createClient } from '@supabase/supabase-js';
@@ -86,7 +88,7 @@ const getSupabaseConfig = (): SupabaseConfig | null => {
   return { supabaseUrl, supabaseAnonKey, serviceRoleKey };
 };
 
-const createAdminClient = (config: SupabaseConfig) => createClient(config.supabaseUrl, config.serviceRoleKey);
+const createAdminClient = (config: SupabaseConfig) => createClient<Database>(config.supabaseUrl, config.serviceRoleKey);
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -109,7 +111,7 @@ const getAuthenticatedRequestUser = async (request: NextRequest) => {
     };
   }
 
-  const authClient = createClient(config.supabaseUrl, config.supabaseAnonKey);
+  const authClient = createClient<Database>(config.supabaseUrl, config.supabaseAnonKey);
   const {
     data: { user },
     error,
@@ -138,12 +140,17 @@ const toProfileSeed = (user: {
     String(metadata.name || metadata.full_name || '').trim() ||
     String(user.email || '').split('@')[0] ||
     'User';
-  const roleCandidate = String(metadata.role || '').trim() || 'artist-manager';
+  // profiles_role_check refuses anything else, which used to fail the insert.
+  const rawRole = String(metadata.role || '').trim();
+  const roleCandidate = isProfileRole(rawRole) ? rawRole : DEFAULT_PROFILE_ROLE;
+  // profiles.email is required: with no address there is no row to make.
+  const email = String(user.email || '').trim().toLowerCase();
+  if (!email) return null;
 
   return {
     id: user.id,
     name: nameCandidate,
-    email: String(user.email || '').trim().toLowerCase() || null,
+    email,
     role: roleCandidate,
     onboarding_completed: false,
     onboarding_step: 1,
@@ -192,9 +199,18 @@ const ensureProfileRecord = async (
     return { profile: profileResult.data as ProfileOnboardingRecord };
   }
 
+  const seed = toProfileSeed(user);
+  if (!seed) {
+    return {
+      error: NextResponse.json(
+        { error: 'Your account has no email address, so its profile cannot be set up.' } satisfies OnboardingApiError,
+        { status: 400 }
+      ),
+    };
+  }
   const insertResult = await adminClient
     .from('profiles')
-    .upsert(toProfileSeed(user), { onConflict: 'id' })
+    .upsert(seed, { onConflict: 'id' })
     .select(ONBOARDING_PROFILE_SELECT)
     .single();
 

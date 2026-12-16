@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { User } from '@supabase/supabase-js';
 import { ARTISTS_TABLE, RELEASES_TABLE } from '@/lib/artists-server';
 import { CATALOGUE_TABLE } from '@/lib/artist-import/server';
@@ -42,7 +42,7 @@ function countBy(rows: Array<{ artist_id: unknown }> | null): Map<string, number
 }
 
 /** The look-alike pairs this team has not answered yet. Empty on any read failure. */
-export async function loadDuplicatePairs(adminClient: SupabaseClient, workspaceId: string): Promise<DuplicatePair[]> {
+export async function loadDuplicatePairs(adminClient: Db, workspaceId: string): Promise<DuplicatePair[]> {
   const artistsRead = await adminClient
     .from(ARTISTS_TABLE)
     .select('id,name,created_via,photo_path,created_at')
@@ -96,7 +96,7 @@ export async function loadDuplicatePairs(adminClient: SupabaseClient, workspaceI
 
 /** Both ids must be on this team. Returns an error sentence, or null when joined. */
 export async function joinArtists(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { workspaceId: string; keepId: string; dropId: string }
 ): Promise<string | null> {
   if (!input.keepId || !input.dropId || input.keepId === input.dropId) return 'Choose two different artists.';
@@ -117,7 +117,7 @@ export async function joinArtists(
 
 /** Remembers that two artists are different people, so the team is not asked again. */
 export async function dismissArtistPair(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: { workspaceId: string; userId: string; a: string; b: string }
 ): Promise<string | null> {
   if (!input.a || !input.b || input.a === input.b) return 'Choose two different artists.';

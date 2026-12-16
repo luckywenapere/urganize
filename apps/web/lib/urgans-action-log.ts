@@ -7,6 +7,7 @@
 // changed. The writer is lib/urgans-action-log-server.ts; the table is
 // supabase/migrations/20261027120000_urgans_action_log.sql. See
 // docs/notes/2026-10-27-urgans-action-log.md.
+import type { Json } from '@/types/database';
 
 /**
  * How much a tool may do on its own. Every tool in the Chappi registry carries
@@ -72,7 +73,7 @@ export function resolveLogObject(args: Record<string, unknown>): LogObject | nul
 
 /** Keeps a JSON value under a size cap so one big row (a long note, a press kit
  *  section) cannot bloat the log. Too big becomes a marker with its size. */
-export function capJson(value: unknown, maxChars = 8000): unknown {
+export function capJson(value: unknown, maxChars = 8000): Json {
   if (value === undefined || value === null) return null;
   let text: string;
   try {
@@ -82,7 +83,8 @@ export function capJson(value: unknown, maxChars = 8000): unknown {
   }
   if (text === undefined) return null;
   if (text.length > maxChars) return { truncated: true, chars: text.length };
-  return JSON.parse(text);
+  // A JSON.parse of a JSON.stringify is JSON by construction.
+  return JSON.parse(text) as Json;
 }
 
 export type UrgansActionLogInput = {

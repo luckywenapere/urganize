@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import type { UnsubscribeScope } from './unsubscribe';
 
 // Reads and writes email_suppressions. Server-only (service-role client passed
@@ -19,7 +19,7 @@ export type SuppressionReason = 'unsubscribe' | 'bounce' | 'complaint';
 const normalise = (email: string) => email.trim().toLowerCase();
 
 export async function isSuppressed(
-  admin: SupabaseClient,
+  admin: Db,
   email: string,
   category: UnsubscribeScope
 ): Promise<boolean> {
@@ -42,7 +42,7 @@ export async function isSuppressed(
 }
 
 export async function addSuppression(
-  admin: SupabaseClient,
+  admin: Db,
   email: string,
   scope: SuppressionScope,
   reason: SuppressionReason

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { checkLimit, type LimitVerdict } from './entitlements';
 import { getWorkspaceTier } from './team-billing-server';
 import { INACTIVE_RELEASE_STATUSES } from './release-activity';
@@ -32,7 +32,7 @@ export type ReleaseCapResult = {
  * release, and a release is created by its owner, so this is always the team
  * they own rather than one they were invited into. */
 async function findOwnedWorkspaceId(
-  client: SupabaseClient,
+  client: Db,
   ownerUserId: string
 ): Promise<string | null> {
   try {
@@ -49,7 +49,7 @@ async function findOwnedWorkspaceId(
 }
 
 export async function countActiveReleases(
-  client: SupabaseClient,
+  client: Db,
   ownerUserId: string
 ): Promise<number | null> {
   try {
@@ -74,7 +74,7 @@ export async function countActiveReleases(
 }
 
 export async function checkActiveReleaseAllowance(
-  client: SupabaseClient,
+  client: Db,
   ownerUserId: string
 ): Promise<ReleaseCapResult> {
   const workspaceId = await findOwnedWorkspaceId(client, ownerUserId);

@@ -1,3 +1,4 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getNeonClient, internalAccountEmails, verifyAdmin } from '../_shared';
@@ -96,7 +97,7 @@ async function readWaitlist(): Promise<{ entries: WaitlistEntry[] | null; source
  * profile's email, role and persona answer; only counts leave this route.
  * Null when the read fails, so the tile hides instead of showing zeros.
  */
-async function readPersonaSplit(client: SupabaseClient, internalEmails: Set<string>): Promise<PersonaSplit | null> {
+async function readPersonaSplit(client: Db, internalEmails: Set<string>): Promise<PersonaSplit | null> {
   const { data, error } = await client
     .from('profiles')
     .select('email,role,onboarding_persona')

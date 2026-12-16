@@ -28,8 +28,8 @@
 //      rather than repeated: "ask once" outranks "deliver at least once" for a
 //      question. The answer can be given from the rollout's Spend section either
 //      way.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { readAll, type Row } from './admin-read-server';
 import { isEmailConfigured, sendEmail } from './email';
@@ -94,7 +94,7 @@ export type CreditsSweepSummary = {
 };
 
 export async function runSpendCreditsSweep(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date(),
   options: { rowCap?: number } = {}
 ): Promise<CreditsSweepSummary> {
@@ -227,7 +227,7 @@ export function paybackReleaseDayRange(now: Date): { from: string; to: string } 
 }
 
 export async function runPaybackQuestionSweep(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date()
 ): Promise<PaybackSweepSummary> {
   const summary: PaybackSweepSummary = { checked: 0, asked: 0 };
@@ -305,7 +305,7 @@ export function paybackUrl(releaseId: string): string {
 }
 
 async function notifyPaybackQuestion(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; releaseTitle: string; ownerUserId: string; email: string; name: string }
 ): Promise<void> {
   // Push and email side by side; either failing never stops the other, and

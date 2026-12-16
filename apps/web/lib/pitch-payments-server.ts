@@ -21,7 +21,7 @@
  *     never left half-written by a side effect failing after it.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, nullableArg, asJson } from '@/lib/supabase/database';
 import {
   MAX_REFUND_ATTEMPTS,
   PITCH_REMINDER_LEAD_HOURS,
@@ -78,7 +78,7 @@ const APP_URL = (process.env.NEXT_PUBLIC_APP_URL?.trim() || APP_ORIGIN).replace(
 // ─── who is who ──────────────────────────────────────────────────────────────
 
 async function loadUserContact(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<{ email: string | null; name: string }> {
   let email: string | null = null;
@@ -108,7 +108,7 @@ async function loadUserContact(
  * cheap and visible; failing closed would stop pitching altogether.
  */
 export async function loadCuratorPaymentStates(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserIds: string[]
 ): Promise<Map<string, CuratorPaymentState>> {
   const states = new Map<string, CuratorPaymentState>();
@@ -184,7 +184,7 @@ export async function loadCuratorPaymentStates(
  * unpaid quotes have already claimed.
  */
 export async function loadRecoveryAvailable(
-  admin: SupabaseClient,
+  admin: Db,
   curatorUserIds: string[],
   now: Date
 ): Promise<Map<string, number>> {
@@ -247,7 +247,7 @@ export type SettleOutcome =
  * caller sends notifications.
  */
 export async function settlePitchCheckout(
-  admin: SupabaseClient,
+  admin: Db,
   reference: string,
   source: 'webhook' | 'callback' | 'reconcile'
 ): Promise<SettleOutcome> {
@@ -282,7 +282,7 @@ export async function settlePitchCheckout(
     // Compared with the quote total, which is before Paystack's fee (#1099).
     p_amount_kobo: verified.data.requestedAmountKobo,
     p_currency: verified.data.currency,
-    p_transaction_id: verified.data.transactionId,
+    p_transaction_id: nullableArg(verified.data.transactionId),
     p_paid_at: verified.data.paidAt || new Date().toISOString(),
     p_fee_allocation: allocation,
   });
@@ -359,7 +359,7 @@ export async function settlePitchCheckout(
  * answered 500 is genuinely retried rather than swallowed by the dedupe.
  */
 export async function recordPaymentEvent(
-  admin: SupabaseClient,
+  admin: Db,
   event: string,
   data: Record<string, unknown>
 ): Promise<{ id: string | null; alreadyProcessed: boolean }> {
@@ -374,7 +374,7 @@ export async function recordPaymentEvent(
   const { error: insertError } = await admin
     .from(PAYMENT_EVENTS_TABLE)
     .upsert(
-      { event, event_key: eventKey, paystack_reference: reference, payload: data },
+      { event, event_key: eventKey, paystack_reference: reference, payload: asJson(data) },
       { onConflict: 'event,event_key', ignoreDuplicates: true }
     );
   if (insertError) {
@@ -393,7 +393,7 @@ export async function recordPaymentEvent(
 }
 
 export async function finishPaymentEvent(
-  admin: SupabaseClient,
+  admin: Db,
   id: string | null,
   error?: string | null
 ): Promise<void> {
@@ -415,7 +415,7 @@ export async function finishPaymentEvent(
  * parked, with 200.
  */
 export async function handlePitchChargeEvent(
-  admin: SupabaseClient,
+  admin: Db,
   data: Record<string, unknown>
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const reference = String(data.reference || '');
@@ -443,7 +443,7 @@ export async function handlePitchChargeEvent(
  * interchangeable for this purpose (same money, same transaction).
  */
 export async function handlePitchRefundEvent(
-  admin: SupabaseClient,
+  admin: Db,
   event: string,
   data: Record<string, unknown>
 ): Promise<{ status: number; body: Record<string, unknown> }> {
@@ -551,7 +551,7 @@ type RefundablePayment = {
  * unrecorded refund of the same amount is adopted instead of created.
  */
 export async function requestPitchRefund(
-  admin: SupabaseClient,
+  admin: Db,
   payment: RefundablePayment,
   notes: { merchantNote: string; customerNote: string }
 ): Promise<{ ok: boolean; error?: string }> {
@@ -633,7 +633,7 @@ const SWEEP_BATCH = 100;
  * Supabase pg_cron and once a day from the Vercel cron as a backstop; running
  * both, or running twice, is harmless because every step is conditional.
  */
-export async function runPitchWindowSweep(admin: SupabaseClient, now: Date = new Date()): Promise<WindowSweepResult> {
+export async function runPitchWindowSweep(admin: Db, now: Date = new Date()): Promise<WindowSweepResult> {
   const result: WindowSweepResult = { expired: 0, refundsRequested: 0, refundsFailed: 0, reminders: 0, paused: 0, errors: [] };
 
   try {
@@ -802,7 +802,7 @@ export type DailySweepResult = {
  * is a webhook we missed, and the artist has paid. A paid quote Paystack does
  * not list, or an amount that does not match, is a mismatch for the founder.
  */
-export async function runPitchDailySweep(admin: SupabaseClient, now: Date = new Date()): Promise<DailySweepResult> {
+export async function runPitchDailySweep(admin: Db, now: Date = new Date()): Promise<DailySweepResult> {
   const result: DailySweepResult = { banksRefreshed: false, checked: 0, repaired: 0, mismatches: [] };
 
   const banks = await getNigerianBanks(admin, { refresh: true, now });
@@ -888,7 +888,7 @@ export async function runPitchDailySweep(admin: SupabaseClient, now: Date = new 
  * one; null only when there has never been a list.
  */
 export async function getNigerianBanks(
-  admin: SupabaseClient,
+  admin: Db,
   options: { refresh?: boolean; now?: Date } = {}
 ): Promise<PaystackBank[] | null> {
   const now = options.now ?? new Date();
@@ -943,7 +943,7 @@ type PitchForNotice = {
   status: string;
 };
 
-async function loadPitchForNotice(admin: SupabaseClient, pitchId: string): Promise<PitchForNotice | null> {
+async function loadPitchForNotice(admin: Db, pitchId: string): Promise<PitchForNotice | null> {
   const { data } = await admin
     .from(PITCHES_TABLE)
     .select('id,curator_user_id,created_by,song_title,artist_name,response_due_at,curator_reply,status')
@@ -964,7 +964,7 @@ async function loadPitchForNotice(admin: SupabaseClient, pitchId: string): Promi
 }
 
 async function loadPaymentForPitch(
-  admin: SupabaseClient,
+  admin: Db,
   pitchId: string
 ): Promise<{ curatorShareKobo: number; priceKobo: number; curatorName: string } | null> {
   const { data } = await admin
@@ -982,7 +982,7 @@ async function loadPaymentForPitch(
 }
 
 export async function notifyUser(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string | null,
   notice: {
     title: string;
@@ -1035,7 +1035,7 @@ export async function notifyUser(
 const CURATOR_FOOTNOTE = 'You are getting this because you take paid pitches on Urganize.';
 const ARTIST_FOOTNOTE = 'You are getting this because you paid to pitch a curator on Urganize.';
 
-async function notifyCuratorsOfPaidPitches(admin: SupabaseClient, pitchIds: string[]): Promise<void> {
+async function notifyCuratorsOfPaidPitches(admin: Db, pitchIds: string[]): Promise<void> {
   for (const pitchId of pitchIds) {
     const pitch = await loadPitchForNotice(admin, pitchId);
     if (!pitch) continue;
@@ -1057,7 +1057,7 @@ async function notifyCuratorsOfPaidPitches(admin: SupabaseClient, pitchIds: stri
   }
 }
 
-async function notifyReminder(admin: SupabaseClient, pitchId: string): Promise<void> {
+async function notifyReminder(admin: Db, pitchId: string): Promise<void> {
   const pitch = await loadPitchForNotice(admin, pitchId);
   if (!pitch) return;
   const payment = await loadPaymentForPitch(admin, pitchId);
@@ -1072,7 +1072,7 @@ async function notifyReminder(admin: SupabaseClient, pitchId: string): Promise<v
   });
 }
 
-async function notifyMissedWindow(admin: SupabaseClient, pitchId: string, strikeCount: number): Promise<void> {
+async function notifyMissedWindow(admin: Db, pitchId: string, strikeCount: number): Promise<void> {
   const pitch = await loadPitchForNotice(admin, pitchId);
   if (!pitch) return;
   const payment = await loadPaymentForPitch(admin, pitchId);
@@ -1096,7 +1096,7 @@ async function notifyMissedWindow(admin: SupabaseClient, pitchId: string, strike
   });
 }
 
-async function notifyInboxPaused(admin: SupabaseClient, curatorUserId: string): Promise<void> {
+async function notifyInboxPaused(admin: Db, curatorUserId: string): Promise<void> {
   if (!curatorUserId) return;
   await notifyUser(admin, curatorUserId, {
     title: 'Your inbox is paused',
@@ -1125,7 +1125,7 @@ async function notifyInboxPaused(admin: SupabaseClient, curatorUserId: string): 
 }
 
 /** A curator answered a paid pitch: tell the artist who paid for it. */
-export async function notifyArtistOfReply(admin: SupabaseClient, pitchId: string): Promise<void> {
+export async function notifyArtistOfReply(admin: Db, pitchId: string): Promise<void> {
   const pitch = await loadPitchForNotice(admin, pitchId);
   if (!pitch) return;
   const payment = await loadPaymentForPitch(admin, pitchId);
@@ -1162,7 +1162,7 @@ export type PitchPaymentAlertKind =
  * and emailed to BILLING_ALERTS_EMAIL when that is set. Never throws.
  */
 export async function alertFounderPitchPayments(
-  admin: SupabaseClient,
+  admin: Db,
   alert: {
     kind: PitchPaymentAlertKind;
     subject: string;

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { BILLING_EVENTS_TABLE, logBillingEvent } from './billing-events-server';
 import { isSameUtcDayAs, type DirectoryDemand } from './directory-demand';
 
@@ -26,7 +26,7 @@ export type RecordDirectoryDemandInput = {
 /** Returns whether a row was written. False covers both "already recorded
  *  today" and "could not read or write", which the caller treats the same. */
 export async function recordDirectoryDemand(
-  admin: SupabaseClient,
+  admin: Db,
   input: RecordDirectoryDemandInput
 ): Promise<boolean> {
   const now = input.now ?? new Date();

@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import {
   WORKSPACE_MEMBERS_TABLE,
   buildTaskSchemaResponse,
@@ -23,7 +24,7 @@ function normalizeRole(value: unknown): WorkspaceMemberRole {
 }
 
 async function resolveMutableMembership(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User
 ) {
   const access = await loadWorkspaceAccessContext(adminClient, user);

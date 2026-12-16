@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { resolveAdminTeamAccess } from '../admin-team-access';
 import { EMAIL_SUPPRESSIONS_TABLE } from './suppression-server';
 import {
@@ -66,7 +66,7 @@ const toCandidate = (profile: ProfileRow): Candidate => ({
   userId: profile.id,
 });
 
-async function readProfiles(admin: SupabaseClient): Promise<ProfileRow[]> {
+async function readProfiles(admin: Db): Promise<ProfileRow[]> {
   return readAll<ProfileRow>((from, to) =>
     admin
       .from('profiles')
@@ -77,7 +77,7 @@ async function readProfiles(admin: SupabaseClient): Promise<ProfileRow[]> {
 }
 
 /** Who owns at least one rollout, and who is a member of someone else's team. */
-async function readTeamFacts(admin: SupabaseClient) {
+async function readTeamFacts(admin: Db) {
   const [workspaces, memberships, releases] = await Promise.all([
     readAll<WorkspaceRow>((from, to) =>
       admin
@@ -95,7 +95,7 @@ async function readTeamFacts(admin: SupabaseClient) {
         .order('id', { ascending: true })
         .range(from, to)
     ),
-    readAll<{ owner_user_id: string }>((from, to) =>
+    readAll<{ owner_user_id: string | null }>((from, to) =>
       admin
         .from('releases')
         .select('owner_user_id')
@@ -111,17 +111,17 @@ async function readTeamFacts(admin: SupabaseClient) {
       .filter((row) => row.user_id && ownerOf.get(row.workspace_id) !== row.user_id)
       .map((row) => row.user_id as string)
   );
-  const rolloutOwners = new Set(releases.map((row) => row.owner_user_id));
+  const rolloutOwners = new Set(releases.flatMap((row) => (row.owner_user_id ? [row.owner_user_id] : [])));
   return { workspaces, foreignMembers, rolloutOwners };
 }
 
 async function billingGroupCandidates(
-  admin: SupabaseClient,
+  admin: Db,
   profiles: ProfileRow[],
   group: 'trial' | 'paying' | 'trial_ended'
 ): Promise<Candidate[]> {
   const { workspaces, foreignMembers, rolloutOwners } = await readTeamFacts(admin);
-  const subscriptions = await readAll<{ user_id: string; status: string | null; expires_at: string | null }>(
+  const subscriptions = await readAll<{ user_id: string | null; status: string | null; expires_at: string | null }>(
     (from, to) =>
       admin.from('subscriptions').select('user_id,status,expires_at').order('user_id', { ascending: true }).range(from, to)
   );
@@ -151,7 +151,7 @@ async function billingGroupCandidates(
   return out;
 }
 
-async function readSuppressedForAnnouncements(admin: SupabaseClient): Promise<Set<string>> {
+async function readSuppressedForAnnouncements(admin: Db): Promise<Set<string>> {
   const rows = await readAll<{ email: string }>((from, to) =>
     admin
       .from(EMAIL_SUPPRESSIONS_TABLE)
@@ -170,7 +170,7 @@ export type ResolvedAudience =
   | { ok: false; error: string };
 
 export async function resolveAudience(
-  admin: SupabaseClient,
+  admin: Db,
   audience: Audience,
   options: { loadWaitlist?: WaitlistLoader } = {}
 ): Promise<ResolvedAudience> {

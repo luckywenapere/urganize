@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { getIntroPrice, getTierPrice, INTRO_MONTHS } from '@urganize/pricing';
 import { getTierPaystackPlanCode, isSelfServeTier } from './billing-plans';
 import { notifyFounder } from './billing-alerts-server';
@@ -23,7 +23,7 @@ import { disablePaystackSubscription } from './paystack-subscription-server';
 const PAYSTACK_SUBSCRIPTION_URL = 'https://api.paystack.co/subscription';
 
 export async function switchToFullPrice(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     userId: string;
     plan: string;
@@ -92,7 +92,7 @@ export async function switchToFullPrice(
  *  Also used when a redelivered first charge overwrote both. Returns an error
  *  message, or null. */
 export async function stampFullPrice(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   plan: string,
   subscriptionCode: string
@@ -113,7 +113,7 @@ export async function stampFullPrice(
 }
 
 async function tellFounder(
-  admin: SupabaseClient,
+  admin: Db,
   input: { userId: string; plan: string; oldSubscriptionCode: string | null; startAt: string | null },
   reason: string
 ): Promise<void> {

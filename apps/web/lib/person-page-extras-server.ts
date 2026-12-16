@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { RELEASE_ASSETS_BUCKET, generateSignedUrl, generateThumbSignedUrls } from './asset-helpers';
 import { PROFILE_PHOTO_SIGNED_URL_TTL_SECONDS } from './profile-photo';
 import { readTestRelease } from './test-release';
@@ -48,7 +48,7 @@ function lagosToday(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(new Date());
 }
 
-async function sign(admin: SupabaseClient, bucket: string, path: string): Promise<string | null> {
+async function sign(admin: Db, bucket: string, path: string): Promise<string | null> {
   try {
     return (await generateSignedUrl(admin, bucket, path, PROFILE_PHOTO_SIGNED_URL_TTL_SECONDS)) || null;
   } catch {
@@ -57,7 +57,7 @@ async function sign(admin: SupabaseClient, bucket: string, path: string): Promis
 }
 
 async function loadManaged(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   thumbs: boolean
 ): Promise<PersonPageExtras['managed']> {
@@ -102,7 +102,7 @@ async function loadManaged(
 }
 
 async function loadCredits(
-  admin: SupabaseClient,
+  admin: Db,
   input: { userId: string; personId: string },
   thumbs: boolean
 ): Promise<Pick<PersonPageExtras, 'releases' | 'credits' | 'work'>> {
@@ -213,7 +213,7 @@ async function loadCredits(
 }
 
 export async function loadPersonPageExtras(
-  admin: SupabaseClient,
+  admin: Db,
   input: { userId: string; personId: string },
   /** thumbs: managed faces and credit covers from their small copies (the page; never the share card). */
   options: { thumbs?: boolean } = {}

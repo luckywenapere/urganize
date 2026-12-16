@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { sendEmail, isEmailConfigured } from './email';
 import { APP_URL } from './email/links';
 import { buildIdentifiers } from './person-identity';
@@ -73,7 +73,7 @@ function toView(row: Row): DirectoryInviteView {
 /** How many invites this person made in the last 24 hours. Null when unreadable;
  *  'missing' when the table is not there yet. */
 async function countLastDay(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   now: Date
 ): Promise<number | null | 'missing'> {
@@ -93,7 +93,7 @@ export type DirectoryInviteList =
 
 /** The caller's own invites, newest first. Only ever their own rows. */
 export async function listDirectoryInvites(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   now: Date = new Date()
 ): Promise<DirectoryInviteList> {
@@ -116,7 +116,7 @@ export async function listDirectoryInvites(
 
 type KnownPerson = { personId: string; status: string; removed: boolean };
 
-async function findKnownPerson(admin: SupabaseClient, email: string): Promise<KnownPerson | null | 'error'> {
+async function findKnownPerson(admin: Db, email: string): Promise<KnownPerson | null | 'error'> {
   const found = await admin
     .from(PERSON_IDENTIFIERS)
     .select('person_id')
@@ -150,7 +150,7 @@ export type CreateInviteResult =
   | { ok: false; status: number; error: string; reason?: 'not_ready' | 'limit' };
 
 export async function createDirectoryInvite(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     inviter: { id: string; name: string | null };
     workspaceId: string | null;

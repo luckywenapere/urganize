@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { APP_URL } from './email/links';
 import { isEmailConfigured, sendEmail, type EmailSendResult } from './email';
 import { firstNameFrom } from './email/format';
@@ -44,7 +44,7 @@ export type CreditClaimRow = {
 
 /** Where a rollout's team lives: its artist's team, else its owner's. */
 export async function resolveReleaseWorkspace(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<{ workspaceId: string; title: string; ownerUserId: string } | null> {
   const { data } = await admin
@@ -68,7 +68,7 @@ export async function resolveReleaseWorkspace(
 }
 
 export async function listCreditClaims(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   workspaceId: string
 ): Promise<CreditClaimRow[]> {
@@ -160,7 +160,7 @@ export type MintedClaimLink = { inviteId: string; url: string; expiresAt: string
 /** A fresh claim link for one person on behalf of one team. Any earlier open
  *  link for them from that team stops working (one live link at a time). */
 export async function mintClaimLink(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     personId: string;
     workspaceId: string;
@@ -197,7 +197,7 @@ export type ClaimLinkEmail =
 
 /** Emails a link minted above, and stamps it sent only once the email went. */
 export async function emailClaimLink(
-  admin: SupabaseClient,
+  admin: Db,
   input: { link: MintedClaimLink; to: string; email: ClaimLinkEmail }
 ): Promise<EmailSendResult> {
   let sent: EmailSendResult;
@@ -244,7 +244,7 @@ export type InviteOutcome =
  * email must never leave the owner with nothing.
  */
 export async function inviteCreditedPerson(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     releaseId: string;
     submissionId: string;

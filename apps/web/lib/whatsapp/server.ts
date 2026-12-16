@@ -10,9 +10,9 @@
 //
 // Nothing is ever sent to a number that has not replied YES, and a chase is one
 // per task, kind and day: the claim is a unique index, taken before the send.
+import { type Db, type TableInsert, type DbEnum } from '@/lib/supabase/database';
 
 import { randomUUID } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isAiConfigured } from '@/lib/ai/provider';
 import { legacyModelFor } from '@/lib/ai/model-router';
 import { generateRoutedPlainText } from '@/lib/ai/routed';
@@ -114,7 +114,7 @@ function toSettings(row: SettingsRow | null): WhatsappSettings {
   };
 }
 
-export async function loadSettings(admin: SupabaseClient, workspaceId: string): Promise<WhatsappSettings> {
+export async function loadSettings(admin: Db, workspaceId: string): Promise<WhatsappSettings> {
   const { data } = await admin.from(SETTINGS_TABLE).select('*').eq('workspace_id', workspaceId).maybeSingle();
   return toSettings((data as SettingsRow | null) ?? null);
 }
@@ -136,12 +136,12 @@ export type SettingsPatch = Partial<{
 }>;
 
 export async function saveSettings(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   userId: string,
   patch: SettingsPatch
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const row: Record<string, unknown> = { workspace_id: workspaceId, updated_by: userId };
+  const row: TableInsert<typeof SETTINGS_TABLE> = { workspace_id: workspaceId, updated_by: userId };
   if (patch.enabled !== undefined) row.enabled = patch.enabled;
   if (patch.chaseDayBefore !== undefined) row.chase_day_before = patch.chaseDayBefore;
   if (patch.chaseDueDay !== undefined) row.chase_due_day = patch.chaseDueDay;
@@ -164,7 +164,7 @@ export async function saveSettings(
 }
 
 /** The stored key, decrypted, for a call made on the team's behalf. */
-async function loadOwnAiConfig(admin: SupabaseClient, workspaceId: string) {
+async function loadOwnAiConfig(admin: Db, workspaceId: string) {
   const { data } = await admin.from(SETTINGS_TABLE).select('*').eq('workspace_id', workspaceId).maybeSingle();
   const row = data as SettingsRow | null;
   if (!row || row.ai_mode !== 'own' || !isByoProvider(row.ai_provider) || !row.ai_model || !row.ai_key_encrypted) {
@@ -243,19 +243,19 @@ function messageOwner(contact: WhatsappContact): [string, string] {
   return contact.userId ? ['user_id', contact.userId] : ['person_id', contact.personId ?? ''];
 }
 
-async function contactFirstName(admin: SupabaseClient, contact: WhatsappContact): Promise<string> {
+async function contactFirstName(admin: Db, contact: WhatsappContact): Promise<string> {
   if (!contact.userId) return firstName(contact.name);
   const profiles = await loadProfilesByIds(admin, [contact.userId]);
   return firstName(profiles.get(contact.userId)?.name);
 }
 
-export async function listContacts(admin: SupabaseClient, workspaceId: string): Promise<WhatsappContact[]> {
+export async function listContacts(admin: Db, workspaceId: string): Promise<WhatsappContact[]> {
   const { data } = await admin.from(CONTACTS_TABLE).select('*').eq('workspace_id', workspaceId);
   return ((data as ContactRow[] | null) ?? []).map(toContact);
 }
 
 async function logMessage(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     workspaceId: string | null;
     userId: string | null;
@@ -303,7 +303,7 @@ function firstName(name: string | null | undefined): string {
 
 /** Adds or changes a person's number, then asks for their YES. */
 export async function addContactAndInvite(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; userId: string; phoneRaw: string; inviterName: string }
 ): Promise<{ ok: true; contact: WhatsappContact; sent: boolean; warning?: string } | { ok: false; error: string }> {
   const phone = normalizePhone(input.phoneRaw);
@@ -353,7 +353,7 @@ export async function addContactAndInvite(
 }
 
 async function sendOptIn(
-  admin: SupabaseClient,
+  admin: Db,
   contact: WhatsappContact,
   name: string,
   inviterName: string
@@ -382,7 +382,7 @@ async function sendOptIn(
   return { ok: false, error: result.error };
 }
 
-export async function removeContact(admin: SupabaseClient, workspaceId: string, userId: string) {
+export async function removeContact(admin: Db, workspaceId: string, userId: string) {
   await admin.from(CONTACTS_TABLE).delete().eq('workspace_id', workspaceId).eq('user_id', userId);
 }
 
@@ -397,7 +397,7 @@ type TaskRow = {
   assigned_to_user_id: string | null;
 };
 
-const CHASEABLE_STATUSES = ['todo', 'in_progress', 'in_review'];
+const CHASEABLE_STATUSES: Array<DbEnum<'task_status'>> = ['todo', 'in_progress', 'in_review'];
 
 function dueWords(kind: ChaseKind, dueDay: string): string {
   const short = formatDayShort(dueDay);
@@ -419,7 +419,7 @@ export type ChaseSweepResult =
  * One chase per person per day, for their most urgent task. Rides the daily
  * cron. Never throws, so a failure here cannot take the sweeps around it down.
  */
-export async function runWhatsappChaseSweep(admin: SupabaseClient, now: Date = new Date()): Promise<ChaseSweepResult> {
+export async function runWhatsappChaseSweep(admin: Db, now: Date = new Date()): Promise<ChaseSweepResult> {
   try {
     if (!isWhatsappConfigured()) return { skipped: 'not_configured' };
     if (isQuietHour(now)) return { skipped: 'quiet_hours' };
@@ -470,7 +470,7 @@ export async function runWhatsappChaseSweep(admin: SupabaseClient, now: Date = n
 }
 
 async function chaseOneContact(
-  admin: SupabaseClient,
+  admin: Db,
   contact: WhatsappContact,
   rules: ChaseSettings,
   today: string,
@@ -594,7 +594,7 @@ async function chaseOneContact(
  * Same slot as a task chase: one message per person per day, claimed first.
  */
 async function nudgeOnePost(
-  admin: SupabaseClient,
+  admin: Db,
   contact: WhatsappContact,
   today: string
 ): Promise<'sent' | 'failed' | 'already' | 'none'> {
@@ -656,7 +656,7 @@ async function nudgeOnePost(
 
 /** Done or Skip on the post the last nudge was about. */
 async function actOnPostReply(
-  admin: SupabaseClient,
+  admin: Db,
   contact: WhatsappContact,
   postId: string,
   status: 'done' | 'skipped',
@@ -710,7 +710,7 @@ async function actOnPostReply(
 
 // ---- replies ---------------------------------------------------------------
 
-async function replyTo(admin: SupabaseClient, contact: WhatsappContact, body: string, taskId: string | null = null) {
+async function replyTo(admin: Db, contact: WhatsappContact, body: string, taskId: string | null = null) {
   const result = await sendWhatsapp({ to: contact.phone, body });
   await logMessage(admin, {
     workspaceId: contact.workspaceId,
@@ -726,7 +726,7 @@ async function replyTo(admin: SupabaseClient, contact: WhatsappContact, body: st
   });
 }
 
-async function loadOwner(admin: SupabaseClient, workspaceId: string) {
+async function loadOwner(admin: Db, workspaceId: string) {
   const { data } = await admin.from('workspaces').select('owner_id').eq('id', workspaceId).maybeSingle();
   const ownerId = (data as { owner_id?: string } | null)?.owner_id ?? null;
   if (!ownerId) return { id: null, name: 'the team lead' };
@@ -734,13 +734,13 @@ async function loadOwner(admin: SupabaseClient, workspaceId: string) {
   return { id: ownerId, name: firstName(profiles.get(ownerId)?.name) };
 }
 
-async function tellOwner(admin: SupabaseClient, ownerId: string | null, title: string, body: string) {
+async function tellOwner(admin: Db, ownerId: string | null, title: string, body: string) {
   if (!ownerId) return;
   await sendPushToUsers(admin, [ownerId], { title, body, url: '/dashboard', tag: `whatsapp-${Date.now()}` });
 }
 
 /** The task a reply is about, only if it still belongs to the person replying. */
-async function loadTaskFor(admin: SupabaseClient, contact: WhatsappContact): Promise<TaskRow | null> {
+async function loadTaskFor(admin: Db, contact: WhatsappContact): Promise<TaskRow | null> {
   if (!contact.lastTaskId) return null;
   const { data } = await ownedBy(
     admin.from('tasks').select('id,title,due_date,status,release_id,assigned_to_user_id').eq('id', contact.lastTaskId),
@@ -749,7 +749,7 @@ async function loadTaskFor(admin: SupabaseClient, contact: WhatsappContact): Pro
   return (data as TaskRow | null) ?? null;
 }
 
-async function aiReply(admin: SupabaseClient, contact: WhatsappContact, task: TaskRow | null, text: string): Promise<string | null> {
+async function aiReply(admin: Db, contact: WhatsappContact, task: TaskRow | null, text: string): Promise<string | null> {
   const context = task
     ? `The last task they were chased about: "${task.title}", due ${task.due_date ? formatDayShort(lagosDay(new Date(task.due_date))) : 'no date'}.`
     : 'They have not been chased about a task today.';
@@ -823,7 +823,7 @@ const STATUS_BEFORE: Record<'sent' | 'delivered' | 'read' | 'failed', string[]> 
 };
 
 export async function recordWhatsappStatus(
-  admin: SupabaseClient,
+  admin: Db,
   update: { id: string; status: 'sent' | 'delivered' | 'read' | 'failed'; error: string | null }
 ): Promise<void> {
   const { error } = await admin
@@ -841,7 +841,7 @@ export type InboundInput = { from: string; body: string; providerMessageId: stri
  * Handles one message from a person. Safe to call twice with the same
  * providerMessageId: the second call does nothing.
  */
-export async function handleInboundWhatsapp(admin: SupabaseClient, input: InboundInput, now: Date = new Date()): Promise<void> {
+export async function handleInboundWhatsapp(admin: Db, input: InboundInput, now: Date = new Date()): Promise<void> {
   const phone = normalizePhone(stripWhatsappPrefix(input.from));
   if (!phone) return;
   const { data } = await admin.from(CONTACTS_TABLE).select('*').eq('phone', phone).maybeSingle();
@@ -866,7 +866,7 @@ export async function handleInboundWhatsapp(admin: SupabaseClient, input: Inboun
   await actOnReply(admin, contact, intent, input.body, now);
 }
 
-async function actOnReply(admin: SupabaseClient, contact: WhatsappContact, intent: ReplyIntent, rawText: string, now: Date) {
+async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyIntent, rawText: string, now: Date) {
   if (intent.type === 'stop') {
     await admin
       .from(CONTACTS_TABLE)
@@ -1001,7 +1001,7 @@ async function actOnReply(admin: SupabaseClient, contact: WhatsappContact, inten
 }
 
 async function moveDueDate(
-  admin: SupabaseClient,
+  admin: Db,
   contact: WhatsappContact,
   task: TaskRow,
   day: string,
@@ -1066,7 +1066,7 @@ async function moveDueDate(
 // first test is let in one at a time.
 
 /** Whether a team may give tasks to a number right now. */
-export async function canChaseByNumber(admin: SupabaseClient, workspaceId: string): Promise<boolean> {
+export async function canChaseByNumber(admin: Db, workspaceId: string): Promise<boolean> {
   if (!isWhatsappConfigured()) return false;
   const settings = await loadSettings(admin, workspaceId);
   if (!settings.enabled) return false;
@@ -1085,7 +1085,7 @@ export type TaskChaseTrailItem = {
 
 /** Who a task was given to by number, and its WhatsApp messages, oldest first. */
 export async function loadTaskChase(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   taskId: string
 ): Promise<{ person: TaskChasePerson | null; trail: TaskChaseTrailItem[] }> {
@@ -1140,7 +1140,7 @@ export async function loadTaskChase(
  * already said YES.
  */
 export async function giveTaskToNumber(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; taskId: string; actorUserId: string; name: string; phoneRaw: string; inviterName: string }
 ): Promise<
   { ok: true; person: TaskChasePerson; sent: boolean; warning?: string } | { ok: false; error: string; status: number }
@@ -1230,7 +1230,7 @@ export async function giveTaskToNumber(
 }
 
 /** Takes a task back from a person chased by number. Their contact stays. */
-export async function takeTaskFromNumber(admin: SupabaseClient, workspaceId: string, taskId: string): Promise<boolean> {
+export async function takeTaskFromNumber(admin: Db, workspaceId: string, taskId: string): Promise<boolean> {
   const { error } = await admin
     .from('tasks')
     .update({ assigned_person_id: null })

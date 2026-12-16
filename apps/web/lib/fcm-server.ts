@@ -21,8 +21,8 @@
 //
 // Degrades to a no-op when unset — device registration and sends never fail
 // loudly because FCM isn't configured yet.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildFcmMessage, classifyFcmError } from '@/lib/fcm';
 import { PUSH_SEND_TIMEOUT_MS } from '@/lib/push-limits';
 import type { PushPayload } from '@/lib/push-server';
@@ -144,7 +144,7 @@ type DeviceTokenRow = { id: string; user_id: string; token: string };
  * flow, broadcast, or drip send that also targets Web Push subscriptions.
  */
 export async function sendFcmToTokens(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: DeviceTokenRow[],
   payload: PushPayload
 ): Promise<{ sent: number; pruned: number }> {

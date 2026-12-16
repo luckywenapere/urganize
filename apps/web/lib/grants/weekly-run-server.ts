@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { getWorkspaceAccess } from '@/lib/team-billing-server';
 import type { GrantProfileRow } from './grant-profile';
 import { grantSuggestionsEnabled } from './grant-suggestions-flag';
@@ -12,7 +12,7 @@ import { runGrantSuggestionsWith, type GrantRunResult, type GrantRunStore } from
 const PROGRAMME_COLUMNS =
   'id, slug, funder, programme, url, kind, countries, applicant_types, needs, genres, stages, amount_min, amount_max, currency, status, opens_on, deadline_on, last_closed_on, recurring, summary, eligibility, source_url, checked_on, active';
 
-function storeFor(admin: SupabaseClient): GrantRunStore {
+function storeFor(admin: Db): GrantRunStore {
   return {
     async loadProgrammes() {
       const { data, error } = await admin
@@ -93,7 +93,7 @@ function storeFor(admin: SupabaseClient): GrantRunStore {
  * to one artist, who cannot open the team's Opportunities. If the scope column
  * cannot be read, only the owner is told rather than guessing.
  */
-async function teamPushRecipients(admin: SupabaseClient, workspaceId: string): Promise<string[]> {
+async function teamPushRecipients(admin: Db, workspaceId: string): Promise<string[]> {
   const ids = new Set<string>();
   const { data: workspace } = await admin.from('workspaces').select('owner_id').eq('id', workspaceId).maybeSingle();
   const ownerId = (workspace as { owner_id: string | null } | null)?.owner_id;
@@ -117,7 +117,7 @@ async function teamPushRecipients(admin: SupabaseClient, workspaceId: string): P
 }
 
 export async function runWeeklyGrantSuggestions(
-  admin: SupabaseClient,
+  admin: Db,
   options: { now?: Date; timeBudgetMs: number }
 ): Promise<GrantRunResult | { skipped: 'flag_off' } | { error: string }> {
   // Opportunities is paused (Oct 27, 2026): no matching, no push into it.

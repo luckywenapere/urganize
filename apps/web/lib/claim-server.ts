@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   claimInviteExpiry,
   claimInviteState,
@@ -43,7 +43,7 @@ export type ClaimCredit = {
   hidden: boolean;
 };
 
-async function loadIdentifiers(admin: SupabaseClient, personId: string): Promise<PersonIdentifier[]> {
+async function loadIdentifiers(admin: Db, personId: string): Promise<PersonIdentifier[]> {
   const { data } = await admin.from(IDENTIFIERS).select('kind, value').eq('person_id', personId);
   return (data || [])
     .map(asRow)
@@ -53,7 +53,7 @@ async function loadIdentifiers(admin: SupabaseClient, personId: string): Promise
 
 /** Every credit pointing at a person, with its rollout, oldest release first. */
 export async function loadPersonCredits(
-  admin: SupabaseClient,
+  admin: Db,
   personId: string,
   options: { onlyVisible?: boolean } = {}
 ): Promise<ClaimCredit[]> {
@@ -107,7 +107,7 @@ export type CreatedInvite = { token: string; inviteId: string; expiresAt: string
  * again means making a new one.
  */
 export async function createClaimInvite(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     personId: string;
     workspaceId: string;
@@ -149,14 +149,14 @@ export async function createClaimInvite(
 }
 
 /** Stamped only once the email actually went out. */
-export async function markInviteSent(admin: SupabaseClient, inviteId: string): Promise<void> {
+export async function markInviteSent(admin: Db, inviteId: string): Promise<void> {
   await admin.from(INVITES).update({ sent_at: new Date().toISOString() }).eq('id', inviteId);
 }
 
 /** Turns off one link that was made but never reached anybody (the automatic
  *  claim email could not send it), so it cannot sit open in the owner's panel
  *  as "Link made". Only a link nobody has used. */
-export async function revokeUnsentInvite(admin: SupabaseClient, inviteId: string): Promise<void> {
+export async function revokeUnsentInvite(admin: Db, inviteId: string): Promise<void> {
   try {
     await admin
       .from(INVITES)
@@ -175,7 +175,7 @@ type InviteLookup = {
   profile: Record<string, unknown>;
 };
 
-async function lookupInvite(admin: SupabaseClient, token: string): Promise<InviteLookup | null> {
+async function lookupInvite(admin: Db, token: string): Promise<InviteLookup | null> {
   if (!isValidClaimToken(token)) return null;
   const { data } = await admin
     .from(INVITES)
@@ -218,7 +218,7 @@ export type ClaimPreview =
  * ones), and the same "unavailable" for a bad link, a removed profile and a
  * database blip.
  */
-export async function loadClaimPreview(admin: SupabaseClient, token: string): Promise<ClaimPreview> {
+export async function loadClaimPreview(admin: Db, token: string): Promise<ClaimPreview> {
   try {
     const found = await lookupInvite(admin, token);
     if (!found) return { ok: false, reason: 'unavailable' };
@@ -259,7 +259,7 @@ export type ContactCheck =
  * Changes nothing else; the redeem re-checks everything.
  */
 export async function checkClaimContact(
-  admin: SupabaseClient,
+  admin: Db,
   input: { token: string; accountEmail: string | null; accountEmailConfirmed: boolean; typedContact: string }
 ): Promise<ContactCheck> {
   try {
@@ -328,7 +328,7 @@ const MAX_ATTEMPTS = 5;
  * one human with two.
  */
 export async function redeemClaim(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     token: string;
     userId: string;
@@ -408,7 +408,7 @@ export async function redeemClaim(
  * then deletes the unclaimed one. A team that holds both as contacts keeps the
  * one that already pointed at the person's own profile.
  */
-async function mergeProfile(admin: SupabaseClient, fromId: string, toId: string): Promise<void> {
+async function mergeProfile(admin: Db, fromId: string, toId: string): Promise<void> {
   await admin.from(SUBMISSIONS).update({ person_id: toId }).eq('person_id', fromId);
   await admin.from('tasks').update({ assigned_person_id: toId }).eq('assigned_person_id', fromId);
   await admin.from('dj_pack_recipients').update({ person_id: toId }).eq('person_id', fromId);
@@ -425,7 +425,7 @@ async function mergeProfile(admin: SupabaseClient, fromId: string, toId: string)
 
 /** A person hides a credit that is not theirs. Only their own profile's. */
 export async function setCreditHidden(
-  admin: SupabaseClient,
+  admin: Db,
   input: { userId: string; submissionId: string; hidden: boolean }
 ): Promise<boolean> {
   try {
@@ -452,7 +452,7 @@ export async function setCreditHidden(
  * stranger cannot learn whether a slug exists by trying it.
  */
 export async function requestRemoval(
-  admin: SupabaseClient,
+  admin: Db,
   input: { slug: string; contact: string; note: string | null }
 ): Promise<void> {
   try {
@@ -489,7 +489,7 @@ export async function requestRemoval(
 export type RemovalAction = 'remove' | 'dismiss';
 
 export async function resolveRemoval(
-  admin: SupabaseClient,
+  admin: Db,
   input: { requestId: string; action: RemovalAction; adminId: string }
 ): Promise<boolean> {
   const now = new Date().toISOString();

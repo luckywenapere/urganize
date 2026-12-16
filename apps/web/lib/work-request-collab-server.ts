@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, asJson } from '@/lib/supabase/database';
 import { normalizeReleaseSlug } from '@/lib/release-ops';
 import {
   checkArtistAllowance,
@@ -49,7 +49,7 @@ const normalizeEmail = (value: unknown): string =>
     .trim()
     .toLowerCase();
 
-async function lookupSenderEmail(admin: SupabaseClient, userId: string): Promise<string> {
+async function lookupSenderEmail(admin: Db, userId: string): Promise<string> {
   try {
     const { data } = await admin.auth.admin.getUserById(userId);
     return normalizeEmail(data?.user?.email);
@@ -61,7 +61,7 @@ async function lookupSenderEmail(admin: SupabaseClient, userId: string): Promise
 /** Who this artist is called on the manager's roster: the name on their own
  *  directory record when they have one, else the name they sent the ask under. */
 async function lookupArtistName(
-  admin: SupabaseClient,
+  admin: Db,
   senderUserId: string,
   senderName: string
 ): Promise<string> {
@@ -80,7 +80,7 @@ async function lookupArtistName(
 }
 
 export async function startSharedRollout(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     /** The manager saying yes. */
     acceptorUserId: string;
@@ -261,7 +261,8 @@ export async function startSharedRollout(
       .from(RELEASES_TABLE)
       .insert({
         owner_user_id: ownerId || input.acceptorUserId,
-        artist_id: artistId || rosterArtist?.id || null,
+        // Never empty here: the roster step above returns when there is no artist.
+        artist_id: artistId,
         artist_name: artistName,
         title,
         slug: normalizeReleaseSlug(title) || `release-${Date.now()}`,
@@ -269,9 +270,7 @@ export async function startSharedRollout(
         status: 'draft',
         release_type: 'single',
         description: input.askReleaseNote,
-        metadata: plannerPending
-          ? writePlannerPending(null, true)
-          : writeTemplatePending(null, true),
+        metadata: asJson(plannerPending ? writePlannerPending(null, true) : writeTemplatePending(null, true)),
         updated_at: now,
       })
       .select('id')
@@ -317,7 +316,7 @@ export type TaskAssignOutcome = TaskLinkDecision | 'no_profile' | 'error';
  * cannot both land.
  */
 export async function assignPersonToTask(
-  admin: SupabaseClient,
+  admin: Db,
   input: { taskId: string; requestReleaseId: string | null; recipientUserId: string }
 ): Promise<TaskAssignOutcome> {
   try {

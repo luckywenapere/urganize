@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   CURATOR_PLAYLISTS_TABLE,
   PITCHES_TABLE,
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
 
 type TeamAuth = {
   user: { id: string; email?: string | null };
-  adminClient: SupabaseClient;
+  adminClient: Db;
 };
 
 const uniqueStrings = (value: unknown): string[] =>
@@ -80,7 +80,7 @@ const uniqueStrings = (value: unknown): string[] =>
 const refuse = (refusal: QuoteRefusal) =>
   NextResponse.json({ error: refusal.error, code: refusal.code }, { status: refusal.status });
 
-async function countWaiting(adminClient: SupabaseClient, releaseId: string): Promise<number | null> {
+async function countWaiting(adminClient: Db, releaseId: string): Promise<number | null> {
   const { count, error } = await adminClient
     .from(PITCHES_TABLE)
     .select('id', { count: 'exact', head: true })
@@ -302,7 +302,7 @@ async function quoteSavedPitches(auth: TeamAuth, pitchIds: string[]) {
 
 /** Undo pitches this request created, when the quote could not be made. Only
  *  ever the ones still waiting for payment, so nothing paid is touched. */
-async function removeCreated(adminClient: SupabaseClient, ids: string[]) {
+async function removeCreated(adminClient: Db, ids: string[]) {
   if (!ids.length) return;
   await adminClient.from(PITCHES_TABLE).delete().in('id', ids).eq('status', 'awaiting_payment');
 }

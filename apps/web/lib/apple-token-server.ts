@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { createSign } from 'node:crypto';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * Server half of Sign in with Apple (2026-10-01).
@@ -154,7 +154,7 @@ export async function revokeAppleRefreshToken(
 
 /** Keeps (or replaces) the refresh token for this account. */
 export async function storeAppleRefreshToken(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string,
   refreshToken: string
 ): Promise<boolean> {
@@ -176,7 +176,7 @@ export async function storeAppleRefreshToken(
  * then drops the stored token. Never throws, never blocks the deletion.
  */
 export async function revokeAppleSignInForUser(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string,
   options: { config?: AppleSignInConfig | null; fetchImpl?: FetchLike } = {}
 ): Promise<'revoked' | 'none' | 'failed' | 'not_configured'> {

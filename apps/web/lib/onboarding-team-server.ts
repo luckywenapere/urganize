@@ -7,9 +7,10 @@
 //   - save unfinished music as a record in the making in the team they picked.
 // Rollouts still go through POST /api/releases (which now takes the team).
 // The rules are pure in lib/onboarding-flow.ts and lib/release-team.ts.
+import type { Db } from '@/lib/supabase/database';
 
 import { randomUUID } from 'crypto';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { claimWorkspaceInvite } from './invite-claims-server';
 import { captureActivationIfReached } from './activation-server';
 import { ensureOwnedWorkspace, loadProfilesByIds } from './tasks-server';
@@ -62,7 +63,7 @@ const roleOf = (value: unknown): TeamRole => (isTeamRole(value) ? value : 'membe
  * the tables directly instead of going through loadWorkspaceAccessContext.
  */
 export async function loadOnboardingTeamState(
-  admin: SupabaseClient,
+  admin: Db,
   user: Pick<User, 'id' | 'email'>,
   approved: boolean
 ): Promise<OnboardingTeamState> {
@@ -189,7 +190,7 @@ export async function loadOnboardingTeamState(
 }
 
 async function loadTeamSummaries(
-  admin: SupabaseClient,
+  admin: Db,
   memberships: Array<{ workspaceId: string; role: TeamRole }>,
   workspaces: Map<string, Row>,
   userId: string
@@ -239,7 +240,7 @@ async function loadTeamSummaries(
  * somebody chose is never replaced.
  */
 export async function createOnboardingTeam(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   input: { name: string; whoFor: TeamWhoFor | null; displayName: string }
 ): Promise<ServerResult<{ workspaceId: string; name: string }>> {
@@ -289,7 +290,7 @@ export async function createOnboardingTeam(
 
 // ── Join ─────────────────────────────────────────────────────────────────────
 
-async function markOnboardingDone(admin: SupabaseClient, userId: string): Promise<void> {
+async function markOnboardingDone(admin: Db, userId: string): Promise<void> {
   await admin
     .from('profiles')
     .update({ onboarding_completed: true, onboarding_completed_at: new Date().toISOString(), onboarding_step: 3 })
@@ -297,7 +298,7 @@ async function markOnboardingDone(admin: SupabaseClient, userId: string): Promis
     .eq('onboarding_completed', false);
 }
 
-async function membershipRole(admin: SupabaseClient, userId: string, workspaceId: string): Promise<TeamRole | null> {
+async function membershipRole(admin: Db, userId: string, workspaceId: string): Promise<TeamRole | null> {
   const { data } = await admin
     .from(MEMBERS)
     .select('role')
@@ -310,7 +311,7 @@ async function membershipRole(admin: SupabaseClient, userId: string, workspaceId
 
 /** Join the team an invite to this email is waiting in. One tap. */
 export async function joinInvitedTeam(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   workspaceId: string
 ): Promise<ServerResult<{ workspaceId: string; role: TeamRole }>> {
@@ -355,7 +356,7 @@ export async function joinInvitedTeam(
 
 /** Join with a pasted invite link's token. */
 export async function joinWithInviteToken(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   token: string
 ): Promise<ServerResult<{ workspaceId: string; role: TeamRole }>> {
@@ -363,7 +364,7 @@ export async function joinWithInviteToken(
 }
 
 async function claimToken(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   token: string
 ): Promise<ServerResult<{ workspaceId: string; role: TeamRole }>> {
@@ -396,7 +397,7 @@ export type OnboardingRecordInput = {
 
 /** The team to add to: the one named (the caller must be in it and not a viewer), else their own. */
 async function resolveWritableTeam(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   workspaceId: string | null
 ): Promise<ServerResult<{ workspaceId: string; ownerId: string; artistScopeId: string | null }>> {
@@ -427,7 +428,7 @@ async function resolveWritableTeam(
 
 /** Finds the artist in the team (by id, else by name), or adds them within the plan's artist limit. */
 async function resolveTeamArtist(
-  admin: SupabaseClient,
+  admin: Db,
   team: { workspaceId: string; ownerId: string },
   actorUserId: string,
   input: { artistId: string | null; artistName: string }
@@ -480,7 +481,7 @@ async function resolveTeamArtist(
 }
 
 export async function createOnboardingRecord(
-  admin: SupabaseClient,
+  admin: Db,
   user: User,
   input: OnboardingRecordInput
 ): Promise<ServerResult<{ recordId: string; artistId: string; workspaceId: string }>> {
@@ -536,7 +537,7 @@ export async function createOnboardingRecord(
  * effort, never throws.
  */
 export async function rememberOwnArtistName(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   artistName: string
 ): Promise<void> {

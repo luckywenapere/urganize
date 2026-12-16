@@ -6,8 +6,8 @@
 // than one rollout drops the rows of deleted rollouts with
 // `dropRowsOfDeletedReleases`. Single-rollout reads go through the access
 // helpers (ensureReleaseAccess / ensureReleaseOwnership), which answer 404.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-helpers';
 import { withThumbPaths } from '@/lib/image-thumb';
@@ -28,7 +28,7 @@ type Result = { ok: true } | { ok: false; status: number; error: string };
 
 /** Ids (from `ids`) whose rollout sits in Trash. */
 export async function findDeletedReleaseIds(
-  admin: SupabaseClient,
+  admin: Db,
   ids: readonly string[]
 ): Promise<Set<string>> {
   const unique = Array.from(new Set(ids.filter(Boolean)));
@@ -49,7 +49,7 @@ export async function findDeletedReleaseIds(
 /** Drop rows whose rollout is in Trash. `getReleaseId` reads the rollout id off
  * a row (tasks use `release_id`). One extra query per 200 distinct rollouts. */
 export async function dropRowsOfDeletedReleases<T>(
-  admin: SupabaseClient,
+  admin: Db,
   rows: readonly T[],
   getReleaseId: (row: T) => string | null | undefined
 ): Promise<T[]> {
@@ -63,7 +63,7 @@ export async function dropRowsOfDeletedReleases<T>(
 }
 
 export async function softDeleteRelease(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   userId: string,
   now: Date = new Date()
@@ -81,7 +81,7 @@ export async function softDeleteRelease(
 }
 
 export async function restoreRelease(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   userId: string
 ): Promise<Result> {
@@ -101,7 +101,7 @@ export async function restoreRelease(
  * row, whose child rows all carry ON DELETE CASCADE. If storage removal fails
  * nothing else is touched, so a retry is safe. */
 export async function purgeRelease(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   ownerUserId?: string
 ): Promise<Result> {
@@ -149,7 +149,7 @@ function isMissingTable(error: { code?: string; message?: string }): boolean {
 }
 
 export async function listTrashedReleases(
-  admin: SupabaseClient,
+  admin: Db,
   ownerUserId: string
 ): Promise<TrashedRelease[]> {
   const { data, error } = await admin
@@ -184,7 +184,7 @@ export async function listTrashedReleases(
 
 /** The cron: purge every rollout deleted more than 30 days ago. */
 export async function purgeExpiredReleases(
-  admin: SupabaseClient,
+  admin: Db,
   now: Date = new Date()
 ): Promise<{ purged: number; failed: number }> {
   const { data, error } = await admin

@@ -21,9 +21,9 @@
 // messages go out even between cron ticks. Every function here is tolerant
 // of the scheduled_notifications table not existing yet (pre-migration
 // environments no-op).
+import type { Db } from '@/lib/supabase/database';
 
 import { findDeletedReleaseIds } from '@/lib/rollout-trash-server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendPushToUsers, type PushPayload } from '@/lib/push-server';
 import { PUSH_FLUSH_BUDGET_MS } from '@/lib/push-limits';
 
@@ -97,7 +97,7 @@ const DRIP_KINDS: string[] = DRIP_STEPS.map((step) => step.kind);
 
 /** Welcome push + fresh drip for a user who just logged in. Never throws. */
 export async function enqueueLoginDrip(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userId: string
 ): Promise<{ welcomed: boolean; queued: number }> {
   try {
@@ -184,7 +184,7 @@ const FLUSH_CONCURRENCY = 5;
  * could hold the morning cron until the platform killed it, and the email
  * outbox, which runs after it, never got its turn. */
 export async function flushDueNotifications(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   limit = 50,
   options: { timeBudgetMs?: number } = {}
 ): Promise<{ processed: number; delivered: number }> {

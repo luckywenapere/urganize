@@ -15,9 +15,10 @@
 //   schema-missing translation here: environments are assumed migrated (the
 //   credits route group's sanctioned contract), and this module must never
 //   mention the deprecated fallback helpers by name.
+import type { Db } from '@/lib/supabase/database';
 
 import { NextResponse } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 
 import { toReleaseSummary, type ReleaseSummary } from '@/lib/release-ops';
 import { buildReadOnlyResponse, loadWorkspaceAccessContext } from '@/lib/tasks-server';
@@ -43,7 +44,7 @@ const RELEASE_ACCESS_COLUMNS =
   'id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,artwork_asset_id,created_at,updated_at,deleted_at';
 
 async function ensureReleaseAccess(
-  adminClient: SupabaseClient | null,
+  adminClient: Db | null,
   releaseId: string,
   user: User,
   write: boolean
@@ -128,7 +129,7 @@ async function ensureReleaseAccess(
 
 /** Owner OR any member of the owner's workspace (artist scope enforced). */
 export async function ensureReleaseTeamReadAccess(
-  adminClient: SupabaseClient | null,
+  adminClient: Db | null,
   releaseId: string,
   user: User
 ): Promise<ReleaseAccessResult> {
@@ -137,7 +138,7 @@ export async function ensureReleaseTeamReadAccess(
 
 /** Same visibility, plus guests (and unresolved roles) are refused 403. */
 export async function ensureReleaseTeamWriteAccess(
-  adminClient: SupabaseClient | null,
+  adminClient: Db | null,
   releaseId: string,
   user: User
 ): Promise<ReleaseAccessResult> {

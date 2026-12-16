@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { internalAccountEmails, verifyAdmin } from '../_shared';
 import { PROFILE_FUNNEL_WINDOW_DAYS, buildProfileFunnel } from '@/lib/admin-profile-funnel';
 
@@ -29,7 +29,7 @@ async function rows<T>(query: PromiseLike<Rows<T>>): Promise<T[] | null> {
   }
 }
 
-async function internalUserIds(db: SupabaseClient): Promise<Set<string>> {
+async function internalUserIds(db: Db): Promise<Set<string>> {
   const internal = internalAccountEmails();
   const emails = [...internal];
   // Listed addresses, plus any plus-alias or @urganize.app account, which the

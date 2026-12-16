@@ -1,8 +1,8 @@
 // SERVER ONLY — imports web-push (Node crypto). Only import from route
 // handlers / server modules (tasks-server.ts, cron), never from 'use client'
 // code; the browser half is lib/push.ts.
+import type { Db } from '@/lib/supabase/database';
 import webpush from 'web-push';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendFcmToTokens, isFcmConfigured, DEVICE_PUSH_TOKENS_TABLE } from '@/lib/fcm-server';
 import { PUSH_SEND_TIMEOUT_MS } from '@/lib/push-limits';
 
@@ -69,7 +69,7 @@ type SubscriptionRow = {
 };
 
 async function sendToWebPushSubscriptions(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   rows: SubscriptionRow[],
   payload: PushPayload
 ): Promise<{ sent: number; pruned: number }> {
@@ -132,7 +132,7 @@ function sumResults(
 /** Push to every registered device of the given users, across both
  * transports (Web Push subscriptions + native FCM tokens). Never throws. */
 export async function sendPushToUsers(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   userIds: string[],
   payload: PushPayload
 ): Promise<{ sent: number; pruned: number }> {
@@ -159,7 +159,7 @@ export async function sendPushToUsers(
  * deliberately built as a single choke point so native reach is a
  * plumbing-layer change, not a per-feature one. Never throws. */
 export async function sendPushToAllUsers(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   payload: PushPayload
 ): Promise<{ sent: number; pruned: number }> {
   const webPushOn = ensureConfigured();
@@ -183,7 +183,7 @@ export async function sendPushToAllUsers(
 const NO_RESULT = Promise.resolve({ sent: 0, pruned: 0 });
 
 async function fetchAndSendWebPush(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   payload: PushPayload,
   userIds?: string[]
 ): Promise<{ sent: number; pruned: number }> {
@@ -194,7 +194,7 @@ async function fetchAndSendWebPush(
 }
 
 async function fetchAndSendFcm(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   payload: PushPayload,
   userIds?: string[]
 ): Promise<{ sent: number; pruned: number }> {

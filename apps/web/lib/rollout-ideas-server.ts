@@ -5,8 +5,8 @@
 // Every notify function here NEVER THROWS: by the time it runs the note is
 // saved (or the plan built), and a failed push or email must never turn that
 // into an error. Callers run them in next/server's after().
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail, isEmailConfigured } from '@/lib/email';
 import { APP_URL } from '@/lib/email/links';
 import { sendPushToUsers } from '@/lib/push-server';
@@ -44,7 +44,7 @@ function displayName(profile: { name?: string | null; email?: string | null } | 
 
 /** Every note on a rollout, oldest first, with its author's name. */
 export async function loadIdeaNotes(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   currentUserId: string
 ): Promise<Array<IdeaNote & { audioPath: string | null }>> {
@@ -86,13 +86,13 @@ export async function loadIdeaNotes(
 }
 
 /** Everyone who can see the rollout (the chat's own set), with emails, server side only. */
-export async function loadIdeasPeople(admin: SupabaseClient, release: IdeasRelease): Promise<ReleaseChatPerson[]> {
+export async function loadIdeasPeople(admin: Db, release: IdeasRelease): Promise<ReleaseChatPerson[]> {
   return loadReleaseChatPeople(admin, { ownerUserId: release.ownerUserId, artistId: release.artistId, id: release.id });
 }
 
 /** The picker's list: the people besides the viewer, names only, the artist marked. */
 export async function toIdeasPeoplePayload(
-  admin: SupabaseClient,
+  admin: Db,
   people: ReleaseChatPerson[],
   viewerId: string,
   release: IdeasRelease
@@ -127,7 +127,7 @@ export async function toIdeasPeoplePayload(
   });
 }
 
-async function authorLabelFor(admin: SupabaseClient, userId: string): Promise<string> {
+async function authorLabelFor(admin: Db, userId: string): Promise<string> {
   const profile = (await loadProfilesByIds(admin, [userId])).get(userId);
   return displayName(profile, 'Your teammate');
 }
@@ -137,7 +137,7 @@ async function authorLabelFor(admin: SupabaseClient, userId: string): Promise<st
  * owner (unless the owner wrote it).
  */
 export async function notifyIdeaAdded(
-  admin: SupabaseClient,
+  admin: Db,
   input: { release: IdeasRelease; noteId: string; authorId: string; content: string; ownerOnly?: boolean }
 ): Promise<void> {
   try {
@@ -195,7 +195,7 @@ export async function notifyIdeaAdded(
 
 /** "Ask to chime in": a push and an email to each person ticked. */
 export async function notifyChimeInAsk(
-  admin: SupabaseClient,
+  admin: Db,
   input: { release: IdeasRelease; askerId: string; userIds: string[]; people: ReleaseChatPerson[]; askId: string }
 ): Promise<void> {
   try {
@@ -250,7 +250,7 @@ export async function notifyChimeInAsk(
 
 /** The plan was built for a rollout with ideas: push everyone else on it. */
 export async function notifyPlanReady(
-  admin: SupabaseClient,
+  admin: Db,
   input: { release: IdeasRelease; builderId: string }
 ): Promise<void> {
   try {

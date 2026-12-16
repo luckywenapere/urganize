@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, type TableInsert } from '@/lib/supabase/database';
 import {
   CREDIT_SOURCES,
   TRIAL_CREDITS,
@@ -88,7 +88,7 @@ export const HISTORY_PAGE_ROWS = 100;
  * ledger cannot be read.
  */
 export async function readLedgerHistory(
-  client: SupabaseClient,
+  client: Db,
   workspaceId: string,
   options: { before?: string | null } = {}
 ): Promise<LedgerHistoryRow[] | null> {
@@ -113,7 +113,7 @@ export async function readLedgerHistory(
 }
 
 /** Every source's balance for a team, or null when they cannot be read. */
-export async function readBalances(client: SupabaseClient, workspaceId: string): Promise<CreditBalances | null> {
+export async function readBalances(client: Db, workspaceId: string): Promise<CreditBalances | null> {
   try {
     const { data, error } = await client.rpc('credit_balances', { p_workspace: workspaceId });
     if (error) {
@@ -154,7 +154,7 @@ export const FREE_PLAN_GRANT_CREDITS = 30;
  * credits were taken (0 when nothing was, or it could not be established).
  */
 export async function expireFreePlanAllowance(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null; allowance: number }
 ): Promise<number> {
   if (!(input.allowance > 0)) return 0;
@@ -191,7 +191,7 @@ export async function expireFreePlanAllowance(
 }
 
 /** Insert one grant, tolerating the unique key that makes a grant happen once. */
-async function insertOnce(client: SupabaseClient, row: Record<string, unknown>, what: string): Promise<boolean> {
+async function insertOnce(client: Db, row: TableInsert<typeof TABLE>, what: string): Promise<boolean> {
   try {
     const { error } = await client.from(TABLE).insert(row);
     if (error && error.code !== UNIQUE_VIOLATION) {
@@ -213,7 +213,7 @@ async function insertOnce(client: SupabaseClient, row: Record<string, unknown>, 
  * could not be written and is not already there.
  */
 export async function ensureAllowance(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null; windowStart: string; credits: number }
 ): Promise<boolean> {
   return insertOnce(
@@ -234,7 +234,7 @@ export async function ensureAllowance(
 
 /** Give a trial its one-off credits, once per team, ever. */
 export async function ensureTrialGrant(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null }
 ): Promise<boolean> {
   return insertOnce(
@@ -260,7 +260,7 @@ export async function ensureTrialGrant(
  * nothing is removed.
  */
 export async function hasEverPurchased(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null }
 ): Promise<boolean> {
   if (!input.ownerUserId) return true;
@@ -288,7 +288,7 @@ export async function hasEverPurchased(
  * touched. Never removes more than is left.
  */
 export async function expireTrialCredits(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null; credits: number }
 ): Promise<boolean> {
   const credits = Math.floor(input.credits);
@@ -346,7 +346,7 @@ const RESTORE_KEY_PREFIX = 'restore:trial:';
  * or read. Never throws.
  */
 export async function restoreTrialCredits(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null; actorUserId: string }
 ): Promise<number> {
   try {
@@ -397,7 +397,7 @@ export async function restoreTrialCredits(
  * the only moment the removal matters.
  */
 export async function getCreditSnapshot(
-  client: SupabaseClient,
+  client: Db,
   input: { workspaceId: string; ownerUserId: string | null; team: TeamForAllowance; now?: Date }
 ): Promise<CreditSnapshot | null> {
   const account = creditAccount(input.team);
@@ -474,7 +474,7 @@ export type SettleInput = {
  * Charge a turn: one ledger row per source it drew on, trial first. Never throws.
  * A turn that cost nothing writes nothing.
  */
-export async function settleTurn(client: SupabaseClient, input: SettleInput): Promise<void> {
+export async function settleTurn(client: Db, input: SettleInput): Promise<void> {
   if (input.charge.credits <= 0) return;
   try {
     const balances = input.balances ?? (await readBalances(client, input.workspaceId));
@@ -556,7 +556,7 @@ const sum = (values: Array<number | null>): number => values.reduce<number>((tot
  * ledger, which callers treat as success but do not announce a second time.
  */
 export async function creditPurchase(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;
@@ -598,7 +598,7 @@ export async function creditPurchase(
  * that is the one no rule ever takes back. Never throws; returns whether it landed.
  */
 export async function adjustCredits(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;
@@ -646,7 +646,7 @@ export async function adjustCredits(
  * token counts are kept on voice_sessions for the weekly reconciliation.
  */
 export async function settleVoiceMinutes(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;

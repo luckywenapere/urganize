@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { asJson, type Db } from '@/lib/supabase/database';
 import { classifyReleaseReality, isPlaceholderTitle, isTouchedTask, TEST_AFTER_DAYS } from './release-reality';
 import {
   clearTestReleaseBySweep,
@@ -58,7 +58,7 @@ export type TestReleaseSweepResult = {
 };
 
 export async function runTestReleaseSweep(
-  client: SupabaseClient,
+  client: Db,
   now: Date = new Date()
 ): Promise<TestReleaseSweepResult> {
   const result: TestReleaseSweepResult = { checked: 0, tagged: 0, cleared: 0, failed: 0 };
@@ -149,7 +149,7 @@ export async function runTestReleaseSweep(
       // "It's real, undo" during the run must not be overwritten.
       const { data, error } = await client
         .from('releases')
-        .update({ metadata: writeTestReleaseBySweep(row.metadata) })
+        .update({ metadata: asJson(writeTestReleaseBySweep(row.metadata)) })
         .eq('id', row.id)
         .is('metadata->>test_release', null)
         .is('metadata->>test_release_dismissed', null)
@@ -166,7 +166,7 @@ export async function runTestReleaseSweep(
       if (readsAs(row) !== 'real') continue;
       const { data, error } = await client
         .from('releases')
-        .update({ metadata: clearTestReleaseBySweep(row.metadata) })
+        .update({ metadata: asJson(clearTestReleaseBySweep(row.metadata)) })
         .eq('id', row.id)
         .eq('metadata->>test_release_auto', 'true')
         .select('id');

@@ -3,8 +3,8 @@
 // Extracted from tools.ts when the registry grew past a single file's worth of
 // tools. tools.ts remains the public facade — import CHAPPI_TOOLS/ChappiTool
 // from there, not from here — so no call site outside lib/chappi/** changed.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { URGANS_PASS_HEADER } from '@/lib/urgans-pass-header';
 import type { UrgansActionSource, UrgansToolLevel } from '@/lib/urgans-action-log';
 import type {
@@ -15,7 +15,7 @@ import type {
 
 export type ChappiToolContext = {
   user: { id: string; email?: string | null };
-  adminClient: SupabaseClient;
+  adminClient: Db;
   /** Workspaces the caller can access (from loadWorkspaceAccessContext).
    *  Tasks are scoped by this — `tasks.workspace_id` exists. */
   workspaceIds: string[];

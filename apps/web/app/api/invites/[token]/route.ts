@@ -1,5 +1,6 @@
+import { type Db, type Database } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { claimWorkspaceInvite, type InviteClaimResult } from '@/lib/invite-claims-server';
 import { captureActivationIfReached } from '@/lib/activation-server';
 import { loadInviteMetadata } from '@/lib/invite-metadata-server';
@@ -42,8 +43,8 @@ const readSupabaseConfig = (): SupabaseConfig | null => {
   return { supabaseUrl, serviceRoleKey, anonKey };
 };
 
-const createAdmin = (config: SupabaseConfig): SupabaseClient =>
-  createClient(config.supabaseUrl, config.serviceRoleKey);
+const createAdmin = (config: SupabaseConfig): Db =>
+  createClient<Database>(config.supabaseUrl, config.serviceRoleKey);
 
 function normalizeToken(raw: unknown): string {
   return String(raw || '').trim();
@@ -81,7 +82,7 @@ export async function POST(
     return NextResponse.json({ error: 'Sign in to accept this invite.' }, { status: 401 });
   }
 
-  const anonClient = createClient(config.supabaseUrl, config.anonKey);
+  const anonClient = createClient<Database>(config.supabaseUrl, config.anonKey);
   const userResult = await anonClient.auth.getUser(accessToken);
   if (userResult.error || !userResult.data.user?.id) {
     return NextResponse.json({ error: 'Sign in to accept this invite.' }, { status: 401 });

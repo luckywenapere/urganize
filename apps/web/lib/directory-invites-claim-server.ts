@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { createServerPostHogClient, captureServerAnalyticsEvent, shutdownServerAnalytics } from './analytics/server';
 import { createPostHogEvent } from './analytics/shared';
 import { afterResponse } from './after-response';
@@ -25,7 +25,7 @@ export type InviteForPerson = { id: string; inviterUserId: string; inviterName: 
 
 /** The newest Directory invite behind this placeholder profile, if any. */
 export async function loadDirectoryInviteForPerson(
-  admin: SupabaseClient,
+  admin: Db,
   personId: string
 ): Promise<InviteForPerson | null> {
   try {
@@ -63,7 +63,7 @@ function capture(label: string, inviterUserId: string, event: ReturnType<typeof 
  * update). Every invite pointing at this profile is stamped: two managers can
  * invite the same person, and both see it.
  */
-export async function stampDirectoryInviteOpened(admin: SupabaseClient, personId: string, now: Date): Promise<void> {
+export async function stampDirectoryInviteOpened(admin: Db, personId: string, now: Date): Promise<void> {
   try {
     const updated = await admin
       .from(DIRECTORY_INVITES_TABLE)
@@ -90,7 +90,7 @@ export async function stampDirectoryInviteOpened(admin: SupabaseClient, personId
  * against each inviter, once per invite.
  */
 export async function stampDirectoryInviteJoined(
-  admin: SupabaseClient,
+  admin: Db,
   input: { personId: string; userId: string; published: boolean; now: Date }
 ): Promise<void> {
   const at = input.now.toISOString();

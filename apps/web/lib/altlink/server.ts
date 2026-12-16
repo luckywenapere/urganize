@@ -4,8 +4,8 @@
 // calls it: the Metadata save, the TRM webhook delivering codes, a cover art
 // change, opening the view, and the admin backfill. So the rules for when a link
 // is made (lib/altlink/rules.ts decideCreate) live in exactly one place.
+import { type Db, asJson } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET, generateSignedUrl } from '@/lib/asset-helpers';
 import { readTestRelease } from '@/lib/test-release';
 import { AltlinkError, createAltlinkClient, isAltlinkConfigured, isNotReady, toAltlinkReleaseType, type AltlinkClient } from './client';
@@ -74,7 +74,7 @@ const text = (value: unknown): string | null => (typeof value === 'string' && va
 
 /** Everything a link is made from, read server-side (never from the browser). */
 export async function loadSmartLinkFacts(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<SmartLinkSourceFacts | null> {
   const [releaseRes, metadataRes, trmRes] = await Promise.all([
@@ -123,14 +123,14 @@ export async function loadSmartLinkFacts(
   };
 }
 
-export async function loadSmartLinkRow(admin: SupabaseClient, releaseId: string): Promise<SmartLinkRow | null> {
+export async function loadSmartLinkRow(admin: Db, releaseId: string): Promise<SmartLinkRow | null> {
   const { data, error } = await admin.from(SMART_LINKS_TABLE).select(ROW_COLUMNS).eq('release_id', releaseId).maybeSingle();
   if (error) throw new Error(error.message);
   return (data as SmartLinkRow | null) ?? null;
 }
 
 /** The artist's email from the TRM submission when we hold one, else the owner's. */
-async function creatorEmail(admin: SupabaseClient, facts: SmartLinkSourceFacts): Promise<string | null> {
+async function creatorEmail(admin: Db, facts: SmartLinkSourceFacts): Promise<string | null> {
   if (facts.artistEmail && facts.artistEmail.includes('@')) return facts.artistEmail;
   if (!facts.ownerUserId) return null;
   const { data } = await admin.from('profiles').select('email').eq('id', facts.ownerUserId).maybeSingle();
@@ -138,7 +138,7 @@ async function creatorEmail(admin: SupabaseClient, facts: SmartLinkSourceFacts):
   return email && email.includes('@') ? email : null;
 }
 
-async function artworkUrl(admin: SupabaseClient, assetId: string | null): Promise<string | null> {
+async function artworkUrl(admin: Db, assetId: string | null): Promise<string | null> {
   if (!assetId) return null;
   const { data } = await admin.from('assets').select('storage_bucket,storage_path').eq('id', assetId).maybeSingle();
   const row = data as Record<string, unknown> | null;
@@ -148,8 +148,8 @@ async function artworkUrl(admin: SupabaseClient, assetId: string | null): Promis
   return url && url.startsWith('https://') ? url : null;
 }
 
-async function stamp(admin: SupabaseClient, releaseId: string, type: string, payload: Record<string, unknown>) {
-  const { error } = await admin.from('release_events').insert({ release_id: releaseId, type, payload_json: payload });
+async function stamp(admin: Db, releaseId: string, type: string, payload: Record<string, unknown>) {
+  const { error } = await admin.from('release_events').insert({ release_id: releaseId, type, payload_json: asJson(payload) });
   if (error) console.error(`[altlink] could not stamp ${type}`, error.message);
 }
 
@@ -196,7 +196,7 @@ function isStalePending(row: SmartLinkRow, now: number): boolean {
  * make one link; Altlink also dedupes on external_release_id.
  */
 export async function syncSmartLink(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   options: SyncOptions = {}
 ): Promise<SyncOutcome> {
@@ -298,7 +298,7 @@ export async function syncSmartLink(
 
 /** Silent PATCH: a new UPC or ISRC, or a different cover. Never shown as an error. */
 async function patchIfChanged(
-  admin: SupabaseClient,
+  admin: Db,
   client: AltlinkClient,
   row: SmartLinkRow,
   facts: SmartLinkSourceFacts
@@ -335,7 +335,7 @@ async function patchIfChanged(
 }
 
 /** Never throws: a trigger must not fail the save that called it. */
-export async function syncSmartLinkQuietly(admin: SupabaseClient, releaseId: string, actorUserId?: string | null) {
+export async function syncSmartLinkQuietly(admin: Db, releaseId: string, actorUserId?: string | null) {
   try {
     return await syncSmartLink(admin, releaseId, { actorUserId });
   } catch (error) {
@@ -380,7 +380,7 @@ function readPlatformRows(value: unknown): SmartLinkPlatform[] {
 
 /** Stats cached 10 minutes per link; a failed fetch keeps the last numbers. */
 async function freshStats(
-  admin: SupabaseClient,
+  admin: Db,
   client: AltlinkClient,
   row: SmartLinkRow,
   now: number
@@ -408,7 +408,7 @@ async function freshStats(
 }
 
 export async function loadSmartLinkView(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   options: { actorUserId?: string | null; client?: AltlinkClient; now?: number; readOnly?: boolean } = {}
 ): Promise<SmartLinkView> {
@@ -470,7 +470,7 @@ export async function loadSmartLinkView(
 }
 
 /** The live link for a rollout, for the old /capture/<token> page. */
-export async function loadLiveSmartLinkUrl(admin: SupabaseClient, releaseId: string): Promise<string | null> {
+export async function loadLiveSmartLinkUrl(admin: Db, releaseId: string): Promise<string | null> {
   try {
     const row = await loadSmartLinkRow(admin, releaseId);
     if (!row || !row.url || row.status === 'failed' || row.status === 'pending') return null;
@@ -489,7 +489,7 @@ export type WebhookApplyOutcome = 'applied' | 'duplicate' | 'no_link' | 'ignored
  * key is the dedupe; if applying fails the event row is removed so Altlink's
  * retry is processed again.
  */
-export async function applyAltlinkWebhook(admin: SupabaseClient, event: AltlinkEvent): Promise<WebhookApplyOutcome> {
+export async function applyAltlinkWebhook(admin: Db, event: AltlinkEvent): Promise<WebhookApplyOutcome> {
   const insert = await admin.from(ALTLINK_EVENTS_TABLE).insert({ event_id: event.eventId, type: event.type });
   if (insert.error) {
     if (insert.error.code === '23505') return 'duplicate';
@@ -506,7 +506,7 @@ export async function applyAltlinkWebhook(admin: SupabaseClient, event: AltlinkE
   }
 }
 
-async function findRow(admin: SupabaseClient, event: AltlinkEvent): Promise<SmartLinkRow | null> {
+async function findRow(admin: Db, event: AltlinkEvent): Promise<SmartLinkRow | null> {
   if (event.linkId) {
     const { data, error } = await admin.from(SMART_LINKS_TABLE).select(ROW_COLUMNS).eq('altlink_link_id', event.linkId).maybeSingle();
     if (error) throw new Error(error.message);
@@ -518,7 +518,7 @@ async function findRow(admin: SupabaseClient, event: AltlinkEvent): Promise<Smar
   return null;
 }
 
-async function applyEvent(admin: SupabaseClient, event: AltlinkEvent): Promise<WebhookApplyOutcome> {
+async function applyEvent(admin: Db, event: AltlinkEvent): Promise<WebhookApplyOutcome> {
   const row = await findRow(admin, event);
   if (!row) return 'no_link';
   const update = (fields: Record<string, unknown>) =>
@@ -576,7 +576,7 @@ const BACKFILL_GAP_MS = 600;
  * reports what it would do and calls nothing.
  */
 export async function backfillSmartLinks(
-  admin: SupabaseClient,
+  admin: Db,
   options: { dryRun: boolean; limit?: number; client?: AltlinkClient; now?: number; sleep?: (ms: number) => Promise<void> }
 ): Promise<BackfillReport> {
   const now = options.now ?? Date.now();
@@ -619,7 +619,7 @@ export async function backfillSmartLinks(
 
 /** The TRM webhook delivered a UPC or ISRC: find our rollout and sync it. */
 export async function syncSmartLinkFromTrm(
-  admin: SupabaseClient,
+  admin: Db,
   input: { externalReleaseId: string | null; trmReleaseId: string | null }
 ): Promise<void> {
   let releaseId = input.externalReleaseId && /^[0-9a-f-]{36}$/i.test(input.externalReleaseId) ? input.externalReleaseId : null;

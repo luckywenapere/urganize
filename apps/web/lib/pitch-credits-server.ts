@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, nullableArg } from '@/lib/supabase/database';
 import { getCreditSnapshot } from '@/lib/credits/credits-server';
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
 import { STRIKE_LIMIT, STRIKE_WINDOW_DAYS, PITCH_REMINDER_LEAD_HOURS } from '@/lib/pitch-payments';
@@ -45,7 +45,7 @@ export type TeamCredits = {
 
 /** The caller's team and its credit balance, or null when it cannot be read. */
 export async function readTeamCredits(
-  admin: SupabaseClient,
+  admin: Db,
   user: { id: string; email?: string | null }
 ): Promise<TeamCredits | null> {
   const team = await getTeamAccessForUser(user.id, user.email);
@@ -96,7 +96,7 @@ export type SendOutcome =
 
 /** One call to send_credit_pitches(). Never throws. */
 export async function sendCreditPitches(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;
@@ -109,7 +109,7 @@ export async function sendCreditPitches(
   try {
     const { data, error } = await admin.rpc('send_credit_pitches', {
       p_workspace: input.workspaceId,
-      p_owner_user_id: input.ownerUserId,
+      p_owner_user_id: nullableArg(input.ownerUserId),
       p_actor_user_id: input.actorUserId,
       p_request: input.requestId,
       p_now: (input.now ?? new Date()).toISOString(),
@@ -157,7 +157,7 @@ export async function sendCreditPitches(
  * Free-tier playlist, the earnings line for a paid one. Each email has a
  * per-pitch key, so a retry never sends twice. Best effort, never throws.
  */
-export async function notifyCuratorsOfCreditPitches(admin: SupabaseClient, pitchIds: string[]): Promise<void> {
+export async function notifyCuratorsOfCreditPitches(admin: Db, pitchIds: string[]): Promise<void> {
   for (const pitchId of pitchIds) {
     try {
       const { data } = await admin
@@ -207,7 +207,7 @@ const SWEEP_BATCH = 100;
  * running twice is harmless. Never throws. Not behind the feature flag: a
  * refund someone is owed must happen whether or not the flag is on today.
  */
-export async function runCreditPitchSweep(admin: SupabaseClient, now: Date = new Date()): Promise<CreditSweepResult> {
+export async function runCreditPitchSweep(admin: Db, now: Date = new Date()): Promise<CreditSweepResult> {
   const result: CreditSweepResult = { expired: 0, creditsRefunded: 0, reminders: 0, paused: 0, errors: [] };
   try {
     const { data: due, error: dueError } = await admin
@@ -292,7 +292,7 @@ export async function runCreditPitchSweep(admin: SupabaseClient, now: Date = new
 }
 
 async function notifyMissedCreditPitch(
-  admin: SupabaseClient,
+  admin: Db,
   pitchId: string,
   credits: number,
   strikeCount: number

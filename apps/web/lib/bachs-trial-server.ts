@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { PRICING_TIERS, getTierPriceUsd, usdCentsToKoboEquivalent } from '@urganize/pricing';
 import { isBachsConfigured } from '@/lib/bachs';
 import { bachsFetch } from '@/lib/bachs-server';
@@ -34,7 +34,7 @@ import { invalidateTeamAccess } from '@/lib/team-billing-server';
 // Bachs for the subscription itself (GET /v1/subscriptions/{id}) and copies
 // what Bachs says.
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 export type CardTrialRow = {
   id: string;

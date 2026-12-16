@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { buildIdentifiers, type PersonIdentifier } from './person-identity';
 import { identifierKey, resolvePerson, type MatchVia } from './person-match';
 import { signPhotoPathsPreferThumb } from './profile-photo-server';
@@ -136,7 +136,7 @@ function toView(
 }
 
 async function loadProfiles(
-  admin: SupabaseClient,
+  admin: Db,
   personIds: string[]
 ): Promise<Map<string, Record<string, unknown>>> {
   const map = new Map<string, Record<string, unknown>>();
@@ -155,7 +155,7 @@ async function loadProfiles(
  * id. Never throws: a face is decoration, and a signing hiccup shows initials.
  */
 async function loadAvatars(
-  admin: SupabaseClient,
+  admin: Db,
   profiles: Map<string, Record<string, unknown>>
 ): Promise<Map<string, string>> {
   // The 52px list face and the 110px header read the 384px copy
@@ -176,7 +176,7 @@ async function loadAvatars(
 
 /** Every relationship the team has, newest activity first. */
 export async function listRelationships(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string
 ): Promise<{ ok: true; relationships: RelationshipView[] } | Failure> {
   const { data, error } = await selectRelationships((columns) =>
@@ -205,7 +205,7 @@ export async function listRelationships(
 }
 
 export async function getRelationship(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   personId: string
 ): Promise<{ ok: true; relationship: RelationshipView } | Failure> {
@@ -231,7 +231,7 @@ export async function getRelationship(
 
 type Lookup = Map<string, string>;
 
-async function lookupIdentifiers(admin: SupabaseClient, identifiers: PersonIdentifier[]): Promise<Lookup> {
+async function lookupIdentifiers(admin: Db, identifiers: PersonIdentifier[]): Promise<Lookup> {
   const found: Lookup = new Map();
   if (identifiers.length === 0) return found;
   const { data } = await admin
@@ -278,7 +278,7 @@ export type SeedResult =
  * rest exactly as they were.
  */
 export async function seedRelationship(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     workspaceId: string;
     actorUserId: string;
@@ -322,12 +322,13 @@ export async function seedRelationship(
       .select('id')
       .single();
     if (created.error || !created.data) return { ok: false, error: 'Could not add that contact.', status: 500 };
-    createdPersonId = text(asRow(created.data).id);
+    const newPersonId = text(asRow(created.data).id);
+    createdPersonId = newPersonId;
 
     if (identifiers.length > 0) {
       const inserted = await admin
         .from(PERSON_IDENTIFIERS)
-        .insert(identifiers.map((identifier) => ({ person_id: createdPersonId, ...identifier })));
+        .insert(identifiers.map((identifier) => ({ person_id: newPersonId, ...identifier })));
       if (inserted.error) {
         // Somebody else added the same address a moment ago. Drop what was just
         // made and use theirs: two profiles for one email is the exact thing
@@ -457,7 +458,7 @@ const PATCH_COLUMNS: Record<keyof RelationshipPatch, string> = {
 
 /** A sparse edit to the team's own layer. Never touches the shared profile. */
 export async function updateRelationship(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   personId: string,
   patch: RelationshipPatch
@@ -486,7 +487,7 @@ export async function updateRelationship(
  * may know them, and a claimed person keeps every credit they delivered.
  */
 export async function removeRelationship(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   personId: string
 ): Promise<{ ok: true } | Failure> {
@@ -526,7 +527,7 @@ const toInteraction = (row: Record<string, unknown>): InteractionView => ({
  * missing table (migration not applied yet) is an empty log, not an error.
  */
 export async function listInteractions(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   personId: string
 ): Promise<InteractionView[]> {
@@ -550,7 +551,7 @@ export async function listInteractions(
  * is what the list sorts by. Only for a person the team already has.
  */
 export async function logInteraction(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; personId: string; actorUserId: string; body: string; now?: Date }
 ): Promise<{ ok: true; interaction: InteractionView; lastContactAt: string } | Failure> {
   const { workspaceId, personId, actorUserId, body } = input;
@@ -596,7 +597,7 @@ export type DuplicateFlagView = {
 
 /** Open duplicate flags, each end labelled with what THIS team calls them. */
 export async function listDuplicateFlags(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string
 ): Promise<{ ok: true; flags: DuplicateFlagView[] } | Failure> {
   const flagResult = await admin
@@ -638,7 +639,7 @@ export async function listDuplicateFlags(
 
 /** "These are different people": the pair stops being suggested. */
 export async function dismissDuplicateFlag(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   flagId: string,
   actorUserId: string

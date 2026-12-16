@@ -14,8 +14,8 @@
 // candidate, so running it again finds nothing.
 //
 // Every query is scoped to the caller, like conversations-server.ts.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { URGANS_CONVERSATIONS_TABLE } from './conversations-server';
 import { normalizeChatMessage, type StoredChatMessage } from './conversation-history';
 import { MAIN_ARCHIVE_THREAD, foldedSessionMessages, looseSessionIds } from './main-thread';
@@ -42,7 +42,7 @@ function storedMessages(raw: unknown): StoredChatMessage[] {
  * these, that is not the one chat, is an old session.
  */
 async function loadKeepIds(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   releaseOwnerIds: readonly string[],
   workspaceIds: readonly string[]
@@ -82,7 +82,7 @@ export type FoldResult = { folded: number };
  * sure it is not a rollout's or a project's).
  */
 export async function foldLooseSessions(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   access: { releaseOwnerIds: readonly string[]; workspaceIds: readonly string[] },
   options: { foldScoped?: boolean } = {}
@@ -96,7 +96,7 @@ export async function foldLooseSessions(
       .neq('id', userId)
       .limit(MAX_FOLD_PER_CALL);
     if (error || !data || data.length === 0) return { folded: 0 };
-    const rows = data as Row[];
+    const rows = data;
 
     const scoped = await loadKeepIds(admin, userId, access.releaseOwnerIds, access.workspaceIds);
     if (!scoped) return { folded: 0 };
@@ -104,7 +104,7 @@ export async function foldLooseSessions(
     const keep: ReadonlySet<string> = options.foldScoped ? new Set<string>() : new Set(scoped.keys());
     const loose = new Set(
       looseSessionIds(
-        rows.map((row) => ({ id: String(row.id), threadKey: (row.thread_key as string | null) ?? null })),
+        rows.map((row) => ({ id: row.id, threadKey: row.thread_key })),
         userId,
         keep
       )

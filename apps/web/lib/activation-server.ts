@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { decideActivation, type ActivationTrigger } from './activation';
 import { readTestRelease } from './test-release';
 import {
@@ -26,7 +26,7 @@ const WORKSPACE_MEMBERS_TABLE = 'workspace_members';
  * two, nothing it creates next can be its first. */
 const RELEASE_SCAN = 25;
 
-async function countRealReleases(client: SupabaseClient, ownerUserId: string): Promise<number | null> {
+async function countRealReleases(client: Db, ownerUserId: string): Promise<number | null> {
   const { data, error } = await client
     .from(RELEASES_TABLE)
     .select('metadata')
@@ -41,7 +41,7 @@ async function countRealReleases(client: SupabaseClient, ownerUserId: string): P
 
 /** Teammates invited or joined in the account's own workspace, owner excluded.
  * Both `invited` and `active` count; `removed` does not. */
-async function countInvites(client: SupabaseClient, ownerUserId: string): Promise<number | null> {
+async function countInvites(client: Db, ownerUserId: string): Promise<number | null> {
   const workspace = await client
     .from(WORKSPACES_TABLE)
     .select('id')
@@ -61,7 +61,7 @@ async function countInvites(client: SupabaseClient, ownerUserId: string): Promis
 }
 
 async function readWorkspaceOwner(
-  client: SupabaseClient,
+  client: Db,
   workspaceId: string | undefined
 ): Promise<string | null> {
   if (!workspaceId) return null;
@@ -73,7 +73,7 @@ async function readWorkspaceOwner(
   return error ? null : ((data as { owner_id?: string } | null)?.owner_id ?? null);
 }
 
-async function readSignupMs(client: SupabaseClient, ownerUserId: string): Promise<number | null> {
+async function readSignupMs(client: Db, ownerUserId: string): Promise<number | null> {
   const result = await client.auth.admin.getUserById(ownerUserId);
   const createdAt = result.data?.user?.created_at;
   const ms = createdAt ? new Date(createdAt).getTime() : Number.NaN;
@@ -88,7 +88,7 @@ async function readSignupMs(client: SupabaseClient, ownerUserId: string): Promis
  * Skip it for a test rollout: it cannot complete anything.
  */
 export async function captureActivationIfReached(
-  client: SupabaseClient,
+  client: Db,
   input: {
     /** The account whose activation this is. Omit it and pass `workspaceId`
      * when the actor may not be the owner (an admin inviting into a team, or

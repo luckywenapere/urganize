@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   WORKSPACES_TABLE,
   loadWorkspaceAccessContext,
@@ -24,7 +24,7 @@ type LogoRecordBody = {
   file_name?: unknown;
 };
 
-function removeStorageObject(adminClient: SupabaseClient, storagePath: string) {
+function removeStorageObject(adminClient: Db, storagePath: string) {
   // Best-effort: an orphaned object wastes quota but breaks nothing.
   return adminClient.storage
     .from(RELEASE_ASSETS_BUCKET)

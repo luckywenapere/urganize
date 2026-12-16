@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { checkLimit, getEntitlement, isApproachingLimit, type LimitVerdict } from './entitlements';
 import type { PricingTierId } from '@urganize/pricing';
 import { countBillingEventsSince, logBillingEvent } from './billing-events-server';
@@ -33,7 +33,7 @@ export type UsageSnapshot = {
 /** Anchor the window on the owner's billing day. Only the DAY-OF-MONTH is used
  * — see lib/urgans-usage.ts for why walking back from `expires_at` is unsound. */
 export async function readBillingAnchor(
-  client: SupabaseClient,
+  client: Db,
   ownerUserId: string | null
 ): Promise<string | null> {
   if (!ownerUserId) return null;
@@ -57,7 +57,7 @@ export async function readBillingAnchor(
 
 /** How much of the current window a team has used. */
 export async function getUsageSnapshot(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;
@@ -87,7 +87,7 @@ export async function getUsageSnapshot(
 
 /** May this team take one more assistant turn? */
 export async function checkUrgansAllowance(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;
@@ -121,7 +121,7 @@ export async function checkUrgansAllowance(
  * needed. It is left off entirely when there is none, so a turn the router did
  * not touch stores exactly what it always did. */
 export async function recordUrgansAction(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId: string | null;

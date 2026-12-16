@@ -1,5 +1,6 @@
+import { type Db, type Database } from '@/lib/supabase/database';
 import { randomUUID } from 'node:crypto';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { createServerPostHogClient, shutdownServerAnalytics } from './analytics/server';
 import type { AnalyticsEvent } from './analytics/shared';
 import { afterResponse } from './after-response';
@@ -24,11 +25,11 @@ import type { ProfileGrowthEventKind, ProfileCtaKind, SignupSource } from './pro
 
 export const PROFILE_GROWTH_EVENTS_TABLE = 'profile_growth_events';
 
-function adminClient(): SupabaseClient | null {
+function adminClient(): Db | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false } });
 }
 
 async function sendEvent(distinctId: string | null, event: AnalyticsEvent): Promise<void> {
@@ -61,7 +62,7 @@ type GrowthRow = {
   user_id: string | null;
 };
 
-async function personIdForSlug(admin: SupabaseClient, slug: string | null): Promise<string | null> {
+async function personIdForSlug(admin: Db, slug: string | null): Promise<string | null> {
   if (!slug) return null;
   const { data } = await admin.from('person_profiles').select('id').eq('slug', slug).maybeSingle();
   const id = (data as { id?: unknown } | null)?.id;

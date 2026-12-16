@@ -1,3 +1,4 @@
+import { enumOrUndefined } from '@/lib/supabase/database';
 // Core Chappi tools (SERVER-ONLY) — the original twelve, moved here verbatim
 // when the registry was split into families. Reads go through the services;
 // mutations call the existing REST routes so every side effect (template
@@ -103,8 +104,9 @@ export const CORE_TOOLS: ChappiTool[] = [
         ctx,
         {
           releaseId: argString(args, 'releaseId') || undefined,
-          status: argString(args, 'status') || undefined,
-          priority: argString(args, 'priority') || undefined,
+          // Unknown values are dropped, not sent on to the enum column.
+          status: enumOrUndefined('task_status', argString(args, 'status')),
+          priority: enumOrUndefined('task_priority', argString(args, 'priority')),
         }
       );
       return { ok: true, summary: `Found ${tasks.length} task(s).`, data: tasks.map(compactTask) };

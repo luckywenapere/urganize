@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { RELEASE_CREDIT_ROLE_LABELS, type ReleaseCreditRole } from '@/types/credits';
 import { IN_LIST_CHUNK, inChunks } from './paged-rows';
 
@@ -38,7 +38,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 const roleWord = (role: string): string =>
   role in RELEASE_CREDIT_ROLE_LABELS ? RELEASE_CREDIT_ROLE_LABELS[role as ReleaseCreditRole] : '';
 
-export async function loadListedUnclaimed(admin: SupabaseClient): Promise<ListedUnclaimed[]> {
+export async function loadListedUnclaimed(admin: Db): Promise<ListedUnclaimed[]> {
   try {
     const { data, error } = await admin
       .from('person_profiles')

@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { profileRoles } from '@/lib/person-profile';
 import {
   EMPTY_LEAD_STATS,
@@ -99,7 +99,7 @@ export function toPersonProfile(row: Record<string, unknown>): PersonProfile {
  * where the caller is somebody else.
  */
 export async function loadProfileRoles(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   claimed: DirectoryRole[]
 ): Promise<ProfileRole[]> {
@@ -128,7 +128,7 @@ export async function loadProfileRoles(
  * what the roles say, and nothing else on the page notices.
  */
 export async function loadProfileTypeOverrides(
-  admin: SupabaseClient,
+  admin: Db,
   userIds: string[]
 ): Promise<Map<string, ProfileType>> {
   const overrides = new Map<string, ProfileType>();
@@ -154,7 +154,7 @@ export async function loadProfileTypeOverrides(
  * ones included.
  */
 export async function loadLeadSummary(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string,
   profile: PersonProfile,
   roles: ProfileRole[]

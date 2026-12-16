@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   ASSET_SIGNED_URL_TTL_SECONDS,
   RELEASE_ASSETS_BUCKET,
@@ -22,7 +22,7 @@ export type ReleaseCoverInput = { id: string; artwork_asset_id: string | null };
  * resolution path without duplicating the asset / signed-URL logic.
  */
 export async function loadCoverArtUrlMap(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releases: ReleaseCoverInput[]
 ): Promise<Map<string, string>> {
   const covers = await loadCoverArtUrls(adminClient, releases, { thumbs: false });
@@ -45,7 +45,7 @@ export type ResolvedCoverArt = {
  * batched call next to the originals.
  */
 export async function loadCoverArtUrls(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   releases: ReleaseCoverInput[],
   options: { thumbs?: boolean } = {}
 ): Promise<Map<string, ResolvedCoverArt>> {

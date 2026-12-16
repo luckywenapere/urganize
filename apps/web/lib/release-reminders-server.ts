@@ -6,8 +6,8 @@
 // Delivery must happen after enqueueLoginDrip's cancel became kind-scoped
 // (see engagement-server.ts's header comment); before that fix, every
 // login wiped whatever this file queued.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { getNotificationPresets } from '@/lib/notification-presets-server';
 
 export const RELEASE_REMINDER_KIND_PREFIX = 'release_reminder_';
@@ -21,7 +21,7 @@ type ReleaseReminderInput = {
 /** Queues the release-reminder steps for a freshly created release. Never
  * throws — this must never fail a release create. */
 export async function enqueueReleaseReminders(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   input: ReleaseReminderInput
 ): Promise<{ queued: number }> {
   try {

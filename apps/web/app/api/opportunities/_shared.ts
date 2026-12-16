@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   buildReadOnlyResponse,
   isReadOnlyWorkspaceMember,
@@ -23,7 +23,7 @@ const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 export const isUuid = (value: string): boolean => UUID_SHAPE.test(value);
 
 export type OpportunitiesContext = {
-  adminClient: SupabaseClient;
+  adminClient: Db;
   userId: string;
   workspaceId: string;
 };

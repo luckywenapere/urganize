@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { isRecapEligible } from './recap-eligibility';
 import { isPitchKitEnabled, readKitSummaries, RELEASE_EPK_FIELDS_TABLE } from './release-epk-server';
 import { planKitSnapshots, type KitSnapshot } from './release-epk-snapshot';
@@ -44,7 +44,7 @@ const chunk = <T,>(items: T[], size: number): T[][] => {
   return groups;
 };
 
-export async function runKitSnapshotSweep(admin: SupabaseClient): Promise<KitSnapshotSweepResult> {
+export async function runKitSnapshotSweep(admin: Db): Promise<KitSnapshotSweepResult> {
   if (!isPitchKitEnabled()) return { skipped: true, reason: 'flag_off' };
 
   try {

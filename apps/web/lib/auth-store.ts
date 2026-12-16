@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 import { TAB_MEMORY_STORAGE_KEYS } from '@/lib/tab-memory';
 import { ROSTER_CACHE_KEY } from '@/lib/roster-cache';
 import type { User } from '@supabase/supabase-js';
-import { supabase, type Profile, handleSupabaseError } from './supabase/client';
+import { supabase, type Profile, handleSupabaseError, profileFromRow } from './supabase/client';
 import { errorMessage } from "@/lib/errors";
 import { installAccessRedirect } from './access-redirect';
 import { isAllowlistedEmail } from './paywall-allowlist';
@@ -292,7 +292,7 @@ const getOrCreateProfile = async (
   const { data: profile, error: profileError } = await (firstRead ?? readProfileRow(authUser.id));
 
   if (!profileError && profile) {
-    return profile;
+    return profileFromRow(profile);
   }
 
   if (profileError && isNonFatalProfileAccessError(profileError)) {
@@ -329,7 +329,7 @@ const getOrCreateProfile = async (
     throw createdError || new Error('Could not load profile');
   }
 
-  return createdProfile;
+  return profileFromRow(createdProfile);
 };
 
 const PITCHING_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PITCHING === 'true';
@@ -959,7 +959,7 @@ export const useAuthStore = create<AuthState>()(
                 if (!artistUpdateError && artistUpdatedProfile) {
                   persistLastAuthEmail(artistUpdatedProfile.email || data.user.email);
                   set({
-                    user: artistUpdatedProfile,
+                    user: profileFromRow(artistUpdatedProfile),
                     isAuthenticated: true,
                     isLoading: false,
                     needsOnboarding: true,
@@ -972,7 +972,7 @@ export const useAuthStore = create<AuthState>()(
               if (retryProfile) {
                 persistLastAuthEmail(retryProfile.email || data.user.email);
                 set({ 
-                  user: retryProfile, 
+                  user: profileFromRow(retryProfile), 
                   isAuthenticated: true, 
                   isLoading: false,
                   needsOnboarding: true,
@@ -990,7 +990,7 @@ export const useAuthStore = create<AuthState>()(
                 if (!artistUpdateError && artistUpdatedProfile) {
                   persistLastAuthEmail(artistUpdatedProfile.email || data.user.email);
                   set({
-                    user: artistUpdatedProfile,
+                    user: profileFromRow(artistUpdatedProfile),
                     isAuthenticated: true,
                     isLoading: false,
                     needsOnboarding: true,
@@ -1001,7 +1001,7 @@ export const useAuthStore = create<AuthState>()(
               }
               persistLastAuthEmail(profile.email || data.user.email);
               set({ 
-                user: profile, 
+                user: profileFromRow(profile), 
                 isAuthenticated: true, 
                 isLoading: false,
                 needsOnboarding: true,
@@ -1046,7 +1046,7 @@ export const useAuthStore = create<AuthState>()(
           if (error) throw error;
 
         set({
-          user: updatedProfile,
+          user: profileFromRow(updatedProfile),
           isLoading: false,
           needsOnboarding: true,
           error: null,
@@ -1078,7 +1078,7 @@ export const useAuthStore = create<AuthState>()(
           if (error) throw error;
 
           set({
-            user: updatedProfile,
+            user: profileFromRow(updatedProfile),
             isLoading: false,
             error: null,
           });
@@ -1113,7 +1113,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error(handleSupabaseError(error));
         }
 
-        set({ user: updatedProfile, error: null });
+        set({ user: profileFromRow(updatedProfile), error: null });
       },
 
       // "Ask me after tasks": whether completing a task opens the UrgAns
@@ -1134,7 +1134,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error(handleSupabaseError(error));
         }
 
-        set({ user: updatedProfile, error: null });
+        set({ user: profileFromRow(updatedProfile), error: null });
       },
 
       // AI permission (Apple 5.1.2(i)): stamps the moment this person agreed to
@@ -1156,7 +1156,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error(handleSupabaseError(error));
         }
 
-        set({ user: updatedProfile, error: null });
+        set({ user: profileFromRow(updatedProfile), error: null });
       },
 
       // "Send me motivational nudges" — gates the weekly motivational push
@@ -1177,7 +1177,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error(handleSupabaseError(error));
         }
 
-        set({ user: updatedProfile, error: null });
+        set({ user: profileFromRow(updatedProfile), error: null });
       },
 
       // The morning brief's off switch (#1207). Same shape as above.
@@ -1196,7 +1196,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error(handleSupabaseError(error));
         }
 
-        set({ user: updatedProfile, error: null });
+        set({ user: profileFromRow(updatedProfile), error: null });
       },
 
       // Role-based views (URG-260): the per-user override Settings saves, on
@@ -1217,7 +1217,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error(handleSupabaseError(error));
         }
 
-        set({ user: updatedProfile, error: null });
+        set({ user: profileFromRow(updatedProfile), error: null });
       },
 
       logout: async () => {

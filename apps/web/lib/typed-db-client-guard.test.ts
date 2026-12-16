@@ -1,19 +1,18 @@
 // Every Supabase client is typed with the database (#1589). A bare
-// `SupabaseClient` is SupabaseClient<any>: a misspelled table or column in it
-// compiles and only fails in production. Type a client as `Db`
-// (lib/supabase/database.ts) instead.
+// `SupabaseClient`, or a `createClient(...)` without `<Database>`, is
+// SupabaseClient<any>: a misspelled table or column in it compiles and only
+// fails in production. Type a client as `Db` (lib/supabase/database.ts) and
+// create one with `createClient<Database>(...)`.
 //
-// The old code is being converted in batches, so this is a ratchet: the count
-// of bare annotations may only go down. When you convert some, lower
-// MAX_BARE_CLIENTS to the new count; when it reaches 0 it stays there.
+// A helper that takes the table name as data uses `fromTable(db, table)`,
+// which still checks the name. Nothing else needs an untyped client.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MAX_BARE_CLIENTS = 1008;
-
 const WEB = join(__dirname, '..');
-const BARE = /:\s*SupabaseClient\b(?!<)|=\s*SupabaseClient\s*;/g;
+const BARE_ANNOTATION = /:\s*SupabaseClient\b(?!\s*<)|=\s*SupabaseClient\s*;|Promise<SupabaseClient>/;
+const UNTYPED_CREATE = /\bcreateClient\((?!\s*\))/;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -25,27 +24,37 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function countBareClients(): { total: number; byFile: Record<string, number> } {
-  const byFile: Record<string, number> = {};
-  let total = 0;
-  for (const dir of ['app', 'lib', 'components', 'stores']) {
-    for (const file of walk(join(WEB, dir))) {
-      const found = readFileSync(file, 'utf8').match(BARE)?.length ?? 0;
-      if (found) {
-        byFile[relative(WEB, file).split(sep).join('/')] = found;
-        total += found;
-      }
-    }
-  }
-  return { total, byFile };
+/** file:line for every line (comments aside) that matches. */
+function findUntypedClients(source: string, file: string): string[] {
+  const hits: string[] = [];
+  source.split('\n').forEach((line, index) => {
+    const code = line.replace(/\/\/.*$/, '');
+    if (/^\s*(\*|\/\*)/.test(line)) return;
+    if (BARE_ANNOTATION.test(code) || UNTYPED_CREATE.test(code)) hits.push(`${file}:${index + 1}`);
+  });
+  return hits;
 }
 
 describe('Supabase clients are typed with the database', () => {
-  it(`has no more than ${MAX_BARE_CLIENTS} bare SupabaseClient annotations, and the count only goes down`, () => {
-    const { total } = countBareClients();
-    expect(total, 'Type new clients as Db from lib/supabase/database.ts, not SupabaseClient').toBeLessThanOrEqual(
-      MAX_BARE_CLIENTS
-    );
+  it('has no untyped client anywhere in the app', () => {
+    const hits: string[] = [];
+    for (const dir of ['app', 'lib', 'components', 'stores']) {
+      for (const file of walk(join(WEB, dir))) {
+        hits.push(...findUntypedClients(readFileSync(file, 'utf8'), relative(WEB, file).split(sep).join('/')));
+      }
+    }
+    expect(hits, 'Type these as Db / createClient<Database> (lib/supabase/database.ts)').toEqual([]);
+  });
+
+  it('catches each untyped form, and passes the typed ones', () => {
+    expect(findUntypedClients('function f(db: SupabaseClient) {}', 'a.ts')).toEqual(['a.ts:1']);
+    expect(findUntypedClients('type A = SupabaseClient;', 'a.ts')).toEqual(['a.ts:1']);
+    expect(findUntypedClients('let p: Promise<SupabaseClient> | null;', 'a.ts')).toEqual(['a.ts:1']);
+    expect(findUntypedClients('const c = createClient(url, key);', 'a.ts')).toEqual(['a.ts:1']);
+    expect(findUntypedClients('function f(db: Db) {}', 'a.ts')).toEqual([]);
+    expect(findUntypedClients('const c = createClient<Database>(url, key);', 'a.ts')).toEqual([]);
+    expect(findUntypedClients('let p: Promise<SupabaseClient<Database>>;', 'a.ts')).toEqual([]);
+    expect(findUntypedClients('// createClient(url, key) in a comment', 'a.ts')).toEqual([]);
   });
 
   it('the server client itself is typed', () => {

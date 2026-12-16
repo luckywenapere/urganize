@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { parseAdminEmails, verifyAdmin } from '../_shared';
 import { loadCrmTeam, type CrmTeamMember } from '@/lib/crm/server';
 
@@ -7,7 +7,7 @@ import { loadCrmTeam, type CrmTeamMember } from '@/lib/crm/server';
 // first, then the team: everyone with Admin access who has an account. The
 // CRM is internal, so there is no flag.
 
-export type CrmContext = { client: SupabaseClient; me: CrmTeamMember; team: CrmTeamMember[] };
+export type CrmContext = { client: Db; me: CrmTeamMember; team: CrmTeamMember[] };
 
 export async function crmContext(request: NextRequest): Promise<{ ok: true; ctx: CrmContext } | { ok: false; response: NextResponse }> {
   const admin = await verifyAdmin(request);

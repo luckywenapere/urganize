@@ -4,8 +4,8 @@
 // file only reads the people and sends. Everything here NEVER THROWS: by the
 // time it runs the message is saved, and a failed email must never turn a sent
 // message into an error.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmail, isEmailConfigured } from '@/lib/email';
 import { APP_URL } from '@/lib/email/links';
 import { sendPushToUsers } from '@/lib/push-server';
@@ -48,7 +48,7 @@ export function chatNameFor(profile: { name?: string | null; email?: string | nu
  * nobody is tagged who could not open what the email links to.
  */
 export async function loadReleaseChatPeople(
-  admin: SupabaseClient,
+  admin: Db,
   release: ReleaseRef
 ): Promise<ReleaseChatPerson[]> {
   const ids = new Set<string>();
@@ -103,7 +103,7 @@ export function toChatPeoplePayload(people: ReleaseChatPerson[]): ChatPerson[] {
  * nothing. Returns how many emails were attempted, for the log.
  */
 export async function notifyReleaseChatMessage(
-  admin: SupabaseClient,
+  admin: Db,
   input: {
     release: ReleaseRef & { id: string; title: string };
     messageId: string;

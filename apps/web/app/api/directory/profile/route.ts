@@ -1,5 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { NextResponse, type NextRequest } from 'next/server';
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { parsePersonProfileInput, slugConflictIsOurs, suggestSlug } from '@/lib/person-profile';
 import { bioForPayload, resolveProfileView } from '@/lib/profile-kit';
 import { loadKitFactsForUser } from '@/lib/profile-kit-server';
@@ -53,7 +54,7 @@ const DRAFT_BIO_ACTION = 'directory.draft_bio';
  * edits by hand, with no button, which is why no client works this out itself.
  */
 async function profileResponseBody(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   user: User,
   profile: ReturnType<typeof toPersonProfile>,
   avatarPath: unknown

@@ -2,8 +2,9 @@
 // (2026-10-27). Pure rules are in lib/idea-round.ts. Every function here runs
 // from a route that has ALREADY passed the team access check; the columns live
 // on release_briefs (20261027120000_idea_round_and_brief_approval.sql).
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-constants';
 import { loadProfilesByIds } from '@/lib/tasks-server';
 import type { BriefIdea, BriefRound } from '@/lib/release-brief';
@@ -60,7 +61,7 @@ const textOrNull = (value: unknown): string | null => (typeof value === 'string'
 const fail = (status: number, error: string): BriefFailure => ({ ok: false, status, error });
 
 /** The rollout's round. A rollout with no brief row yet is an open round. */
-export async function readIdeaRound(admin: SupabaseClient, releaseId: string): Promise<BriefResult<IdeaRound>> {
+export async function readIdeaRound(admin: Db, releaseId: string): Promise<BriefResult<IdeaRound>> {
   const { data, error } = await admin
     .from(BRIEFS_TABLE)
     .select('idea,ideas_closed_at,ideas_asked_ids,to_settle,approved_at,approved_by,approved_version')
@@ -87,20 +88,20 @@ export async function readIdeaRound(admin: SupabaseClient, releaseId: string): P
 }
 
 /** The rollout owner, or a team owner or admin. */
-export async function canUserRunIdeaRound(admin: SupabaseClient, releaseOwnerId: string, user: User): Promise<boolean> {
+export async function canUserRunIdeaRound(admin: Db, releaseOwnerId: string, user: User): Promise<boolean> {
   if (user.id === releaseOwnerId) return true;
   const isTeamAdmin = await canUserManageBriefShare(admin, releaseOwnerId, user);
   return canRunIdeaRound({ viewerId: user.id, releaseOwnerId, isTeamAdmin });
 }
 
-async function upsertRound(admin: SupabaseClient, releaseId: string, values: Record<string, unknown>): Promise<BriefResult<null>> {
+async function upsertRound(admin: Db, releaseId: string, values: Record<string, unknown>): Promise<BriefResult<null>> {
   const { error } = await admin.from(BRIEFS_TABLE).upsert({ release_id: releaseId, ...values }, { onConflict: 'release_id' });
   if (error) return fail(500, error.message || 'Could not save the round.');
   return { ok: true, value: null };
 }
 
 /** Add people to the round's "asked" list (a union; asking twice changes nothing). */
-export async function recordIdeasAsked(admin: SupabaseClient, releaseId: string, userIds: string[]): Promise<void> {
+export async function recordIdeasAsked(admin: Db, releaseId: string, userIds: string[]): Promise<void> {
   try {
     const round = await readIdeaRound(admin, releaseId);
     if (!round.ok || round.value.state !== 'open') return;
@@ -113,7 +114,7 @@ export async function recordIdeasAsked(admin: SupabaseClient, releaseId: string,
 
 /** Close the round. `actorId` null means it closed by itself (everyone asked is in). */
 export async function closeIdeaRound(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string,
   actorId: string | null
 ): Promise<BriefResult<IdeaRound>> {
@@ -127,7 +128,7 @@ export async function closeIdeaRound(
 }
 
 /** Refuse a brief edit while the brief is approved. Null when the edit may go ahead. */
-export async function briefLockedFailure(admin: SupabaseClient, releaseId: string): Promise<BriefFailure | null> {
+export async function briefLockedFailure(admin: Db, releaseId: string): Promise<BriefFailure | null> {
   if (!isIdeaRoundEnabled()) return null;
   const round = await readIdeaRound(admin, releaseId);
   if (!round.ok) return null;
@@ -136,7 +137,7 @@ export async function briefLockedFailure(admin: SupabaseClient, releaseId: strin
 
 /** Pick one side of a disagreement: it becomes a decision, and the question leaves the list. */
 export async function settleBriefItem(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; itemId: string; optionIndex: number; actorId: string }
 ): Promise<BriefResult<{ toSettle: ToSettleItem[] }>> {
   const round = await readIdeaRound(admin, input.releaseId);
@@ -160,7 +161,7 @@ export async function settleBriefItem(
 
 /** Lock the brief. The plan is built from it next. */
 export async function approveBrief(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; actorId: string }
 ): Promise<BriefResult<IdeaRound>> {
   const round = await readIdeaRound(admin, input.releaseId);
@@ -198,7 +199,7 @@ export async function approveBrief(
 }
 
 /** Unlock the brief for a new version. Tasks already built are never touched. */
-export async function startNewBriefVersion(admin: SupabaseClient, releaseId: string): Promise<BriefResult<IdeaRound>> {
+export async function startNewBriefVersion(admin: Db, releaseId: string): Promise<BriefResult<IdeaRound>> {
   const round = await readIdeaRound(admin, releaseId);
   if (!round.ok) return round;
   if (round.value.state !== 'approved') return round;
@@ -208,7 +209,7 @@ export async function startNewBriefVersion(admin: SupabaseClient, releaseId: str
 }
 
 /** The rollout already has a built plan (an approved planner draft). */
-export async function rolloutHasBuiltPlan(admin: SupabaseClient, releaseId: string): Promise<boolean> {
+export async function rolloutHasBuiltPlan(admin: Db, releaseId: string): Promise<boolean> {
   const { count, error } = await admin
     .from('release_plan_drafts')
     .select('id', { count: 'exact', head: true })
@@ -217,7 +218,7 @@ export async function rolloutHasBuiltPlan(admin: SupabaseClient, releaseId: stri
   return !error && (count ?? 0) > 0;
 }
 
-async function rolloutHasIdeas(admin: SupabaseClient, releaseId: string): Promise<boolean> {
+async function rolloutHasIdeas(admin: Db, releaseId: string): Promise<boolean> {
   const { count, error } = await admin
     .from(IDEAS_TABLE)
     .select('id', { count: 'exact', head: true })
@@ -231,7 +232,7 @@ async function rolloutHasIdeas(admin: SupabaseClient, releaseId: string): Promis
  * brief) replacing whatever notes the browser sent.
  */
 export async function planInputFor(
-  admin: SupabaseClient,
+  admin: Db,
   releaseId: string
 ): Promise<{ gate: 'free' } | { gate: 'needs_approval' } | { gate: 'from_brief'; notes: string }> {
   if (!isIdeaRoundEnabled()) return { gate: 'free' };
@@ -257,7 +258,7 @@ export async function planInputFor(
  * once the round is closed). Null round with the flag off.
  */
 export async function loadBriefRoundExtras(
-  admin: SupabaseClient,
+  admin: Db,
   input: { releaseId: string; releaseOwnerId: string; user: User }
 ): Promise<{ round: BriefRound | null; ideas: BriefIdea[] }> {
   if (!isIdeaRoundEnabled()) return { round: null, ideas: [] };
@@ -299,7 +300,7 @@ export async function loadBriefRoundExtras(
 }
 
 /** Signed links for kept voice clips, one batch call, an hour long. */
-export async function signIdeaAudio(admin: SupabaseClient, paths: string[]): Promise<Map<string, string>> {
+export async function signIdeaAudio(admin: Db, paths: string[]): Promise<Map<string, string>> {
   const unique = [...new Set(paths.filter(Boolean))];
   const out = new Map<string, string>();
   if (!unique.length) return out;
@@ -316,7 +317,7 @@ export async function signIdeaAudio(admin: SupabaseClient, paths: string[]): Pro
 
 /** Notes as the browser gets them: the clip's storage path swapped for a signed link. */
 export async function withAudioUrls<T extends { audioPath: string | null }>(
-  admin: SupabaseClient,
+  admin: Db,
   notes: T[]
 ): Promise<Array<Omit<T, 'audioPath'> & { audioUrl: string | null }>> {
   const signed = await signIdeaAudio(
@@ -331,7 +332,7 @@ export async function withAudioUrls<T extends { audioPath: string | null }>(
 
 /** Keep a voice clip. Returns its path, or null when it could not be stored (the words still save). */
 export async function storeIdeaAudio(
-  admin: SupabaseClient,
+  admin: Db,
   input: { path: string; file: File }
 ): Promise<string | null> {
   try {

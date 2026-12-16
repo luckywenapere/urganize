@@ -6,8 +6,9 @@
 // confirmed by the Paystack webhook (HMAC checked there), transfers by the same
 // webhook on a dedicated account, and money paid straight to our bank only by an
 // admin recording it. A partial transfer never opens a team.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { PRICE_LIST_VERSION, getChargePrice, getIntroPrice, isBillingInterval, isPricingTierId, isSelfServePurchase, type BillingInterval } from '@urganize/pricing';
 import { consumeClearance } from '@/lib/call-led-server';
 import { isMissingColumnError } from '@/lib/billing-schema';
@@ -37,7 +38,7 @@ import {
 import { createServerPostHogClient, captureServerAnalyticsEvent, shutdownServerAnalytics } from '@/lib/analytics/server';
 import { createPostHogEvent, type SelfServeEventProperties } from '@/lib/analytics/shared';
 
-type Admin = SupabaseClient;
+type Admin = Db;
 export type StoredPaymentMethod = 'card' | 'transfer' | 'direct_transfer';
 
 const UNDEFINED_COLUMN = '42703';

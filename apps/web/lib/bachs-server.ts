@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import {
   getChargePrice,
   getTierPriceUsd,
@@ -30,7 +30,7 @@ import type { CheckoutPlan } from '@/lib/self-serve';
 // before it applies the period. The open -> paid row update makes it happen
 // once, however many webhooks or polls arrive.
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 const TIMEOUT_MS = 15_000;
 

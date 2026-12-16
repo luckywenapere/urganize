@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { EMAIL_LOG_TABLE, type EmailLogStatus } from './log-server';
 import { addSuppression } from './suppression-server';
 import {
@@ -14,7 +14,7 @@ import {
 // event was handled so the route can tell Resend to retry only a real failure.
 
 export async function applyResendEvent(
-  admin: SupabaseClient,
+  admin: Db,
   event: ResendEvent
 ): Promise<{ handled: boolean }> {
   const next = statusForEvent(event.type);

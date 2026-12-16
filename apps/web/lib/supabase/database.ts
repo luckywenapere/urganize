@@ -42,3 +42,46 @@ export function isDbEnum<E extends EnumName>(name: E, value: unknown): value is 
 export function asJson(value: object): NonNullable<Json> {
   return value as NonNullable<Json>;
 }
+
+/** Every table or view a client can read from. */
+export type RelationName = TableName | keyof Database['public']['Views'];
+
+/**
+ * For the few helpers that take the table name as data (the account export,
+ * row counts across child tables, generic readers). The name is still checked
+ * against the schema; the columns are not, because one call cannot know which
+ * table it will get. A query with a fixed table uses `db.from(...)` instead.
+ */
+export function fromTable(db: Db, table: RelationName) {
+  return (db as unknown as SupabaseClient).from(table);
+}
+
+/**
+ * A Postgres function argument that may be null. Postgres passes null to any
+ * argument, but the type generator writes every argument as not-null, so a
+ * deliberate null needs saying once, here.
+ */
+export function nullableArg<T>(value: T | null): T {
+  return value as T;
+}
+
+/**
+ * For a jsonb column fed a value whose type is open (an AI action's output, a
+ * webhook body): it is JSON by the time it reaches here. Undefined becomes
+ * null, the way the column stores "nothing".
+ */
+export function jsonValue(value: unknown): Json {
+  return value === undefined ? null : (value as Json);
+}
+
+/** The value when it is one of the enum's values, else undefined (an unknown
+ *  filter is dropped rather than sent to Postgres, which would reject it). */
+export function enumOrUndefined<E extends EnumName>(name: E, value: unknown): DbEnum<E> | undefined {
+  return isDbEnum(name, value) ? value : undefined;
+}
+
+/** A jsonb value read as an object: the object itself, or {} when the stored
+ *  value is null, an array or a scalar. A runtime check, not a cast. */
+export function jsonObject(value: Json | undefined): Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}

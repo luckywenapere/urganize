@@ -1,6 +1,6 @@
+import type { Db } from '@/lib/supabase/database';
 import { randomBytes } from 'node:crypto';
 import { teamDistributionPlan } from '@urganize/pricing';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { logBillingEvent } from './billing-events-server';
 import {
   artistKeyFor,
@@ -29,7 +29,7 @@ import { recordTrmExtraRelease } from './trm/partner-ledger-server';
 // the verdict is worked out here at every step, and a payment counts only once
 // Paystack's own record says it was paid (checkExtraReleasePayment).
 
-type Admin = SupabaseClient;
+type Admin = Db;
 
 type ReleaseFacts = {
   ownerUserId: string;

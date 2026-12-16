@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { type Db, fromTable, type RelationName } from '@/lib/supabase/database';
 
 // Paged reads shared by the internal admin numbers: the company scoreboard
 // (lib/scoreboard-server.ts) and the usage dashboard (lib/usage-metrics-server.ts).
@@ -82,7 +82,7 @@ export function str(value: unknown): string | null {
 /** One activity source: a table, the column naming who acted, the column
  *  saying when, any extra filter, and what it means in plain words. */
 export type ActivitySource = {
-  table: string;
+  table: RelationName;
   actor: string;
   at: string;
   /** Only rows whose `type` is one of these (billing_events). */
@@ -127,7 +127,7 @@ export type LatestEvent = { at: number; label: string };
 /** Every activity time per person since `sinceIso`, plus each person's most
  *  recent one with what it was. */
 export async function readActivity(
-  client: SupabaseClient,
+  client: Db,
   sinceIso: string
 ): Promise<{
   activity: Map<string, number[]>;
@@ -142,8 +142,7 @@ export async function readActivity(
       readAll(
         source.table,
         (from, to) => {
-          let query = client
-            .from(source.table)
+          let query = fromTable(client, source.table)
             .select(`${source.actor}, ${source.at}`)
             .gte(source.at, sinceIso)
             .not(source.actor, 'is', null);

@@ -2,8 +2,8 @@
 // one team: routes resolve the caller's workspace and check the artist is on
 // its roster before reaching here. Service role; artist_posts has no RLS
 // policies, like the WhatsApp tables.
+import type { Db } from '@/lib/supabase/database';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { isPostPlatform, isPostStatus, type ArtistPost, type PostInput, type PostStatus } from '@/lib/posting-plan';
 
 export const ARTIST_POSTS_TABLE = 'artist_posts';
@@ -37,7 +37,7 @@ export function toArtistPost(row: PostRow): ArtistPost {
 }
 
 export async function listArtistPosts(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   artistId: string,
   range: { from: string; to: string }
@@ -56,7 +56,7 @@ export async function listArtistPosts(
 
 /** Every post on the team in a day range, any artist (Home). */
 export async function listTeamPosts(
-  admin: SupabaseClient,
+  admin: Db,
   workspaceId: string,
   range: { from: string; to: string }
 ): Promise<ArtistPost[]> {
@@ -72,7 +72,7 @@ export async function listTeamPosts(
 }
 
 export async function createArtistPosts(
-  admin: SupabaseClient,
+  admin: Db,
   input: { workspaceId: string; artistId: string; createdBy: string; posts: PostInput[] }
 ): Promise<ArtistPost[]> {
   if (!input.posts.length) return [];
@@ -95,7 +95,7 @@ export async function createArtistPosts(
 export type PostPatch = Partial<PostInput> & { status?: PostStatus };
 
 export async function updateArtistPost(
-  admin: SupabaseClient,
+  admin: Db,
   scope: { workspaceId: string; artistId: string; postId: string },
   patch: PostPatch
 ): Promise<ArtistPost | null> {
@@ -122,7 +122,7 @@ export async function updateArtistPost(
 }
 
 export async function deleteArtistPost(
-  admin: SupabaseClient,
+  admin: Db,
   scope: { workspaceId: string; artistId: string; postId: string }
 ): Promise<boolean> {
   const { data, error } = await admin
@@ -138,7 +138,7 @@ export async function deleteArtistPost(
 
 /** Done or skipped from WhatsApp, only by the person who owns the post. */
 export async function setPostStatusAsOwner(
-  admin: SupabaseClient,
+  admin: Db,
   postId: string,
   ownerUserId: string,
   status: PostStatus

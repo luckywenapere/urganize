@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { listOpportunities } from '@/lib/opportunities-server';
 import { listGrantSuggestions } from '@/lib/grants/suggestions-server';
 import { grantSuggestionsEnabled } from '@/lib/grants/grant-suggestions-flag';
@@ -15,7 +15,7 @@ import { pickHomeOpportunities, type HomeOpportunityItem } from './opportunities
  * limited to one artist) or the read failed, so Home leaves them out.
  */
 export async function loadHomeOpportunities(
-  adminClient: SupabaseClient,
+  adminClient: Db,
   workspaceId: string | null,
   artistScoped: boolean,
   now: Date = new Date()

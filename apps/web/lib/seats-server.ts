@@ -1,5 +1,5 @@
+import type { Db } from '@/lib/supabase/database';
 import { loadAddonExtras } from './addons-server';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkLimit, type CountableLimitKey, type LimitVerdict } from './entitlements';
 import { getWorkspaceTier } from './team-billing-server';
 import { logBillingEvent } from './billing-events-server';
@@ -30,7 +30,7 @@ const WORKSPACE_MEMBERS_TABLE = 'workspace_members';
  * a transient database blip into a team that cannot grow.
  */
 export async function countTeamSeats(
-  client: SupabaseClient,
+  client: Db,
   workspaceId: string
 ): Promise<number | null> {
   if (!workspaceId) return null;
@@ -85,7 +85,7 @@ export async function countTeamSeats(
  * copy that went stale (it said Manager was 4 after pricing made it 5).
  */
 export async function checkSeatAllowance(
-  client: SupabaseClient,
+  client: Db,
   workspaceId: string
 ): Promise<LimitVerdict> {
   const allowed: LimitVerdict = { allowed: true, limit: null, current: 0, remaining: null };
@@ -110,7 +110,7 @@ export async function checkSeatAllowance(
  * are the clearest buy intent the product produces.
  */
 export async function recordLimitHit(
-  client: SupabaseClient,
+  client: Db,
   input: {
     workspaceId: string;
     ownerUserId?: string | null;

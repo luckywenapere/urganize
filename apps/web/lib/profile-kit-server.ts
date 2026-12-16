@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Db } from '@/lib/supabase/database';
 import { kitFactsFromPublished, pickArtistForMember, type KitFacts } from './profile-kit';
 import { isPressKitsFeatureEnabled, loadPublicPressKit } from './press-kit-public-server';
 
@@ -28,7 +28,7 @@ const str = (value: unknown): string => (typeof value === 'string' ? value.trim(
 
 /** The artists each user is scoped to, grouped by user. */
 async function artistScopesByUser(
-  admin: SupabaseClient,
+  admin: Db,
   userIds: readonly string[]
 ): Promise<Map<string, string[]>> {
   const scopes = new Map<string, string[]>();
@@ -56,7 +56,7 @@ async function artistScopesByUser(
 
 /** The published kit facts for one person, or null when no kit stands behind them. */
 export async function loadKitFactsForUser(
-  admin: SupabaseClient,
+  admin: Db,
   userId: string
 ): Promise<KitFacts | null> {
   if (!isPressKitsFeatureEnabled() || !userId) return null;
@@ -94,7 +94,7 @@ export async function loadKitFactsForUser(
  * card and one query per person would be N+1 on the first paint.
  */
 export async function loadKitCitiesForUsers(
-  admin: SupabaseClient,
+  admin: Db,
   userIds: readonly string[]
 ): Promise<Map<string, string>> {
   const cities = new Map<string, string>();
