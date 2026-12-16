@@ -75,7 +75,7 @@ async function handleShareTarget(request) {
       new URL('/dashboard/notes?import=share&share=' + encodeURIComponent(id), self.location.origin).href,
       303
     );
-  } catch (error) {
+  } catch {
     return Response.redirect(fallback, 303);
   }
 }

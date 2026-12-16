@@ -231,18 +231,21 @@ export async function readRecord(
   const records = await loadRecords(admin, workspaceId, [recordId]);
   if (!records) return fail(500, 'Could not load the record.');
   if (!records[0]) return fail(404, 'Record not found.');
-  return { ok: true, value: { ...records[0], feedback: await loadFeedbackSummary(admin, recordId) } };
+  return { ok: true, value: { ...records[0], feedback: await loadFeedbackSummary(admin, records[0]) } };
 }
 
 /**
  * The project's feedback link and what came back (#1389). Never fails the
  * page: a read error just leaves the card on its first-time wording.
+ *
+ * Takes a record that loadRecords already read on the team, never a bare id:
+ * the feedback tables have no workspace_id, so the team check is that read.
  */
-async function loadFeedbackSummary(admin: SupabaseClient, recordId: string): Promise<RecordFeedback | null> {
+async function loadFeedbackSummary(admin: SupabaseClient, record: NextRecord): Promise<RecordFeedback | null> {
   const link = await admin
     .from('project_feedback')
     .select('id')
-    .eq('project_id', recordId)
+    .eq('project_id', record.id)
     .is('deleted_at', null)
     .limit(1)
     .maybeSingle();

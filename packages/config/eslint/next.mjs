@@ -32,6 +32,14 @@ const config = [
       "react-hooks/preserve-manual-memoization": "warn",
     },
   },
+  {
+    // CommonJS files (next.config.js and other *.config.js, *.cjs) load
+    // modules with require; that is the module system, not a style choice.
+    files: ["**/*.config.js", "**/*.cjs"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
 ];
 
 export default config;

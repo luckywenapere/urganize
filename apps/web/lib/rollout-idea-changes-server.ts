@@ -22,7 +22,6 @@ import {
   IDEA_CHANGES_JSON_SCHEMA,
   buildIdeaChangesMessages,
   cleanIdeaChanges,
-  parseIdeaChanges,
   readIdeaChanges,
   viewIdeaChanges,
   type ChangeContext,

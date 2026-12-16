@@ -83,8 +83,8 @@ export function PhotoCropDialog({ file, name, onCancel, onConfirm }: Props) {
         <p className="mt-1 text-sm text-content-secondary">Drag to move it. Zoom to get closer.</p>
 
         <div
-          className="relative mx-auto mt-4 touch-none select-none overflow-hidden rounded-2xl bg-bg-elevated"
-          style={{ width: VIEW, height: VIEW, cursor: drag.current ? 'grabbing' : 'grab' }}
+          className="relative mx-auto mt-4 cursor-grab touch-none select-none overflow-hidden rounded-2xl bg-bg-elevated active:cursor-grabbing"
+          style={{ width: VIEW, height: VIEW }}
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
             drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, from: crop };

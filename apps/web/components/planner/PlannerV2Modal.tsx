@@ -37,7 +37,6 @@ import {
   answerChips,
   budgetBandLabel,
   formatNaira,
-  readyTodayFor,
   stageLabel,
   winsNeedCities,
   type PlannerV2Answers,
@@ -47,6 +46,7 @@ import type { PlanV2, PlanV2Task } from '@/lib/planner-v2/plan';
 import type { PlanV2FallbackReason, PlanV2Source } from '@/lib/planner-v2/write-plan';
 import { relativeWhenLabel } from '@/lib/planner-v2/when';
 import { haptic } from '@/lib/haptics';
+import { useLatestRef } from '@/lib/use-latest-ref';
 
 /**
  * Plan with UrgAns v2 (2026-10-26, founder approved mock planner-mock.png).
@@ -278,8 +278,7 @@ export function PlannerV2Modal() {
   const knownDate = prefill?.releaseDate || rowDate || null;
   // Read by the open effect without re-running it (a catalog refresh mid-flow
   // must not reset the answers).
-  const rowDateRef = useRef(rowDate);
-  rowDateRef.current = rowDate;
+  const rowDateRef = useLatestRef(rowDate);
   const steps = useMemo(
     () => visibleV2Steps({ stage: answers.stage, prefilledDate: knownDate, todayYmd: todayYmd(), stageKnown }),
     [answers.stage, knownDate, stageKnown]
@@ -327,7 +326,7 @@ export function PlannerV2Modal() {
     captureAnalyticsEvent(
       createPostHogEvent('planner_intake_opened', { source: intakePayload.source, has_release: Boolean(target) })
     );
-  }, [open, intakePayload, knownArtistName, refreshCredits]);
+  }, [open, intakePayload, knownArtistName, refreshCredits, rowDateRef]);
 
   useEffect(() => {
     if (open && hydrated) saveStored(releaseId || intakePayload?.releaseId || '', answers);

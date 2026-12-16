@@ -431,6 +431,13 @@ export function WorkspaceView() {
   // scoped spends it, and missing that case is how the same bug survived here
   // for anyone who refreshed or followed a link into a scoped release.
   const hasAutoScopedRef = useRef(false);
+  // The same fact for render (the skeleton gate below). Render must not read a
+  // ref; the effect keeps the ref because it must see the change at once.
+  const [hasAutoScoped, setHasAutoScoped] = useState(false);
+  const markAutoScoped = () => {
+    hasAutoScopedRef.current = true;
+    setHasAutoScoped(true);
+  };
   useEffect(() => {
     // Wait for the first load: `releases` is empty until it lands, and acting
     // on that would look like zero releases rather than one.
@@ -456,10 +463,10 @@ export function WorkspaceView() {
     // above claimed this bug was fixed; the fix only covered arrivals where the
     // auto-scope had actually run.
     if (scopedReleaseId) {
-      hasAutoScopedRef.current = true;
+      markAutoScoped();
       return;
     }
-    hasAutoScopedRef.current = true;
+    markAutoScoped();
     // `replace`, the hook's default — an auto-scope the user never asked for
     // must not become a history entry they have to press Back through, and
     // Back from here should leave the workspace, not restore a catalog this
@@ -1703,7 +1710,7 @@ export function WorkspaceView() {
   // paint, so without it a single-release workspace flashes the one-card
   // catalog on the way to its activities — the exact view this is meant to
   // never show. Staying on the skeleton reads as "still settling" instead.
-  // Gated on `!hasAutoScopedRef.current` (not just `isSingleRelease &&
+  // Gated on `!hasAutoScoped` (not just `isSingleRelease &&
   // !scopedReleaseId`): once the one auto-scope has already happened, a null
   // scope means the user deliberately backed out via the catalog button, not
   // that the initial auto-scope hasn't landed yet — that case must render
@@ -1715,7 +1722,7 @@ export function WorkspaceView() {
   if (
     authLoading ||
     isInitialLoading ||
-    (isSingleRelease && !scopedReleaseId && !catalogRequested && !hasAutoScopedRef.current)
+    (isSingleRelease && !scopedReleaseId && !catalogRequested && !hasAutoScoped)
   ) {
     return <WorkspaceSkeleton />;
   }

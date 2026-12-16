@@ -33,7 +33,6 @@ import { useOpportunitiesStore } from '@/stores/useOpportunitiesStore';
 import { GrantProfileCard } from '@/components/opportunities/GrantProfileCard';
 import { GrantSuggestionsStrip } from '@/components/opportunities/GrantSuggestionsStrip';
 import { grantSuggestionsEnabled } from '@/lib/grants/grant-suggestions-flag';
-import Link from 'next/link';
 
 
 const FIELD =

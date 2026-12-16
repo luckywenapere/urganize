@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BULK_RESERVE } from './outbox';
 
 // Drives the real drainEmailOutbox against an in-memory stand-in for the two
 // tables it touches, with only the send itself mocked. The decisions have their
@@ -304,8 +305,8 @@ describe('drainEmailOutbox', () => {
 
   it('keeps inside the daily limit, counting what already went out today', async () => {
     const db = new FakeDb();
-    // 70 already sent today; bulk keeps 25 back, so 5 may go.
-    for (let index = 0; index < 70; index += 1) {
+    // Already sent today: enough that bulk, keeping BULK_RESERVE back, has 5 left.
+    for (let index = 0; index < 100 - BULK_RESERVE - 5; index += 1) {
       db.tables.email_log.push({ id: `log${index}`, status: 'delivered', created_at: '2026-10-02T01:00:00.000Z' });
     }
     queue(

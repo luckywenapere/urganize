@@ -175,15 +175,17 @@ describe('planOutboxRun', () => {
   });
 
   it('holds broadcasts back to keep room for everyday mail, and says so', () => {
-    // 100 a day, 70 already sent, 25 kept back for bulk: 5 left.
+    // 100 a day, BULK_RESERVE kept back for everyday mail: leave exactly 5.
     const due = Array.from({ length: 8 }, (_, index) => bulk(`b${index}`, `p${index}@x.test`));
-    const result = plan(due, { sentToday: 70 });
+    const result = plan(due, { sentToday: 100 - BULK_RESERVE - 5 });
     expect(result.send).toHaveLength(5);
     expect(result.limited).toBe(true);
   });
 
   it('still lets the sequence through when bulk has hit its share', () => {
-    const result = plan([seq('s', 'y@y.test'), bulk('b', 'x@x.test')], { sentToday: 80 });
+    // Bulk has used its share; the sequence keeps a smaller reserve, so it still has room.
+    expect(SEQUENCE_RESERVE).toBeLessThan(BULK_RESERVE);
+    const result = plan([seq('s', 'y@y.test'), bulk('b', 'x@x.test')], { sentToday: 100 - BULK_RESERVE });
     expect(result.send.map((row) => row.id)).toEqual(['s']);
     expect(result.limited).toBe(true);
   });

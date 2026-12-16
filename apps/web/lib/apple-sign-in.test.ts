@@ -100,7 +100,8 @@ describe('every screen that offers Google also offers Apple', () => {
     for (const file of [...walk(join(ROOT, 'app')), ...walk(join(ROOT, 'components'))]) {
       const rel = relative(ROOT, file).split(sep).join('/');
       if (SCREENS_WITH_GOOGLE.includes(rel)) continue;
-      const code = readFileSync(file, 'utf8');
+      // Comments may name the button; only code that renders it counts.
+      const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
       if (/Continue with Google/.test(code) && !code.includes('AppleSignInButton')) offenders.push(rel);
     }
     expect(offenders).toEqual([]);

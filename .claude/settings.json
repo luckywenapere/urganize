@@ -13,6 +13,11 @@
             "type": "command",
             "command": "jq -r '.cwd // \".\"' | { read -r d; git -C \"$d\" config user.name 'Oyin Wenapere'; git -C \"$d\" config user.email 'luckydio10@gmail.com'; } 2>/dev/null || true",
             "statusMessage": "Setting git identity"
+          },
+          {
+            "type": "command",
+            "command": "jq -r '.cwd // \".\"' | { read -r d; git -C \"$d\" config core.hooksPath .githooks; } 2>/dev/null || true",
+            "statusMessage": "Installing the pre-push check"
           }
         ]
       }

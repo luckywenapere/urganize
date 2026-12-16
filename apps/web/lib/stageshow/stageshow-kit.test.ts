@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Bar, Stage, Window, type Act } from '@urganize/stageshow';
+import { Bar, Stage, Window, type Act, type StageProps } from '@urganize/stageshow';
 
 // Smoke test for the Stageshow kit package (#979). The animated mocks load it
 // with next/dynamic and ssr: false, but a server render must still not throw,
@@ -11,7 +11,8 @@ import { Bar, Stage, Window, type Act } from '@urganize/stageshow';
 type S = { done: boolean };
 
 function scene(script?: (a: Act<S>) => Promise<void>) {
-  return createElement(Stage<S>, {
+  // Stage takes its scene as a render function in props (StageProps.children).
+  const props: StageProps<S> = {
     width: 480,
     height: 300,
     initial: { done: false },
@@ -25,7 +26,8 @@ function scene(script?: (a: Act<S>) => Promise<void>) {
         createElement('button', { 'data-target': 'go' }, s.done ? 'Delivered' : 'Deliver'),
         createElement(Bar, { w: 120 }),
       ),
-  });
+  };
+  return createElement(Stage<S>, props);
 }
 
 describe('@urganize/stageshow', () => {

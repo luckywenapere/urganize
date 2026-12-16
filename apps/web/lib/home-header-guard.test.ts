@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildSettingsUrl, closeSettingsUrl } from '@/lib/settings-nav';
@@ -20,7 +20,6 @@ describe("Home's header", () => {
   const homeFour = read('components', 'home', 'v2', 'HomeFour.tsx');
 
   it('has no rollout hero (title, drop line, faces, phase bars): removed 2026-10-26, founder call', () => {
-    const { existsSync } = require('node:fs') as typeof import('node:fs');
     expect(existsSync(join(WEB, 'components', 'home', 'v2', 'ReleaseHeader.tsx'))).toBe(false);
     expect(existsSync(join(WEB, 'components', 'home', 'v2', 'TeamAvatars.tsx'))).toBe(false);
     expect(homeFour).not.toContain('ReleaseHeader');
@@ -57,7 +56,7 @@ describe('Manage team opens over the page you are on', () => {
 
 describe('Home task card (Oyin, Oct 17, 2026)', () => {
   it('has no Open task button: the whole card opens the task', () => {
-    const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../components/home/v2/OneThing.tsx'), 'utf8');
+    const src = readFileSync(join(__dirname, '../components/home/v2/OneThing.tsx'), 'utf8');
     const taskBranch = src.slice(src.indexOf("item.kind === 'task'"), src.indexOf('const { move } = item;'));
     expect(taskBranch).toContain('data-one-thing-card="task"');
     expect(taskBranch).not.toContain('{HOME_FOUR_COPY.openTask}\n');

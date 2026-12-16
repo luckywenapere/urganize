@@ -193,7 +193,7 @@ function RecordTransferForm({ onDone }: { onDone: () => void }) {
           {status?.text ?? ''}
         </p>
       </div>
-      <p className="mt-2 text-xs text-content-tertiary">Leave "Paid until" empty to add the period to any time they have left.</p>
+      <p className="mt-2 text-xs text-content-tertiary">Leave &ldquo;Paid until&rdquo; empty to add the period to any time they have left.</p>
     </section>
   );
 }
