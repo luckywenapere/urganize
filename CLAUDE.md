@@ -49,21 +49,7 @@ The copy is word for word. If the founder's document changes, refresh the copy f
 
 ### Where the code disagrees with the strategy doc (not fixed yet)
 
-Found on 2026-10-02 by reading the code against the doc. Each is a fix to make, in whatever order the founder sets.
-
-| # | The doc says | The code does | Where |
-|---|---|---|---|
-| 1 | Solo is one seat | **Fixed 2026-10-02 (v1.59.0).** Solo is 1 seat, which the owner holds, so a Solo account can invite nobody; a team already over it keeps its members and is only refused new ones. The seat and rollout refusal messages now read "1 person" and "1 rollout" | `packages/pricing/src/index.ts`, Solo `limits.seats` |
-| 2 | Directory search on every plan | **Fixed 2026-10-02 (v1.59.0).** The `directory_search` entitlement is removed outright rather than set true everywhere, the plan check is gone from `GET /api/directory`, and `tier-limits-guard.test.ts` holds that route to reading no entitlement. The paywall still applies, so a team with no plan and no trial cannot search, and credits-only teams cannot either (their access covers UrgAns only; widening it is a founder call) | `apps/web/app/api/directory/route.ts` |
-| 3 | Group is a custom-priced plan | **Fixed 2026-10-02.** Group is back as tier id `enterprise` (name "Group"), sales-led, with Label's entitlements and 1,500 monthly credits, and a fourth "Let's talk" card on the pricing page. A team gets it only through "Mark paid" in `/admin/teams`; see "Group is back" at the end of this file | `packages/pricing`, `lib/entitlements.ts`, `lib/admin-teams.ts` |
-| 4 | Anyone can use Urganize on credits alone | **Reversed 2026-11-10 (#1164): credits without a plan unlock the AI only; see item 5 above.** **Fixed 2026-10-02.** A team with no plan that holds bought or monthly credits gets the whole app with Solo features (state `credits_only`); at zero it falls back to the wall or read-only and keeps UrgAns to buy more. See "Credits-only teams get Solo features" at the end of this file | `lib/team-billing.ts`, `lib/team-billing-server.ts` |
-| 5 | Low-balance warning below 50 credits | **Fixed (#660).** The banner shows below 50 credits (`isLowOnCredits` in `lib/credits/copy.ts`, tested at 49 and 50). Since 2026-10-02 the chat box also shows the balance on every turn while credits are on | `components/app/UrgansUsageStrip.tsx`, `components/chappi/ChappiConversation.tsx` |
-| 6 | A credit history page | **Fixed (#660).** `/dashboard/credits` lists spends, purchases, grants, trial removals and admin changes, newest first, one line per turn | `app/dashboard/credits` |
-| 7 | Credits ship behind a flag that starts off; the 40 and 150 action limits stay until credits are tested | **Decided 2026-10-02 (founder): credits stay on.** They have been on in production since v1.55.0 and replace the 40 and 150 monthly action limits. Do not switch `NEXT_PUBLIC_FEATURE_URGANS_CREDITS` off to match the doc; the doc's line is out of date, and the founder's Monday review is where the doc itself gets corrected | `NEXT_PUBLIC_FEATURE_URGANS_CREDITS` |
-| 8 | "where music teams do everything after the music is made" | **Superseded 2026-10-17 (URG-344):** the core line is now "where music teams plan every release and deliver it on time", founder approved, to follow the homepage v2 hero. **Fixed 2026-10-02.** `CORE_CLAUSE` says "music teams" in both copies of the module, UrgAns's instructions, the share image (regenerated, `SHARE_IMAGE_VERSION` bumped), the package descriptions and the store listing draft. The long description (`CANONICAL_DESCRIPTION`) followed the same day, founder call, in both module copies, the README and the store listing draft | `apps/web/lib/positioning.ts` and its homepage mirror |
-| 9 | Uses "small labels" to describe who we sell to | **Fixed 2026-10-02.** "small labels" is no longer on the positioning guard's retired list, so site and app copy may use it. It now appears in the Label plan's line ("For small labels and management teams.", on /pricing, the homepage and the in-app wall) and in /signup's "Who Urganize is for" | `apps/web/lib/positioning-guard.test.ts` |
-| 10 | The scoreboard: weekly active paying teams (2 or more members active in 7 days, on Manager, Label or Group), second-release rate, week 4 retention, trial to paid | **Built 2026-10-02** at `/admin/scoreboard`; see "The company scoreboard" at the end of this file. Task edits were recorded nowhere before that day, so activity from before it undercounts | `lib/scoreboard.ts` |
-| 11 | Distribution ordering, crypto payments, referral credits, the Sound Wave Spotlight referral code with its 10% commission | **Distribution: a first step is built, live behind its flag (2026-10-02)**, see "The Distribute step" at the end of this file. It is a readiness checklist and a hand-off to the partner's own sign-up, not an order form. **The Sound Wave Spotlight referral code is built flag-off (2026-10-02)**, see "Referral partners" at the end of this file. **Referral credits (a team inviting another) are built flag-off (2026-10-02)**, see "Referral credits" at the end of this file. Crypto payments are not built | |
+Found on 2026-10-02. Items 1 to 10 are fixed, decided or reversed since; item 11 is partly built (distribution hand-off, referral code and referral credits built, crypto payments not built). The table is in `docs/notes/2026-10-02-code-vs-strategy-doc.md` (moved 2026-12-16, #1596).
 
 **One definition the scoreboard will need, recorded so it is not invented twice:** the doc's second-release rate counts from when a release "goes live", and nothing in this product writes a `released` status. `lib/recap-eligibility.ts` (release date passed, or every task done) is the product's existing answer to "has this release happened", and the Urganize Directory already reuses it for the same reason. Use it, or get a different definition from the founder, but do not add a third. (The scoreboard uses it: `releaseLiveAt` in `lib/scoreboard.ts` is the same rule, answering WHEN rather than yes or no.)
 
@@ -160,29 +146,7 @@ urganize/
 
 ## Multi-platform architecture: a Tauri desktop client, and native-first mobile (2026-09-29, founder decision)
 
-**Scope expansion (2026-09-29):** the founder decided the platform strategy
-going forward is web (Next.js, unchanged) + mobile (Expo, evolving toward
-native-first) + a new **desktop client (Tauri + Rust)**, all sharing the one
-Supabase backend. The full strategy is written up at `docs/architecture.md`
-— read it before touching mobile's platform-detection code or starting any
-desktop work.
-
-**This is a conscious, explicit exception to two standing principles above,
-not an accidental conflict with them:** #5 "Boring stack... no new
-languages... unless solving a documented problem the existing stack can't
-handle" and #6 "Build for the case we have... do not design for scale...
-until the problem is real." Nothing about those principles is wrong for v1's
-existing surfaces — they still bind everything else in this file exactly as
-written. This decision is the founder choosing to take on a new language
-(Rust) and a new client (desktop) as the deliberate next step beyond v1, the
-same kind of explicit override this file already records for Chappi, Events,
-and the mobile shell each moving something off (or, here, adding something
-beyond) the standing defaults.
-
-- **Web is unchanged.** Next.js remains the primary product; nothing here touches it.
-- **Mobile's current implementation is unchanged too, and this decision does not ask for an immediate rewrite.** `apps/mobile` stays the Expo webview shell described under "The Expo shell" below and in `docs/mobile/expo-shell.md` (deliberate, shipped 2026-09-24/25, precisely so every web change reaches phones with no store review). What is now decided is the **long-term destination**: a genuinely native-first mobile client. The path there is incremental — native screens land surface by surface, as each one earns it, each still recorded here with its own dated decision when it actually ships — not a wholesale rewrite starting now.
-- **Desktop is new and nothing is built yet.** No `apps/desktop` package exists. `docs/architecture.md` records the authorized shape: a Tauri shell, React/TypeScript UI (reusing `packages/ui` and existing frontend concepts where practical — **never a Rust rewrite of the frontend**), and Rust scoped narrowly to native OS capabilities (filesystem access and watching, large/local file operations, local indexing and hashing, background workers, OS integration, secure local credential handling, offline/local sync). The long-term product idea — connecting to a user's own project folders on disk, watching and indexing them, syncing relevant info back to Urganize — is explicitly a future direction to build incrementally, not a spec to implement all at once.
-- **Both new platforms extend `packages/native-bridge`** (the protocol package the Expo shell already uses to talk to `apps/web`) rather than inventing a second bridge mechanism, so the web app interacts with one abstraction regardless of which shell it runs inside.
+Moved to `docs/notes/2026-09-29-multi-platform-architecture.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ---
 
@@ -266,7 +230,7 @@ REST-style Next.js Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
 - **Database:** Neon (homepage), Supabase (web).
 - **File storage:** Supabase Storage. Buckets: `release-assets`, `proofs`. No S3/R2.
 - **Email:** Resend, on the FREE plan (100 emails a day, about 3,000 a month) — corrected 2026-09-30; this line said "not wired up yet" long after invites (2026-08-21) and the react-email rebuild (2026-09-25) shipped. `lib/email/` is the whole layer: react-email templates, a per-send log (`email_log`), suppressions and unsubscribe links (`email_suppressions`), a Svix-signed delivery webhook (`/api/webhooks/resend`), and since 2026-09-30 a queue for mail that goes out later (`email_outbox`: the onboarding sequence and emails written in the admin). Sending domain `urganize.app`, verified in the Resend account signed in as theurganization@gmail.com. See "Email from the admin, and the onboarding sequence" at the end of this file.
-- **Payments:** Paystack, server-initiated recurring checkout (`POST /api/billing/start-checkout` → Paystack hosted page → webhook credits by `payments.reference` / `metadata.user_id`). **THREE TIERS, BOTH INTERVALS, MONTHLY-ANCHORED, since 2026-09-10 (#580), and the Plans behind it were minted 2026-09-11** — defined in `packages/pricing`, the single source of truth for both the marketing /pricing page and the in-app wall. **A tier declares a MONTHLY price and nothing else; the yearly figure is arithmetic** — `ANNUAL_MONTHS_BILLED = 10`, so two months free, computed in `getTierPrice` and nowhere else: **Solo ₦5,000/month → ₦50,000/year, Manager ₦22,000/month → ₦220,000/year, Label ₦50,000/month → ₦500,000/year**, all three self-serve. **There is no sales-led tier at all** — Group (id `enterprise`) was removed outright on 2026-09-09 and is no longer a `PricingTierId`, so this bullet's old "FOUR TIERS … plus Group" wording was stale for a day before the reprice made it stale twice over. Both surfaces carry an interval toggle again, opening on monthly (`DEFAULT_SELLING_INTERVAL`); there is still no USD leg (the Paystack account offers NGN alone in plan creation). Plan codes come from env — **SIX of them now, `PAYSTACK_PLAN_{SOLO,MANAGER,LABEL}_PER_{MONTH,YEAR}_NGN`** — and `_PER_MONTH_`/`_PER_YEAR_` are deliberately NOT the superseded `_YEARLY_` and `_ANNUAL_` names, which only the renewal sanity check reads. Full account, the plan codes, and how the chain was verified in "Monthly is the price, yearly is arithmetic" under Working notes. **This bullet described the pre-tier Monthly/Annual/Label shape until then; the legacy `BILLING_PLANS` generation it named is untouched in code and is what existing subscribers renew against.** Legacy: standalone Payment Page (flat ₦15,000 access SKU, `urganize.app/pay` vanity URL) credits by `customer.email` for grandfathered users; `plan: 'custom'` rows are admin-provisioned relics. The webhook at `api/webhooks/paystack` validates HMAC-SHA512.
+- **Payments** (the tiers and prices in this bullet are from 2026-09-10 and out of date; the current plans are in `docs/notes/2026-11-08-pricing-v4.md` and `packages/pricing`)**:** Paystack, server-initiated recurring checkout (`POST /api/billing/start-checkout` → Paystack hosted page → webhook credits by `payments.reference` / `metadata.user_id`). **THREE TIERS, BOTH INTERVALS, MONTHLY-ANCHORED, since 2026-09-10 (#580), and the Plans behind it were minted 2026-09-11** — defined in `packages/pricing`, the single source of truth for both the marketing /pricing page and the in-app wall. **A tier declares a MONTHLY price and nothing else; the yearly figure is arithmetic** — `ANNUAL_MONTHS_BILLED = 10`, so two months free, computed in `getTierPrice` and nowhere else: **Solo ₦5,000/month → ₦50,000/year, Manager ₦22,000/month → ₦220,000/year, Label ₦50,000/month → ₦500,000/year**, all three self-serve. **There is no sales-led tier at all** — Group (id `enterprise`) was removed outright on 2026-09-09 and is no longer a `PricingTierId`, so this bullet's old "FOUR TIERS … plus Group" wording was stale for a day before the reprice made it stale twice over. Both surfaces carry an interval toggle again, opening on monthly (`DEFAULT_SELLING_INTERVAL`); there is still no USD leg (the Paystack account offers NGN alone in plan creation). Plan codes come from env — **SIX of them now, `PAYSTACK_PLAN_{SOLO,MANAGER,LABEL}_PER_{MONTH,YEAR}_NGN`** — and `_PER_MONTH_`/`_PER_YEAR_` are deliberately NOT the superseded `_YEARLY_` and `_ANNUAL_` names, which only the renewal sanity check reads. Full account, the plan codes, and how the chain was verified in "Monthly is the price, yearly is arithmetic" under Working notes. **This bullet described the pre-tier Monthly/Annual/Label shape until then; the legacy `BILLING_PLANS` generation it named is untouched in code and is what existing subscribers renew against.** Legacy: standalone Payment Page (flat ₦15,000 access SKU, `urganize.app/pay` vanity URL) credits by `customer.email` for grandfathered users; `plan: 'custom'` rows are admin-provisioned relics. The webhook at `api/webhooks/paystack` validates HMAC-SHA512.
 - **Analytics:** PostHog (browser + node) in `apps/web`. Vercel Analytics in both apps. Google Analytics in homepage. Formbricks survey provider in homepage.
 - **Customer support (corrected 2026-09-03 — this entry was stale for two weeks):** ~~the floating pill in `apps/web/components/support/SupportChat.tsx` (label cycles "Chat with the founder" / "Report a bug" / "Contact support"), with the WhatsApp founder link in the ChappiDock / side-rail footers~~ — **`components/support/SupportChat.tsx` and `lib/support-contact.ts` were DELETED 2026-08-17 (`d9c9fa68`, "Remove founder chat…"), along with those footer links.** With `NEXT_PUBLIC_FEATURE_CHAPPI` off there is now no support surface at all beyond the topbar's `?` menu; the only surviving founder WhatsApp link in the app is inlined in `app/global-error.tsx`, reachable only from a top-level crash. Today's support surfaces are: **`HelpMenu`** (`components/app/HelpMenu.tsx` — Docs, a `mailto:contact@urganize.app`, a WhatsApp community link; note it is `hidden md:block`, so it does not exist on a phone), the assistant's own surfaces when Chappi is on, and — behind `NEXT_PUBLIC_FEATURE_REPORT_ISSUE` — **in-app issue reporting to Linear** (see the dated section below). The former Tawk.to widget was replaced 2026-06-11; the `NEXT_PUBLIC_TAWK_*` env vars are retired.
 
@@ -282,7 +246,7 @@ REST-style Next.js Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
 
 **Every change goes through a reviewed pull request (2026-10-29, founder decision, #859; replaces "straight to `main`, no PRs" from 2026-10-14).** GitHub does not let you approve your own pull request, so a GitHub App, **Urganize Bot** (app id 5530716, installed on luckywenapere's repos), opens them and Oyin reviews them as `luckywenapere`, which also puts the reviews on his profile. The flow: issue, branch, commits (authored by Oyin as usual), push with the normal `gh` login, then open the PR as the bot with `GH_TOKEN=$(node scripts/bot-token.cjs) gh pr create ...` (body says `Fixes #N`). Before asking Oyin, review the diff yourself (`/code-review`) and post the findings on the PR as the bot. Oyin reads it and taps Approve or Request changes; never merge before his Approve. Oyin only approves; he does not press the green Merge button, because a merge from the GitHub page makes the bot the commit author (this happened on #861, commit `ef296d2`, left as is). Keep each PR to one commit (squash it on the branch before asking for review) and merge with `gh pr merge <n> --rebase` under the normal login. Rebase merge keeps the commit's own author (Oyin), while squash makes the PR author (the bot) the commit author, and `--author-email` does not change that (tried on #863, commit `f71cdad`, left as is). Put `[deploy]` in that commit's message only when the change should go live; PR branches never build because of the `[deploy]` gate, so PRs cost no Vercel deploys. The bot's key lives at `~/.config/urganize-bot/private-key.pem` with `config.json` beside it, never in the repo. Branch protection cannot enforce the review (free plan, private repo), so this is a rule we keep, not one GitHub keeps for us.
 
-**Releases, tags and Linear (2026-10-14, founder decision).** Every push that changes the product bumps the root `package.json` version and adds a `packages/changelog` entry, as before. After each version-bumping push, create the tag and GitHub Release by hand (REST API, `target_commitish` = full sha, body = that version's changelog highlights) and comment "Shipped in vX.Y.Z" on each Linear issue it names. (A `release.yml` Actions workflow did this automatically but was removed on 2026-10-15: GitHub refused to start it on this private repo, likely Actions billing, and every push sent a failure alert. Restore it from git history once Actions works.) So **every commit message names its Linear issue**: `Fixes URG-123` (Linear's GitHub integration moves it to Done when it reaches `main`) or just `URG-123` to link without closing. Linear projects are ongoing product areas with no version numbers in their names (Onboarding & Growth, Navigation & Views, UrgAns (AI), Releases, Tasks & Teams, Directory & Opportunities, Video Pre-production, Partnerships & Outreach); file every new issue under one. The version lives in git tags, GitHub Releases and the changelog, never in a project name.
+**Releases, tags and Linear (2026-10-14, founder decision).** Every push that changes the product bumps the root `package.json` version and adds a `packages/changelog` entry, as before. After each version-bumping push, create the tag and GitHub Release by hand (REST API, `target_commitish` = full sha, body = that version's changelog highlights) and comment "Shipped in vX.Y.Z" on each Linear issue it names (since 2026-10-29 new work is GitHub issues, and the comment is "Delivered in vX.Y.Z"; see the first Conventions rule). (A `release.yml` Actions workflow did this automatically but was removed on 2026-10-15: GitHub refused to start it on this private repo, likely Actions billing, and every push sent a failure alert. Restore it from git history once Actions works.) So **every commit message names its Linear issue**: `Fixes URG-123` (Linear's GitHub integration moves it to Done when it reaches `main`) or just `URG-123` to link without closing. Linear projects are ongoing product areas with no version numbers in their names (Onboarding & Growth, Navigation & Views, UrgAns (AI), Releases, Tasks & Teams, Directory & Opportunities, Video Pre-production, Partnerships & Outreach); file every new issue under one. The version lives in git tags, GitHub Releases and the changelog, never in a project name.
 
 **TypeScript:** strict mode everywhere. Use the existing `packages/config/typescript/base.json` config.
 
@@ -394,7 +358,7 @@ The hand-crafted templates are the heart of v1. Template infrastructure (types, 
 - **The marketing site deploys itself again since 2026-10-31 (founder call, #947), but only for marketing changes.** `the-urganization` has Root Directory `apps/homepage` (since 2026-10-19), so it reads `apps/homepage/vercel.json`, not the root file: `"main": true` there, and its `ignoreCommand` is `scripts/vercel-ignore-homepage.sh`, which builds only when the commit has `[deploy]` AND something under `apps/homepage/`, `packages/{pricing,ui,config}` or `pnpm-lock.yaml` changed since its last deploy. Version-only `package.json` bumps and `packages/changelog` do not count, so a product release does not rebuild urganize.app (its `/changelog` page catches up at the next marketing deploy). From 2026-10-19 to 2026-10-31 the site did not deploy from `main` at all.
 - **DEPLOYS ARE OPT-IN SINCE 2026-10-27 (founder call, to save Vercel deploys and Active CPU): a push to `main` only builds when its commit message contains `[deploy]`.** Root `vercel.json` has `"ignoreCommand": "git log -1 --pretty=%B | grep -qF '[deploy]' && exit 1 || exit 0"` (exit 0 = skip, exit 1 = build). Both Vercel projects read the root file, so this gate applies to the product app AND the marketing site, and it overrides the dashboard Ignored Build Step. Batch work in plain commits, then put `[deploy]` in the message of the commit that should go live; that build ships everything since the last deploy.
 - Production URL: https://studio.urganize.app (product) / https://www.urganize.app (marketing)
-- Deploy workflow: auto-deploy on push to `main` (production); PR branches do not build (no `[deploy]` in their commits); the reviewed squash merge with `[deploy]` in its subject is what goes live
+- Deploy workflow: auto-deploy on push to `main` (production); PR branches do not build (no `[deploy]` in their commits); the reviewed PR's one commit, rebase-merged with `[deploy]` in its message, is what goes live (the merge method line below; squash was the method until 2026-10-29). **An empty `[deploy]` commit merged with rebase-merge is dropped by GitHub, so nothing deploys (2026-12-01, #1470): put `[deploy]` on a commit that changes something.**
 - Deploy status command: the Vercel REST API with `$VERCEL_TOKEN` (set in cloud sessions). Team `team_Q8ifaV1Kre3IPoxveXwUTLcW`; the product app (studio.urganize.app) is project `urganize` (`prj_4CymLx7edCv8X8NIoy4oapTgfFp5`), the marketing site is `the-urganization`. `GET /v6/deployments?projectId=...&teamId=...&target=production&limit=3` shows the latest builds and their state.
 - **Check Vercel yourself, never ask the founder (founder, 2026-11-03).** Whether a flag or env var is on in production, whether a deploy has finished: read it from the API with `$VERCEL_TOKEN` (`GET /v10/projects/{id}/env?teamId=...` lists keys; `GET /v1/projects/{id}/env/{envId}?teamId=...` reads one value) and report what you found. Never write "if it's switched on" or ask him to look. Reading is fine; changing a production env var or triggering a deploy still needs his yes, as before. Never print secret values in the reply; a `NEXT_PUBLIC_*` flag value is fine to state.
 - Merge method: rebase, one commit per PR (since 2026-10-29: squash would author bot-opened PRs as the bot)
@@ -431,134 +395,17 @@ When shipping a **user-facing app change** (a new feature, visible behavior chan
    - **Say "you", not "users" or "your team can now".** No jargon, no file names, no flag names, no feature-branding.
    - **NEVER put a marketing-site (`apps/homepage`) change in here.** This is the in-app announcement, and it covers the product app only. The app-only scope rule under Versioning already said so and it was broken anyway on v0.61.0 (a pricing-page bullet), so treat this as the second, louder statement of the same rule: if the change is on urganize.app rather than app.urganize.app, it does not go in the ledger at all.
 2. Set every `package.json` `version` (root + all workspaces) to the new number.
-3. That's the whole ceremony — no git tag, no separate CHANGELOG.md. Production still deploys continuously from `main`; the ledger renders publicly at `/changelog` with a "current version" badge.
+3. No separate CHANGELOG.md. Since 2026-10-14 the tag and GitHub Release are made by hand after the push (see "Releases, tags and Linear" under Conventions); this step said "no git tag" until 2026-12-16. Production still deploys continuously from `main`; the ledger renders publicly at `/changelog` with a "current version" badge.
 
 Skip internal-only work (refactors, dependency bumps, test/tooling, docs) AND all marketing-site (`apps/homepage`) work, however visible on the site: neither earns a ledger entry, and neither requires a version bump (see the app-only scope rule under Versioning). gstack `/ship`'s version step now **applies** here (steps 1–2 above) rather than being skipped, but only for `apps/web` changes; PR titles still use plain conventional-commit prefixes (no `vX.Y.Z` prefix).
 
 ### Reading the ledger backwards (2026-09-07)
 
-The ledger is also the only in-repo record of **when a feature flag was
-flipped**, because the procedure above puts the entry at the flip rather than
-at merge. Four sessions have now used it to settle a stale "not yet activated"
-claim, and it is worth writing down what it can and cannot answer, because the
-test is weaker than it first looks.
-
-**A ledger entry is strong evidence when it ANNOUNCES a capability** — "Added
-Notes", "You can pitch your songs to playlists from inside Urganize", "You can
-plan EPs and albums now" — and stronger still when it reports a BUG in a flow,
-since nobody observes a bug in a surface that 404s. v0.56.2's *"used to walk
-you through the seven rollout questions and then stop with 'there is already a
-release plan'"* is the sharpest example: it pins a flag state by naming a
-message only a reachable route can produce.
-
-**It is NOT evidence when it ENUMERATES a set in passing**, and this was
-proven rather than assumed. v1.1.3 (2026-08-25) reads *"Collect metadata, your
-calendar, files and your press kit were being squeezed into a narrow strip"* —
-while the working-notes section written for that very pass says outright that
-`NEXT_PUBLIC_FEATURE_FILES` **is off in production** and that the file scene
-was deliberately left out of the fix. Six entries between v0.39.0 and v1.1.3
-name Files as a live release surface and it has been off since v0.16.4. So a
-list of scenes in a layout entry is the full possible set, not the switched-on
-set, and reading one as a flag state gives a false positive.
-
-**A NEGATIVE only narrows.** No entry means the flip was never recorded, which
-is a documented failure mode here rather than proof the flag is off — the
-mobile shell, Web Push, the team brief and `workspace-summary.ts` all shipped
-with no entry at all, and Fan capture's switch-ON is still unrecorded while
-its switch-OFF is in v1.21.0.
-
-**And it dates a flip, never the present.** A flag can be switched off later
-with no entry (metadata, capture and the content calendar were switched off
-WITH one, in v1.21.0, which is the exception). So the honest form of a resolved
-status is "LIVE from vX.Y.Z on <date>; nothing records it being switched off;
-whether it is on today is not answerable from the repo" — which is what the
-sections corrected in this sweep now say.
-
----
+Moved to `docs/notes/2026-09-07-reading-the-ledger-backwards.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ## Pricing v4: five plans, Solo Plus (2026-11-08, v1.261.0, #1112; Free removed 2026-11-09, v1.261.3)
 
-Founder-approved mock: `docs/mocks/pricing-v4/mock.html`.
-
-**The Free plan was removed outright on 2026-11-09 (founder call, "with
-immediate effect"), one day after it shipped.** The `free` tier id, the `free`
-access state and the `free_plan` reason are gone from the code. A never-paid
-team past its trial meets the wall again (`walled`, reason `trial_expired`) and
-a cancelled trial is read-only again, exactly as before 2026-11-08. Sign-up
-stays open (`SIGNUP_OPEN`), so a new team meets the plan wall straight away.
-The 30 credits Free granted are taken back lazily: `getCreditSnapshot` calls
-`expireFreePlanAllowance` for a walled team, which removes what is left of
-allowance rows of exactly `FREE_PLAN_GRANT_CREDITS` (30, a size no paid plan
-grants) from a team that never bought anything, once, keyed
-`expire:free_plan:<workspace>`. Everything about Free below is history.
-
-- **Six plans in two groups.** "Just you": Free (₦0), Solo (₦5,000/mo), Solo
-  Plus (₦12,000/mo). "Your team": Pro (₦15,000/mo), Pro Plus (₦40,000/mo),
-  Label (Custom, sales-led). Yearly is ten months. `TIER_GROUPS`,
-  `TIER_GROUP_LABEL` and `tierGroupOf` in `@urganize/pricing` are the grouping.
-- **Renamed on screen only.** Code id `manager` shows as "Pro" and id `pro`
-  shows as "Pro Plus". The ids are stored in `subscriptions.plan` and named by
-  Paystack env vars, so they never move. New ids: `free`, `solo_plus`.
-- **Limits** (from `PRICING_TIERS[...].limits`, artists / people / rollouts /
-  AI credits a month): Free 1/1/1/30, Solo 1/3/1/150, Solo Plus 1/3/3/400, Pro
-  3/6/3/450, Pro Plus 5/10/8/900, Label unlimited/2,000. `ALLOWANCE_CREDITS`
-  matches. Upgrade path: Free, Solo, Solo Plus, Pro, Pro Plus, Label.
-- **Distribution.** Free sends from its own TRM account. Solo and Pro pay
-  ₦2,000 a single. Solo Plus and Pro Plus include singles and EPs for one
-  artist (TRM Independent Artist, `DISTRIBUTION_ALLOWANCE`), and owe TRM like
-  Pro Plus does. Label is unchanged.
-- **Not on the page, because not built:** every "Soon" row in the mock (briefs,
-  WhatsApp chasing, routines, research lookups, talking to other teams, best
-  model priority) and curator pitch quotas (pitching is paid per pitch in
-  credits; no quota exists). Shows and DJ packs are not gated by plan, so the
-  mock's "No shows on Free" is not shown either.
-
-### The Free plan decision
-
-`resolveTeamAccess` (`lib/team-billing.ts`) used to end in the wall. Its last
-branch is reached only by a team that has **never paid**: no owner access, no
-comp, no bonus days, no live trial, no grace, no credits that count for access,
-and not lapsed from a payment. That branch now returns state `free` (hasAccess
-and canWrite true, reason `free_plan`), which `resolveTeamTier` maps to tier
-`free`. So the one state that changed is exactly "never paid, trial over".
-
-- **Paid and lapsed stays read-only.** The read-only branch sits above and is
-  untouched.
-- **A cancelled trial is Free too** (reason stays `trial_cancelled`). It never
-  paid, and Free is strictly more than the read-only it had since 2026-10-14.
-- **New teams land on Free.** `TEAM_TRIAL_DAYS` is 0 (pay first, 2026-10-31),
-  so a new team used to meet the plan wall straight away; now it starts on Free
-  and can upgrade from the wall or the pricing page. This reverses the
-  2026-10-31 "no free access" call, by the founder's 2026-11-08 decision.
-- **Everything else still fails open to `label`.** Trial, grace, comped,
-  founding, legacy and unknown plans are unchanged. Credits-only (bought or
-  monthly credits) is still checked before Free and is still Solo.
-- **Credits:** `monthlyAllowanceCredits` grants 30 a month to state `free`
-  (calendar-month window, no billing anchor). Free is not a subscriber: no
-  overage, credits-only top-up prices. Leftover trial credits are removed for a
-  Free team the same way they were for a walled one.
-- **The wall never offers Free** (`WALL_TIERS` excludes it) and Free is not a
-  `SelfServeTierId`, so nothing can resolve a Paystack Plan for it.
-- `walled` stays in the state union (multi-team combination, admin filters),
-  but `resolveTeamAccess` no longer returns it.
-
-### Payments and data
-
-- Paystack Plans for Solo Plus, live account, minted 2026-11-08:
-  `PLN_hqvg6asurmm038a` (₦12,000 monthly) and `PLN_45a76826d431tb8`
-  (₦120,000 annually). Set on Vercel `urganize` Production as
-  `PAYSTACK_PLAN_SOLO_PLUS_V3_PER_MONTH_NGN` / `_PER_YEAR_NGN` (non-sensitive).
-- Solo Plus in dollars is $19 a month (`USD_MONTHLY_PRICE`), decided
-  2026-11-08: the usual step between Solo $9 and the first team plan at $29.
-- Migration `20261108120000_subscriptions_allow_solo_plus.sql` widens the six
-  plan CHECK constraints for `solo_plus` (not `free`: nothing writes it).
-  Applied to production 2026-11-08 after backing up `subscriptions`,
-  `payment_invoices`, `checkout_clearances`, `trm_partner_ledger` (`*_backup_20261108`)
-  and `bachs_checkouts` (`bachs_checkouts_backup_20261108b`).
-- Retention offers (`lib/cancel-flow.ts`) cover Solo Plus since 2026-11-08:
-  `RETENTION_TIERS` is the one list. Its low band offers Solo; its two
-  discounted offers need `PAYSTACK_PLAN_SOLO_PLUS_RETENTION_{8000,11000}`
-  minted, and stay hidden until then, like every other tier's.
+Moved to `docs/notes/2026-11-08-pricing-v4.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ---
 
@@ -577,109 +424,25 @@ still open, `subscriptions.status` and the `tasks.status` PATCH first.
 
 ## One Assistant chat, and the morning brief (2026-11-11, #1207)
 
-Founder ask: the Assistant tab is one chat that never resets, and a brief waits in it every morning so people come back to check it. The main menu (Home, Assistant, Rollouts) and rollout chats are unchanged. Mock: `docs/mocks/assistant-one-chat/mock.html`. No flag.
-
-- **The one chat is the existing Main chat** (id = the user id, `lib/chappi/home-chat.ts`). `UrgansSessionsLayout`, the phone page and the side panel open it; the sessions list, "New session" and the delete dialog are gone. Rollout chats stay in the Rollouts list.
-- **Old sessions are folded in, lazily, per person** (`POST /api/urgans/conversations/fold`, called once by `startChappiHistory`). A free-standing session becomes an earlier page (`thread_key = 'main_archive'`) headed by a divider naming its old title and date. Rollout and project chats are kept (their ids are hashes, so this cannot be done in SQL). Each original is copied to `urgans_conversations_folded` first.
-- **A chat that never resets cannot fit the row caps**, so the oldest messages move to earlier pages (`planMainArchive`, `archiveMainChat`): at 360 messages or 650 KB the newest 120 stay. "Show earlier" at the top loads them, read only (`GET .../earlier`). `listChats` hides earlier pages.
-- **The main chat never forks.** On a 409 the client takes the server copy plus its own unsaved tail (`rebaseOnServer`, `rebaseChat`), because the server writes into it too (the brief, archiving).
-- **The morning brief** (`lib/chappi/morning-brief.ts`, pure; `morning-brief-server.ts`): facts from `loadHomeData` (what needs you, what teammates finished since yesterday, release days in 14 days, one next step); AI may only reword the lede and pick which need leads (surface `morning_brief`, template fallback, never charged). One per person per Lagos day, locked by `morning_briefs` unique (user_id, brief_date); written as message `brief-<date>` (kind `brief`), then a push. Only team-side people active in the last 14 days with `profiles.morning_brief` on.
-- **Schedule:** pg_cron `urganize-morning-briefs` hits `/api/cron/morning-briefs` every 10 minutes 07:00 to 08:50 UTC (8am Lagos), using the Vault secrets `urganize_app_url` and `urganize_cron_secret`. The Vercel cron slots are full. Kill switch: `MORNING_BRIEFS=off`.
-- **Off switch for a person:** Settings, Notifications, "Morning brief".
-- Migration `20261111120000_one_assistant_chat_and_morning_brief.sql` applied 2026-11-11; the chats were backed up first to `backup_urgans_conversations_20261111` (31 rows).
+Moved to `docs/notes/2026-11-11-one-assistant-chat.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ---
 
 ## Card trial for customers abroad (2026-11-14, v1.284.0, #1266)
 
-Someone paying in US dollars adds a card on Bachs's page to start their 3 free
-days. Bachs saves the card, charges it when the trial ends, and renews it after
-that. Cancel before the end and the card is never charged. Customers in Nigeria
-keep the trial with no card: Bachs can only renew dollar cards. Mock:
-`docs/mocks/card-trial-abroad/mock.html`.
-
-**No feature flag.** Bachs keeps subscriptions and trials off until its support
-turns them on for an account (asked for by email, 2026-11-14). Until then
-`isCardTrialAvailable` answers no and everyone gets the no-card trial. A yes is
-kept for good in `app_settings` (`bachs_card_trial`); a no is asked again after
-an hour. So it turns itself on the day Bachs does.
-
-- **Rules:** `lib/bachs-trial.ts` (pure, tested). **Bachs and the database:**
-  `lib/bachs-trial-server.ts`. Nothing believes a webhook or a redirect: every
-  write first asks Bachs for the subscription.
-- **Tables** (migration `20261114100000_bachs_card_trial.sql`, applied to
-  production 2026-11-14): `bachs_products` (one Bachs product per plan, period,
-  price and trial length, made the first time it is needed),
-  `bachs_subscriptions` (one row per card trial, first the checkout, then the
-  subscription), `bachs_subscription_invoices` (the invoice id is the lock that
-  applies a paid period once). RLS on, no policies.
-- **Routes:** `POST/GET /api/billing/bachs/trial`, `POST .../cancel`,
-  `POST .../portal` (Bachs's own page for changing the card; the link is never
-  stored or logged). The Bachs webhook now also reads `customer.subscription.*`
-  and `invoice.*`.
-- **The gate:** `/api/subscription-status` returns `addCardRequired`
-  (`resolveCardTrialOwed`): outside Nigeria, card trials available, account made
-  on or after `CARD_TRIAL_SIGNUP_CUTOFF`, sign-up finished, owns its team, never
-  paid, no card yet. `AddCardGate` sends such an account to `/add-card`. Every
-  doubt answers no. Never in the iPhone app.
-- **A paid invoice** is applied with `applyTransferPeriod` to the period end
-  Bachs gives, channel `bachs`. The renewal-reminder sweep skips anyone whose
-  card Bachs charges by itself.
-- **The team stays open one extra day past the trial end** while the card is
-  being charged (`teamTrialEndFor`), or it would meet the billing wall in the
-  gap before Bachs's webhook arrives. A cancelled trial ends on the day.
-- **The reminder** goes the day before the first charge, once
-  (`card_trial_reminder`, transactional, from the morning cron).
-
-**Three things differ from the first plan, on purpose:** the page is `/add-card`
-and the gate is `AddCardGate`, new, beside the retired Paystack funnel
-(`/start-trial`, `CardTrialGate`, `lib/trial-card.ts`), which is untouched;
-coming back from the card page lands on `/add-card?reference=`, not
-`/payment/callback`; and nothing is written to `subscriptions` during the free
-days (only when money arrives), so a trialing account never counts as paying.
-Settings does not show the card's last four digits: Bachs holds the card.
-
-**Also in this change:** the margin page prices a dollar card through Bachs at
-6.5% plus 40 cents (was a flat 5%), per docs.bachs.io/for-you/fees.
-
-**Not verified: nothing has run against Bachs.** No Bachs key is on the build
-machine and card trials are not on for our account yet, so the product, the
-card page, the webhooks, cancel, the card page link and the reminder have never
-run for real. Card changes in Bachs's customer page are off by default and must
-be switched on in the Bachs dashboard. An account still waiting to be let in
-(closed sign-up) is not let in by adding a card.
+Moved to `docs/notes/2026-11-14-card-trial-abroad.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ---
 
 ## The new-user entry path: one hop, one canonical host (2026-11-23, #1380)
 
-Complaints that people arriving from go.urganize.app and urganize.app could not
-get into the app. Measured chain before: `go/<slug>` 308 to team, 308 to
-urganize.app (marketing, 260 KB); `go/` 308 to team, 307 to /dashboard, then a
-client bounce to /auth. Note: `docs/notes/2026-11-23-redirect-chain.md`.
-
-- **The canonical app address is studio.urganize.app** (founder call, 29 Nov, #1458; it was team.urganize.app from 29 Oct, #855). team.urganize.app, app.urganize.app and my.urganize.app are old addresses; music.urganize.app is the music side's own address (#1378). Marketing's `APP_ORIGIN` says studio. See `docs/notes/2026-11-29-studio-address.md`.
-- **go.urganize.app is served by this app, never redirected by Vercel.** `hostRedirects` in `next.config.js`: a source-link slug is one 307 (rewrite to /api/go/<slug>); the bare root goes to /dashboard or /auth by the sign-in hint; any other path is one 308 to the same path on studio.
-- **The site root** (`app/page.tsx`) reads the `urganize_in` hint cookie (parent domain, set by `lib/login-cookie.ts`): hint, /dashboard; no hint, /auth; music host, /music. `entryPathForRequest` in `lib/music-host.ts`. /dashboard itself stays a static client page: a server cannot see a localStorage session, so redirecting it would need middleware.
-- **Old hosts keep serving the app only to a browser that holds the hint cookie** (so `lib/legacy-host-handoff.ts` can carry its session). Everyone else is redirected (307, so a cached redirect never blocks a later handoff) to the same path on studio before any page loads. `/api` and `/_next` are never redirected: webhook callers may still use those hosts.
-- **Do not set a Vercel domain redirect on app or my** while the handoff exists: it signs signed-in people out (proven 28 Oct). Retire them (308 in Vercel, delete the handoff) once traffic is near zero.
+Moved to `docs/notes/2026-11-23-entry-path.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ---
 
 ## Each activity opens its own page (2026-11-29, #1446)
 
-Founder: "make each task open its own page, just like the way Linear is" (mock approved: `docs/mocks/activity-page/mock.html`). It replaces the 2026-07-23 task pop-up. No flag (founder rule: no feature flags), no migration.
-
-- **Route:** `/dashboard/activities/<task id>` (`app/dashboard/activities/[taskId]`). `activities` is in `DASHBOARD_SECTIONS` so it is never read as an artist id, and it lights Home in `lib/shell-nav.ts`.
-- **One engine, one slot.** The route only renders a cream card with an empty slot (`stores/useActivityPageStore.ts`). `TaskUIEngine` keeps every bit of state, saving, completing and the completion sheets, and portals `TaskDetailView` into the slot (`ActivityPagePortal`). Do not move that state into the page: every list, the bell, Chappi and search call the same `openTask`.
-- **The URL is the source of truth.** `openTask` only navigates; an effect in the engine shows whatever activity the path names (deep links, refresh, Back/Forward). It must NOT set state before navigating: the effect would still see the old URL and clear it.
-- **History:** opening from a list pushes and remembers that page (`urganize.activity.return`); opening a prerequisite or stepping (arrows, J/K) REPLACES, so Back is always one press to the list. Close uses `router.back()` only when this tab pushed the page itself, else `resolveActivityReturn` (remembered page, then the rollout, then Home). Never `router.back()` for a pasted link: it could leave the app.
-- **Stepper** ("7 / 63") walks the activity's rollout in plan order: date, undated last, then position (`activityStepList`). Hidden outside a rollout.
-- **Back to the list:** the row you came from keeps `bg-bg-hover` for 4 s (`lastViewedId`, read in `TaskRow`).
-- `TaskDetailView` takes an optional `page` prop: back arrow instead of the X, the stepper and Copy link, J/K, and Escape yields to any open `[aria-modal]` sheet. Without it the component renders exactly as before.
-- Quick "New activity" stays a pop-up; after creating, it now lands on the new activity's page.
-
-**Deploy gotcha (2026-12-01):** a deploy needs `[deploy]` in the commit message, and an empty `[deploy]` commit merged with rebase-merge is dropped by GitHub, so nothing deploys (#1470). Put `[deploy]` on a commit that changes something.
+Moved to `docs/notes/2026-11-29-activity-page.md` on 2026-12-16 (#1596). Read it before touching this area.
 
 ## Songs you pick and pitch (2026-12-03, v1.305.0, #1501)
 
@@ -691,31 +454,4 @@ Marketing people apply and are approved like curators, then pick paid requests a
 
 ## Curator promo kits (2026-12-04, v1.310.0, #1503)
 
-Every curator with a published pitch page gets a "Your promo kit" card on their
-Profile page (both layouts): a 9:16 video, a story picture, a post picture and a
-caption, all carrying their own name, photo and short link
-(urganize.app/pitch/<slug>). `GET /api/curator/promo-kit` signs the three files
-from the private release-assets bucket at `curator/<user_id>/promo/<slug>/`
-(video.mp4, story.png, post.png) and answers `unpublished`, `making` or `ready`.
-
-- **The files are made OUTSIDE the app.** The video is a real screen recording
-  of the pitching flow with the curator's own page and playlist in it, made on
-  the founder's laptop against local Supabase and uploaded with the service
-  key. A serverless function cannot film it. The steps live with the pipeline:
-  `Downloads/Urganize/Video/Pitching screen recording Dec 2026/work/How to make
-  a curator kit.txt`. A curator who publishes later sees "being made" until the
-  next batch.
-- **The slug is in the path on purpose.** A kit carries the link it was made
-  with, so changing the link hides the old kit instead of handing out posts
-  that point at a dead address.
-- **All three or nothing.** A half-made kit reads as `making`, never as a
-  broken card.
-- **The copy promises nothing about replies or money** (tested). Every curator
-  took free pitches when this shipped, and a free pitch has no reply deadline,
-  so "we reply within 7 days" would be false. The video says "See our answer
-  in the app."
-- First batch, 4 Dec 2026: Soundwave Spotlight, BLVK RADIODAILY, SoundRise
-  Uncovered, Olumayowa Pakman Adeyemi. Lucky Wenapere has no playlist and no
-  kit; Loud Culture has not published a page.
-- Merged as bc037ca without `[deploy]` in its message, so it went live with
-  the follow-up commit that carries it. Check the message before merging.
+Moved to `docs/notes/2026-12-04-curator-promo-kits.md` on 2026-12-16 (#1596). Read it before touching this area.
