@@ -20,6 +20,7 @@
     "db:local:seed": "node scripts/local-db.mjs seed",
     "db:types": "node scripts/gen-db-types.mjs",
     "dev:local": "node scripts/dev-local.mjs",
+    "verify": "node scripts/verify.mjs",
     "mobile:start": "pnpm --filter @urganize/mobile start",
     "mobile:build:android": "pnpm --filter @urganize/mobile build:android",
     "mobile:build:ios": "pnpm --filter @urganize/mobile build:ios",

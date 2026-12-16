@@ -54,3 +54,6 @@ backups/
 
 # Promo kit maker scratch files (tools/promo-kit, issue #1526)
 tools/promo-kit/.work/
+
+# pnpm verify screenshots and reports (#1594)
+.verify/
