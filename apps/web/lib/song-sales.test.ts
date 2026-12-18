@@ -14,6 +14,7 @@ import {
   normalizeFanEmail,
   paystackLocalFeeKobo,
   priceBreakdown,
+  previewTimeLabel,
   saleLine,
   salesSentence,
   songDownloadName,
@@ -140,10 +141,23 @@ describe('copy', () => {
     expect(salesSentence(12, 600_000)).toEqual({ title: '12 fans bought it', body: '₦6,000 went to your bank. Urganize took nothing.' });
     expect(salesSentence(1, 50_000).title).toBe('1 fan bought it');
     expect(salesSentence(0, 0).title).toBe('No sales yet');
-    expect(priceBreakdown(50_000, 800, 'Dorian')).toBe('₦500 to Dorian, ₦8 card fee');
-    expect(priceBreakdown(50_000, 0, '')).toBe('₦500 to the artist');
+    expect(priceBreakdown(50_000, 800, 'Dorian')).toBe('₦500 goes to Dorian, ₦8 is the card fee');
+    expect(priceBreakdown(50_000, 0, '')).toBe('₦500 goes to the artist');
   });
   it('keeps the floor at ₦200', () => {
     expect(SONG_PRICE_MIN_KOBO).toBe(20_000);
+  });
+});
+
+describe('previewTimeLabel', () => {
+  it('counts whole seconds against the preview length', () => {
+    expect(previewTimeLabel(0)).toBe('0:00 of 0:30');
+    expect(previewTimeLabel(12.9)).toBe('0:12 of 0:30');
+    expect(previewTimeLabel(65, 90)).toBe('1:05 of 1:30');
+  });
+  it('never goes below zero or past the end', () => {
+    expect(previewTimeLabel(-3)).toBe('0:00 of 0:30');
+    expect(previewTimeLabel(31)).toBe('0:30 of 0:30');
+    expect(previewTimeLabel(Number.NaN)).toBe('0:00 of 0:30');
   });
 });

@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.320.0",
+    date: "December 18, 2026",
+    highlights: [
+      "The page where fans buy your song now looks like your own release. Your cover art fills the screen, fans tap play on the cover to hear 30 seconds, and buying is one step at the bottom.",
+    ],
+  },
+  {
     version: "1.319.0",
     date: "December 18, 2026",
     title: "See what is ready before you pick a plan",
