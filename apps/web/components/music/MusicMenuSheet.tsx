@@ -49,7 +49,7 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
   const team = useWorkspaceIdentityStore((state) => state.name);
   const loadTeam = useWorkspaceIdentityStore((state) => state.load);
   const [signingOut, setSigningOut] = useState(false);
-  // On music.urganize.app the work side lives on studio.urganize.app (#1378).
+  // On music.urganize.co the work side lives on studio.urganize.co (#1378).
   const host = useHost();
 
   useEffect(() => lockBodyScroll(), []);

@@ -152,7 +152,7 @@ export default async function PublicCapturePage({ params }: PageProps) {
 
         <footer className="mt-auto pt-12">
           <a
-            href="https://urganize.app"
+            href="https://urganize.co"
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-[11px] uppercase tracking-[0.18em]"

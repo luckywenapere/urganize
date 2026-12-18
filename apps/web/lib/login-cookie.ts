@@ -1,6 +1,6 @@
-// A "this browser is signed in" hint the marketing site (urganize.app) can read.
+// A "this browser is signed in" hint the marketing site (urganize.co) can read.
 //
-// The Supabase session lives in localStorage on studio.urganize.app, and
+// The Supabase session lives in localStorage on studio.urganize.co, and
 // localStorage is per origin, so the marketing site cannot see it. A cookie on
 // the parent domain is the one signal both hosts can read. It holds the single
 // character "1" and nothing else: no token, no user id. It is a HINT, like the
@@ -14,19 +14,19 @@
 export const LOGIN_COOKIE_NAME = 'urganize_in';
 
 /** The parent domain both sites share. */
-const LOGIN_COOKIE_DOMAIN = '.urganize.app';
+const LOGIN_COOKIE_DOMAIN = '.urganize.co';
 
 /** 30 days. Renewed on every token refresh, so an active user never runs out. */
 export const LOGIN_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 /**
  * Only the real product hosts carry the cookie. localhost and preview URLs are
- * not under .urganize.app, so a Domain=.urganize.app cookie would be refused
+ * not under .urganize.co, so a Domain=.urganize.co cookie would be refused
  * there anyway; skipping them avoids pointless writes and keeps dev quiet.
  */
 export function isLoginCookieHost(hostname: string): boolean {
   const host = hostname.trim().toLowerCase();
-  return host === 'urganize.app' || host.endsWith('.urganize.app');
+  return host === 'urganize.co' || host.endsWith('.urganize.co');
 }
 
 export function buildLoginCookie(): string {

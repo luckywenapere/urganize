@@ -150,7 +150,7 @@ function BriefShell({
       {footer ? (
         <footer className="fixed inset-x-0 bottom-0 border-t border-[rgba(242,242,240,0.06)] bg-[#0c0c0d] py-3.5 text-center text-[12px] text-[rgba(242,242,240,0.45)]">
           Made with{' '}
-          <a href="https://urganize.app" className="font-display text-[#7fd99a]">
+          <a href="https://urganize.co" className="font-display text-[#7fd99a]">
             Urganize
           </a>
         </footer>

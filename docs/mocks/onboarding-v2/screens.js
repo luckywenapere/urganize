@@ -101,7 +101,7 @@ const sNotif = Phone(`<div class="flex h-full flex-col pt-3 opacity-40"><div cla
   </div>` });
 
 const desk = `<div class="wp w-full overflow-hidden rounded-xl border border-border text-foreground shadow-2xl">
-  <div class="glass-bar flex h-9 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-1.5 rounded-md bg-background/70 px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}team.urganize.app/onboarding</span></div>
+  <div class="glass-bar flex h-9 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-1.5 rounded-md bg-background/70 px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}studio.urganize.co/onboarding</span></div>
   <div class="flex items-center justify-between px-8 py-5">${Logo()}<span class="font-mono text-[12px] text-muted-foreground">1/5</span></div>
   <div class="flex min-h-[600px] items-center justify-center px-6 pb-16">
     <div class="glass-card w-full max-w-[520px] rounded-2xl p-8">

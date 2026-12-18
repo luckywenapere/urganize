@@ -10,7 +10,7 @@ import { useAuthStore } from '@/lib/auth-store';
 // material change; the dismissal is per browser, which is enough for a notice.
 const POLICY_UPDATED_AT = '2026-10-19';
 const SEEN_KEY = `urganize.policy-seen.${POLICY_UPDATED_AT}`;
-const TERMS_URL = 'https://urganize.app/terms';
+const TERMS_URL = 'https://urganize.co/terms';
 
 export function PolicyUpdateStrip() {
   const createdAt = useAuthStore((s) => s.user?.created_at ?? null);

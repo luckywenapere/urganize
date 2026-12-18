@@ -15,20 +15,20 @@ describe('parseNoteText', () => {
   });
 
   it('turns [text](url) into a link and leaves the words around it', () => {
-    expect(parseNoteText('Please [open Urganize](https://app.urganize.app) today.')).toEqual([
+    expect(parseNoteText('Please [open Urganize](https://studio.urganize.co) today.')).toEqual([
       [
         { kind: 'text', text: 'Please ' },
-        { kind: 'link', text: 'open Urganize', href: 'https://app.urganize.app' },
+        { kind: 'link', text: 'open Urganize', href: 'https://studio.urganize.co' },
         { kind: 'text', text: ' today.' },
       ],
     ]);
   });
 
   it('links a bare https URL without swallowing the full stop after it', () => {
-    expect(parseNoteText('See https://urganize.app/pricing.')).toEqual([
+    expect(parseNoteText('See https://urganize.co/pricing.')).toEqual([
       [
         { kind: 'text', text: 'See ' },
-        { kind: 'link', text: 'https://urganize.app/pricing', href: 'https://urganize.app/pricing' },
+        { kind: 'link', text: 'https://urganize.co/pricing', href: 'https://urganize.co/pricing' },
         { kind: 'text', text: '.' },
       ],
     ]);

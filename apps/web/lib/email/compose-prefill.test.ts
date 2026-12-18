@@ -63,7 +63,7 @@ describe('composeDraftHref', () => {
   it('builds a link the composer reads back to the same draft', () => {
     const href = composeDraftHref({ to: 'ada@example.com', subject: 'Checking in on Sound & Co', body: 'How is it going?\nAll well?' });
     expect(href?.startsWith(`${COMPOSE_PATH}?`)).toBe(true);
-    const query = new URL(href!, 'https://app.urganize.app').searchParams;
+    const query = new URL(href!, 'https://studio.urganize.co').searchParams;
     expect(parseComposePrefill(query)).toEqual({
       to: 'ada@example.com',
       subject: 'Checking in on Sound & Co',

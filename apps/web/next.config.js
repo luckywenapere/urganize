@@ -45,7 +45,7 @@ const BUILD_ID = (
 // The Oct 16, 2026 feature cuts (URG-319). See the `env` block below.
 const CUT_FEATURE_FLAGS = require('./lib/cut-features.json');
 
-// Short links that say where a visitor came from (#1185): go.urganize.app/x,
+// Short links that say where a visitor came from (#1185): go.urganize.co/x,
 // /ig ... Each slug is rewritten to /api/go/<slug>. See lib/source-links.ts.
 const SOURCE_LINK_SLUGS = Object.keys(require('./lib/source-links.json'));
 
@@ -53,20 +53,21 @@ const SOURCE_LINK_SLUGS = Object.keys(require('./lib/source-links.json'));
 // repeated from lib/app-hosts.ts and lib/login-cookie.ts, which this CommonJS
 // file cannot import; lib/host-redirects.test.ts holds the copies together.
 //
-// go.urganize.app (Vercel serves it with no domain-level redirect): a short
+// go.urganize.co (Vercel serves it with no domain-level redirect): a short
 // link slug is answered by the rewrite below with ONE 307 to its tagged final
 // page; the bare root goes to sign-in or the workspace by the sign-in hint
-// cookie; every other path goes to the same path on studio.urganize.app.
+// cookie; every other path goes to the same path on studio.urganize.co.
 //
-// app.urganize.app, my.urganize.app and team.urganize.app (#1458) keep serving the app only for a browser
+// The old app hosts (on the lapsed .app domain, #1611: dead today, listed only
+// in case that domain is renewed) keep serving the app only for a browser
 // that holds the sign-in hint cookie, so lib/legacy-host-handoff.ts can carry
 // its localStorage session across. Everyone else, signed out, is sent to the
-// same path and query on studio.urganize.app before any page loads. API paths are
-// never redirected: Paystack, Resend and MCP callers may still use these hosts.
-const APP_ORIGIN = 'https://studio.urganize.app';
+// same path and query on studio.urganize.co before any page loads. API paths are
+// never redirected, so webhook and MCP callers on an old host keep working.
+const APP_ORIGIN = 'https://studio.urganize.co';
 const LOGIN_HINT_COOKIE = 'urganize_in';
 const LEGACY_APP_HOSTS = ['app.urganize.app', 'my.urganize.app', 'team.urganize.app'];
-const GO_HOST = 'go.urganize.app';
+const GO_HOST = 'go.urganize.co';
 const goSlugAlternation = SOURCE_LINK_SLUGS.join('|');
 
 const hostRedirects = [

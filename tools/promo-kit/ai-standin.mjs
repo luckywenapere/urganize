@@ -18,7 +18,7 @@ const current = () => {
     return { name: 'Soundwave Spotlight', playlistId: '' };
   }
 };
-const SONG_URL = 'https://studio.urganize.app/song/harmattan-gold';
+const SONG_URL = 'https://studio.urganize.co/song/harmattan-gold';
 
 const reply = (res, message) => {
   res.writeHead(200, { 'content-type': 'application/json' });

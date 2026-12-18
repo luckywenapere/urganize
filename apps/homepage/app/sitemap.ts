@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { GUIDES } from "@/content/guides";
 
-const SITE_URL = "https://urganize.app";
+const SITE_URL = "https://urganize.co";
 
 // lastModified is a REAL per-page date, written by hand (since 2026-10-18,
 // founder approved). It is never the build time: stamping every URL with the

@@ -84,7 +84,7 @@ Write only in phrases he uses. From his DMs:
 - "Who are you working with right now, if you don't mind me asking?"
 - "What are you working on next with them?"
 - "I'm the founder of a music tech startup and we're trying to solve problems for people such as yourself."
-- "Anytime works, you can pick here https://call.urganize.app"
+- "Anytime works, you can pick here https://call.urganize.co"
 
 Short, loose punctuation, no polished marketing lines. Write like him from the first draft: he rejected polished drafts as "robotic". Reuse his phrases but never a product description from his old DMs.
 
@@ -94,13 +94,13 @@ Second replies stay short. If they say they'll check their calendar, "Sounds goo
 
 They say what they're working on, ask what Urganize is, or sound interested. Send the approved line (Oyin picked it, 27 Nov 2026):
 
-> Oh very nice. Most managers I talk to run their artists' whole careers on WhatsApp group chats. Urganize is the place for that instead: the next record, shows, pitching, distribution and the team, all in one plan. Let me set it up with you for your artist on a 15 minute call, you can pick a time here https://call.urganize.app
+> Oh very nice. Most managers I talk to run their artists' whole careers on WhatsApp group chats. Urganize is the place for that instead: the next record, shows, pitching, distribution and the team, all in one plan. Let me set it up with you for your artist on a 15 minute call, you can pick a time here https://call.urganize.co
 
 Then add the offer (Oyin, 3 Dec 2026): "Your first month is free." Oyin grants the month by hand; the app trial is still 3 days, so flag every outreach sign-up (name and email) to Oyin the same day.
 
 Once they name an artist, ask: "Can I have your WhatsApp number? Easier to send you the plan there."
 
-If they would rather sign up on their own, send https://urganize.app/login, say the first month is free and Oyin will set that up for them, and flag them to Oyin. After the free month there are plans for one artist up to a full label and Oyin can help them pick. There is no Free plan. Never write "start free", "free plan", "free for as long as you like" or "get started". Quote no prices unless he says so. Sign-up is open, so nobody waits to be let in.
+If they would rather sign up on their own, send https://urganize.co/login, say the first month is free and Oyin will set that up for them, and flag them to Oyin. After the free month there are plans for one artist up to a full label and Oyin can help them pick. There is no Free plan. Never write "start free", "free plan", "free for as long as you like" or "get started". Quote no prices unless he says so. Sign-up is open, so nobody waits to be let in.
 
 Look up any artist a prospect names before replying. A big artist means Oyin onboards them himself: flag it, don't send the standard line.
 

@@ -97,7 +97,7 @@ function Phone(content) {
 // Computer at 1280x800 (shown at 0.75 scale): the same 520px card in the middle on every step, 7 included.
 function Desktop(content) {
   return `<div class="desk-scale"><div class="wp flex h-[836px] w-[1280px] flex-col overflow-hidden rounded-xl border border-border text-foreground shadow-2xl">
-    <div class="glass-bar flex h-9 shrink-0 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-2 rounded-md bg-background/70 px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}studio.urganize.app/onboarding</span></div>
+    <div class="glass-bar flex h-9 shrink-0 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-2 rounded-md bg-background/70 px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}studio.urganize.co/onboarding</span></div>
     <div class="flex h-[72px] shrink-0 items-center px-8">${Logo()}</div>
     <div class="relative flex-1"><div class="absolute inset-x-0 top-8 mx-auto flex w-[520px] flex-col rounded-2xl glass-card p-8">${content}</div><div class="absolute inset-x-0 mx-auto w-[520px] border-t-2 border-dashed border-rose-500/70" style="top:${800 - 72}px"><span class="absolute -top-6 right-0 text-[13px] font-semibold text-rose-600">bottom of a 1280x800 screen</span></div></div>
   </div></div>`;

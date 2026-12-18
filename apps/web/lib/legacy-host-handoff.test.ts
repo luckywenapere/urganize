@@ -11,18 +11,18 @@ const session = { access_token: 'a.b.c', refresh_token: 'r1' };
 const at = (pathname: string, search = '', hash = '') => ({ pathname, search, hash });
 
 describe('shareOrigin', () => {
-  it('puts go.urganize.app on links made on any product host', () => {
-    expect(shareOrigin('https://studio.urganize.app')).toBe(SHARE_ORIGIN);
+  it('puts go.urganize.co on links made on any product host', () => {
+    expect(shareOrigin('https://studio.urganize.co')).toBe(SHARE_ORIGIN);
     expect(shareOrigin('https://team.urganize.app')).toBe(SHARE_ORIGIN);
     expect(shareOrigin('https://my.urganize.app')).toBe(SHARE_ORIGIN);
     expect(shareOrigin('https://app.urganize.app/')).toBe(SHARE_ORIGIN);
-    expect(shareOrigin('https://go.urganize.app')).toBe(SHARE_ORIGIN);
+    expect(shareOrigin('https://go.urganize.co')).toBe(SHARE_ORIGIN);
   });
 
   it('keeps localhost, previews and the marketing site as they are', () => {
     expect(shareOrigin('http://localhost:3000/')).toBe('http://localhost:3000');
     expect(shareOrigin('https://urganize-git-x.vercel.app')).toBe('https://urganize-git-x.vercel.app');
-    expect(shareOrigin('https://urganize.app')).toBe('https://urganize.app');
+    expect(shareOrigin('https://urganize.co')).toBe('https://urganize.co');
   });
 
   it('is empty on the server', () => {
@@ -33,8 +33,8 @@ describe('shareOrigin', () => {
     expect(isLegacyAppHost('App.Urganize.App')).toBe(true);
     expect(isLegacyAppHost('my.urganize.app')).toBe(true);
     expect(isLegacyAppHost('team.urganize.app')).toBe(true);
-    expect(isLegacyAppHost('studio.urganize.app')).toBe(false);
-    expect(isLegacyAppHost('go.urganize.app')).toBe(false);
+    expect(isLegacyAppHost('studio.urganize.co')).toBe(false);
+    expect(isLegacyAppHost('go.urganize.co')).toBe(false);
   });
 });
 
@@ -116,6 +116,6 @@ describe('the early <head> script', () => {
   });
 
   it('does nothing on the new host', () => {
-    expect(run('https://studio.urganize.app/auth/callback#access_token=a')).toBeNull();
+    expect(run('https://studio.urganize.co/auth/callback#access_token=a')).toBeNull();
   });
 });

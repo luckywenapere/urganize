@@ -60,7 +60,7 @@ export function authClientOptions(url: string, anonKey: string) {
 type BrowserAuthClient = InstanceType<typeof AuthClient>;
 
 const authOptions = authClientOptions(supabaseUrl, supabaseAnonKey);
-// The session is also kept in a cookie on .urganize.app, so music and team share
+// The session is also kept in a cookie on .urganize.co, so music and team share
 // one sign-in (#1386). localStorage stays the primary copy; see shared-session.ts.
 const auth: BrowserAuthClient = new AuthClient({
   ...authOptions,

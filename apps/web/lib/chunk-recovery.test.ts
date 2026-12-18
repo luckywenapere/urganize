@@ -24,7 +24,7 @@ describe('isChunkLoadError', () => {
       'Loading chunk 4821 failed.',
       'Loading CSS chunk app/layout failed.',
       // Chromium
-      'Failed to fetch dynamically imported module: https://app.urganize.app/_next/static/chunks/x.js',
+      'Failed to fetch dynamically imported module: https://studio.urganize.co/_next/static/chunks/x.js',
       // Firefox
       'error loading dynamically imported module',
       // Safari
@@ -116,7 +116,7 @@ describe('shouldReload', () => {
   });
 });
 
-const APP = 'https://app.urganize.app';
+const APP = 'https://studio.urganize.co';
 const CURRENT = `${APP}/dashboard?release=r1`;
 
 const linkClick = (overrides: Partial<LinkClick> = {}): LinkClick => ({
@@ -141,7 +141,7 @@ describe('isInAppNavigationClick', () => {
       ['download attribute', linkClick({ hasDownload: true })],
       ['opens a new tab', linkClick({ target: '_blank' })],
       ['named frame', linkClick({ target: 'preview' })],
-      ['another origin', linkClick({ href: 'https://urganize.app/pricing' })],
+      ['another origin', linkClick({ href: 'https://urganize.co/pricing' })],
       ['mailto', linkClick({ href: 'mailto:contact@urganize.app' })],
       ['tel', linkClick({ href: 'tel:+2347067367057' })],
       ['app deep link', linkClick({ href: 'com.urganize.app://auth/callback' })],

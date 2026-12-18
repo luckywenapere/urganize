@@ -52,8 +52,8 @@ reuse principles below describe real, already-true structure today.
 ## Web
 
 **Technology:** Next.js (App Router) + TypeScript. Two apps in this monorepo:
-`apps/web` (the authenticated product, `app.urganize.app`) and `apps/homepage`
-(marketing, `urganize.app`).
+`apps/web` (the authenticated product, `studio.urganize.co`) and `apps/homepage`
+(marketing, `urganize.co`).
 
 This is the primary product and the source of truth for every feature. Do not
 rewrite or migrate it to another framework. See the root `CLAUDE.md` for the
@@ -66,7 +66,7 @@ full build history, conventions, and every shipped feature.
 
 **What is actually built, as of 2026-09-25 (`docs/mobile/expo-shell.md`):**
 `apps/mobile` is a thin native shell that shows the live, continuously
-deployed web app (`https://app.urganize.app`) inside a `react-native-webview`,
+deployed web app (`https://studio.urganize.co`) inside a `react-native-webview`,
 plus a small bridge (`packages/native-bridge`) for the handful of things a web
 page cannot do on its own: native push (via React Native Firebase / FCM, not
 Expo's own notifications service), the OS share sheet, Google sign-in's OAuth

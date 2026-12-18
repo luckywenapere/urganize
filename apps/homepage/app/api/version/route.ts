@@ -9,7 +9,7 @@ import { CURRENT_VERSION } from "../../../content/changelog";
  * other — so checking one says nothing about the other. This is the
  * marketing-site half of the same check:
  *
- *   curl -s https://urganize.app/api/version
+ *   curl -s https://urganize.co/api/version
  *   git rev-parse --short origin/main
  *
  * DELIBERATELY DUPLICATED from apps/web/lib/deploy-version.ts rather than

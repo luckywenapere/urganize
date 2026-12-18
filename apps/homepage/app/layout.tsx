@@ -10,7 +10,7 @@ import { LandingAnalytics } from "./components/landing/LandingAnalytics";
 import { homeFontVariables } from "./components/landing/home-fonts";
 import { CookieConsent } from "./components/consent/CookieConsent";
 
-const SITE_URL = "https://urganize.app";
+const SITE_URL = "https://urganize.co";
 const LEGAL_NAME = "Urganize Technologies Limited";
 // AI Music Manager positioning (2026-09-09). The category leads, because it
 // is now the thing we want to be found for rather than a description of the
@@ -91,7 +91,7 @@ const organizationSchema = {
   "foundingDate": "2025-12",
   "address": { "@type": "PostalAddress", "addressCountry": "NG" },
   "url": SITE_URL,
-  "logo": "https://urganize.app/images/urganize-logo.png",
+  "logo": "https://urganize.co/images/urganize-logo.png",
   "description": LANDING_DESCRIPTION,
   "sameAs": [
     "https://x.com/urganize",
@@ -115,7 +115,7 @@ const websiteSchema = {
   // Google builds the site name shown above a result from this pair. The bare
   // domain is how people type and say the brand, so it is offered as the
   // alternate form.
-  "alternateName": "urganize.app",
+  "alternateName": "urganize.co",
   "url": SITE_URL,
   "inLanguage": "en",
   "publisher": { "@id": ORGANIZATION_ID },
@@ -240,14 +240,14 @@ export default function RootLayout({
       <head>
         <meta name="apple-mobile-web-app-title" content="Urganize" />
 
-        {/* The header's Login / Start-free links leave for studio.urganize.app —
+        {/* The header's Login / Start-free links leave for studio.urganize.co —
             a different origin, so the visitor pays a fresh DNS lookup, TCP
             handshake and TLS negotiation before the app's first byte moves.
             On a high-latency mobile link that's several round trips of dead
             time. Opening the connection now, while they're still reading,
             means the click starts at the request rather than at DNS. */}
-        <link rel="preconnect" href="https://studio.urganize.app" />
-        <link rel="dns-prefetch" href="https://studio.urganize.app" />
+        <link rel="preconnect" href="https://studio.urganize.co" />
+        <link rel="dns-prefetch" href="https://studio.urganize.co" />
 
         {/* Picks the wallpaper before first paint, so it never flashes
             (#1325; the rule is lib/theme.ts, change both together). The site

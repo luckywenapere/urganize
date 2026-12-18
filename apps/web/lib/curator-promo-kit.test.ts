@@ -27,15 +27,15 @@ describe('curator promo kit', () => {
     expect(PROMO_KIT_FILES.map((file) => file.file)).toEqual(['video.mp4', 'story.png', 'post.png']);
   });
 
-  it('uses the short link on urganize.app', () => {
-    expect(promoKitShortLink('soundwave-spotlight')).toBe('urganize.app/pitch/soundwave-spotlight');
+  it('uses the short link on urganize.co', () => {
+    expect(promoKitShortLink('soundwave-spotlight')).toBe('urganize.co/pitch/soundwave-spotlight');
   });
 
   it('writes a caption that names the curator and carries the link', () => {
     const caption = promoKitCaption('Soundwave Spotlight', 'soundwave-spotlight');
     expect(caption).toContain('No need to email us or DM us again.');
     expect(caption).toContain('Send your song and your EPK to Soundwave Spotlight through our link on Urganize.');
-    expect(caption).toContain('urganize.app/pitch/soundwave-spotlight');
+    expect(caption).toContain('urganize.co/pitch/soundwave-spotlight');
   });
 
   it('promises nothing a free pitch does not give', () => {

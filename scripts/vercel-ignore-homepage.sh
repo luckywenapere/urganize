@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Ignored Build Step for the marketing site (Vercel project the-urganization,
-# urganize.app). Wired in as `ignoreCommand` in apps/homepage/vercel.json, which
+# urganize.co). Wired in as `ignoreCommand` in apps/homepage/vercel.json, which
 # is the file that project reads since its Root Directory became apps/homepage
 # (2026-10-19), so this runs with apps/homepage as the working directory.
 #
@@ -23,7 +23,7 @@
 #   - a package.json change whose only changed lines are "version" (every
 #     release bumps all eleven package.json files together);
 #   - packages/changelog, which every release edits. The trade: the public
-#     /changelog page on urganize.app catches up at the next marketing deploy
+#     /changelog page on urganize.co catches up at the next marketing deploy
 #     rather than at every release.
 #
 # Before 2026-10-31 this project did not deploy from main at all ("main": false

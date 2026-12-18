@@ -46,7 +46,7 @@ export function CookieConsentBanner({ aboveNavBar }: { aboveNavBar: boolean }) {
         <p id="cookie-consent-body" className="mt-1.5 text-sm leading-6 text-content-secondary">
           We use cookies to see how people use Urganize and to fix problems. Nothing loads until you choose.{' '}
           <a
-            href="https://urganize.app/privacy"
+            href="https://urganize.co/privacy"
             target="_blank"
             rel="noopener noreferrer"
             className="motion-focus font-semibold text-brand underline underline-offset-[3px]"

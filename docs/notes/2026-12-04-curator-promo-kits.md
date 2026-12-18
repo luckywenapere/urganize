@@ -5,7 +5,7 @@ _Moved word for word from CLAUDE.md on 2026-12-16 (#1596), to keep that file und
 Every curator with a published pitch page gets a "Your promo kit" card on their
 Profile page (both layouts): a 9:16 video, a story picture, a post picture and a
 caption, all carrying their own name, photo and short link
-(urganize.app/pitch/<slug>). `GET /api/curator/promo-kit` signs the three files
+(urganize.co/pitch/<slug>). `GET /api/curator/promo-kit` signs the three files
 from the private release-assets bucket at `curator/<user_id>/promo/<slug>/`
 (video.mp4, story.png, post.png) and answers `unpublished`, `making` or `ready`.
 

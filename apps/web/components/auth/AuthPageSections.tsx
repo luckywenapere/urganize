@@ -6,7 +6,7 @@
 //
 // The plans read everything from @urganize/pricing (prices, the first month
 // offer, limits and the outcome lines) and draw the same PlanPicture as
-// urganize.app/pricing, so this page and /pricing cannot disagree. Sign-up is
+// urganize.co/pricing, so this page and /pricing cannot disagree. Sign-up is
 // closed, so every plan button goes to the waitlist, never to checkout.
 
 import { useState } from 'react';
@@ -32,7 +32,7 @@ import { FaLinkedin } from 'react-icons/fa6';
 import { Check, ChevronRight } from '@/components/icons';
 import { useVisitorCurrency } from '@/lib/visitor-currency';
 
-const SITE = 'https://urganize.app';
+const SITE = 'https://urganize.co';
 export const WAITLIST_URL = `${SITE}/#waitlist`;
 export const ANDROID_URL = `${SITE}/download`;
 export const TERMS_URL = `${SITE}/terms`;
@@ -118,7 +118,7 @@ export function AuthPlans() {
       </div>
 
       {/* Two groups since pricing v4 (2026-11-08): "Just you" and "Your team",
-          three plans each, the same as urganize.app/pricing. */}
+          three plans each, the same as urganize.co/pricing. */}
       {TIER_GROUP_ORDER.map((groupId) => (
       <div key={groupId} className="mt-7 flex w-full max-w-[1320px] flex-col md:mt-[45px]">
       <h3 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-content-tertiary">{TIER_GROUP_LABEL[groupId]}</h3>

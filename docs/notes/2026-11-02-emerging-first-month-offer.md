@@ -10,7 +10,7 @@ Founder call, mock approved: `docs/mocks/emerging-offer/`.
 
 **Once only, and no stale code (Codex on #1050).** The payments row claims the switch: `paystack_response.intro_switch` is set to `started` only where it is empty, then to the new subscription code (or `failed`). A redelivered first charge sees the code and only re-stamps it and the price (`stampFullPrice`), since the initial upsert just overwrote them; it never starts a second subscription. A starting-price `subscription.create` is one conditional update (row code empty or equal), so an overlapping charge cannot slip between a read and the write. `stampFullPrice` also sets `price_locked_kobo` to the full price, so the team is not read as on a grandfathered starting price and refused plan changes.
 
-**Screens.** urganize.app /pricing and the homepage strip show the full price struck through above the offer, with a "First month offer" tag on /pricing. The in-app `PlanCards` strike the full price too; `TierPlanPicker` and the charge note read "₦2,600 today, then ₦4,000 every month". Checkout: headline ₦2,600 a month, sub line "For your first month, then ₦4,000 a month."
+**Screens.** urganize.co /pricing and the homepage strip show the full price struck through above the offer, with a "First month offer" tag on /pricing. The in-app `PlanCards` strike the full price too; `TierPlanPicker` and the charge note read "₦2,600 today, then ₦4,000 every month". Checkout: headline ₦2,600 a month, sub line "For your first month, then ₦4,000 a month."
 
 **Needs the founder (Paystack, before card works for Emerging):**
 - A ₦2,600 monthly Plan with `invoice_limit` 1, its code in `PAYSTACK_PLAN_SOLO_PER_MONTH_INTRO_NGN`.

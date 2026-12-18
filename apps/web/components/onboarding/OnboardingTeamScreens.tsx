@@ -451,7 +451,7 @@ export function AskInviteScreen({
                     inputMode="url"
                     value={link}
                     onChange={(event) => setLink(event.target.value)}
-                    placeholder="my.urganize.app/invite/…"
+                    placeholder="studio.urganize.co/invite/…"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}

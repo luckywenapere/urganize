@@ -192,14 +192,14 @@ const AreaCard = ([i, t, n, s, used]) => ACard(`<div class="flex h-full flex-col
   <div class="mt-auto pt-3 text-[12.5px] ${s === 'live' ? 'text-muted-foreground' : 'text-warn'}">${s === 'live' ? `${used} answers this week` : s === 'draft' ? 'Starter cards. Needs your experience' : 'Write the first card'}</div>
 </div>`, 'h-full');
 
-const desk1 = Browser('team.urganize.app/admin/playbooks', `
+const desk1 = Browser('studio.urganize.co/admin/playbooks', `
   ${PageHead('Playbooks', 'What UrgAns knows from us. A card goes live the moment you publish it. No retraining.', AButton('New card', { icon: 'plus' }))}
   <div class="mt-5">${Alert('6 things to review', '4 answers people flagged and 2 lessons teams shared. Nothing changes until you decide.', { icon: 'inbox', v: 'warn' })}</div>
   <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">${areas.map(AreaCard).join('')}</div>
   <div class="mt-5 text-[12.5px] text-muted-foreground">Draft and empty areas are not used in answers. UrgAns answers those from general knowledge, with no playbook line.</div>`);
 
 const Row = (inner, first) => `<div class="${first ? '' : 'border-t border-border'} py-4">${inner}</div>`;
-const desk2 = Browser('team.urganize.app/admin/playbooks/review', `
+const desk2 = Browser('studio.urganize.co/admin/playbooks/review', `
   ${PageHead('To review', 'Flagged answers and shared lessons. Oldest first.')}
   <div class="mt-4 grid max-w-[360px] grid-flow-col gap-1 rounded-xl border border-border bg-accent/40 p-1">${[['Flagged answers', 4, true], ['Shared lessons', 2]].map(([t, n, on]) => `<span class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium ${on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}">${t}<span class="font-mono text-[11px] text-muted-foreground">${n}</span></span>`).join('')}</div>
   <div class="mt-2">
@@ -219,7 +219,7 @@ const desk2 = Browser('team.urganize.app/admin/playbooks/review', `
   ${ACard(`<div class="flex flex-wrap items-start gap-4 p-4"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2">${ABadge('Promotion', 'secondary')}${ABadge('Shared lesson', 'outline', 'lightbulb')}<span class="text-[12.5px] text-muted-foreground">A team in Lagos · names and numbers removed</span></div><div class="mt-2 text-[15px] font-semibold">Post the release day video in the evening</div><div class="mt-0.5 text-[13.5px] text-muted-foreground">It drove most of the first week’s link clicks. A morning teaser drove far fewer.</div></div><div class="flex gap-2">${AButton('Dismiss', { v: 'ghost' })}${AButton('Add as a draft card', { icon: 'plus' })}</div></div>`, 'mt-2')}`);
 
 const Field = (label, value, rows = 1) => `<div>${Label(label, 'mb-1.5')}<div class="${rows > 1 ? 'min-h-[64px] py-2' : 'h-9 flex items-center'} rounded-xl border border-border bg-background/60 px-3 text-[14px] leading-relaxed">${value}</div></div>`;
-const desk3 = Browser('team.urganize.app/admin/playbooks/negotiation/december-show-fees', `
+const desk3 = Browser('studio.urganize.co/admin/playbooks/negotiation/december-show-fees', `
   ${PageHead('December show fees', 'Negotiation · card 4 of 11 · last published 12 Nov', AButton('Save draft', { v: 'outline' }) + AButton('Publish', { icon: 'check' }))}
   <div class="mt-5 grid gap-6 lg:grid-cols-[1fr_300px]">
     <div class="flex flex-col gap-4">

@@ -16,7 +16,7 @@ import { SOURCE_LINK_EVENTS_TABLE } from '@/lib/source-links-server';
 import { readTestRelease } from '@/lib/test-release';
 
 // GET /api/admin/source-links (2026-11-27, #1409). The short links
-// (go.urganize.app/tt, /ig, /x ...): taps and sign-ups per link, this week
+// (go.urganize.co/tt, /ig, /x ...): taps and sign-ups per link, this week
 // against last week, and what the sign-ups went on to do. ADMIN_EMAILS only
 // (verifyAdmin). Read only: every query is a select or a read-only function.
 // Our own accounts are left out of sign-ups (internalAccountEmails, the list

@@ -10,7 +10,7 @@ import { PageDawn } from "../components/marketing/PageDawn";
 // CommunitySection was removed 2026-08-19, so this page is now the ONLY
 // marketing surface for the group. Same link as the in-app "Community"
 // entry in apps/web/components/app/HelpMenu.tsx and the
-// community.urganize.app host redirect in next.config.ts — this page
+// community.urganize.co host redirect in next.config.ts — this page
 // is the front door for both.
 //
 // Retitled from "The Release Room" 2026-07-31 (founder call): it works

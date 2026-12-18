@@ -1278,7 +1278,7 @@ export default function OnboardingPage() {
           <noscript>
             <p className="mt-5 rounded-xl border border-status-warning/40 bg-bg-surface px-4 py-3 text-sm text-content-secondary">
               Signing up needs JavaScript switched on. If you are using a content blocker or private browsing
-              restrictions, turn them off for urganize.app and reload this page.
+              restrictions, turn them off for urganize.co and reload this page.
             </p>
           </noscript>
 

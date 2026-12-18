@@ -102,10 +102,10 @@ function run(env: Env = {}) {
   const win: Record<string, unknown> = {
     location: {
       pathname: env.path ?? '/dashboard',
-      hostname: env.hostname ?? 'studio.urganize.app',
+      hostname: env.hostname ?? 'studio.urganize.co',
       search: env.search ?? '',
       hash: env.hash ?? '',
-      href: `https://${env.hostname ?? 'studio.urganize.app'}${env.path ?? '/dashboard'}`,
+      href: `https://${env.hostname ?? 'studio.urganize.co'}${env.path ?? '/dashboard'}`,
       replace: (u: string) => calls.replace.push(u),
       reload: () => {
         calls.reload += 1;
@@ -144,7 +144,7 @@ function run(env: Env = {}) {
   };
 }
 
-const staleChunk = { target: { tagName: 'SCRIPT', src: 'https://studio.urganize.app/_next/static/chunks/abc.js' } };
+const staleChunk = { target: { tagName: 'SCRIPT', src: 'https://studio.urganize.co/_next/static/chunks/abc.js' } };
 
 describe('unsupported engines', () => {
   it('shows the update notice when fetch is missing, and nothing else runs', () => {
@@ -287,7 +287,7 @@ describe('a first load that names missing chunks', () => {
     const r = run({ path: '/music' });
     r.fireErrors({
       message: "Unexpected token '<'",
-      filename: 'https://studio.urganize.app/_next/static/chunks/abc.js',
+      filename: 'https://studio.urganize.co/_next/static/chunks/abc.js',
     });
     r.runTimers();
     expect(r.calls.reload).toBe(1);
@@ -296,8 +296,8 @@ describe('a first load that names missing chunks', () => {
   it('ignores scripts and errors that are not the app bundle', () => {
     const r = run({ path: '/music' });
     r.fireErrors({ target: { tagName: 'SCRIPT', src: 'https://cdn.example.com/widget.js' } });
-    r.fireErrors({ target: { tagName: 'IMG', src: 'https://studio.urganize.app/_next/static/x.png' } });
-    r.fireErrors({ message: 'boom', filename: 'https://studio.urganize.app/_next/static/a.js' });
+    r.fireErrors({ target: { tagName: 'IMG', src: 'https://studio.urganize.co/_next/static/x.png' } });
+    r.fireErrors({ message: 'boom', filename: 'https://studio.urganize.co/_next/static/a.js' });
     r.runTimers();
     expect(r.calls.reload).toBe(0);
     expect(r.bar()).toBeNull();

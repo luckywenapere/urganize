@@ -1,4 +1,4 @@
-// Builds docs/mocks/marketing-footer/mock.html: the urganize.app footer, before and after.
+// Builds docs/mocks/marketing-footer/mock.html: the urganize.co footer, before and after.
 // Marketing-site tokens (apps/homepage/app/globals.css) as shadcn names, shadcn/ui
 // (new-york) class strings, lucide + simple-icons, Tailwind compiled inline.
 // Setup once in this folder: npm i --no-save tailwindcss@3.4.17 lucide-static@0.460.0 simple-icons@13.21.0
@@ -153,7 +153,7 @@ const Frame = (label, inner, w) => `
   <figure class="mx-auto" style="max-width:${w}px">
     <figcaption class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">${label}</figcaption>
     <div class="overflow-hidden rounded-2xl border border-zinc-300 shadow-xl dark:border-zinc-800">
-      <div class="flex h-9 items-center gap-1.5 border-b border-border bg-muted px-4"><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="mx-auto font-mono text-[11px] text-subtle">urganize.app</span></div>
+      <div class="flex h-9 items-center gap-1.5 border-b border-border bg-muted px-4"><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="mx-auto font-mono text-[11px] text-subtle">urganize.co</span></div>
       ${inner}
     </div>
   </figure>`;
@@ -212,7 +212,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
         <button data-set="dark" class="theme-btn rounded-md px-3 py-1 font-medium">Dark</button>
       </div>
     </div>
-    <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">A proper footer for urganize.app</h1>
+    <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">A proper footer for urganize.co</h1>
     <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">One footer for every marketing page. Built in the site’s own colours and fonts. Use the switch above for light and dark.</p>
     <div class="mt-8 grid gap-3 sm:grid-cols-2">
       ${changes.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}

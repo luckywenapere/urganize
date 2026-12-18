@@ -1,6 +1,6 @@
 # Marketing site log
 
-One entry per fix to urganize.app (`apps/homepage`), newest first. Each entry is written before the fix: what is wrong, where to see it, and why it costs sign-ups. Proposals that touch the headline, positioning, pricing or page structure are not built; they go in `notes/needs-lucky.md`.
+One entry per fix to urganize.co (`apps/homepage`), newest first. Each entry is written before the fix: what is wrong, where to see it, and why it costs sign-ups. Proposals that touch the headline, positioning, pricing or page structure are not built; they go in `notes/needs-lucky.md`.
 
 ## Baseline audit, 2026-10-09
 

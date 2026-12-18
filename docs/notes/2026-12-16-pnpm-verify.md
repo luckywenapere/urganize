@@ -36,7 +36,7 @@ It exits 1 when a page threw, logged a console error, or got a server error (5xx
 
 - All five flows pass at both sizes; screenshots checked by eye (the rollout plan, the activity page, the artist page).
 - Cold run (no app running): 55 seconds for two flows, app started and stopped, no process left.
-- `--base https://studio.urganize.app` is refused (exit 2). A flow whose `ready` text never shows fails (exit 1).
+- `--base https://studio.urganize.co` is refused (exit 2). A flow whose `ready` text never shows fails (exit 1).
 - Sign-in: filling the email before the page finished loading wiped it, so the script fills until the value sticks, then waits for the app's own redirect after sign-in before opening the flow.
 
 ## If the type check breaks after a run

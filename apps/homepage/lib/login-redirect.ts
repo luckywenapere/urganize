@@ -2,7 +2,7 @@
 // marketing page paints.
 //
 // The app (apps/web/lib/login-cookie.ts) sets a `urganize_in=1` cookie on
-// .urganize.app while a session exists and clears it on sign-out. The cookie
+// .urganize.co while a session exists and clears it on sign-out. The cookie
 // NAME is copied here because this app cannot import from that one; change
 // both together.
 //

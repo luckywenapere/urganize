@@ -33,7 +33,7 @@ seven-character sha. The check is:
 
 ```
 curl -s https://app.urganize.app/api/version   # the product app
-curl -s https://urganize.app/api/version       # the marketing site
+curl -s https://urganize.co/api/version       # the marketing site
 git rev-parse --short origin/main
 ```
 

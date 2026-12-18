@@ -2,13 +2,13 @@
 
 > Moved out of CLAUDE.md on 2026-10-22 (verbatim). "This file", "above", "below" and "the X section" in here refer to the old single CLAUDE.md: find the named section in docs/notes/README.md.
 
-**The marketing site's own gate (2026-10-31, #947):** `the-urganization` reads `apps/homepage/vercel.json` (Root Directory `apps/homepage` since 2026-10-19), so the root `ignoreCommand` below does NOT apply to it. Its gate is `scripts/vercel-ignore-homepage.sh`: build only with `[deploy]` in the message and a change since the last deploy under `apps/homepage/`, `packages/{pricing,ui,config}` or `pnpm-lock.yaml`; version-only `package.json` lines and `packages/changelog` are ignored. Before that, `"main": false` meant urganize.app never deployed from `main` (2026-10-19 to 2026-10-31), and homepage changes waited for a hand deploy.
+**The marketing site's own gate (2026-10-31, #947):** `the-urganization` reads `apps/homepage/vercel.json` (Root Directory `apps/homepage` since 2026-10-19), so the root `ignoreCommand` below does NOT apply to it. Its gate is `scripts/vercel-ignore-homepage.sh`: build only with `[deploy]` in the message and a change since the last deploy under `apps/homepage/`, `packages/{pricing,ui,config}` or `pnpm-lock.yaml`; version-only `package.json` lines and `packages/changelog` are ignored. Before that, `"main": false` meant urganize.co never deployed from `main` (2026-10-19 to 2026-10-31), and homepage changes waited for a hand deploy.
 
 **Deploys are opt-in since 2026-10-27:** root `vercel.json` carries `ignoreCommand` so a push to `main` only builds when the commit message contains `[deploy]`, on both projects. See the Deploy Configuration section of CLAUDE.md.
 
 **Hosting:** Vercel, two projects pointing at the same GitHub repo:
 
-- `the-urganization` → `urganize.app` → builds `apps/homepage` (`pnpm turbo build --filter=@urganize/homepage`).
+- `the-urganization` → `urganize.co` → builds `apps/homepage` (`pnpm turbo build --filter=@urganize/homepage`).
 - `Web` → `app.urganize.app` → builds `apps/web` (`pnpm turbo build --filter=@urganize/web`).
 
 **ONE PROJECT HAS AN IGNORED BUILD STEP NOW AND THE OTHER DOES NOT, measured 2026-09-11 — and the asymmetry is the reverse of the one that was planned.** `the-urganization` has one and it works; `urganize` does not. **Proved from the GitHub commit statuses rather than the dashboard, which is what makes it checkable without a login:** on **#579** (touched `apps/web` plus this file, nothing under `apps/homepage`) `the-urganization` reports **"Canceled by Ignored Build Step"** while `urganize` deployed; on **#582** (touched exactly two files, BOTH under `apps/homepage`, zero under `apps/web`) `urganize` **deployed anyway**. A project with a working gate cannot do that, and a project without one cannot produce that cancel message.

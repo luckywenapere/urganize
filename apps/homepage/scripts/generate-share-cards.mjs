@@ -46,7 +46,7 @@ const bar = (done, total) =>
 
 const CARDS = {
   features: {
-    path: 'urganize.app/features',
+    path: 'urganize.co/features',
     lead: 'One plan.',
     accent: 'Every task has an owner.',
     body: `
@@ -65,7 +65,7 @@ const CARDS = {
         .join('')}`,
   },
   'for-managers': {
-    path: 'urganize.app/for-managers',
+    path: 'urganize.co/for-managers',
     lead: 'Every artist’s plan.',
     accent: 'One screen, not five chats.',
     body: `
@@ -83,7 +83,7 @@ const CARDS = {
         .join('')}`,
   },
   'for-executives': {
-    path: 'urganize.app/for-executives',
+    path: 'urganize.co/for-executives',
     lead: 'Your whole roster.',
     accent: 'Every task tracked.',
     body: `

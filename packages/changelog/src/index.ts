@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.318.1",
+    date: "December 18, 2026",
+    tag: "App",
+    highlights: [
+      "Urganize has a new address. The app is now at studio.urganize.co and the website is at urganize.co.",
+      "Links you copy from the app, like team invites and your public page, now use the new address. Links you shared before 17 December no longer open, so please send them again.",
+    ],
+  },
+  {
     version: "1.318.0",
     date: "December 18, 2026",
     title: "White glass cards everywhere",

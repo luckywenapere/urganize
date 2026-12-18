@@ -251,7 +251,7 @@ export function parseInviteLink(raw: string): { token: string } | null {
   } catch {
     return null;
   }
-  if (!/(^|\.)urganize\.app$/i.test(url.hostname) && url.hostname !== 'localhost') return null;
+  if (!/(^|\.)urganize\.co$/i.test(url.hostname) && url.hostname !== 'localhost') return null;
   const path = url.pathname.replace(/\/+$/, '');
   if (path === '/invite/accept') {
     const token = (url.searchParams.get('token') || '').trim();

@@ -133,7 +133,7 @@ function Form({ feel = -1, main = '', who = '', better = '', help = [], contact 
   </div>`;
 }
 
-function Shell({ inner, footer = '', phone = false, url = 'urganize.app/feedback' }) {
+function Shell({ inner, footer = '', phone = false, url = 'urganize.co/feedback' }) {
   if (phone) return Phone(inner, { bottom: footer });
   return `<div class="wp w-full overflow-hidden rounded-xl border border-border text-foreground shadow-2xl">
     <div class="glass-bar flex h-9 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span><span class="mx-auto flex h-6 items-center gap-1.5 rounded-md bg-background/70 px-3 text-[12px] text-muted-foreground">${ic('lock', 'size-3')}${url}</span></div>
@@ -197,7 +197,7 @@ const rows = [
 ];
 const feelTone = { 'Very disappointed': 'success', 'Somewhat disappointed': 'warn', 'Not disappointed': 'outline' };
 const adminView = Shell({
-  url: 'studio.urganize.app/admin/feedback',
+  url: 'studio.urganize.co/admin/feedback',
   inner: `<div class="glass-bar flex items-center justify-between border-b border-border px-6 py-3.5"><div class="flex items-center gap-2 text-[13px] text-muted-foreground">Admin ${ic('chevron-right', 'size-3.5')}<span class="font-medium text-foreground">Feedback</span></div>${Button('Export CSV', { v: 'outline', s: 'sm', icon: 'download' })}</div>
   <div class="flex flex-col gap-5 p-6">
     <div class="grid gap-3 sm:grid-cols-3">
@@ -213,7 +213,7 @@ const adminView = Shell({
 const Screen = (label, note, body, cls = '') => `<figure class="flex min-w-0 flex-col gap-3 ${cls}"><figcaption class="${cls.includes('phone') ? 'min-h-[52px]' : ''}"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">${label}</div><div class="max-w-[375px] text-[12.5px] leading-relaxed text-zinc-500">${note}</div></figcaption>${body}</figure>`;
 
 const decisions = [
-  ['Where it lives', 'urganize.app/feedback keeps working. It opens a new public page on studio.urganize.app/feedback. No sign-in needed. If they are signed in, we note their account so you know who it was.'],
+  ['Where it lives', 'urganize.co/feedback keeps working. It opens a new public page on studio.urganize.co/feedback. No sign-in needed. If they are signed in, we note their account so you know who it was.'],
   ['Where answers go', 'Our own database, one new table. You read them in Admin, Feedback, and can export a spreadsheet. You also get an email for each new answer.'],
   ['Same questions as your Google form', 'Your 5 questions plus name, word for word. Question 1 is still the only required one. It is the 40% “very disappointed” test, so Admin shows that share.'],
   ['One thing added', 'If someone ticks a way to help, we ask how to reach them (email or WhatsApp). Without a Google sign-in, you would have no way to contact them.'],

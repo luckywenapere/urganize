@@ -2,7 +2,7 @@
 
 Written 2026-10-01. The goal: get Urganize through Apple review and into TestFlight and then the App Store, on a partner's Apple Developer account, without being rejected.
 
-The app is the Expo shell in `apps/mobile` (a native wrapper around app.urganize.app). Apple's rule 4.2 rejects apps that are only a website in a frame, so the plan has two jobs: make the app clearly more than a frame, and remove everything Apple rejects on sight.
+The app is the Expo shell in `apps/mobile` (a native wrapper around studio.urganize.co). Apple's rule 4.2 rejects apps that are only a website in a frame, so the plan has two jobs: make the app clearly more than a frame, and remove everything Apple rejects on sight.
 
 Status key: **BUILT** (exists today), **GAP** (not built, work to do), **YOU** (a step only the founder can do: it needs a login, a password or a decision).
 
@@ -81,7 +81,7 @@ Apple rule 5.1.2(i): before personal data goes to a third-party AI, the app must
 
 ## 3. Payments on iOS (GAP: update what exists)
 
-Apple rules 3.1.1 and 3.1.3: an iOS app must not tell people to buy or subscribe elsewhere. Today the iOS branches hide prices but still say "visit app.urganize.app to subscribe" and link there. That is the thing to remove.
+Apple rules 3.1.1 and 3.1.3: an iOS app must not tell people to buy or subscribe elsewhere. Today the iOS branches hide prices but still say "visit studio.urganize.co to subscribe" and link there. That is the thing to remove.
 
 **Changes (iOS app only; web and Android are unchanged)**
 - `app/locked/LockedPageClient.tsx` (~line 275), `components/billing/TeamWall.tsx` (~line 497), `app/start-trial/StartTrialPageClient.tsx` (~line 240): remove the link and the "subscribe on the web" wording. Replace with neutral text such as: "Your team's plan has ended. The team owner can sort this out." plus **Check again** and **Sign out**. No website, no price, no button that leads to payment. The team owner is told to act in whatever way they usually do; the app does not say how.
@@ -119,7 +119,7 @@ Already counts: push notifications, share sheet, offline screen. Add:
 - Reporting content: the app has a Report an issue form. The only public user content is the Directory and public pages, both flag-gated. If the Directory is on at review time, add a report/block path or keep it off for the iOS build.
 
 **App Store Connect (YOU)**
-- App name "Urganize", subtitle "Everything after the music", category Business or Productivity, age rating questionnaire, support URL, marketing URL, privacy policy URL (`https://urganize.app/privacy`).
+- App name "Urganize", subtitle "Everything after the music", category Business or Productivity, age rating questionnaire, support URL, marketing URL, privacy policy URL (`https://urganize.co/privacy`).
 - App Privacy answers ("nutrition labels"), truthfully. Data collected: email, name, user content (rollouts, notes, files, messages), usage analytics (PostHog), diagnostics, and audio only when voice is used. Linked to the user: yes. Tracking: no.
 - Screenshots: iPhone 6.7-inch and 6.5-inch sets showing real screens. No device frames needed.
 - Description: reuse `docs/store-listing.md`.

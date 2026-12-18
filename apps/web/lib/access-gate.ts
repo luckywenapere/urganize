@@ -16,7 +16,7 @@ export const ACCESS_INVITE_TTL_DAYS = 14;
 /** The 402 reason the fetch interceptor carries to /locked. */
 export const NOT_APPROVED_REASON = 'not_approved';
 
-export const WAITLIST_URL = 'https://urganize.app/#waitlist';
+export const WAITLIST_URL = 'https://urganize.co/#waitlist';
 
 /** Copy, kept in one place so /auth, /onboarding and /locked say the same thing. */
 export const INVITE_ONLY_COPY = {

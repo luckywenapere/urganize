@@ -1,12 +1,12 @@
 # Short links that say where people come from (2026-11-10, #1185, no flag)
 
-Founder ask, 10 Nov 2026: go.urganize.app/x, /ig, /fb, /yt, /ow, /cn, /sws, /trm, /stmz, for bios and posts, so we can tell which channel brings people.
+Founder ask, 10 Nov 2026: go.urganize.co/x, /ig, /fb, /yt, /ow, /cn, /sws, /trm, /stmz, for bios and posts, so we can tell which channel brings people.
 
 ## How it works
 
-1. Vercel answers go.urganize.app with a 308 to the same path on team.urganize.app (see the two front doors note).
+1. Vercel answers go.urganize.co with a 308 to the same path on team.urganize.app (see the two front doors note).
 2. `apps/web/next.config.js` rewrites `/<slug>` to `/api/go/<slug>` for every slug in `apps/web/lib/source-links.json`.
-3. `GET /api/go/[slug]` sends a `source_link_clicked` event to PostHog (anonymous, no person profile), sets the cookie `urg_src=<slug>` for 30 days on `.urganize.app`, and 307s to `https://urganize.app/?utm_source=…&utm_medium=…&utm_campaign=go_link`. Link previews, bots and prefetches are redirected but not counted and get no cookie. An unknown slug goes to the site with no tags.
+3. `GET /api/go/[slug]` sends a `source_link_clicked` event to PostHog (anonymous, no person profile), sets the cookie `urg_src=<slug>` for 30 days on `.urganize.co`, and 307s to `https://urganize.co/?utm_source=…&utm_medium=…&utm_campaign=go_link`. Link previews, bots and prefetches are redirected but not counted and get no cookie. An unknown slug goes to the site with no tags.
 4. When a new account's team is made, onboarding calls `POST /api/source-link/signup`. It reads the cookie, sends `signup_from_source_link` against the new account (accounts under 7 days old only), and clears the cookie.
 
 The cookie is httpOnly and holds only the slug. The slug is always looked up in the list, never passed on.
@@ -39,7 +39,7 @@ To add a link, add one line to `lib/source-links.json`. `lib/source-links.test.t
 - **The admin page: `/admin/source-links` ("Short links"), since 27 Nov 2026 (#1409).** One row per link: taps and sign-ups this week, last week and in all, sign-ups for every 100 taps, and how many of the sign-ups made a rollout or pay today. Below it, the newest sign-ups by name. Weeks run Monday to Sunday, Lagos time; our own accounts are left out of sign-ups.
 - Taps: PostHog event `source_link_clicked`, broken down by `slug`.
 - Sign-ups: PostHog event `signup_from_source_link`, broken down by `slug`.
-- Site visits: the utm tags show in Google Analytics and Vercel Analytics on urganize.app.
+- Site visits: the utm tags show in Google Analytics and Vercel Analytics on urganize.co.
 
 ## What is saved (27 Nov 2026, #1409)
 
@@ -64,4 +64,4 @@ Run locally with `next dev`: each slug answers 307 with the right tags and cooki
 
 ## Not verified
 
-Not run on production: the go.urganize.app 308 keeping the path, the cookie crossing from team.urganize.app to a sign-up, and the two events arriving in PostHog. Check after the first deploy by opening go.urganize.app/x on a phone.
+Not run on production: the go.urganize.co 308 keeping the path, the cookie crossing from team.urganize.app to a sign-up, and the two events arriving in PostHog. Check after the first deploy by opening go.urganize.co/x on a phone.

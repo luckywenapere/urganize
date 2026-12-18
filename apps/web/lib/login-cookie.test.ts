@@ -21,7 +21,7 @@ describe('the login cookie', () => {
   it('is shared across the parent domain and only ever holds 1', () => {
     const cookie = buildLoginCookie();
     expect(cookie).toContain(`${LOGIN_COOKIE_NAME}=1;`);
-    expect(cookie).toContain('Domain=.urganize.app');
+    expect(cookie).toContain('Domain=.urganize.co');
     expect(cookie).toContain('Path=/');
     expect(cookie).toContain('Secure');
     expect(cookie).toContain('SameSite=Lax');
@@ -41,20 +41,20 @@ describe('the login cookie', () => {
   it('is cleared with the same domain and path, or the browser keeps it', () => {
     const clear = buildClearLoginCookie();
     expect(clear).toContain(`${LOGIN_COOKIE_NAME}=;`);
-    expect(clear).toContain('Domain=.urganize.app');
+    expect(clear).toContain('Domain=.urganize.co');
     expect(clear).toContain('Path=/');
     expect(clear).toContain('Max-Age=0');
   });
 
   it('is only written on the real product hosts', () => {
-    expect(isLoginCookieHost('app.urganize.app')).toBe(true);
-    expect(isLoginCookieHost('urganize.app')).toBe(true);
-    expect(isLoginCookieHost('APP.Urganize.app')).toBe(true);
+    expect(isLoginCookieHost('studio.urganize.co')).toBe(true);
+    expect(isLoginCookieHost('urganize.co')).toBe(true);
+    expect(isLoginCookieHost('STUDIO.Urganize.co')).toBe(true);
     expect(isLoginCookieHost('localhost')).toBe(false);
     expect(isLoginCookieHost('web-git-x.vercel.app')).toBe(false);
     // A lookalike must not count.
-    expect(isLoginCookieHost('evilurganize.app')).toBe(false);
-    expect(isLoginCookieHost('urganize.app.evil.test')).toBe(false);
+    expect(isLoginCookieHost('evilurganize.co')).toBe(false);
+    expect(isLoginCookieHost('urganize.co.evil.test')).toBe(false);
   });
 });
 
@@ -102,7 +102,7 @@ describe('the marketing site redirect', () => {
     for (const [cookie, search] of cases) {
       expect(runScript(cookie, search) !== null).toBe(shouldRedirectToApp(cookie, search));
     }
-    expect(runScript(`${LOGIN_COOKIE_NAME}=1`, '')).toBe('https://studio.urganize.app/');
+    expect(runScript(`${LOGIN_COOKIE_NAME}=1`, '')).toBe('https://studio.urganize.co/');
   });
 
   it('fails open when the page cannot read cookies', () => {

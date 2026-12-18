@@ -427,7 +427,7 @@ export function buildDeliverScript(encodedMessage: string): string {
 
 /**
  * Is this URL one the shell's webview may show itself? Everything else is
- * handed to the system browser. Exact host or a subdomain of urganize.app,
+ * handed to the system browser. Exact host or a subdomain of urganize.co,
  * https only — the same allowlist the Capacitor shell carried.
  */
 export function isFirstPartyUrl(url: string): boolean {
@@ -439,7 +439,7 @@ export function isFirstPartyUrl(url: string): boolean {
   }
   if (parsed.protocol !== 'https:') return false;
   const host = parsed.hostname.toLowerCase();
-  return host === 'urganize.app' || host.endsWith('.urganize.app');
+  return host === 'urganize.co' || host.endsWith('.urganize.co');
 }
 
 /**
@@ -601,7 +601,7 @@ export function isSameOriginPath(url: unknown): url is string {
   if (typeof url !== 'string' || !url.startsWith('/')) return false;
   if (url.startsWith('//') || url.startsWith('/\\')) return false;
   try {
-    const base = 'https://studio.urganize.app';
+    const base = 'https://studio.urganize.co';
     return new URL(url, base).origin === base;
   } catch {
     return false;

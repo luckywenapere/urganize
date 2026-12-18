@@ -126,7 +126,7 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
   const notifyAdmin = {
     templateId: 'notify_admin' as const,
     to: 'ada@example.com',
-    props: { requesterLabel: 'Bo', teamName: 'T', activateUrl: 'https://app.urganize.app/locked' },
+    props: { requesterLabel: 'Bo', teamName: 'T', activateUrl: 'https://studio.urganize.co/locked' },
     trigger: 'test',
   };
 

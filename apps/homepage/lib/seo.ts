@@ -7,7 +7,7 @@ import {
   SHARE_TITLE,
 } from "./positioning";
 
-export const SITE_URL = "https://urganize.app";
+export const SITE_URL = "https://urganize.co";
 const SITE_NAME = "Urganize";
 
 // The Organization node every other schema points at (publisher, provider,
@@ -45,7 +45,7 @@ export const SHARE_IMAGE_URL = `${SITE_URL}/opengraph-image.jpg`;
 export const LANDING_TITLE = BRAND_LINE;
 export const LANDING_DESCRIPTION = META_DESCRIPTION;
 
-// What a shared urganize.app link previews as (#939): the share card's line,
+// What a shared urganize.co link previews as (#939): the share card's line,
 // while search keeps LANDING_TITLE and LANDING_DESCRIPTION above.
 export const LANDING_SHARE_TITLE = SHARE_TITLE;
 export const LANDING_SHARE_DESCRIPTION = SHARE_DESCRIPTION;

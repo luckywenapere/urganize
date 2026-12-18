@@ -1,4 +1,4 @@
-// Builds docs/mocks/for-artists/mock.html: the new urganize.app/for-artists page (issue #1488).
+// Builds docs/mocks/for-artists/mock.html: the new urganize.co/for-artists page (issue #1488).
 // Marketing-site tokens (apps/homepage/app/globals.css) as shadcn names, shadcn/ui
 // (new-york) class strings, lucide icons, Tailwind compiled inline so it works offline.
 // Setup once (any folder outside the pnpm workspace): npm i --no-save tailwindcss@3.4.17 lucide-static@0.460.0
@@ -260,7 +260,7 @@ const Frame = (label, inner, w) => `
   <figure class="mx-auto" style="max-width:${w}px">
     <figcaption class="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">${label}</figcaption>
     <div class="overflow-hidden rounded-2xl border border-zinc-300 shadow-xl dark:border-zinc-800">
-      <div class="flex h-9 items-center gap-1.5 border-b border-border bg-muted px-4"><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="mx-auto font-mono text-[11px] text-subtle">urganize.app/for-artists</span></div>
+      <div class="flex h-9 items-center gap-1.5 border-b border-border bg-muted px-4"><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="size-2.5 rounded-full bg-input"></span><span class="mx-auto font-mono text-[11px] text-subtle">urganize.co/for-artists</span></div>
       ${inner}
     </div>
   </figure>`;
@@ -317,7 +317,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
       </div>
     </div>
     <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">A page for independent artists</h1>
-    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">urganize.app/for-artists, the page the new footer's "Independent artists" link opens. Built in the site's own colours and fonts. Use the switch for light and dark.</p>
+    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">urganize.co/for-artists, the page the new footer's "Independent artists" link opens. Built in the site's own colours and fonts. Use the switch for light and dark.</p>
     <div class="mt-8 grid gap-3 sm:grid-cols-2">
       ${notes.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
     </div>

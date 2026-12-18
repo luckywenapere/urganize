@@ -17,8 +17,8 @@ import { PRIMARY_CTA } from "@/lib/app-urls";
 // inline waitlist capture stays in the page bodies for anyone not ready to
 // start; it is a second door now, not the only one.
 //
-// Login points at /login on THIS domain: urganize.app/login is the one login
-// link (#1057, 2026-11-03), a redirect to studio.urganize.app/auth set in
+// Login points at /login on THIS domain: urganize.co/login is the one login
+// link (#1057, 2026-11-03), a redirect to studio.urganize.co/auth set in
 // next.config.ts. Going through it costs one redirect and keeps every "Log in"
 // on the same address. (It was a real page kept for Google sitelinks from
 // 2026-08-09 until then.)

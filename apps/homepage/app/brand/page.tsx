@@ -58,7 +58,7 @@ const COLORS = [
   { name: "Ink", hex: "#171311", note: "Primary text", border: false },
   { name: "Accent green", hex: "#3f7e5c", note: "Marketing emphasis + links (light)", border: false },
   { name: "Accent green (dark)", hex: "#6ee99b", note: "Same accent on dark surfaces", border: false },
-  { name: "Product green", hex: "#7fd99a", note: "The app UI accent (studio.urganize.app)", border: false },
+  { name: "Product green", hex: "#7fd99a", note: "The app UI accent (studio.urganize.co)", border: false },
 ] as const;
 
 const FONTS = [
@@ -197,7 +197,7 @@ export default function BrandPage() {
                 <h3 className="text-sm text-[var(--marketing-text)]">The name</h3>
                 <p className={`mt-1.5 ${bodyText}`}>
                   Urganize is spelled with a G, like organize. It is not urbanize. The company
-                  behind it is Urganize Technologies Limited, registered in Nigeria and started in December 2025. The product lives at urganize.app.
+                  behind it is Urganize Technologies Limited, registered in Nigeria and started in December 2025. The product lives at urganize.co.
                 </p>
               </div>
 
@@ -341,7 +341,7 @@ export default function BrandPage() {
               ))}
             </div>
             <p className={`mt-3 text-xs ${bodyText}`}>
-              The product app (studio.urganize.app) uses the same three fonts.
+              The product app (studio.urganize.co) uses the same three fonts.
             </p>
 
             {/* Motifs */}

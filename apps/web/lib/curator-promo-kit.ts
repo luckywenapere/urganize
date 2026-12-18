@@ -32,7 +32,7 @@ export function promoKitPrefix(userId: string, slug: string): string | null {
 
 /** The link printed on every post: short, and on the name people know. */
 export function promoKitShortLink(slug: string): string {
-  return `urganize.app/pitch/${slug}`;
+  return `urganize.co/pitch/${slug}`;
 }
 
 /**

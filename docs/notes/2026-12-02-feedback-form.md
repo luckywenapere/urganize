@@ -4,8 +4,8 @@ Oyin's Google form ("Urganize: 5 quick questions") moved onto our own page,
 with the answers in our own table. Mock approved 2 Dec:
 `docs/mocks/feedback-form/mock.html`. No flag (founder rule).
 
-- **Addresses.** `urganize.app/feedback` is a temporary redirect (marketing
-  `next.config.ts`, `APP_FEEDBACK_URL`) to `studio.urganize.app/feedback`. It
+- **Addresses.** `urganize.co/feedback` is a temporary redirect (marketing
+  `next.config.ts`, `APP_FEEDBACK_URL`) to `studio.urganize.co/feedback`. It
   pointed at the Google form for one day before this.
 - **Page:** `app/feedback/` (client page, `noindex`). Open to anyone, signed in
   or not: it is in AppShell's public, chrome-free list, and the paywall and

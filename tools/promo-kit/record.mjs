@@ -48,7 +48,7 @@ await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `
   const swap = (root) => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n; while ((n = w.nextNode())) {
-      if (n.nodeValue.includes(${JSON.stringify(APP_URL)})) n.nodeValue = n.nodeValue.split(${JSON.stringify(APP_URL)}).join('https://studio.urganize.app');
+      if (n.nodeValue.includes(${JSON.stringify(APP_URL)})) n.nodeValue = n.nodeValue.split(${JSON.stringify(APP_URL)}).join('https://studio.urganize.co');
       // Curator money lines stay out of videos (agreed in #908).
       const t = n.nodeValue.trim(), el = n.parentElement;
       if (el && (/^₦[0-9,]+ for your reply$/.test(t) || t === 'Paid on reply')) {

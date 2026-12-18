@@ -6,7 +6,7 @@ Every Android build of `com.urganize.app` must be signed with **the Urganize key
 - Issued to: Urganize, Abuja, Federal Capital Territory, NG
 - SHA-256 fingerprint: `37:A4:CB:08:FB:A4:C9:63:B8:62:49:54:F6:1F:83:2F:EC:CC:57:77:43:A7:83:6F:CF:AA:AF:11:D0:C9:33:DE`
 
-The APK on urganize.app/download (the Capacitor app, version 0.41.2) is signed with it, and a phone only installs an update signed with the same key. A build signed with any other key fails with "App not installed" until the old app is removed.
+The APK on urganize.co/download (the Capacitor app, version 0.41.2) is signed with it, and a phone only installs an update signed with the same key. A build signed with any other key fails with "App not installed" until the old app is removed.
 
 ## First, save the passwords
 
@@ -35,7 +35,7 @@ apksigner verify --print-certs urganize.apk
 
 ## When the app goes on Google Play
 
-Google Play signs apps with its own key by default (Play App Signing). If it makes a new one, people who installed the APK from urganize.app/download cannot update from Play. When you set up the app in Play Console, choose to **upload your own app signing key** and give it this one. You can then keep this key as the upload key too, or let Play set up a separate upload key.
+Google Play signs apps with its own key by default (Play App Signing). If it makes a new one, people who installed the APK from urganize.co/download cannot update from Play. When you set up the app in Play Console, choose to **upload your own app signing key** and give it this one. You can then keep this key as the upload key too, or let Play set up a separate upload key.
 
 ## Never commit signing files
 
@@ -43,4 +43,4 @@ Google Play signs apps with its own key by default (Play App Signing). If it mak
 
 ## The test APK from a local build is different
 
-A local `./gradlew assembleRelease` (see `expo-shell.md`) signs with React Native's public test key, which is the same for every React Native project. That APK is only for trying the app on your own phone, after removing the old app. Never put it on urganize.app/download: anyone could build an "update" signed with the same public key.
+A local `./gradlew assembleRelease` (see `expo-shell.md`) signs with React Native's public test key, which is the same for every React Native project. That APK is only for trying the app on your own phone, after removing the old app. Never put it on urganize.co/download: anyone could build an "update" signed with the same public key.

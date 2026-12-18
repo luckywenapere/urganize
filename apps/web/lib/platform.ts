@@ -30,7 +30,7 @@ export function isAndroidApp(): boolean {
 
 /**
  * The Capacitor app this shell replaced (2026-09-25). It is still installed on
- * phones that took the APK from urganize.app/download, and it injects
+ * phones that took the APK from urganize.co/download, and it injects
  * window.Capacitor, which no browser tab has and nothing on this site defines.
  * It is NOT the Expo shell, so nothing here asks it for a native feature; this
  * only stops the two browser checks below from reading it as a phone browser,

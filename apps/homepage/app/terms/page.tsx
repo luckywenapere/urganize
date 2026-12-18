@@ -58,7 +58,7 @@ export default function TermsPage() {
                 {CORE_LINE}{" "}
                 It is operated by Urganize Technologies Limited, a company registered in
                 Nigeria (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;).
-                The service runs at urganize.app and studio.urganize.app.
+                The service runs at urganize.co and studio.urganize.co.
               </p>
             </Section>
 

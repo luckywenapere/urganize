@@ -1,6 +1,6 @@
 /**
- * Urganize Music has its own address, music.urganize.app (#1378), and
- * studio.urganize.app opens the workspace (team.urganize.app until #1458). Pure, so the rules for which
+ * Urganize Music has its own address, music.urganize.co (#1378), and
+ * studio.urganize.co opens the workspace. Pure, so the rules for which
  * address a person lands on, and where a link between the two sides points,
  * are held by tests.
  *
@@ -8,20 +8,20 @@
  * address, so someone signed in on one may need to sign in again on the other.
  */
 
-export const MUSIC_HOST = 'music.urganize.app';
+export const MUSIC_HOST = 'music.urganize.co';
 
 /**
  * The public music side is closed for now (#1460, Oyin 2026-11-29): music is
- * moving under the app's own address (studio.urganize.app) and is being
+ * moving under the app's own address (studio.urganize.co) and is being
  * rethought as private sharing for feedback. Nothing is deleted. While this is
- * false, music.urganize.app and every /music page send people to the
+ * false, music.urganize.co and every /music page send people to the
  * workspace, and the public /api/music routes answer 404. Set it back to true
  * to reopen the side as it was.
  */
 export const MUSIC_SIDE_OPEN = false;
-export const TEAM_HOST = 'studio.urganize.app';
+export const TEAM_HOST = 'studio.urganize.co';
 
-const PRODUCTION_HOSTS = new Set([MUSIC_HOST, TEAM_HOST, 'team.urganize.app', 'my.urganize.app', 'app.urganize.app']);
+const PRODUCTION_HOSTS = new Set([MUSIC_HOST, TEAM_HOST]);
 
 function cleanHost(host: string | null | undefined): string {
   return String(host || '').trim().toLowerCase().replace(/:\d+$/, '');
@@ -55,7 +55,7 @@ export function entryPathForRequest(
 ): '/music' | '/dashboard' | '/auth' {
   if (MUSIC_SIDE_OPEN && isMusicHost(host)) return '/music';
   const clean = cleanHost(host);
-  const onLiveSite = clean === 'urganize.app' || clean.endsWith('.urganize.app');
+  const onLiveSite = clean === 'urganize.co' || clean.endsWith('.urganize.co');
   if (!onLiveSite) return '/dashboard';
   return hasSignedInHint ? '/dashboard' : '/auth';
 }

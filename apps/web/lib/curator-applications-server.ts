@@ -78,7 +78,7 @@ async function fetchText(url: string): Promise<{ ok: boolean; text: string }> {
     const response = await fetch(url, {
       signal: controller.signal,
       redirect: 'manual',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; UrganizeBot/1.0; +https://urganize.app)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; UrganizeBot/1.0; +https://urganize.co)' },
       cache: 'no-store',
     });
     if (!response.ok || !response.body) return { ok: false, text: '' };

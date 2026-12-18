@@ -106,8 +106,8 @@ unchanged. Measured off the fenced text above with `wc -m`, not estimated.
 | Category | Music & Audio |
 | Tags | music, music planning, artist manager, music manager |
 | Contact email | contact@urganize.app |
-| Website | https://urganize.app |
-| Privacy policy | https://urganize.app/privacy |
+| Website | https://urganize.co |
+| Privacy policy | https://urganize.co/privacy |
 
 Graphics are not covered here. The feature graphic and screenshots are a
 separate design pass; when they are made, the text baked into them uses the
@@ -185,9 +185,9 @@ and it is not added here.
 | --- | --- |
 | Primary category | Music |
 | Secondary category | Productivity |
-| Support URL | https://urganize.app |
-| Marketing URL | https://urganize.app |
-| Privacy policy | https://urganize.app/privacy |
+| Support URL | https://urganize.co |
+| Marketing URL | https://urganize.co |
+| Privacy policy | https://urganize.co/privacy |
 
 **One review risk worth knowing before submitting.** Apple prohibits linking to
 outside payment for digital subscriptions from inside a reviewed iOS app, and

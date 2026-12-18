@@ -163,8 +163,8 @@ describe('curatorInitials', () => {
 describe('publicPageLink', () => {
   it('always uses the public host, never the page origin', () => {
     expect(publicPageLink('ayo-kalu')).toEqual({
-      href: 'https://go.urganize.app/pitch/ayo-kalu',
-      display: 'go.urganize.app/pitch/ayo-kalu',
+      href: 'https://go.urganize.co/pitch/ayo-kalu',
+      display: 'go.urganize.co/pitch/ayo-kalu',
     });
   });
   it('is null without a slug', () => {

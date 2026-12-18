@@ -10,13 +10,13 @@ const base = {
   releaseTitle: 'Ohema',
   everyone: false,
   message: '@Ada Obi can you check the cover?\n\nThe label wants it by Friday.',
-  chatUrl: 'https://app.urganize.app/dashboard?release=r1&scene=chat',
+  chatUrl: 'https://studio.urganize.co/dashboard?release=r1&scene=chat',
 };
 
 describe('ChatMentionEmail', () => {
   it('carries the whole message, the chat link and the unsubscribe link', async () => {
     const { html, text } = await renderEmail(
-      ChatMentionEmail({ ...base, unsubscribeUrl: 'https://app.urganize.app/unsubscribe?t=x' })
+      ChatMentionEmail({ ...base, unsubscribeUrl: 'https://studio.urganize.co/unsubscribe?t=x' })
     );
     expect(text).toContain('Hey Ada,');
     expect(text).toContain('Oyin tagged you in the chat on Ohema');

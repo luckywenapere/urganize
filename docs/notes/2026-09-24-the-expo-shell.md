@@ -14,7 +14,7 @@ full design record is `docs/mobile/expo-shell.md`; read it before touching
 
 **THE CAPACITOR APP IS ON REAL PHONES, which the first session missed, and it
 decides the rollout order.** It never reached a store, but its APK (0.41.2) has
-been at urganize.app/download since 2026-08-08, and the install card (live
+been at urganize.co/download since 2026-08-08, and the install card (live
 since v1.18.0) sends Android browser visitors there. **That APK is signed with
 a real key, not a debug one:** `C:\Users\penta\urganize-upload-key.jks`, issued
 to Urganize, Abuja, SHA-256 `37:A4:CB:08…:33:DE` — measured with `apksigner`,
@@ -24,7 +24,7 @@ APK", "keystore still to generate"), and the first session's
 phone only installs an update signed with the same key. The site no longer
 speaks Capacitor, so once this is live the old app still signs in with email,
 but "Continue with Google" finishes in the phone's browser (its
-`allowNavigation` held only urganize.app hosts, so Google opened outside it);
+`allowNavigation` held only urganize.co hosts, so Google opened outside it);
 it never had push or a share sheet, since that build predates both. **Swap the
 /download APK in the same release**, for an EAS preview build signed with that
 key; the four steps are "Switching people from the old app" in
@@ -94,14 +94,14 @@ and nothing compiled against any more. They go through the bridge now.
    the promise chain, so nothing the page sends can throw inside the webview's
    message callback.
 6. **Only our own pages drive native code.** The dispatcher drops any message
-   whose page URL fails `isFirstPartyUrl` (https, `urganize.app` or a
+   whose page URL fails `isFirstPartyUrl` (https, `urganize.co` or a
    subdomain), and any top-level navigation off those hosts goes to the system
    browser or the owning app, never into the webview. A pushed link must pass
    `isSameOriginPath`, which refuses `/\host` as well as `//host`: a URL parser
    reads a backslash after the first slash as a second slash, so the old
    `startsWith('/') && !startsWith('//')` check let `/\evil.test` through as a
    path. Mutation-tested four ways, each failing a named test: loosening the
-   host suffix (so `evilurganize.app` passes), dropping the https check,
+   host suffix (so `evilurganize.co` passes), dropping the https check,
    skipping the check in the dispatcher, and letting any pushed link through.
 7. **Push is React Native Firebase, not expo-notifications**, and that is
    forced: the server sends only through FCM HTTP v1, and Expo's iOS device

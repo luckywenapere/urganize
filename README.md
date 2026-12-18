@@ -22,8 +22,8 @@ pnpm + Turborepo monorepo with two deployable apps:
 ```
 urganize/
 ├── apps/
-│   ├── homepage/          # Marketing site + waitlist + admin growth (www.urganize.app)
-│   └── web/               # Authenticated product app (app.urganize.app)
+│   ├── homepage/          # Marketing site + waitlist + admin growth (urganize.co)
+│   └── web/               # Authenticated product app (studio.urganize.co)
 ├── packages/
 │   ├── ui/                # Shared React primitives
 │   ├── config/            # Shared tsconfig, ESLint, Tailwind preset
@@ -83,8 +83,8 @@ Scope to one app with `pnpm --filter @urganize/web <script>` or `--filter @urgan
 
 Vercel, two projects on this one repo, auto-deploying from `main`:
 
-- `Web` → `app.urganize.app` (builds `apps/web`)
-- `the-urganization` → `www.urganize.app` (builds `apps/homepage`)
+- `Web` → `studio.urganize.co` (builds `apps/web`)
+- `the-urganization` → `urganize.co` (builds `apps/homepage`)
 
 Both use `npx turbo-ignore` so a push only rebuilds the app it touched. PRs get preview deployments. There is **no VERSION file or CHANGELOG** — the repo deploys continuously and release history lives in git. Full deploy config: the "Deploy Configuration" section of [CLAUDE.md](CLAUDE.md).
 

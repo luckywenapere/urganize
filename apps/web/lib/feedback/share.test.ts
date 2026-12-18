@@ -3,8 +3,8 @@ import { countNewSince, inviteMessage, listenUrl } from './share';
 
 describe('listenUrl', () => {
   it('joins the origin and the token without a double slash', () => {
-    expect(listenUrl('https://studio.urganize.app/', 'abc')).toBe('https://studio.urganize.app/listen/abc');
-    expect(listenUrl('https://studio.urganize.app', 'abc')).toBe('https://studio.urganize.app/listen/abc');
+    expect(listenUrl('https://studio.urganize.co/', 'abc')).toBe('https://studio.urganize.co/listen/abc');
+    expect(listenUrl('https://studio.urganize.co', 'abc')).toBe('https://studio.urganize.co/listen/abc');
   });
 });
 

@@ -1,9 +1,9 @@
 /**
- * One sign-in for music.urganize.app and studio.urganize.app (#1386).
+ * One sign-in for music.urganize.co and studio.urganize.co (#1386).
  *
  * The browser keeps the Supabase session in localStorage, and localStorage is
  * per address, so someone signed in on team was a stranger on music. This keeps
- * a copy of the session in a cookie on `.urganize.app`, which both addresses
+ * a copy of the session in a cookie on `.urganize.co`, which both addresses
  * can read, and treats the NEWER of the two copies as the truth.
  *
  * Rules worth not undoing:
@@ -15,14 +15,14 @@
  *   Supabase would end the whole session. Reading the newer copy first, and
  *   writing both, keeps one lineage.
  * - Only the session key is shared. Every other key stays in localStorage.
- * - Only on the live urganize.app addresses. On localhost and preview
+ * - Only on the live urganize.co addresses. On localhost and preview
  *   deployments there is no shared domain, so this is plain localStorage.
  * - Never throws. Blocked cookies or storage fall back to whatever still works.
  *
  * Pure helpers are exported so shared-session.test.ts can hold every rule.
  */
 
-export const SHARED_COOKIE_ROOT = 'urganize.app';
+export const SHARED_COOKIE_ROOT = 'urganize.co';
 /** Characters per cookie piece. A session is a few KB; browsers allow about 4096 per cookie. */
 export const COOKIE_CHUNK_SIZE = 3000;
 /** More than this and the cookie is skipped: a request header must stay small. */
@@ -30,7 +30,7 @@ export const MAX_COOKIE_CHUNKS = 4;
 /** Long, so closing the browser does not sign anyone out. Supabase decides when the session really ends. */
 export const COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 
-/** `.urganize.app` on a live address, otherwise null (no shared copy). */
+/** `.urganize.co` on a live address, otherwise null (no shared copy). */
 export function sharedCookieDomainFor(hostname: string | null | undefined): string | null {
   const host = String(hostname || '').trim().toLowerCase();
   if (host === SHARED_COOKIE_ROOT || host.endsWith(`.${SHARED_COOKIE_ROOT}`)) return `.${SHARED_COOKIE_ROOT}`;

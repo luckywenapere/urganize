@@ -48,9 +48,9 @@ describe('userFacingStrings', () => {
   it('does not mistake the slashes in a URL for a comment', () => {
     // The `[^:]` guard in stripComments. Without it everything after `https:`
     // on the line disappears, so a whole file of copy can read as clean.
-    const source = 'const link = "https://urganize.app — read the docs here";';
+    const source = 'const link = "https://urganize.co — read the docs here";';
     expect(userFacingStrings(source)).toEqual([
-      'https://urganize.app — read the docs here',
+      'https://urganize.co — read the docs here',
     ]);
   });
 

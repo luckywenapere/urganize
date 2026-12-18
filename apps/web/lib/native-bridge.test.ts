@@ -143,12 +143,12 @@ describe('buildDeliverScript', () => {
 });
 
 describe('isFirstPartyUrl', () => {
-  it('allows only https urganize.app and its subdomains', () => {
-    expect(isFirstPartyUrl('https://app.urganize.app/dashboard')).toBe(true);
-    expect(isFirstPartyUrl('https://urganize.app/')).toBe(true);
-    expect(isFirstPartyUrl('http://app.urganize.app/')).toBe(false);
-    expect(isFirstPartyUrl('https://evilurganize.app/')).toBe(false);
-    expect(isFirstPartyUrl('https://app.urganize.app.evil.test/')).toBe(false);
+  it('allows only https urganize.co and its subdomains', () => {
+    expect(isFirstPartyUrl('https://studio.urganize.co/dashboard')).toBe(true);
+    expect(isFirstPartyUrl('https://urganize.co/')).toBe(true);
+    expect(isFirstPartyUrl('http://studio.urganize.co/')).toBe(false);
+    expect(isFirstPartyUrl('https://evilurganize.co/')).toBe(false);
+    expect(isFirstPartyUrl('https://studio.urganize.co.evil.test/')).toBe(false);
     expect(isFirstPartyUrl('https://checkout.paystack.com/x')).toBe(false);
     expect(isFirstPartyUrl('mailto:hi@urganize.app')).toBe(false);
     expect(isFirstPartyUrl('garbage')).toBe(false);
@@ -356,7 +356,7 @@ describe('platform detection', () => {
   });
 
   // The Capacitor app this shell replaced is still installed on phones that
-  // took the APK from urganize.app/download. It injects window.Capacitor and
+  // took the APK from urganize.co/download. It injects window.Capacitor and
   // never the new shell's description or user-agent token, so without its own
   // check the site would read it as a phone browser and offer to install the
   // app inside the app.
@@ -456,7 +456,7 @@ describe('whenInShell', () => {
 });
 
 describe('createShellDispatcher (the shell side)', () => {
-  const PAGE = 'https://app.urganize.app/dashboard';
+  const PAGE = 'https://studio.urganize.co/dashboard';
 
   function handlers(overrides: Partial<BridgeHandlers> = {}): BridgeHandlers {
     return {
@@ -501,7 +501,7 @@ describe('createShellDispatcher (the shell side)', () => {
     const { received, deliver } = page();
     const shell = createShellDispatcher({ deliver, handlers: handlers({ 'push.register': register }) });
     shell.onMessage(encodeRequest('a', 'push.register', {}), 'https://evil.test/');
-    shell.onMessage(encodeRequest('b', 'push.register', {}), 'http://app.urganize.app/');
+    shell.onMessage(encodeRequest('b', 'push.register', {}), 'http://studio.urganize.co/');
     await flush();
     expect(register).not.toHaveBeenCalled();
     expect(received).toEqual([]);

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// The feedback form (2026-12-02, #1481). urganize.app/feedback redirects here.
+// The feedback form (2026-12-02, #1481). urganize.co/feedback redirects here.
 // Open to anyone, signed in or not. Mock: docs/mocks/feedback-form/mock.html.
 export default function FeedbackPage() {
   return <FeedbackPageClient />;

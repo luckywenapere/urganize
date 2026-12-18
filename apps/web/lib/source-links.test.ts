@@ -73,15 +73,15 @@ describe('source links', () => {
 
   it('sends the visitor to the marketing site with utm tags', () => {
     expect(sourceLinkDestination(resolveSourceLink('x')!)).toBe(
-      'https://urganize.app/?utm_source=x&utm_medium=social&utm_campaign=go_link'
+      'https://urganize.co/?utm_source=x&utm_medium=social&utm_campaign=go_link'
     );
   });
 
-  it('shares the cookie across urganize.app hosts only', () => {
-    expect(sourceLinkCookieDomain('studio.urganize.app')).toBe('.urganize.app');
-    expect(sourceLinkCookieDomain('urganize.app')).toBe('.urganize.app');
+  it('shares the cookie across urganize.co hosts only', () => {
+    expect(sourceLinkCookieDomain('studio.urganize.co')).toBe('.urganize.co');
+    expect(sourceLinkCookieDomain('urganize.co')).toBe('.urganize.co');
     expect(sourceLinkCookieDomain('localhost:3100')).toBeUndefined();
-    expect(sourceLinkCookieDomain('evilurganize.app')).toBeUndefined();
+    expect(sourceLinkCookieDomain('evilurganize.co')).toBeUndefined();
     expect(sourceLinkCookieDomain(null)).toBeUndefined();
   });
 });
