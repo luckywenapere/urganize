@@ -205,7 +205,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
   if (PITCHING_ENABLED) {
     pages.push({
       key: 'pitching',
-      label: 'Pitch this!',
+      label: 'Pitch',
       href: '/push',
       // The platforms are here because a manager thinking about this thinks
       // "get on a Spotify playlist" rather than "pitching".

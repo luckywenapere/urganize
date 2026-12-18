@@ -33,6 +33,7 @@ import { useSceneOverlay } from './useSceneOverlay';
 import { PlanViewToggle } from './PlanViewToggle';
 import { PlanListControls, PlanShowAllToggle, usePlanList } from './PlanListControls';
 import { EmptyPhaseLine, RolloutPhaseHeader } from './RolloutPhases';
+import { isPhaseListOpen } from '@/lib/rollout-header';
 import { PhaseSuggestions, PlanSuggestionToast, usePlanSuggestions } from './PlanSuggestions';
 import { pickStartHereTaskId } from '@/lib/plan-core';
 import {
@@ -163,7 +164,9 @@ const GROUPING_STORAGE_VERSION = 1;
 const isListGrouping = (value: unknown): value is ListGrouping => value === 'phase' || value === 'status';
 
 const PHASE_COLLAPSED_STORAGE_KEY = 'urganize.tasks.phase-collapsed';
-const PHASE_COLLAPSED_STORAGE_VERSION = 1;
+// 2 (Dec 2026, #1552): a finished phase now opens folded unless the person
+// opened it, so the old choices (mostly "open") are dropped once.
+const PHASE_COLLAPSED_STORAGE_VERSION = 2;
 const isPhaseCollapsed = (value: unknown): value is Partial<Record<RolloutPhase, boolean>> =>
   typeof value === 'object' &&
   value !== null &&
@@ -418,8 +421,10 @@ export function TasksPanel({
     setGrouping(next);
     writePersistedState(GROUPING_STORAGE_KEY, GROUPING_STORAGE_VERSION, next);
   };
-  const togglePhase = (phase: RolloutPhase) => {
-    const next = { ...phaseCollapsed, [phase]: !phaseCollapsed[phase] };
+  // `wasOpen` is what the person saw, so a finished phase that opened folded
+  // opens on the first tap (#1552).
+  const togglePhase = (phase: RolloutPhase, wasOpen: boolean) => {
+    const next = { ...phaseCollapsed, [phase]: wasOpen };
     setPhaseCollapsed(next);
     writePersistedState(PHASE_COLLAPSED_STORAGE_KEY, PHASE_COLLAPSED_STORAGE_VERSION, next);
   };
@@ -854,7 +859,13 @@ export function TasksPanel({
               const rows = phaseRows[summary.phase];
               // A search or filter shows only the phases it matched.
               if (plan.filtering && rows.length === 0) return null;
-              const isOpen = !phaseCollapsed[summary.phase] || plan.filtering;
+              // A finished phase opens folded (#1552); the person's own
+              // choice and a search still win.
+              const isOpen = isPhaseListOpen({
+                summary,
+                choice: phaseCollapsed[summary.phase],
+                filtering: plan.filtering,
+              });
               // Nothing planned and nothing to suggest: on a computer the phase
               // is one dashed line (#1203); the box below is the phone's.
               const isBare =
@@ -865,7 +876,7 @@ export function TasksPanel({
                 <RolloutPhaseHeader
                   summary={summary}
                   isOpen={isOpen}
-                  onToggle={() => togglePhase(summary.phase)}
+                  onToggle={() => togglePhase(summary.phase, isOpen)}
                   controlsId={`workspace-phase-${summary.phase}`}
                 >
                   {rows.length === 0 ? (

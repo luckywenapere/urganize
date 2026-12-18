@@ -67,6 +67,18 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.0",
+    date: "December 23, 2026",
+    title: "A calmer drop page",
+    tag: "Drops",
+    highlights: [
+      "The top of a drop has one main button. New activity while you plan, the smart link once the song is out.",
+      "The tabs are Plan, Distribute and Pitch. The brief and Hire a creative are in the menu.",
+      "Finished phases fold up, so a drop that is done reads as done. Tap a phase to open it.",
+      "Pitch answers show each curator once, with their playlists under them.",
+    ],
+  },
+  {
     version: "1.332.1",
     date: "December 23, 2026",
     tag: "App",

@@ -176,7 +176,7 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
 
   const entries: (RolloutMenuEntry | null)[] = [
     flags.timeline ? scene('timeline', 'See the timeline') : null,
-    flags.timeline ? scene('activities', 'Work the plan') : null,
+    flags.timeline ? scene('activities', 'Plan') : null,
     flags.releaseBrief ? scene('brief', 'Read the brief') : null,
     input.addIdea ? dialog('add-idea', input.addIdea) : null,
     flags.releaseChat ? scene('chat', 'Talk to the team') : null,
@@ -193,7 +193,7 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
     // Cover art is a Distribute row too since #1210, so an old Cover art link
     // keeps Distribute lit.
     {
-      ...scene('distribute', 'Distribute now'),
+      ...scene('distribute', 'Distribute'),
       isActive: activeScene === 'distribute' || activeScene === 'metadata' || activeScene === 'coverart',
     },
     input.fanPage ? dialog('fan-page', input.fanPage) : null,
@@ -206,7 +206,8 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
     // ?scene=pitchkit links open this row (resolveActiveScene). With pitching
     // off, the kit's own row comes back so it is not stranded. Promo is
     // hidden everywhere (2026-10-30, #920): no row, whatever the flags say.
-    flags.pitching ? scene('pitch', 'Pitch this!') : null,
+    // Plain nouns since Dec 2026 (#1552): Plan, Distribute, Pitch.
+    flags.pitching ? scene('pitch', 'Pitch') : null,
     !flags.pitching && flags.pitchKit ? scene('pitchkit', 'Build your pitch kit') : null,
     flags.creatives ? scene('creatives', 'Hire a creative') : null,
     // Track spend is cut (Oct 16, 2026 brief, URG-319): no row, whatever

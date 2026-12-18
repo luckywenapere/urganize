@@ -8,7 +8,7 @@ import { usePlanMenuFold } from '@/stores/usePlanMenuFold';
 import { PlanMenuPillDock } from './PlanMenuPill';
 import type { PlanView } from '@/lib/plan-view';
 import { PlanViewToggle } from './PlanViewToggle';
-import { ReleaseDeliveredMark } from './ReleaseDeliveredMark';
+import { rolloutProgressLabel } from '@/lib/rollout-header';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
 import { displayReleaseTitle } from '@/types/releases';
 
@@ -205,10 +205,10 @@ function SlimTitle({
       </button>
       <p className="flex min-w-0 flex-1 items-baseline gap-2">
         <span className="truncate font-display text-xl font-semibold text-content-primary">{title}</span>
+        {/* DM Sans, "All done" once finished (#1552): no DM Mono, no DELIVERED. */}
         {total > 0 ? (
-          <span className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums text-content-tertiary">
-            {done}/{total}
-            <ReleaseDeliveredMark total={total} done={done} />
+          <span className="shrink-0 text-[13px] tabular-nums text-content-secondary">
+            {rolloutProgressLabel(done, total, { short: true })}
           </span>
         ) : null}
       </p>

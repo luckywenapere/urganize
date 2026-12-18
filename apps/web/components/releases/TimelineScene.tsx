@@ -176,40 +176,6 @@ function useShowDone(rolloutId: string): [boolean, (on: boolean) => void] {
   return [showDone, setShowDone];
 }
 
-/** "Hide done · 6" (pressed, green) or "Show done · 6", beside Select. */
-function HideDoneButton({
-  count,
-  shown,
-  onToggle,
-  bar,
-}: {
-  count: number;
-  shown: boolean;
-  onToggle: () => void;
-  bar: boolean;
-}) {
-  const hiding = !shown;
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-pressed={hiding}
-      data-hide-done
-      className={`hit-44 relative motion-focus inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 font-semibold transition-colors ${
-        bar ? 'h-[34px] text-[13px]' : 'h-8 text-xs'
-      } ${
-        hiding
-          ? 'border-brand bg-brand/10 text-brand hover:bg-brand/15'
-          : 'border-stroke-default bg-bg-surface text-content-primary hover:bg-bg-hover'
-      }`}
-    >
-      {hiding ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
-      {hiding ? 'Hide done' : 'Show done'}
-      <span className="font-mono text-[11px] font-normal tabular-nums opacity-80">· {count}</span>
-    </button>
-  );
-}
-
 type TimelineSceneProps = {
   release: Pick<Release, 'id' | 'title' | 'artistName' | 'releaseDate'>;
   tasks: Task[];
@@ -567,7 +533,9 @@ export function TimelineScene({
               viewToggle={toolsInBar ? <PlanViewToggle releaseId={release.id} view="timeline" /> : undefined}
               trailing={
                 <>
-                  {doneToggle ? <HideDoneButton {...doneToggle} bar={toolsInBar} /> : null}
+                  {/* No Hide done button (#1552): it was a second filled
+                      green on the page. The quiet line under the plan says
+                      "Show done · N", which is the same switch. */}
                   {selectControl(toolsInBar)}
                   <TimelineChrome />
                 </>
@@ -1482,7 +1450,7 @@ function TimelineAllClear({ line }: { line: string }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1" data-timeline-all-clear>
       <span className="font-display text-lg text-content-primary">All clear</span>
-      {line ? <span className="font-mono text-xs tabular-nums text-content-tertiary">{line}</span> : null}
+      {line ? <span className="text-[13px] tabular-nums text-content-secondary">{line}</span> : null}
     </p>
   );
 }

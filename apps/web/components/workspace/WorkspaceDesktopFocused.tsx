@@ -2,17 +2,17 @@
 
 import { countProgress } from '@/lib/task-progress';
 import { onlyPreProductionWork } from '@/lib/pre-production';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { usePageBarCrumbSlot, usePageBarEndSlot } from '@/components/shell/PageBar';
 import { ChevronRight, Plus } from '@/components/icons';
-import { ReleaseDeliveredMark } from './ReleaseDeliveredMark';
+import { rolloutProgressLabel, showNewActivityButton } from '@/lib/rollout-header';
+import { isReleasedOn } from '@/lib/altlink/rules';
 import type { Release } from '@/types/releases';
 import type { Task } from '@/lib/tasks';
 import { TasksPanel } from './TasksPanel';
 import { RolloutTabs } from './RolloutTabs';
 import { PlanMenuPillDock } from './PlanMenuPill';
-import { BriefEntryButton } from './BriefEntry';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
 import { displayReleaseTitle } from '@/types/releases';
 import { usePlanMenuFold } from '@/stores/usePlanMenuFold';
@@ -153,6 +153,15 @@ export function WorkspaceDesktopFocused({
   // A small swipe down the plan folds the tabs and tools away (#898); the
   // gestures run in WorkspaceView, which knows when the plan is showing.
   const menuFolded = usePlanMenuFold((state) => state.folded);
+  // Read once per mount, like RolloutOutNowLink, so the line does not change
+  // under someone at midnight.
+  const [now] = useState(() => Date.now());
+  const released = isReleasedOn(card.release.releaseDate, now);
+  // One filled button per state (#1552): New activity while planning; once
+  // the song is out the smart link above the tabs leads, and New activity
+  // waits behind the three dots.
+  const newActivityOnLine = Boolean(onNewActivity) && showNewActivityButton({ hasPlan, released });
+  const progress = hasPlan ? rolloutProgressLabel(tasksDone, tasksTotal) : '';
   const crumbSlot = usePageBarCrumbSlot(true);
   const endSlot = usePageBarEndSlot(true);
   // The same derived status the Catalogue row shows, so opening a rollout
@@ -238,33 +247,15 @@ export function WorkspaceDesktopFocused({
 
   const actions = focus ? null : (
     <div className="flex shrink-0 items-center gap-[13px]">
-      {/* Only three things here (#1179): the count, the Brief, New activity.
-          The plan's tools are on the tab row below and Add idea is behind its
-          three dots. */}
-      {/* One plain count (2026-10-14 declutter), worded like the
-          distribution checklist's. */}
-      {hasPlan ? (
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="whitespace-nowrap text-sm tabular-nums text-content-secondary">
-            {tasksDone} of {tasksTotal} done
-          </span>
-          <ReleaseDeliveredMark total={tasksTotal} done={tasksDone} />
-        </div>
+      {/* At most three things here (#1552): the count, Team chat, and New
+          activity while planning. The Brief moved behind the three dots;
+          "All done" replaced the DELIVERED mark, in DM Sans. */}
+      {progress ? (
+        <span className="whitespace-nowrap text-[13px] tabular-nums text-content-secondary">{progress}</span>
       ) : null}
       {/* The team chat (#1504): opens beside the plan, so you can talk and tick off tasks together. */}
       <TeamChatButton room={{ kind: 'rollout', id: scopedRelease.id }} title={displayReleaseTitle(card.release.title)} variant="pill" className="h-[34px]" />
-      {/* The brief's door (#902): on the line that never folds, so it is there
-          the whole way down the plan. */}
-      {planBuilt ? (
-        <BriefEntryButton
-          releaseId={scopedRelease.id}
-          title={card.release.title}
-          coverUrl={card.coverThumbUrl ?? card.coverArtUrl}
-        />
-      ) : null}
-      {/* The line's one primary action, filled like the app's other primary
-          buttons (#1179). It was one of two outlined buttons before. */}
-      {onNewActivity && hasPlan ? (
+      {newActivityOnLine ? (
         <button
           type="button"
           onClick={onNewActivity}
@@ -328,6 +319,7 @@ export function WorkspaceDesktopFocused({
           releaseId={scopedRelease.id}
           share={share}
           addIdea={onAddIdea && hasPlan ? { label: 'Add idea', onClick: onAddIdea } : null}
+          newActivity={onNewActivity && hasPlan && !newActivityOnLine ? onNewActivity : null}
           releaseDate={releaseDate}
           markTest={markTest}
           archive={archive}

@@ -470,7 +470,7 @@ export function DirectoryProfileSection() {
                 href={`/push?artist=${encodeURIComponent(view.kit.artistId)}`}
                 className="motion-focus mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
               >
-                Edit it in Pitch this!
+                Edit it in the Pitch tab of a drop
               </Link>
               {view.fromKit.bio && view.bio ? (
                 <p className="line-clamp-4 whitespace-pre-line text-sm text-content-secondary">{view.bio}</p>

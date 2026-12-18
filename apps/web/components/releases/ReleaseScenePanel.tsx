@@ -91,7 +91,7 @@ const SCENE_LABELS: Record<SceneName, string> = {
   // so it stops reading as a second calendar next to Shows, which used the
   // same icon until that icon became a microphone in the same pass.
   calendar: 'Content',
-  pitch: 'Pitch this!',
+  pitch: 'Pitch',
   capture: 'Smart link',
   coverart: 'Cover art',
   timeline: 'Timeline',

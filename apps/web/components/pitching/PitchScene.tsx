@@ -41,6 +41,8 @@ import { CuratorCardListSkeleton } from '@/components/loading/CuratorSkeleton';
 import { CuratorPicker } from './CuratorPicker';
 import { PitchKitSection, type KitShareState } from '@/components/releases/PitchKitSection';
 import { SentPitchRow } from './SentPitchRow';
+import { CuratorFace } from './CuratorFace';
+import { groupPitchesByCurator, playlistCountLabel } from '@/lib/pitch-groups';
 import { EditorialPitchSection } from './EditorialPitchSection';
 import { showEditorialPitch } from '@/lib/release-out';
 import { CreditPitchPicker } from './CreditPitchPicker';
@@ -224,11 +226,23 @@ export function PitchScene({ release, onToast }: PitchSceneProps) {
       ) : pitches.length > 0 ? (
         <section aria-label="Answers" className="space-y-3">
           <h3 className="font-display text-xl text-content-primary">Answers</h3>
-          <ul className="space-y-2">
-            {pitches.map((pitch) => (
-              <SentPitchRow key={pitch.id} pitch={pitch} onChanged={() => void refreshPitches(true)} />
-            ))}
-          </ul>
+          {/* Grouped by curator (#1552): the name once, the playlists under it. */}
+          {groupPitchesByCurator(pitches).map((group) => (
+            <div key={group.key} className="space-y-2">
+              <div className="flex items-center gap-3 px-1">
+                <CuratorFace name={group.curatorName} photoUrl={group.curatorPhotoUrl} size={40} />
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold text-content-primary">{group.curatorName}</p>
+                  <p className="text-[13px] text-content-secondary">{playlistCountLabel(group.pitches.length)}</p>
+                </div>
+              </div>
+              <ul className="space-y-2">
+                {group.pitches.map((pitch) => (
+                  <SentPitchRow key={pitch.id} pitch={pitch} grouped onChanged={() => void refreshPitches(true)} />
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
       ) : null}
 

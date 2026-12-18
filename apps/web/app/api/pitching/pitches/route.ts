@@ -326,7 +326,7 @@ export async function POST(request: NextRequest) {
     }
     if (normalizeCreditPrice((tier as Record<string, unknown> | null)?.credit_price) > 0) {
       return NextResponse.json(
-        { error: 'This curator takes pitches on credits. Send it from Pitch this!', code: 'curator_credits' },
+        { error: 'This curator takes pitches on credits. Send it from the Pitch tab of your drop.', code: 'curator_credits' },
         { status: 409 }
       );
     }

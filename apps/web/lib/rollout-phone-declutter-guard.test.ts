@@ -29,7 +29,8 @@ describe('phone drop declutter', () => {
     expect(view).toContain('<RolloutPhoneHeader');
     expect(view).not.toMatch(/>\s*Motion\s*</);
     expect(header).toContain('rolloutMetaLine(releaseDate)');
-    expect(header.match(/\{done\}\/\{total\}/g)).toHaveLength(1); // the one slim line, sticky
+    // The one count on the slim sticky line: "12/40", or "All done" (#1552).
+    expect(header.match(/rolloutProgressLabel\(done, total, \{ short: true \}\)/g)).toHaveLength(1);
     // The phase strip only draws off the phone.
     expect(timeline).toMatch(/\{phone \? \([\s\S]*?\) : \([\s\S]*?<RolloutPhaseStrip/);
   });
@@ -114,8 +115,10 @@ describe('phone drop declutter', () => {
     expect(header).not.toContain('onAddIdea');
   });
 
-  it('shows the brief card always, with the cover editor on it', () => {
-    expect(view).toMatch(/\{bodyIsMainView \? \(\s*<BriefEntryCard/);
+  // While planning only since #1552: once the song is out the smart link
+  // leads and the brief is in the menu.
+  it('shows the brief card until the song is out, with the cover editor on it', () => {
+    expect(view).toMatch(/\{bodyIsMainView && !isReleasedOn\(scopedReleaseSlim\.releaseDate, openedAt\) \? \(\s*<BriefEntryCard/);
     expect(view).toMatch(/cover=\{\s*<RolloutCoverTile[\s\S]*?size=\{44\}/);
   });
 

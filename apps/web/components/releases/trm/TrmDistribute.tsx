@@ -201,6 +201,9 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
   };
 
   const status = data?.submission?.status ?? null;
+  // No plan offer once the song is out or in stores (#1552): it is a sale on a
+  // release that no longer needs one.
+  const showPlanOffer = status !== 'published' && !releaseDayHasPassed(data?.releaseDate ?? null);
   const inFlight = status !== null && IN_FLIGHT.includes(status);
   // "Submitted" (the API took it) vs "Received by TRM" (delivered into TRM).
   const received = receivedByTrm(status, data?.submission?.history ?? []);
@@ -686,7 +689,7 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
         <li className="pt-1 [&>div]:ml-0">{editorBody(editor.row)}</li>
       </DeskCard>
     ) : null;
-    const planCard = <DistributionPlanCard plan={plan} limit={data.limit} ownPlan={ownPlan} />;
+    const planCard = showPlanOffer ? <DistributionPlanCard plan={plan} limit={data.limit} ownPlan={ownPlan} /> : null;
     const page = (left: React.ReactNode, right: React.ReactNode) => (
       <div className="mt-6">
         <DeskColumns left={left} right={right} />
@@ -991,7 +994,7 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
   const wrap = (children: React.ReactNode) => (
     <div className="mx-auto mt-8 max-w-[880px] space-y-9">
       {children}
-      <DistributionPlanCard plan={plan} limit={data.limit} ownPlan={ownPlan} />
+      {showPlanOffer ? <DistributionPlanCard plan={plan} limit={data.limit} ownPlan={ownPlan} /> : null}
       {sheets}
     </div>
   );
