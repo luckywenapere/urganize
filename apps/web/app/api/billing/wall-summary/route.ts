@@ -6,6 +6,16 @@ import { countTeamSeats } from '@/lib/seats-server';
 import { countWorkspaceArtists } from '@/lib/artists-server';
 import { countActiveReleases } from '@/lib/release-cap-server';
 import { isOnboardingPersona } from '@/lib/onboarding';
+import { INACTIVE_RELEASE_STATUSES } from '@/lib/release-activity';
+import { resolveBillingInterval } from '@/lib/billing-plans';
+import { quotePlanChange } from '@/lib/plan-change';
+import { PRICING_TIER_ORDER, isPricingTierId, type PricingTierId } from '@urganize/pricing';
+import {
+  isPlanWallV2Enabled,
+  pickWallRelease,
+  type WallUpgradeQuote,
+  type WallV2Facts,
+} from '@/lib/plan-wall-v2';
 
 // GET /api/billing/wall-summary: the three numbers the billing wall shows, so a team
 // deciding whether to pay is told what is already theirs ("12 rollouts, 111
@@ -46,6 +56,89 @@ async function readPersona(
   }
 }
 
+/** Plan wall v2 (#1612): the team's next rollout, when its plan ended, and
+ *  what moving up costs today. Reads only. Any failure leaves a fact out and
+ *  the wall falls back to its plain words. */
+async function readWallV2Facts(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  ownerUserId: string,
+  callerIsOwner: boolean,
+  now: Date
+): Promise<WallV2Facts> {
+  const facts: WallV2Facts = {};
+  try {
+    const { data } = await admin
+      .from('releases')
+      .select('id, title, release_date, created_at')
+      .eq('owner_user_id', ownerUserId)
+      .is('deleted_at', null)
+      .not('status', 'in', `(${INACTIVE_RELEASE_STATUSES.join(',')})`)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    const picked = pickWallRelease(data ?? [], now);
+    if (picked) {
+      const [stepsTotal, stepsOpen] = await Promise.all([
+        count(() =>
+          admin.from('tasks').select('id', { count: 'exact', head: true }).eq('release_id', picked.id).neq('status', 'cancelled')
+        ),
+        count(() =>
+          admin
+            .from('tasks')
+            .select('id', { count: 'exact', head: true })
+            .eq('release_id', picked.id)
+            .not('status', 'in', '(done,cancelled)')
+        ),
+      ]);
+      facts.nextRelease = { title: picked.title, releaseDate: picked.release_date, stepsTotal, stepsOpen };
+    }
+  } catch {
+    // The headline has a line for a team with no rollout.
+  }
+
+  try {
+    const { data: subscription } = await admin
+      .from('subscriptions')
+      .select('plan, billing_interval, expires_at, amount')
+      .eq('user_id', ownerUserId)
+      .maybeSingle();
+    if (subscription) {
+      const interval = resolveBillingInterval({ plan: subscription.plan, storedInterval: subscription.billing_interval });
+      facts.planInterval = interval;
+      const endsAt = subscription.expires_at ? new Date(subscription.expires_at) : null;
+      if (endsAt && !Number.isNaN(endsAt.getTime()) && endsAt.getTime() <= now.getTime()) {
+        facts.planEndedAt = endsAt.toISOString();
+      }
+      // The price of moving up is the owner's to see: only the owner can do it.
+      if (callerIsOwner && isPricingTierId(subscription.plan)) {
+        const quotes: Partial<Record<PricingTierId, WallUpgradeQuote>> = {};
+        const rank = PRICING_TIER_ORDER.indexOf(subscription.plan);
+        for (const tier of PRICING_TIER_ORDER.slice(rank + 1)) {
+          const quote = quotePlanChange({
+            currentPlan: subscription.plan,
+            currentInterval: interval,
+            targetTier: tier,
+            targetInterval: interval,
+            periodEndsAt: subscription.expires_at,
+            currentPaidMinorUnit: subscription.amount,
+            now,
+          });
+          if (quote.kind === 'upgrade') {
+            quotes[tier] = {
+              amount: Math.round(quote.amountMinorUnit / 100),
+              daysRemaining: quote.daysRemaining,
+              periodEndsAt: quote.periodEndsAt,
+            };
+          }
+        }
+        facts.upgradeQuotes = quotes;
+      }
+    }
+  } catch {
+    // No quote: the wall states the rule and names no amount.
+  }
+  return facts;
+}
+
 export async function GET(request: NextRequest) {
   if (!isHardPaywallEnabled()) {
     return NextResponse.json({ error: 'Not found.' }, { status: 404 });
@@ -61,7 +154,7 @@ export async function GET(request: NextRequest) {
   if (!team.primaryWorkspaceId || !team.ownerUserId) return NextResponse.json(empty);
 
   const ownerUserId = team.ownerUserId;
-  const [rollouts, activities, seats, artists, activeReleases, persona] = await Promise.all([
+  const [rollouts, activities, seats, artists, activeReleases, persona, v2] = await Promise.all([
     count(() =>
       admin
         .from('releases')
@@ -79,6 +172,7 @@ export async function GET(request: NextRequest) {
     countWorkspaceArtists(admin, team.primaryWorkspaceId),
     countActiveReleases(admin, ownerUserId),
     readPersona(admin, auth.user.id),
+    isPlanWallV2Enabled() ? readWallV2Facts(admin, ownerUserId, auth.user.id === ownerUserId, new Date()) : null,
   ]);
 
   return NextResponse.json({
@@ -90,5 +184,6 @@ export async function GET(request: NextRequest) {
     seats,
     activeReleases,
     persona,
+    ...(v2 ? { v2 } : {}),
   });
 }
