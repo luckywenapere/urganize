@@ -22,6 +22,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // On Vercel the build's environment carries the production settings, and
+    // the tests are written for a machine that has none (#1602).
+    setupFiles: ['./vitest.setup.ts'],
     include: ['lib/**/*.test.ts', 'app/**/*.test.ts'],
   },
 });
