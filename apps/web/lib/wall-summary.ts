@@ -7,6 +7,8 @@
  * Pure so the wording can be tested. Zero and unreadable counts are left out, so the
  * line never says "0 rollouts" or guesses.
  */
+import type { WallV2Facts } from './plan-wall-v2';
+
 export type WallSummaryCounts = {
   rollouts: number | null;
   activities: number | null;
@@ -19,6 +21,9 @@ export type WallSummaryCounts = {
   activeReleases?: number | null;
   /** "Who are you?" from sign-up, when they answered. */
   persona?: string | null;
+  /** Plan wall v2 (#1612): the facts its headline and charge line use. Sent
+   *  only with that switch on. */
+  v2?: WallV2Facts | null;
 };
 
 const noun = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;

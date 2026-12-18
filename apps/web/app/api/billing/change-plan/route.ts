@@ -71,12 +71,12 @@ export async function POST(request: NextRequest) {
 
   const body = (await request.json().catch(() => ({}))) as ChangePlanRequest;
   const targetPlan = typeof body.plan === 'string' ? body.plan : '';
-  const targetInterval = typeof body.interval === 'string' ? body.interval : '';
-  if (!targetPlan || !targetInterval) {
-    return NextResponse.json(
-      { error: 'plan and interval are both required.' },
-      { status: 400 }
-    );
+  // The period may be left out (plan wall v2, #1612): it then stays the one
+  // the team pays on now, read from the subscription below. A change of
+  // period is still refused by quotePlanChange.
+  const requestedInterval = typeof body.interval === 'string' ? body.interval : '';
+  if (!targetPlan) {
+    return NextResponse.json({ error: 'plan is required.' }, { status: 400 });
   }
 
   const admin = createAdminClient(auth.supabaseUrl);
@@ -131,12 +131,14 @@ export async function POST(request: NextRequest) {
   }
 
   const now = new Date();
+  const currentInterval = resolveBillingInterval({
+    plan: subscription.plan,
+    storedInterval: subscription.billing_interval,
+  });
+  const targetInterval = requestedInterval || currentInterval;
   const quote: PlanChangeQuote = quotePlanChange({
     currentPlan: subscription.plan,
-    currentInterval: resolveBillingInterval({
-      plan: subscription.plan,
-      storedInterval: subscription.billing_interval,
-    }),
+    currentInterval,
     targetTier: targetPlan,
     targetInterval,
     periodEndsAt: subscription.expires_at,

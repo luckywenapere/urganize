@@ -43,6 +43,7 @@
   "NEXT_PUBLIC_FEATURE_PLANNER_V2": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/planner-v2/answers.ts" },
   "NEXT_PUBLIC_FEATURE_PLAN_AUTO": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/planner-auto.ts" },
   "NEXT_PUBLIC_FEATURE_PLAYBOOKS": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/playbooks.ts" },
+  "NEXT_PUBLIC_FEATURE_PLAN_WALL_V2": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/plan-wall-v2.ts" },
   "NEXT_PUBLIC_FEATURE_PRESS_KITS": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/press-kit-public-server.ts" },
   "NEXT_PUBLIC_FEATURE_PRICING_V2": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/entitlements.ts" },
   "NEXT_PUBLIC_FEATURE_PROFILE_PHOTO": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/account-photo.ts" },

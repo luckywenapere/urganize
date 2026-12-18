@@ -51,6 +51,9 @@ import {
 } from '@/lib/wall-summary';
 import { isWallNeed, pickWallPlan, wallPlanBadge, wallPlanReason } from '@/lib/wall-plan';
 import { isOnboardingPersona } from '@/lib/onboarding';
+import { isPlanWallV2Enabled, isWallFirstPlan, plansAbove, resolveWallSituation } from '@/lib/plan-wall-v2';
+import { PlanWallV2, PlanWallV2Skeleton } from '@/components/billing/PlanWallV2';
+import { AppWallpaperMark } from '@/components/app/AppWallpaper';
 
 // The wall (NEXT_PUBLIC_FEATURE_HARD_PAYWALL). Rendered by /locked when the
 // flag is on; the flag-off page is untouched beside it.
@@ -76,6 +79,10 @@ import { isOnboardingPersona } from '@/lib/onboarding';
 const PLAN_ORDER = ['annual', 'monthly'] as const;
 
 const PRICING_V2 = isPricingV2Enabled();
+
+/** Plan wall v2 (#1612): the one-button wall. Off unless set; with it off this
+ *  file draws exactly what it drew before. */
+const PLAN_WALL_V2 = isPlanWallV2Enabled();
 
 /** The self-serve tiers the wall offers. A sales-led tier is absent on purpose:
  *  the full-weight "Talk to us" card beside the picker IS its path, and a radio
@@ -334,7 +341,12 @@ export function TeamWall() {
     })();
   }, [isLoading, team, selectedPlan, effectiveTier]);
 
-  const handleActivate = useCallback(async (tierArg?: PricingTierId) => {
+  const handleActivate = useCallback(async (tierArg?: PricingTierId, intervalArg?: BillingInterval | null) => {
+    // Plan wall v2 passes the period: a move up keeps the one already paid for.
+    // Null means it could not read that period, so the plan change leaves it
+    // to the server (which keeps the current one) and a checkout uses the switch.
+    const keepPeriod = intervalArg === null;
+    const interval = intervalArg ?? selectedInterval;
     // The plan card's own button passes its plan (X-style wall, 2026-10-26);
     // the older single button uses the selection.
     const tier = tierArg ?? effectiveTier;
@@ -370,7 +382,7 @@ export function TeamWall() {
         const changeResponse = await fetch('/api/billing/change-plan', {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ plan: tier, interval: selectedInterval }),
+          body: JSON.stringify(keepPeriod ? { plan: tier } : { plan: tier, interval }),
         });
         const changePayload = (await changeResponse.json().catch(() => ({}))) as {
           kind?: string;
@@ -416,9 +428,9 @@ export function TeamWall() {
         userId &&
         team?.ownerUserId === userId &&
         isCheckoutPlan(tier) &&
-        isCheckoutPeriod(selectedInterval)
+        isCheckoutPeriod(interval)
       ) {
-        router.push(checkoutPath({ plan: tier, period: selectedInterval }));
+        router.push(checkoutPath({ plan: tier, period: interval }));
         return;
       }
 
@@ -432,7 +444,7 @@ export function TeamWall() {
         body: JSON.stringify({
           plan: PRICING_V2 ? tier : selectedPlan,
           currency: 'NGN',
-          ...(PRICING_V2 ? { interval: selectedInterval } : {}),
+          ...(PRICING_V2 ? { interval } : {}),
           ...(team?.primaryWorkspaceId ? { workspaceId: team.primaryWorkspaceId } : {}),
         }),
       });
@@ -619,6 +631,15 @@ export function TeamWall() {
   // screen after "Your team", so it reads as a start, not as a lapse.
   const isFirstPlan =
     !isUpgradeIntent && !isReadOnlyTeam && team?.state === 'walled' && introMonthsLeft >= INTRO_MONTHS;
+  // Plan wall v2 only: never paid, read before the dollar rule above zeroes the
+  // starting-price months, so a new team paying in dollars is a first plan too.
+  // The old wall keeps its own reading.
+  const isFirstPlanV2 = isWallFirstPlan({
+    isUpgradeIntent,
+    isReadOnly: isReadOnlyTeam,
+    state: team?.state,
+    serverIntroMonthsLeft: team?.introMonthsLeft,
+  });
   const anyIntroPrice = offeredTiers.some((tier) => getIntroPrice(tier) !== null);
   // THE ONE PLAN (#1258): the plan that fits what the team already has, so
   // paying is one decision rather than a comparison. Null shows every plan.
@@ -646,11 +667,18 @@ export function TeamWall() {
     return price ? `Pay ${formatMoney(price.amount, currency)} and start` : `Get ${getTier(tier).label}`;
   };
 
+  // Plan wall v2 (#1612) takes the place of the heading and the plan cards for
+  // an owner who can pay here. Everything else on this page is unchanged.
+  const showWallV2 = PLAN_WALL_V2 && showCards;
+  const wallV2Above = isUpgradeIntent ? plansAbove(team?.tier, offeredTiers) : [];
+
   return (
     <main className="min-h-screen px-4 py-12">
-      <div className={`mx-auto flex w-full flex-col gap-8 ${showCards && !showOnePlan ? 'max-w-3xl' : 'max-w-xl'}`}>
-        <Logo />
+      {PLAN_WALL_V2 ? <AppWallpaperMark /> : null}
+      <div className={`mx-auto flex w-full flex-col ${showWallV2 ? 'max-w-[640px] gap-6' : `gap-8 ${showCards && !showOnePlan ? 'max-w-3xl' : 'max-w-xl'}`}`}>
+        <div className={showWallV2 ? 'flex justify-center' : undefined}><Logo /></div>
 
+        {showWallV2 ? null : (
         <header className={`flex flex-col gap-3 ${showCards ? 'items-center text-center' : ''}`}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-content-tertiary">
             {isUpgradeIntent
@@ -696,12 +724,45 @@ export function TeamWall() {
             </ul>
           ) : null}
         </header>
+        )}
 
         {isOwner ? (
           <div className="flex flex-col gap-4">
             {/* Activate. Annual first and highlighted: it is the better deal
                 and the one most teams should take. */}
-            {showCards ? (
+            {showWallV2 ? (
+              !summarySettled ? (
+                <PlanWallV2Skeleton
+                  rows={wallV2Above.length > 0 ? 1 + wallV2Above.length : offeredTiers.length}
+                  period={!(wallV2Above.length > 0 && isPlanChangeForTeam(team))}
+                />
+              ) : (
+                <PlanWallV2
+                  situation={resolveWallSituation({ isUpgradeIntent, isReadOnly: isReadOnlyTeam, isFirstPlan: isFirstPlanV2 })}
+                  offered={offeredTiers}
+                  recommended={wallPlan?.tier ?? null}
+                  currentTier={isUpgradeIntent ? (team?.tier ?? null) : null}
+                  isPlanChange={isPlanChangeForTeam(team)}
+                  persona={wallPlanInput.persona}
+                  need={need}
+                  usage={wallUsage}
+                  facts={summaryCounts?.v2 ?? null}
+                  currency={currency}
+                  introMonthsLeft={introMonthsLeft}
+                  interval={selectedInterval}
+                  onInterval={setSelectedInterval}
+                  initialTier={paywallChoiceTier}
+                  onPay={(tier, interval) => {
+                    setSelectedTier(tier);
+                    void handleActivate(tier, interval);
+                  }}
+                  busy={isStartingCheckout}
+                  error={checkoutError}
+                  done={changeResult}
+                  onWhatsApp={handleWhatsApp}
+                />
+              )
+            ) : showCards ? (
               <div className="flex flex-col gap-5">
                 {!summarySettled ? (
                   // The counts decide the plan; hold its place for a moment.
@@ -918,12 +979,12 @@ export function TeamWall() {
             {/* Talk to us: a quiet second path, not a rival button. One filled action
                 converts best; teams that close over an invoice still find this in one
                 tap, right under the thing they are deciding about. */}
-            {LABEL_FROM ? (
+            {LABEL_FROM && !showWallV2 ? (
               <p className="text-center text-sm text-content-secondary">
                 Running a label? Label is priced with you and set up with you.
               </p>
             ) : null}
-            <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm">
+            <div className={showWallV2 ? 'hidden' : 'flex flex-wrap items-center justify-center gap-x-4 text-sm'}>
               <button
                 type="button"
                 onClick={handleWhatsApp}
