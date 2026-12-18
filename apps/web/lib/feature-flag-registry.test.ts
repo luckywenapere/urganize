@@ -76,7 +76,10 @@ type Read = { file: string; line: number; default: Default | null };
 function scanFlags(): Map<string, Read[]> {
   const reads = new Map<string, Read[]>();
   for (const path of sourceFiles()) {
-    const file = relative(REPO, path);
+    // Forward slashes on every machine: the registry is written that way, and
+    // on Windows `relative` answers with backslashes, so every entry read as
+    // a mismatch there (#1602).
+    const file = relative(REPO, path).split('\\').join('/');
     readFileSync(path, 'utf8')
       .split('\n')
       .forEach((raw, index) => {
