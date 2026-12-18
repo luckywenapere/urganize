@@ -23,7 +23,7 @@ This plan does not stand alone. It slots into these, in this order:
 | **Trial sheet on landing** | Live. `lib/onboarding-landing.ts` | It opens over Home 1.5 seconds after "Skip for now". The path opens nothing on its own (sheets only on Continue), so the two never fight. |
 | **Getting-started bar on Home** | Live. `lib/home/onboarding.ts`, drawn in `components/home/HomeBlocks.tsx` | Same job as the path's first visit. Hidden when the path shows, so a team never sees two checklists. |
 | **"Your first steps" card on a rollout** | Live. `lib/rollout-first-steps.ts`, `components/workspace/RolloutFirstSteps.tsx` | Stays on the rollout page (a different place). Its steps tick from the same facts, so they agree. |
-| **Assistant tools** | Live. `lib/chappi/tool-families/` | `schedule_release` sets the release day and builds the activities. `complete_task` ticks an activity. Both run without asking first (`level: 'auto'`). So "say it" works today; see decision 2. |
+| **Assistant tools** | Live. `lib/chappi/tool-families/` | `schedule_release` sets the release day and builds the activities. `complete_task` ticks an activity. Both run without asking today (`level: 'auto'`); `schedule_release` will ask first (decision 2). |
 | **The computer** | Not changed by the three-tab plan | The path on a computer needs a desktop mock in the glass look first. Not in this plan. |
 
 ## Steps, one pull request each
@@ -63,7 +63,7 @@ Sent to that session; nothing changes in their plan without Oyin.
 ## Decisions for Oyin
 
 1. ~~**Unassigned activities.**~~ **Decided 18 Dec: activities given to nobody count as yours when you own the team.** Activities given to someone else never show on your path.
-2. **Asking first.** The mock showed the assistant asking "Yes, do it?". Today it sets a release day and ticks an activity straight away and then says what it did. Recommended: ask first for a release day (it moves every activity), not for a tick.
+2. ~~**Asking first.**~~ **Decided 18 Dec: the assistant asks "Yes, do it?" before it sets or moves a release day, and ticks an activity straight away.** In code: `schedule_release` goes from `level: 'auto'` to `level: 'confirm'` (the gate 15 tools already use, with a confirm builder and a test in the registry pattern); `complete_task` stays `auto`. This is its own small pull request, before step 3.
 3. **"Set rollout budget".** No place in the app stores a budget amount today. Recommended: the sheet saves the amount in that activity's notes and ticks it. Otherwise a new budget field (a migration and more work).
 4. **Two rollouts before release day.** Recommended: the path follows the nearest release day, with a small "1 more rollout" switch at the top of the card. Not in the mock yet.
 
