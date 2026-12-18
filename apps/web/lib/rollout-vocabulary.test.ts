@@ -56,11 +56,11 @@ const GUARDED_FILES = [
   'components/home/HomeAskBar.tsx',
   'lib/coming-soon.ts',
   'lib/shell-nav.ts',
-  'app/dashboard/artists/ArtistsPageClient.tsx',
-  'app/dashboard/[artistId]/ArtistPageClient.tsx',
+  'app/(workspace)/artistes/ArtistsPageClient.tsx',
+  'app/(workspace)/artistes/[artistId]/ArtistPageClient.tsx',
   'lib/artist-page.ts',
-  'app/dashboard/relationships/RelationshipsPageClient.tsx',
-  'app/dashboard/relationships/[personId]/RelationshipPageClient.tsx',
+  'app/(workspace)/relationships/RelationshipsPageClient.tsx',
+  'app/(workspace)/relationships/[personId]/RelationshipPageClient.tsx',
   'lib/relationships-page.ts',
   'components/workspace/useRolloutMenuActions.ts',
   'lib/rollout-menu.ts',
@@ -127,8 +127,8 @@ const GUARDED_FILES = [
   // still called the object a release; they are pinned here so it stays fixed.
   // CaptureEditor is deliberately absent: it previews the sentence a FAN reads
   // on the public page, and fans do not know our word for it.
-  'app/dashboard/pitching/PitchingPageClient.tsx',
-  'app/onboarding/OnboardingPageClient.tsx',
+  'app/(workspace)/push/PitchingPageClient.tsx',
+  'app/signup/OnboardingPageClient.tsx',
   'components/pitching/PitchComposer.tsx',
   'components/releases/ReleaseSetupSheet.tsx',
   'components/releases/SetReleaseDateCard.tsx',

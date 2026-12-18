@@ -18,7 +18,7 @@ import { PRIMARY_CTA } from "@/lib/app-urls";
 // start; it is a second door now, not the only one.
 //
 // Login points at /login on THIS domain: urganize.co/login is the one login
-// link (#1057, 2026-11-03), a redirect to studio.urganize.co/auth set in
+// link (#1057, 2026-11-03), a redirect to urganize.co/login set in
 // next.config.ts. Going through it costs one redirect and keeps every "Log in"
 // on the same address. (It was a real page kept for Google sitelinks from
 // 2026-08-09 until then.)
@@ -83,12 +83,14 @@ export function MarketingHeader() {
               <ProductMenu />
               <CommunityMenu />
             </div>
-            <Link
+            {/* A plain <a>: /login is the app's page (#1615), a different Next app on
+                the same address, so next/link must not try to open it in place. */}
+            <a
               href="/login"
               className="-mx-2 hidden min-h-11 items-center px-2 text-sm font-medium tracking-[-0.02em] text-[var(--marketing-text-muted)] hover:text-[var(--marketing-text)] sm:inline-flex"
             >
               Log in
-            </Link>
+            </a>
             {/* The header's one primary CTA (added 2026-08-13). It pointed at
                 the homepage waitlist form until 2026-08-30, when the two lowest
                 tiers went self-serve: a visitor who can sign up and start a free
@@ -98,7 +100,7 @@ export function MarketingHeader() {
                 Log in via the ProductMenu.
 
                 A plain <a>, not next/link: this leaves the marketing domain for
-                the product app. APP_SIGNUP_URL is /onboarding, NOT /auth, which
+                the product app. APP_SIGNUP_URL is /signup, NOT /login, which
                 is login-only — see lib/app-urls.ts. */}
             <a
               href={PRIMARY_CTA.href}

@@ -5,21 +5,21 @@ const ID = '3f1c2b8e-1d2a-4c5b-9e7f-0a1b2c3d4e5f';
 
 describe('recordIdFromPath', () => {
   it('reads the record id from a record page', () => {
-    expect(recordIdFromPath(`/dashboard/artists/art-1/records/${ID}`)).toBe(ID);
-    expect(recordIdFromPath(`/dashboard/artists/art-1/records/${ID}/`)).toBe(ID);
+    expect(recordIdFromPath(`/artistes/art-1/records/${ID}`)).toBe(ID);
+    expect(recordIdFromPath(`/artistes/art-1/records/${ID}/`)).toBe(ID);
   });
 
-  it('reads it from the page as it lives today, /dashboard/<artistId>/records/<id>', () => {
-    expect(recordIdFromPath(`/dashboard/art-1/records/${ID}`)).toBe(ID);
-    expect(recordIdFromPath(`/dashboard/art-1/records/${ID}/`)).toBe(ID);
-    expect(recordIdFromPath(`/dashboard/art-1/records/${ID}/edit`)).toBeNull();
+  it('reads it from the page as it lives today, /artistes/<artistId>/records/<id>', () => {
+    expect(recordIdFromPath(`/artistes/art-1/records/${ID}`)).toBe(ID);
+    expect(recordIdFromPath(`/artistes/art-1/records/${ID}/`)).toBe(ID);
+    expect(recordIdFromPath(`/artistes/art-1/records/${ID}/edit`)).toBeNull();
   });
 
   it('is null anywhere else', () => {
-    expect(recordIdFromPath('/dashboard/artists/art-1')).toBeNull();
-    expect(recordIdFromPath('/dashboard/urgans')).toBeNull();
-    expect(recordIdFromPath(`/dashboard/artists/art-1/records/${ID}/edit`)).toBeNull();
-    expect(recordIdFromPath('/dashboard/artists/art-1/records/not-an-id')).toBeNull();
+    expect(recordIdFromPath('/artistes/art-1')).toBeNull();
+    expect(recordIdFromPath('/chappi')).toBeNull();
+    expect(recordIdFromPath(`/artistes/art-1/records/${ID}/edit`)).toBeNull();
+    expect(recordIdFromPath('/artistes/art-1/records/not-an-id')).toBeNull();
     expect(recordIdFromPath(null)).toBeNull();
   });
 });

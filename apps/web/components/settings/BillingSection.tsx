@@ -345,7 +345,7 @@ export function BillingSection({ variant = 'panel' }: { variant?: 'panel' | 'des
       {isCreditsEnabled() ? (
         <p className="mt-4 text-sm">
           <Link
-            href="/dashboard/credits"
+            href="/funds"
             className="motion-focus text-content-secondary underline underline-offset-2 hover:text-content-primary"
           >
             See your AI credit history
@@ -359,7 +359,7 @@ export function BillingSection({ variant = 'panel' }: { variant?: 'panel' | 'des
         <div className="mt-4">
           <button
             type="button"
-            onClick={() => router.push('/dashboard/cancel')}
+            onClick={() => router.push('/cancel')}
             className="text-sm text-content-tertiary underline hover:text-content-secondary"
           >
             {cancelFlow.kind === 'trial' ? 'Cancel trial' : 'Cancel plan'}

@@ -106,7 +106,7 @@ export type NextRecord = {
 
 /** What a project's Get feedback card says about its link. */
 export type RecordFeedback = {
-  /** The link's own id: its page is /dashboard/<artist>/feedback/<id>. */
+  /** The link's own id: its page is /artistes/<artist>/feedback/<id>. */
   id: string;
   /** Tracks uploaded to the link. */
   trackCount: number;

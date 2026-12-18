@@ -6,7 +6,7 @@
  * imports all three playbooks (~90 KB of minified data), and
  * release-planning.ts only needed getTemplateLeadTimeDays. Through
  * auth-store -> first-session -> onboarding-readiness -> release-planning ->
- * loader, every playbook rode in the root layout's JavaScript, so /auth and
+ * loader, every playbook rode in the root layout's JavaScript, so /login and
  * every other page downloaded and parsed them on first load. loader.ts
  * re-exports both functions, so existing importers are unchanged.
  *

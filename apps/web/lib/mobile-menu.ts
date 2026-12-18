@@ -94,18 +94,18 @@ export function buildMobileMenu(audience: MobileMenuAudience): MobileMenuGroup[]
     work.push({
       key: 'catalog',
       label: 'Catalog',
-      href: '/dashboard',
+      href: '/home',
       icon: 'catalog',
       leavesRelease: true,
     });
   }
   if (flags.notes) {
-    work.push({ key: 'notes', label: 'Notes', href: '/dashboard/notes', icon: 'notes' });
+    work.push({ key: 'notes', label: 'Notes', href: '/notes', icon: 'notes' });
   }
   // Pitching left the menus (founder, 2026-10-15): it lives inside each
   // rollout, as its Pitch tab.
   if (flags.artists) {
-    work.push({ key: 'artists', label: 'Artists', href: '/dashboard', icon: 'artists' });
+    work.push({ key: 'artists', label: 'Artists', href: '/home', icon: 'artists' });
   }
   // Press kits left Oct 17, 2026 (founder approved "cuts-3"). This module has
   // had no callers since the phone More sheet moved to lib/shell-nav.ts.
@@ -115,7 +115,7 @@ export function buildMobileMenu(audience: MobileMenuAudience): MobileMenuGroup[]
     people.push({
       key: 'directory',
       label: 'Directory',
-      href: '/dashboard/directory',
+      href: '/plug',
       icon: 'directory',
     });
   }
@@ -123,7 +123,7 @@ export function buildMobileMenu(audience: MobileMenuAudience): MobileMenuGroup[]
     people.push({
       key: 'relationships',
       label: 'My People',
-      href: '/dashboard/relationships',
+      href: '/relationships',
       icon: 'relationships',
     });
   }
@@ -156,7 +156,7 @@ export function buildMobileMenu(audience: MobileMenuAudience): MobileMenuGroup[]
     });
   }
   if (flags.credits) {
-    account.push({ key: 'credits', label: 'Credits', href: '/dashboard/credits', icon: 'credits' });
+    account.push({ key: 'credits', label: 'Credits', href: '/funds', icon: 'credits' });
   }
   if (isAdmin) {
     account.push({ key: 'admin', label: 'Admin', href: '/admin', icon: 'admin' });
@@ -175,6 +175,6 @@ export function buildMobileMenu(audience: MobileMenuAudience): MobileMenuGroup[]
  *  pop-up over whatever page this is. */
 export function isMobileMenuItemActive(item: MobileMenuItem, pathname: string | null): boolean {
   if (!pathname || item.settings) return false;
-  if (item.key === 'catalog') return pathname === '/dashboard';
+  if (item.key === 'catalog') return pathname === '/home';
   return pathname.startsWith(item.href);
 }

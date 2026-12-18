@@ -4,7 +4,7 @@ import { LOGIN_COOKIE_NAME } from '@/lib/login-cookie';
 import { MUSIC_SIDE_OPEN, TEAM_HOST, entryPathForRequest, isMusicHost } from '@/lib/music-host';
 
 // The site root (#1378, #1380): music.urganize.co opens the music side for
-// anyone; studio.urganize.co (and every other address) opens the workspace for
+// anyone; urganize.co (and every other address) opens the workspace for
 // someone who is signed in and sign-in for someone who is not. One server
 // redirect from the address and the sign-in hint cookie, so nothing waits on
 // the browser and a signed-out person never sees the workspace skeleton first.

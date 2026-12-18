@@ -65,7 +65,7 @@ export function normalizeReferralCode(raw: unknown): string | null {
 /** The link a partner shares. The marketing site's signup button points at the
  *  app's onboarding, and `ref` rides along. */
 export function referralLink(code: string, appOrigin: string = APP_ORIGIN): string {
-  return `${shareOrigin(appOrigin)}/onboarding?ref=${encodeURIComponent(code)}`;
+  return `${shareOrigin(appOrigin)}/signup?ref=${encodeURIComponent(code)}`;
 }
 
 /** A tag is only accepted on a team this new. After that a code typed into a

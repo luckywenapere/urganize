@@ -305,7 +305,7 @@ export function ClaimWizard({ token, preview }: { token: string; preview: ClaimP
             View profile
           </Link>
         ) : (
-          <button type="button" className={PRIMARY} style={{ backgroundColor: ACCENT }} onClick={() => router.replace('/dashboard')}>
+          <button type="button" className={PRIMARY} style={{ backgroundColor: ACCENT }} onClick={() => router.replace('/home')}>
             Done
           </button>
         )}
@@ -465,13 +465,13 @@ export function ClaimWizard({ token, preview }: { token: string; preview: ClaimP
               markClaimIntent(token);
               // A sign-up that came from a claim link (signup_from_profile).
               markSignupSource({ source: 'claim', slug: null, cta: null });
-              router.push('/onboarding');
+              router.push('/signup');
             }}
           >
             Sign up
           </button>
           <Link
-            href={`/auth?next=${encodeURIComponent(`/claim/${token}`)}`}
+            href={`/login?next=${encodeURIComponent(`/claim/${token}`)}`}
             className={`${SECONDARY} mt-2.5`}
             style={{ backgroundColor: SURFACE, border: `1px solid ${LINE}` }}
           >

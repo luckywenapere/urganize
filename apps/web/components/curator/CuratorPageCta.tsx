@@ -54,7 +54,7 @@ export function CuratorPageCta({ slug, displayName, hasPlaylists, layout = 'stac
     }
     return (
       <Link
-        href={isTeamReader ? scopedPitchingPath(slug) : '/onboarding'}
+        href={isTeamReader ? scopedPitchingPath(slug) : '/signup'}
         onClick={isTeamReader ? undefined : () => markPitchIntent(slug)}
         className={`${button} whitespace-nowrap`}
         style={{ backgroundColor: 'var(--kit-accent)', color: 'var(--kit-ground)' }}
@@ -89,7 +89,7 @@ export function CuratorPageCta({ slug, displayName, hasPlaylists, layout = 'stac
   return (
     <div className="mt-8">
       <Link
-        href="/onboarding"
+        href="/signup"
         onClick={() => markPitchIntent(slug)}
         className={button}
         style={{ backgroundColor: 'var(--kit-accent)', color: 'var(--kit-ground)' }}

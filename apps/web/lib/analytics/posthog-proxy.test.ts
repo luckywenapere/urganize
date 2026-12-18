@@ -31,7 +31,7 @@ describe('POSTHOG_PROXY_PATH', () => {
   });
 
   it('does not collide with a real route segment', () => {
-    for (const route of ['/dashboard', '/settings', '/admin', '/auth', '/api', '/curator', '/epk']) {
+    for (const route of ['/home', '/settings', '/admin', '/login', '/api', '/curator', '/epk']) {
       expect(POSTHOG_PROXY_PATH.startsWith(route)).toBe(false);
     }
   });

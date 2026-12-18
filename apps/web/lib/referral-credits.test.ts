@@ -398,7 +398,7 @@ describe('the earned-credits push', () => {
     expect(buildReferralRewardPush(100, 'team_a')).toEqual({
       title: 'You earned 100 credits',
       body: 'A team you invited just subscribed.',
-      url: '/dashboard/credits',
+      url: '/funds',
       tag: 'urganize-referral-reward-team_a',
     });
   });

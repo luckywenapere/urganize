@@ -174,7 +174,7 @@ export function AdminNav() {
         phone the same exit is the last row on More.
       */}
       <Link
-        href="/dashboard"
+        href="/home"
         className="motion-focus mb-2 flex h-9 w-fit items-center gap-2 rounded-lg px-3 text-sm text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary"
       >
         <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -36,9 +36,9 @@ export function NextMoveCard({
       openSettings({ segment: move.target.segment, section: move.target.section });
       return;
     }
-    const href = `/dashboard?release=${encodeURIComponent(move.target.releaseId)}`;
+    const href = `/home?release=${encodeURIComponent(move.target.releaseId)}`;
     const here =
-      pathname === '/dashboard' &&
+      pathname === '/home' &&
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('release') === move.target.releaseId;
     if (!here) router.push(href);

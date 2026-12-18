@@ -929,7 +929,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
  * Forget the signed-in account's tasks and every open bottom-surface prompt.
  * Called on SIGNED_OUT (lib/auth-store.ts).
  *
- * This store is module-level, so a client-side navigation to /auth never
+ * This store is module-level, so a client-side navigation to /login never
  * tears it down: before this, signing out and back in as another account in
  * the same tab could paint account A's task list for account B — and, within
  * useReleaseStore's command-center recency window, the next load would
@@ -959,7 +959,7 @@ export function resetTaskStore(): void {
 // Sign-out: see lib/sign-out-resets.ts (runs from lib/auth-store.ts).
 registerSignOutReset('tasks', resetTaskStore);
 // The undo toast and the two completion sheets live in the lazily loaded task
-// UI engine. On a page that has not loaded it (anything outside /dashboard and
+// UI engine. On a page that has not loaded it (anything outside /home and
 // /settings), ask TaskUIProvider for it the moment a completion wants one of
 // them; see lib/task-ui-demand.ts.
 useTaskStore.subscribe((state) => {

@@ -23,7 +23,7 @@ import {
 // blank-rollout release and use the whole app without ever seeing billing
 // (see the pure-halves block in lib/trial-card.ts for the three concrete
 // escape paths). This gate closes them: whenever a gated chrome path
-// (/dashboard, /settings, /admin) is reached in-session, it asks the server's
+// (/home, /settings, /admin) is reached in-session, it asks the server's
 // /api/subscription-status whether this account still owes the card step and
 // routes it to /start-trial when the answer is yes.
 //

@@ -124,9 +124,9 @@ export function markOnboardingInviteSkipped(now: number = Date.now()): void {
  * holding an earlier "invite needed" answer drops it at once. */
 export const TEAMMATE_INVITED_EVENT = 'urganize:teammate-invited';
 
-/** The plan is the scoped rollout view: /dashboard?release=<id>. */
+/** The plan is the scoped rollout view: /home?release=<id>. */
 export function isPlanView(pathname: string | null | undefined, releaseParam: string | null): boolean {
-  return pathname === '/dashboard' && Boolean(releaseParam);
+  return pathname === '/home' && Boolean(releaseParam);
 }
 
 /** A scroll inside a dialog (the first-win reveal, the share sheet, the

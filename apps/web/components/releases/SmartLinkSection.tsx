@@ -313,7 +313,7 @@ export function SmartLinkSection({ releaseId, onToast, part = 'all', onOpenLink 
               answering={finder.answering}
               error={finder.error}
               onAnswer={(accept) => void finder.answer(accept)}
-              typeCodeHref={`/dashboard?release=${encodeURIComponent(releaseId)}&scene=metadata&field=upc`}
+              typeCodeHref={`/home?release=${encodeURIComponent(releaseId)}&scene=metadata&field=upc`}
             />
           </section>
         ) : hidden || finder.view?.status === 'quiet' ? null : (

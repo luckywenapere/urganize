@@ -103,7 +103,7 @@ function PinnedAskBoxPlaceholder() {
 
 /**
  * Home's own loading shape, in the order the page reads. Used by
- * app/dashboard/home/loading.tsx and by HomePageClient while Home's data (and
+ * app/(workspace)/home/loading.tsx and by HomePageClient while Home's data (and
  * its dismissed next moves) load. Keep in step with HomeFour (ReleaseHome),
  * HomeGreeting, OneThing, HomeRow and HomePageClient's desktop column.
  *

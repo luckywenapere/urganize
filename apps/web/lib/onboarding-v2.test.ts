@@ -159,7 +159,7 @@ describe('referral code field (URG-251 Part 1)', () => {
     const { captureReferralFromSearch, readReferralCode } = await import('./referral-intent');
     captureReferralFromSearch('?ref=partner1');
     expect(readReferralCode()).toBe('PARTNER1');
-    const page = code('app/onboarding/OnboardingPageClient.tsx');
+    const page = code('app/signup/OnboardingPageClient.tsx');
     expect(page).toContain('const remembered = readReferralCode();');
   });
 
@@ -171,7 +171,7 @@ describe('referral code field (URG-251 Part 1)', () => {
     expect(rememberTypedReferralCode('no spaces allowed!')).toEqual({ kind: 'invalid' });
     // The remembered code is untouched.
     expect(readReferralCode()).toBe('GOOD1');
-    const page = code('app/onboarding/OnboardingPageClient.tsx');
+    const page = code('app/signup/OnboardingPageClient.tsx');
     // The account button's gate does not read the referral field at all.
     const gate = page.slice(page.indexOf('const accountBlocker'), page.indexOf('const createAccount'));
     expect(gate).not.toContain('referral');

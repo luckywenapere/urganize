@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
  * at `z-index: 1` — so anything inside it with an opaque background covers the
  * layer completely. Every page wrapper carried `bg-bg-base`, which meant the
  * grain reached only the ~38px margins either side and never the content area.
- * Measured on /auth at 1280px wide: the wrapper spanned x=38.4 to 1241.6, and
+ * Measured on /login at 1280px wide: the wrapper spanned x=38.4 to 1241.6, and
  * cranking the weave to bright red at 90% opacity still rendered a flat field.
  *
  * `body` already carries `bg-bg-base` (app/layout.tsx), and neither `.app-body`

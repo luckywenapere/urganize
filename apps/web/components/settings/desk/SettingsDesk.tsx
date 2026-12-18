@@ -85,7 +85,7 @@ function DeskMenu({ active }: { active: DeskPage }) {
       const page = deskPageForSegment(result.segment, result.section);
       if (!page || !pages.has(page)) return [];
       const href =
-        result.section && !deskHref(page).startsWith('/dashboard/team')
+        result.section && !deskHref(page).startsWith('/team')
           ? `${deskHref(page)}${deskHref(page).includes('?') ? '&' : '?'}section=${encodeURIComponent(result.section)}`
           : deskHref(page);
       const key = `${href}:${result.label}`;
@@ -215,7 +215,7 @@ function DeskMenu({ active }: { active: DeskPage }) {
             Send feedback
           </button>
         ) : null}
-        <SignOut onDone={() => router.push('/auth')} />
+        <SignOut onDone={() => router.push('/login')} />
       </div>
     </nav>
   );

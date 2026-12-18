@@ -7,6 +7,6 @@
 export type AskUrgansTarget = 'home-composer' | 'drawer' | 'chat-page';
 
 export function askUrgansTarget(pathname: string, isDesktop: boolean): AskUrgansTarget {
-  if (pathname === '/dashboard/urgans') return 'chat-page';
+  if (pathname === '/chappi') return 'chat-page';
   return isDesktop ? 'drawer' : 'chat-page';
 }

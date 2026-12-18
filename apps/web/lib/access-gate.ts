@@ -18,7 +18,7 @@ export const NOT_APPROVED_REASON = 'not_approved';
 
 export const WAITLIST_URL = 'https://urganize.co/#waitlist';
 
-/** Copy, kept in one place so /auth, /onboarding and /locked say the same thing. */
+/** Copy, kept in one place so /login, /signup and /locked say the same thing. */
 export const INVITE_ONLY_COPY = {
   title: 'Urganize is invite-only for now.',
   body: "Join the waitlist and we'll reach out.",

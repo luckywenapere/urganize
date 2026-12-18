@@ -53,7 +53,7 @@ export function readAssistantRollout(search: string | null | undefined): string 
 }
 
 /**
- * Where /dashboard/sessions sends a computer: the rollout named in its address
+ * Where /sessions sends a computer: the rollout named in its address
  * (?release=), else the rollout chat that was open there, else the general chat.
  */
 export function sessionsRedirectHref({

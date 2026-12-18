@@ -12,7 +12,7 @@ const AppError = dynamic(() => import('@/app/error'), { ssr: false });
 /**
  * The route error page (app/error.tsx), inside the workspace chrome.
  *
- * The chrome is mounted by the /dashboard and /settings layouts now (URG-314
+ * The chrome is mounted by the /home and /settings layouts now (URG-314
  * batch 7), so Next's root error boundary sits OUTSIDE it: a crashed page would
  * take the top bar and side menu with it. This boundary sits where the root one
  * used to (inside <main>, around the page) and shows the same AppError, so a

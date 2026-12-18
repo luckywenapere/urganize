@@ -400,7 +400,7 @@ export const normalizeOnboardingState = (value: unknown): OnboardingState => {
 };
 
 // shouldShowOnboardingModal was removed 2026-07-29 (URG-191) along with
-// FirstTimeOnboardingGate, its only caller. /onboarding is the sole
+// FirstTimeOnboardingGate, its only caller. /signup is the sole
 // onboarding surface; nothing gates a dashboard overlay on this flag now.
 
 export const getDashboardEmptyStateCopy = (role: UserRole | null) => {

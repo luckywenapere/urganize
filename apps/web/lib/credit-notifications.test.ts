@@ -81,11 +81,11 @@ describe('fillCreditPlaceholders', () => {
 
 describe('creditSubmissionUrl', () => {
   it('lands on the metadata scene, not the catalog', () => {
-    expect(creditSubmissionUrl('rel-1')).toBe('/dashboard?release=rel-1&scene=metadata');
+    expect(creditSubmissionUrl('rel-1')).toBe('/home?release=rel-1&scene=metadata');
   });
 
   it('encodes the release id', () => {
-    expect(creditSubmissionUrl('a b&c')).toBe('/dashboard?release=a%20b%26c&scene=metadata');
+    expect(creditSubmissionUrl('a b&c')).toBe('/home?release=a%20b%26c&scene=metadata');
   });
 });
 
@@ -110,7 +110,7 @@ describe('buildCreditSubmissionPush', () => {
     const push = buildCreditSubmissionPush(notice(), DEFAULT_NOTIFICATION_PRESETS.creditSubmissions.copy);
     expect(push.title).toBe('New credits for “Midnight EP”');
     expect(push.body).toContain('Adaeze Okonkwo (Ada)');
-    expect(push.url).toBe('/dashboard?release=rel-1&scene=metadata');
+    expect(push.url).toBe('/home?release=rel-1&scene=metadata');
     expect(push.tag).toBe('credits-sub-1');
   });
 

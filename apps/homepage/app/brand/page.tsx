@@ -58,7 +58,7 @@ const COLORS = [
   { name: "Ink", hex: "#171311", note: "Primary text", border: false },
   { name: "Accent green", hex: "#3f7e5c", note: "Marketing emphasis + links (light)", border: false },
   { name: "Accent green (dark)", hex: "#6ee99b", note: "Same accent on dark surfaces", border: false },
-  { name: "Product green", hex: "#7fd99a", note: "The app UI accent (studio.urganize.co)", border: false },
+  { name: "Product green", hex: "#7fd99a", note: "The app UI accent (urganize.co)", border: false },
 ] as const;
 
 const FONTS = [
@@ -215,7 +215,7 @@ export default function BrandPage() {
               <p className={`text-sm ${bodyText}`}>
                 Urganize Technologies Limited. Started December 2025.{" "}
                 <Link
-                  href="/team"
+                  href="/about"
                   className="text-[var(--marketing-text)] underline underline-offset-2"
                 >
                   Meet the team
@@ -341,7 +341,7 @@ export default function BrandPage() {
               ))}
             </div>
             <p className={`mt-3 text-xs ${bodyText}`}>
-              The product app (studio.urganize.co) uses the same three fonts.
+              The product app (urganize.co) uses the same three fonts.
             </p>
 
             {/* Motifs */}

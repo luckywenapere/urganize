@@ -5,7 +5,7 @@
 //    they paid (sign-ups, paid, week-2 active, median founder minutes);
 //  - "Record transfer": money that came straight to the company account;
 //  - founder minutes per team, which feed the card.
-// The GET doubles as the ADMIN_EMAILS check; anyone else goes to /dashboard.
+// The GET doubles as the ADMIN_EMAILS check; anyone else goes to /home.
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -328,20 +328,20 @@ export default function SelfServeAdminPageClient() {
         cache: 'no-store',
       });
       if (!response.ok) {
-        router.replace('/dashboard');
+        router.replace('/home');
         return;
       }
       const payload = (await response.json().catch(() => null)) as Payload | null;
       if (payload) setData(payload);
     } catch {
-      router.replace('/dashboard');
+      router.replace('/home');
     }
   }, [router]);
 
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load();

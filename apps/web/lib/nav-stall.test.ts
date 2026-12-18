@@ -19,21 +19,21 @@ import {
 
 describe('didNavigate', () => {
   it('is false for the same address', () => {
-    expect(didNavigate('https://a.test/dashboard?release=1', 'https://a.test/dashboard?release=1')).toBe(false);
+    expect(didNavigate('https://a.test/home?release=1', 'https://a.test/home?release=1')).toBe(false);
   });
 
   it('is true when the release param goes away (the back arrow landing)', () => {
-    expect(didNavigate('https://a.test/dashboard?release=1', 'https://a.test/dashboard')).toBe(true);
+    expect(didNavigate('https://a.test/home?release=1', 'https://a.test/home')).toBe(true);
   });
 
   it('is true when only the scene changes (a menu row landing)', () => {
     expect(
-      didNavigate('https://a.test/dashboard?release=1', 'https://a.test/dashboard?release=1&scene=song')
+      didNavigate('https://a.test/home?release=1', 'https://a.test/home?release=1&scene=song')
     ).toBe(true);
   });
 
   it('ignores a hash-only change, which is not the navigation being waited for', () => {
-    expect(didNavigate('https://a.test/dashboard?release=1', 'https://a.test/dashboard?release=1#x')).toBe(false);
+    expect(didNavigate('https://a.test/home?release=1', 'https://a.test/home?release=1#x')).toBe(false);
   });
 
   it('does not treat an unparseable address as different from itself', () => {
@@ -42,14 +42,14 @@ describe('didNavigate', () => {
 });
 
 describe('shouldReportStall', () => {
-  const same = 'https://a.test/dashboard?release=1';
+  const same = 'https://a.test/home?release=1';
 
   it('reports when the page is visible and the address did not change', () => {
     expect(shouldReportStall({ before: same, after: same, visible: true })).toBe(true);
   });
 
   it('does not report when the address changed', () => {
-    expect(shouldReportStall({ before: same, after: 'https://a.test/dashboard', visible: true })).toBe(false);
+    expect(shouldReportStall({ before: same, after: 'https://a.test/home', visible: true })).toBe(false);
   });
 
   it('does not report when the person left the page', () => {
@@ -106,15 +106,15 @@ describe('describeConnection', () => {
 });
 
 describe('resolveRecoverTarget', () => {
-  const here = 'https://studio.urganize.co/dashboard?release=1';
+  const here = 'https://urganize.co/home?release=1';
 
   it('keeps a same-origin path, query and hash', () => {
-    expect(resolveRecoverTarget('/dashboard?x=1#a', here)).toBe('/dashboard?x=1#a');
-    expect(resolveRecoverTarget('https://studio.urganize.co/settings', here)).toBe('/settings');
+    expect(resolveRecoverTarget('/home?x=1#a', here)).toBe('/home?x=1#a');
+    expect(resolveRecoverTarget('https://urganize.co/settings', here)).toBe('/settings');
   });
 
   it('refuses another site', () => {
-    expect(resolveRecoverTarget('https://evil.test/dashboard', here)).toBeNull();
+    expect(resolveRecoverTarget('https://evil.test/home', here)).toBeNull();
     expect(resolveRecoverTarget('//evil.test/x', here)).toBeNull();
   });
 
@@ -129,15 +129,15 @@ describe('resolveRecoverTarget', () => {
 });
 
 describe('shouldRecover', () => {
-  const stuck = 'https://a.test/dashboard?release=1';
-  const base = { before: stuck, after: stuck, target: '/dashboard', visible: true, online: true };
+  const stuck = 'https://a.test/home?release=1';
+  const base = { before: stuck, after: stuck, target: '/home', visible: true, online: true };
 
   it('recovers when nothing landed and the target is elsewhere', () => {
     expect(shouldRecover(base)).toBe(true);
   });
 
   it('does not recover when the navigation landed', () => {
-    expect(shouldRecover({ ...base, after: 'https://a.test/dashboard' })).toBe(false);
+    expect(shouldRecover({ ...base, after: 'https://a.test/home' })).toBe(false);
   });
 
   it('does not recover when the person left the page', () => {
@@ -149,7 +149,7 @@ describe('shouldRecover', () => {
   });
 
   it('does not recover when the target is where the page already is', () => {
-    expect(shouldRecover({ ...base, target: '/dashboard?release=1' })).toBe(false);
+    expect(shouldRecover({ ...base, target: '/home?release=1' })).toBe(false);
   });
 
   it('does not recover when the page moved somewhere else on its own', () => {
@@ -178,14 +178,14 @@ describe('linkClickTarget', () => {
     ctrlKey: false,
     shiftKey: false,
     altKey: false,
-    href: '/dashboard',
+    href: '/home',
     target: null,
     hasDownload: false,
-    currentHref: 'https://a.test/dashboard/shows',
+    currentHref: 'https://a.test/shows',
   };
 
   it('returns the destination of a plain left click', () => {
-    expect(linkClickTarget(click)).toBe('/dashboard');
+    expect(linkClickTarget(click)).toBe('/home');
   });
 
   it('ignores other mouse buttons and modified clicks', () => {
@@ -202,7 +202,7 @@ describe('linkClickTarget', () => {
   });
 
   it('treats _self as a normal link', () => {
-    expect(linkClickTarget({ ...click, target: '_self' })).toBe('/dashboard');
+    expect(linkClickTarget({ ...click, target: '_self' })).toBe('/home');
   });
 
   it('ignores another site and a missing href', () => {
@@ -212,80 +212,80 @@ describe('linkClickTarget', () => {
 });
 
 describe('sceneRowTarget', () => {
-  const release = 'https://a.test/dashboard?release=abc&calendar=9';
+  const release = 'https://a.test/home?release=abc&calendar=9';
 
   it('opens a scene that is not lit', () => {
     expect(sceneRowTarget(release, 'metadata', false)).toBe(
-      '/dashboard?release=abc&calendar=9&scene=metadata'
+      '/home?release=abc&calendar=9&scene=metadata'
     );
   });
 
   it('closes a lit scene', () => {
     expect(sceneRowTarget(`${release}&scene=metadata`, 'metadata', true)).toBe(
-      '/dashboard?release=abc&calendar=9'
+      '/home?release=abc&calendar=9'
     );
   });
 
   it('treats the main view as no scene', () => {
     expect(sceneRowTarget(`${release}&scene=song`, 'activities', false)).toBe(
-      '/dashboard?release=abc&calendar=9'
+      '/home?release=abc&calendar=9'
     );
   });
 
   it('gives nothing off a release page, where there is nothing sensible to load', () => {
-    expect(sceneRowTarget('https://a.test/dashboard', 'metadata', false)).toBeNull();
+    expect(sceneRowTarget('https://a.test/home', 'metadata', false)).toBeNull();
   });
 });
 
 describe('isDuplicateNavClick (double tap while loading)', () => {
-  const before = 'https://a.test/dashboard/home';
-  const pending = { target: '/dashboard/catalogue', before, at: 1000 };
+  const before = 'https://a.test/home';
+  const pending = { target: '/artistes/catalogue', before, at: 1000 };
 
   it('is true for the same link tapped again while the first is loading', () => {
-    expect(isDuplicateNavClick(pending, '/dashboard/catalogue', before, 1800)).toBe(true);
+    expect(isDuplicateNavClick(pending, '/artistes/catalogue', before, 1800)).toBe(true);
   });
 
   it('is false with nothing pending', () => {
-    expect(isDuplicateNavClick(null, '/dashboard/catalogue', before, 1800)).toBe(false);
+    expect(isDuplicateNavClick(null, '/artistes/catalogue', before, 1800)).toBe(false);
   });
 
   it('is false for a different link: that is a change of mind, not a repeat', () => {
-    expect(isDuplicateNavClick(pending, '/dashboard/pitching', before, 1800)).toBe(false);
+    expect(isDuplicateNavClick(pending, '/push', before, 1800)).toBe(false);
   });
 
   it('is false once the first tap has landed', () => {
     expect(
-      isDuplicateNavClick(pending, '/dashboard/catalogue', 'https://a.test/dashboard/catalogue', 1800)
+      isDuplicateNavClick(pending, '/artistes/catalogue', 'https://a.test/artistes/catalogue', 1800)
     ).toBe(false);
   });
 
   it('is false once the first tap is old enough that recovery has had its turn', () => {
-    expect(isDuplicateNavClick(pending, '/dashboard/catalogue', before, 1000 + NAV_RECOVER_MS)).toBe(false);
+    expect(isDuplicateNavClick(pending, '/artistes/catalogue', before, 1000 + NAV_RECOVER_MS)).toBe(false);
   });
 
   it('ignores the hash when comparing targets', () => {
-    expect(isDuplicateNavClick(pending, '/dashboard/catalogue#top', before, 1800)).toBe(true);
+    expect(isDuplicateNavClick(pending, '/artistes/catalogue#top', before, 1800)).toBe(true);
   });
 });
 
 describe('routerJustReceived (slow but alive)', () => {
   it('is true when the target RSC payload arrived inside the window', () => {
-    const entries = [{ name: 'https://a.test/dashboard/catalogue?_rsc=abc', responseEnd: 9000 }];
-    expect(routerJustReceived(entries, '/dashboard/catalogue', 10_000)).toBe(true);
+    const entries = [{ name: 'https://a.test/artistes/catalogue?_rsc=abc', responseEnd: 9000 }];
+    expect(routerJustReceived(entries, '/artistes/catalogue', 10_000)).toBe(true);
   });
 
   it('keeps the rest of the query in the comparison', () => {
-    const entries = [{ name: 'https://a.test/dashboard?release=1&_rsc=abc', responseEnd: 9000 }];
-    expect(routerJustReceived(entries, '/dashboard?release=1', 10_000)).toBe(true);
-    expect(routerJustReceived(entries, '/dashboard?release=2', 10_000)).toBe(false);
+    const entries = [{ name: 'https://a.test/home?release=1&_rsc=abc', responseEnd: 9000 }];
+    expect(routerJustReceived(entries, '/home?release=1', 10_000)).toBe(true);
+    expect(routerJustReceived(entries, '/home?release=2', 10_000)).toBe(false);
   });
 
   it('is false for an old payload or a plain asset', () => {
     expect(
-      routerJustReceived([{ name: 'https://a.test/dashboard/catalogue?_rsc=abc', responseEnd: 1000 }], '/dashboard/catalogue', 10_000)
+      routerJustReceived([{ name: 'https://a.test/artistes/catalogue?_rsc=abc', responseEnd: 1000 }], '/artistes/catalogue', 10_000)
     ).toBe(false);
     expect(
-      routerJustReceived([{ name: 'https://a.test/dashboard/catalogue', responseEnd: 9900 }], '/dashboard/catalogue', 10_000)
+      routerJustReceived([{ name: 'https://a.test/artistes/catalogue', responseEnd: 9900 }], '/artistes/catalogue', 10_000)
     ).toBe(false);
   });
 });

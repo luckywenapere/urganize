@@ -18,7 +18,7 @@ describe('OnboardingStepEmail', () => {
   it('renders every step with a first-name greeting, the sign-off and the unsubscribe link', async () => {
     for (const step of ONBOARDING_STEP_KEYS) {
       const { html, text } = await renderEmail(
-        OnboardingStepEmail({ step, recipientName: 'Ada Obi', unsubscribeUrl: 'https://studio.urganize.co/unsubscribe?t=x' })
+        OnboardingStepEmail({ step, recipientName: 'Ada Obi', unsubscribeUrl: 'https://urganize.co/unsubscribe?t=x' })
       );
       expect(text).toContain('Hey Ada,');
       expect(text).toContain('Founder, Urganize');
@@ -32,7 +32,7 @@ describe('OnboardingStepEmail', () => {
     const { html } = await renderEmail(OnboardingStepEmail({ step: 'day2', recipientName: 'Ada' }));
     expect(html).not.toMatch(/background-color:#7fd99a/i);
     // Straight into the Settings pop-up's team section, not the old /settings page.
-    expect(html).toContain('https://studio.urganize.co/dashboard/team');
+    expect(html).toContain('https://urganize.co/team');
   });
 
   it('greets without a name when the stored one is only an email handle', async () => {
@@ -48,7 +48,7 @@ describe('OnboardingStepEmail', () => {
       const imgs = html.match(/<img[^>]*>/gi) ?? [];
       expect(imgs).toHaveLength(1);
       expect(imgs[0]).toContain(`src="${still.src}"`);
-      expect(still.src).toMatch(/^https:\/\/studio\.urganize\.co\/images\/email\/[a-z0-9-]+\.png$/);
+      expect(still.src).toMatch(/^https:\/\/urganize\.co\/images\/email\/[a-z0-9-]+\.png$/);
       expect(imgs[0]).toMatch(/alt="[^"]{20,}"/);
       expect(imgs[0]).toContain('width="468"');
       expect(imgs[0]).toMatch(/max-width:468px/);
@@ -74,8 +74,8 @@ describe('OnboardingStepEmail', () => {
 
   it('leaves the picture out of the plain-text part instead of printing a bare link', async () => {
     const { text } = await renderEmail(OnboardingStepEmail({ step: 'day5', recipientName: 'Ada' }));
-    expect(text).toContain('Try AI https://studio.urganize.co/dashboard/urgans');
-    expect(text.split('https://studio.urganize.co/dashboard/urgans')).toHaveLength(2);
+    expect(text).toContain('Try AI https://urganize.co/chappi');
+    expect(text.split('https://urganize.co/chappi')).toHaveLength(2);
   });
 
   it('puts the picture after the paragraph it belongs to', async () => {
@@ -151,7 +151,7 @@ describe('the founder signs as Oyin', () => {
 describe('AnnouncementEmail', () => {
   const base = {
     subject: 'News',
-    body: 'First paragraph.\n\nSee [the plan](https://studio.urganize.co/dashboard).',
+    body: 'First paragraph.\n\nSee [the plan](https://urganize.co/home).',
     recipientName: 'Ada',
     includeGreeting: true,
     signOff: true,
@@ -159,7 +159,7 @@ describe('AnnouncementEmail', () => {
 
   it('renders the paragraphs and turns the link into a link', async () => {
     const { html, text } = await renderEmail(AnnouncementEmail(base));
-    expect(html).toContain('href="https://studio.urganize.co/dashboard"');
+    expect(html).toContain('href="https://urganize.co/home"');
     expect(text).toContain('Hey Ada,');
     expect(text).toContain('First paragraph.');
     expectMailSafe(html);

@@ -12,13 +12,13 @@
 // 1. NO `&new=1` on the navigation. The NewReleaseGuide consumption effect in
 //    WorkspaceView is mount-once (empty dep array — it reads the param at
 //    mount and strips it), and the empty-state entry point fires while the
-//    user is ALREADY on /dashboard, where no remount happens, so the guide
+//    user is ALREADY on /home, where no remount happens, so the guide
 //    could never show. The standing banner orients instead — one surface that
 //    both explains the thing and offers the way out.
 //
 // 2. The store resync is AWAITED before the push, where the modal fires
 //    `void loadCommandCenter({ force: true })` and navigates immediately. The
-//    empty-state user is already on /dashboard with isInitialLoading false,
+//    empty-state user is already on /home with isInitialLoading false,
 //    so pushing early would paint the catalog branch (still empty) uncovered
 //    for the whole fetch; awaiting also means the arrive-already-scoped rule
 //    in WorkspaceView's auto-scope effect sees the release row and spends the
@@ -93,7 +93,7 @@ export function useStartTestRelease(options?: { onError?: (message: string) => v
         }
 
         await useReleaseStore.getState().loadCommandCenter({ force: true });
-        router.push(`/dashboard?release=${releaseId}`);
+        router.push(`/home?release=${releaseId}`);
       } catch (caught) {
         const message = caught instanceof Error && caught.message ? caught.message : GENERIC_ERROR;
         setError(message);

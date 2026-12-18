@@ -53,7 +53,7 @@ import { DESK_CARD, DeskColumns } from './trm/TrmDesk';
 // The metadata hub (URG-108). Self-contained (the EpkSection pattern): takes
 // releaseId, fetches its own data, renders its own loading/empty/error
 // states. Hosted by ReleaseScenePanel as an inline panel over the workspace
-// (2026-08-04 — it had its own /dashboard/releases/[releaseId]/metadata page
+// (2026-08-04 — it had its own /drops/[releaseId]/metadata page
 // until then; that route is a redirect stub now). Three sections: editable
 // release-level distribution fields, the collaborator credits share link, and
 // the submissions collected through it.
@@ -527,7 +527,7 @@ export function MetadataSection({
       });
       if (outcome === 'unsupported') {
         onToast?.(
-          'This app version cannot save files. Open studio.urganize.co in your browser and export from there.',
+          'This app version cannot save files. Open urganize.co in your browser and export from there.',
           'warning'
         );
       } else if (outcome === 'downloaded') {

@@ -142,7 +142,7 @@ export function ChappiIdeasCard({
       void load();
       return;
     }
-    router.push(`/dashboard?release=${encodeURIComponent(releaseId)}&scene=brief`);
+    router.push(`/home?release=${encodeURIComponent(releaseId)}&scene=brief`);
   };
 
   return (

@@ -232,7 +232,7 @@ export default function CheckoutPageClient() {
           <h1 className="font-display text-2xl font-semibold text-content-primary">
             Plans can&rsquo;t be changed in the iPhone app.
           </h1>
-          <Link href="/dashboard" className="text-sm font-medium text-content-secondary underline underline-offset-4">
+          <Link href="/home" className="text-sm font-medium text-content-secondary underline underline-offset-4">
             Back to Urganize
           </Link>
         </div>
@@ -432,7 +432,7 @@ function SignupStep({
   const handleResend = async () => {
     if (!sentTo) return;
     await supabase.auth
-      .resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } })
+      .resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: `${window.location.origin}/login/callback` } })
       .catch(() => undefined);
     setResent(true);
   };
@@ -564,7 +564,7 @@ function SignupStep({
         </form>
         <p className="mt-6 text-center text-sm text-content-secondary">
           Already have an account?{' '}
-          <Link href={`/auth?next=${encodeURIComponent(here)}`} className="underline underline-offset-4">
+          <Link href={`/login?next=${encodeURIComponent(here)}`} className="underline underline-offset-4">
             Log in
           </Link>
         </p>
@@ -724,7 +724,7 @@ function CheckoutStep({
         return;
       }
       if (payload.kind === 'upgrade_applied') {
-        window.location.assign('/dashboard');
+        window.location.assign('/home');
         return;
       }
       if (payload.kind === 'downgrade' && payload.effectiveAt) {
@@ -1006,7 +1006,7 @@ function CheckoutStep({
                   <p className="text-content-primary">
                     {changeNote ?? `You're already on ${planName(intent.plan)}. It renews by itself.`}
                   </p>
-                  <Link href="/dashboard" className={deskPrimary}>
+                  <Link href="/home" className={deskPrimary}>
                     Go to Home
                   </Link>
                 </div>
@@ -1226,7 +1226,7 @@ function CheckoutStep({
                 <p className="text-content-primary">
                   {changeNote ?? `You're already on ${planName(intent.plan)}. It renews by itself.`}
                 </p>
-                <Link href="/dashboard" className={primaryButton}>
+                <Link href="/home" className={primaryButton}>
                   Go to Home
                 </Link>
               </div>

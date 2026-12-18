@@ -384,7 +384,7 @@ export function CuratorProfilePageClient() {
               This page deliberately has NO `isLoading` gate around the form, so
               its real markup — labels, inputs, the save control — is in the
               server HTML and readable before any JavaScript arrives. That is
-              the /auth precedent (see CLAUDE.md, "The front door is
+              the /login precedent (see CLAUDE.md, "The front door is
               server-rendered"): a curator on weak mobile data used to get a
               skeleton and nothing else. Re-adding a skeleton gate here would
               silently undo it.

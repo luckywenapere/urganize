@@ -116,7 +116,7 @@ describe('buildIssueDescription', () => {
     role: 'owner',
     releaseId: '11111111-2222-3333-4444-555555555555',
     releaseTitle: 'Midnight EP',
-    pagePath: '/dashboard?release=11111111-2222-3333-4444-555555555555',
+    pagePath: '/home?release=11111111-2222-3333-4444-555555555555',
     appVersion: '1.22.0',
   };
 
@@ -135,7 +135,7 @@ describe('buildIssueDescription', () => {
       'owner',
       '11111111-2222-3333-4444-555555555555',
       'Midnight EP',
-      '/dashboard?release=',
+      '/home?release=',
       '1.22.0',
     ]) {
       expect(description, value).toContain(value);

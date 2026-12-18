@@ -1,11 +1,11 @@
 'use client';
 
 // Short links (2026-11-27, #1409): taps and sign-ups from each
-// go.urganize.co link (TikTok, Instagram, X ...), this week against last
+// urganize.co link (TikTok, Instagram, X ...), this week against last
 // week, and what the sign-ups went on to do. Counts and rules come from
 // GET /api/admin/source-links (lib/admin-source-links.ts). Access is gated
 // server-side by ADMIN_EMAILS: the GET doubles as the check and anyone else is
-// sent to /dashboard, the /admin/nps pattern.
+// sent to /home, the /admin/nps pattern.
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -85,7 +85,7 @@ export default function SourceLinksAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -100,13 +100,13 @@ export default function SourceLinksAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as SourceLinksResponse | null;
         if (!cancelled && payload) setData(payload);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

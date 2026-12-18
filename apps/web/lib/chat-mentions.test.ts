@@ -182,7 +182,7 @@ describe('chatEmailExcerpt and the push', () => {
       url: releaseChatPath('r 1'),
       tag: 'release-chat-m1',
     });
-    expect(push.url).toBe('/dashboard?release=r%201&scene=chat');
+    expect(push.url).toBe('/home?release=r%201&scene=chat');
   });
 
   it('says the whole team was messaged for @everyone', () => {

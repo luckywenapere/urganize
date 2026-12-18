@@ -48,7 +48,7 @@ export function FloatingUrgAns() {
 
   // The assistant's own page is the chat already. Home has no drawer either:
   // on a computer "Ask UrgAns" there goes to the UrgAns page (lib/ask-urgans.ts).
-  if (pathname === '/dashboard/urgans' || pathname === '/dashboard/home') return null;
+  if (pathname === '/chappi' || pathname === '/home') return null;
 
   return (
     <div className="hidden lg:block">

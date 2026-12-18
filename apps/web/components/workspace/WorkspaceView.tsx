@@ -148,13 +148,13 @@ const TEST_RELEASE_ENABLED = isTestReleaseEnabled();
 // withFirstShareOffer).
 
 // Dynamic for the same reason AppShell already loads it that way — a static
-// import here defeated that, dragging the ~460-line modal into the /dashboard
+// import here defeated that, dragging the ~460-line modal into the /home
 // entry chunk that every user downloads before first paint, for a surface
 // most sessions never open.
 // Release scenes load on demand (2026-10-15, perf pass URG-314). The scene
 // panel pulls in every scene (metadata, assets, songs, cover art, calendar,
 // pitching, promo, distribution, spend, chat) and the timeline, all of which
-// were in /dashboard's first-load JavaScript though none is on screen until a
+// were in /home's first-load JavaScript though none is on screen until a
 // scene is opened. Each is now its own chunk, warmed on idle (below) on a
 // connection that can afford it, so opening a scene stays instant.
 const loadReleaseScenePanel = () => import('@/components/releases/ReleaseScenePanel');
@@ -375,14 +375,14 @@ export function WorkspaceView() {
     if (searchParams.get('new') !== '1' || !scopedReleaseId) return;
     setShowNewReleaseGuide(true);
     // Consume ONLY `new`. This used to rebuild the URL from scratch as
-    // `/dashboard?release=<id>`, which silently dropped `scene` along with the
+    // `/home?release=<id>`, which silently dropped `scene` along with the
     // calendar's `calendar`/`month` — so any create flow that landed on a
     // scene lost it the instant the guide was consumed, and the user was left
     // on the main view wondering what they had just tapped.
     const params = new URLSearchParams(searchParams.toString());
     params.delete('new');
     const query = params.toString();
-    router.replace(`/dashboard${query ? `?${query}` : ''}`, { scroll: false });
+    router.replace(`/home${query ? `?${query}` : ''}`, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per mount to consume the param; router/searchParams identity churn shouldn't re-fire this.
   }, []);
 
@@ -400,12 +400,12 @@ export function WorkspaceView() {
   // ...unless the user ASKED for the catalog, in which case the convenience is
   // off the table for the rest of this browser session. Read once at mount and
   // never re-read: the record only ever goes unset → set, and it is set by a
-  // navigation to /dashboard, so a stale `false` can only occur on a mount that
+  // navigation to /home, so a stale `false` can only occur on a mount that
   // was already showing the catalog — where the ref below is spent and nothing
   // auto-scopes anyway.
   //
   // WHY IT IS NOT THE REF BELOW. That ref is per MOUNT, and this component
-  // unmounts every time you leave /dashboard — which Home, Catalog and the back
+  // unmounts every time you leave /home — which Home, Catalog and the back
   // arrow all do. So the ref's "one chance" came back on every return, and
   // tapping Home from Settings on a single-release account was dragged straight
   // back into the release (founder report, 2026-09-01). The fact has to outlive
@@ -452,7 +452,7 @@ export function WorkspaceView() {
     // Consuming the chance now would silently remove it.
     if (!isSingleRelease) return;
     // ARRIVED ALREADY SCOPED — a refresh, a bookmark, an UrgAns link, or the
-    // /dashboard/releases/[releaseId] redirect stub. The convenience this effect
+    // /drops/[releaseId] redirect stub. The convenience this effect
     // exists to provide is already satisfied, so the chance is SPENT.
     //
     // This line is the whole fix for a back button that did nothing. Without it
@@ -495,7 +495,7 @@ export function WorkspaceView() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     // Backstop for the early call above: if the session wasn't readable yet at
@@ -1577,7 +1577,7 @@ export function WorkspaceView() {
           }))}
         onReadBrief={
           RELEASE_BRIEF_ENABLED
-            ? () => router.push(`/dashboard?release=${planLanded.releaseId}&scene=brief`)
+            ? () => router.push(`/home?release=${planLanded.releaseId}&scene=brief`)
             : null
         }
         onDismiss={() => setPlanLanded(null)}
@@ -1645,7 +1645,7 @@ export function WorkspaceView() {
   // redirect can make a scene URL the FIRST history entry in a tab, so back()
   // would eject the user out of the app entirely. Recorded at
   // useSceneOverlay.closeScene, and the stub it names is real
-  // (app/dashboard/releases/[releaseId]/page.tsx). Nothing in this app calls
+  // (app/(workspace)/drops/[releaseId]/page.tsx). Nothing in this app calls
   // router.back() anywhere.
   //
   // `forgetScene` is what stops this looping — see SetScopeOptions. Without it
@@ -1665,7 +1665,7 @@ export function WorkspaceView() {
     // the artist is not known.
     const artistId = scopedReleaseSlim?.artistId;
     const toPath = artistId && isArtistPageEnabled() ? artistHref(artistId) : null;
-    watchNavigationStall('release_back_arrow', toPath ?? '/dashboard');
+    watchNavigationStall('release_back_arrow', toPath ?? '/home');
     // The fifth "leave this release for the catalog" surface. It does not call
     // leaveReleaseForCatalog(), because setScope's `forgetScene` already does
     // the scene half properly (it knows the OUTGOING release without re-reading
@@ -2055,7 +2055,7 @@ export function WorkspaceView() {
               releaseId,
               firstRelease: result?.firstRelease,
               then: () => {
-                router.push(`/dashboard?release=${releaseId}`);
+                router.push(`/home?release=${releaseId}`);
                 if (plannerPending && !ROLLOUT_IDEAS_ENABLED) {
                   // Made just now for the planner: closing it early
                   // discards the empty rollout (lib/release-draft-discard.ts).
@@ -2084,7 +2084,7 @@ export function WorkspaceView() {
               // chosen a rollout plan, and the release has nothing else in it.
               // The type picked in the modal rides along as a prefill so the
               // intake's own type question isn't asked a second time.
-              router.push(`/dashboard?release=${releaseId}`);
+              router.push(`/home?release=${releaseId}`);
               // With the ideas card on, the rollout asks for the idea first and the
               // plan questions open from its Build my plan button (2026-10-26).
               if (!ROLLOUT_IDEAS_ENABLED)
@@ -2105,8 +2105,8 @@ export function WorkspaceView() {
               // release detail page was removed; this IS the activity view now).
               router.push(
                 plan === 'template'
-                  ? `/dashboard?release=${releaseId}&new=1`
-                  : `/dashboard?release=${releaseId}`
+                  ? `/home?release=${releaseId}&new=1`
+                  : `/home?release=${releaseId}`
               );
             }
           };
@@ -2156,7 +2156,7 @@ export function WorkspaceView() {
           onDone={() => {
             const target = winReleaseId;
             setWinReleaseId(null);
-            router.push(`/dashboard?release=${target}`);
+            router.push(`/home?release=${target}`);
           }}
         />
       ) : null}

@@ -30,7 +30,7 @@ export async function enqueueReleaseReminders(
       return { queued: 0 };
     }
 
-    const url = `/dashboard?release=${input.releaseId}`;
+    const url = `/home?release=${input.releaseId}`;
 
     // Cancel any prior pending reminders for this same release before
     // queuing fresh ones — re-creating shouldn't be possible for the same

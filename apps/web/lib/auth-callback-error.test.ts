@@ -20,8 +20,8 @@ describe('describeCallbackError', () => {
   it('covers every code the callback page actually sends', async () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
-    const source = readFileSync(join(__dirname, '..', 'app', 'auth', 'callback', 'page.tsx'), 'utf8');
-    const sent = [...source.matchAll(/\/auth\?error=(\w+)/g)].map((m) => m[1]);
+    const source = readFileSync(join(__dirname, '..', 'app', 'login', 'callback', 'page.tsx'), 'utf8');
+    const sent = [...source.matchAll(/\/login\?error=(\w+)/g)].map((m) => m[1]);
     expect(sent.length).toBeGreaterThan(0);
     for (const code of sent) expect(describeCallbackError(code)).not.toBeNull();
   });

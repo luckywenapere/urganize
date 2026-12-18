@@ -21,7 +21,7 @@ describe('displayReleaseTitle', () => {
   });
   it('is used where lists show a rollout name', () => {
     for (const file of [
-      ['app', 'dashboard', '[artistId]', 'ArtistPageClient.tsx'],
+      ['app', '(workspace)', 'artistes', '[artistId]', 'ArtistPageClient.tsx'],
       ['components', 'settings', 'ReleasesSection.tsx'],
       ['lib', 'home', 'releases.ts'],
     ]) {

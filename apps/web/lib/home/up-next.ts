@@ -32,7 +32,7 @@ export function pickUpNext(
         days === 0
           ? `${coming.artistName || 'Your artist'} · out today`
           : `${coming.artistName || 'Your artist'} · out in ${plural(days, 'day', 'days')}`,
-      href: `/dashboard?release=${coming.id}`,
+      href: `/home?release=${coming.id}`,
       action: 'Open the rollout',
     };
   }
@@ -42,7 +42,7 @@ export function pickUpNext(
     eyebrow: 'Up next',
     title: 'Plan your next rollout',
     detail: 'Pick a format and Urganize builds the plan.',
-    href: '/dashboard',
+    href: '/home',
     action: 'Start a rollout',
   };
 }

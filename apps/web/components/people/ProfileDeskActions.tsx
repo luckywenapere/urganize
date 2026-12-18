@@ -65,7 +65,7 @@ export function ProfileDeskActions({ slug }: { slug: string }) {
 
   const ask = () => {
     if (!isAuthenticated) {
-      window.location.href = '/onboarding';
+      window.location.href = '/signup';
       return;
     }
     if (recipient) {
@@ -123,7 +123,7 @@ export function DirectoryBackLink({ color }: { color: string }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   if (!isAuthenticated) return <span className="h-5" aria-hidden />;
   return (
-    <Link href="/dashboard/directory" className="motion-focus inline-flex w-fit items-center gap-2 text-sm" style={{ color }}>
+    <Link href="/plug" className="motion-focus inline-flex w-fit items-center gap-2 text-sm" style={{ color }}>
       <span aria-hidden>←</span> Directory
     </Link>
   );

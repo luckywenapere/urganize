@@ -7,13 +7,13 @@ const base = {
   recipientName: 'Ada Obi',
   authorLabel: 'Oyin',
   releaseTitle: 'Ohema',
-  rolloutUrl: 'https://studio.urganize.co/dashboard?release=r1',
+  rolloutUrl: 'https://urganize.co/home?release=r1',
 };
 
 describe('ChimeInEmail', () => {
   it('asks someone to chime in, with the rollout link', async () => {
     const { html, text } = await renderEmail(
-      ChimeInEmail({ ...base, kind: 'ask', unsubscribeUrl: 'https://studio.urganize.co/unsubscribe?t=x' })
+      ChimeInEmail({ ...base, kind: 'ask', unsubscribeUrl: 'https://urganize.co/unsubscribe?t=x' })
     );
     expect(text).toContain('Hey Ada,');
     expect(text).toContain('Oyin wants you to chime in on Ohema');

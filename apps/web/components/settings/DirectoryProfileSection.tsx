@@ -467,7 +467,7 @@ export function DirectoryProfileSection() {
                 Your page uses {view.kit.artistName}&apos;s kit for {kitFieldNames(view).join(', ')}.
               </p>
               <Link
-                href={`/dashboard/pitching?artist=${encodeURIComponent(view.kit.artistId)}`}
+                href={`/push?artist=${encodeURIComponent(view.kit.artistId)}`}
                 className="motion-focus mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
               >
                 Edit it in Pitch this!

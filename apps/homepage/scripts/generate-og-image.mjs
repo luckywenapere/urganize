@@ -9,7 +9,7 @@
 //
 // It writes the SAME bytes to both apps, because both reference
 // `/opengraph-image.jpg` on their own origin and a card that disagreed between
-// urganize.co and studio.urganize.co would be a worse bug than a stale one.
+// urganize.co and urganize.co would be a worse bug than a stale one.
 //
 // THE 2026-10-31 CARD (#939, founder approved the mock). Centred, so the logo,
 // headline and timeline pill all survive WhatsApp's small square thumbnail,

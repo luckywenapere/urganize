@@ -35,7 +35,7 @@ async function sweepOldShares(cache) {
 }
 
 async function handleShareTarget(request) {
-  const fallback = new URL('/dashboard/notes?import=1', self.location.origin).href;
+  const fallback = new URL('/notes?import=1', self.location.origin).href;
   try {
     const form = await request.formData();
     const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
@@ -72,7 +72,7 @@ async function handleShareTarget(request) {
     );
 
     return Response.redirect(
-      new URL('/dashboard/notes?import=share&share=' + encodeURIComponent(id), self.location.origin).href,
+      new URL('/notes?import=share&share=' + encodeURIComponent(id), self.location.origin).href,
       303
     );
   } catch {

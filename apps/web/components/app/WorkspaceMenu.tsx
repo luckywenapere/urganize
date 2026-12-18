@@ -63,10 +63,10 @@ const MENU_PLACEMENT: Record<NonNullable<WorkspaceMenuProps['placement']>, strin
  * (2026-10-14) the menu holds, top to bottom: who you are and which team, the artist
  * filter (when there is more than one artist), Settings, the credit balance
  * (when credits are on), the help rows that used to sit behind the `?` button,
- * and Sign out (the existing useAuthStore.logout flow, then /auth).
+ * and Sign out (the existing useAuthStore.logout flow, then /login).
  *
  * Sign-out path is intentionally identical to the existing Settings → Log out
- * button (app/settings/page.tsx:710-715): await logout(); router.push('/auth').
+ * button (app/settings/page.tsx:710-715): await logout(); router.push('/login').
  * Do not hand-roll a new sign-out — logout() is the one that clears the
  * Supabase session via supabase.auth.signOut() and the Zustand auth state.
  *
@@ -209,7 +209,7 @@ export function WorkspaceMenu({
   const handleSignOut = async () => {
     setOpen(false);
     await logout();
-    router.push('/auth');
+    router.push('/login');
   };
 
   return (
@@ -352,7 +352,7 @@ export function WorkspaceMenu({
               ref={(el) => {
                 itemRefs.current[creditsIndex] = el;
               }}
-              href="/dashboard/credits"
+              href="/funds"
               role="menuitem"
               onClick={() => setOpen(false)}
               onKeyDown={(event) => handleItemKeyDown(event, creditsIndex)}

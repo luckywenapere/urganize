@@ -4,7 +4,7 @@ import { SkeletonBlock } from './SkeletonBlock';
 import { useKnownNoteCount } from './known-counts';
 
 /**
- * Loading shape for /dashboard/notes. Mirrors NotesPageClient's layout
+ * Loading shape for /notes. Mirrors NotesPageClient's layout
  * term-for-term, including the .notes-shell-height column lock — keep the two
  * in sync (CLAUDE.md's loading-skeleton rule).
  *

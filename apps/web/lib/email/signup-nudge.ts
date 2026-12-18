@@ -29,7 +29,7 @@ export const SIGNUP_NUDGE_SUBJECT = 'I saw you made an account yesterday';
 export const SIGNUP_NUDGE_PREVIEW = 'You stopped before adding your music.';
 
 /** An unfinished account that opens this lands on "What are you working on?". */
-export const SIGNUP_NUDGE_URL = `${APP_URL}/onboarding`;
+export const SIGNUP_NUDGE_URL = `${APP_URL}/signup`;
 
 /** Note-text (see note-text.ts). The greeting and the sign-off are the template's. */
 export const SIGNUP_NUDGE_BODY = `You made your Urganize account yesterday but did not add what you are working on.

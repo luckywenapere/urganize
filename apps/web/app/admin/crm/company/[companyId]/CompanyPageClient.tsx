@@ -38,7 +38,7 @@ export default function CompanyPageClient({ companyId }: { companyId: string }) 
       crmRequest<{ me: string; team: Teammate[]; today: string }>('/api/admin/crm'),
     ]);
     if (!company.ok) {
-      if (company.forbidden) router.replace('/dashboard');
+      if (company.forbidden) router.replace('/home');
       else setError(company.error);
       return;
     }
@@ -49,7 +49,7 @@ export default function CompanyPageClient({ companyId }: { companyId: string }) 
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load();

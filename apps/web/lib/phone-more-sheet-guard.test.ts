@@ -66,7 +66,7 @@ describe('the phone More sheet', () => {
   });
 
   it('no longer carries Credits or Admin', () => {
-    expect(sheet).not.toContain('/dashboard/credits');
+    expect(sheet).not.toContain('/funds');
     expect(sheet).not.toContain('/admin');
   });
 });

@@ -309,8 +309,8 @@ describe('help form', () => {
   });
 
   it('keeps our own page path and drops anything else', () => {
-    const own = parseHelpRequest({ topic: 'rollouts', message: 'Stuck', pagePath: '/dashboard?release=1' });
-    expect(own.ok && own.value.pagePath).toBe('/dashboard?release=1');
+    const own = parseHelpRequest({ topic: 'rollouts', message: 'Stuck', pagePath: '/home?release=1' });
+    expect(own.ok && own.value.pagePath).toBe('/home?release=1');
     const other = parseHelpRequest({ topic: 'rollouts', message: 'Stuck', pagePath: '//evil.example' });
     expect(other.ok && other.value.pagePath).toBeNull();
     const backslash = parseHelpRequest({ topic: 'rollouts', message: 'Stuck', pagePath: '/\\evil.example' });

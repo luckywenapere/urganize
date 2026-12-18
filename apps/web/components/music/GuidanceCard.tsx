@@ -56,7 +56,7 @@ export function GuidanceCard({
       <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
         {kind !== 'curator' ? (
           <Link
-            href={teamHref(host, '/dashboard')}
+            href={teamHref(host, '/home')}
             onClick={onDismiss}
             className="motion-focus inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-brand"
           >

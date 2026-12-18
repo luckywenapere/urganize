@@ -57,7 +57,7 @@ describe('parseTagInput', () => {
 
 describe('relationshipHref', () => {
   it('encodes the id', () => {
-    expect(relationshipHref('a b')).toBe('/dashboard/relationships/a%20b');
+    expect(relationshipHref('a b')).toBe('/relationships/a%20b');
   });
 });
 

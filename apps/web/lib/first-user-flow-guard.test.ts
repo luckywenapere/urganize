@@ -44,7 +44,7 @@ describe('the planner intake', () => {
 });
 
 describe('onboarding', () => {
-  const page = code('app/onboarding/OnboardingPageClient.tsx');
+  const page = code('app/signup/OnboardingPageClient.tsx');
 
   it('asks for the artist on New project and sends it with the rollout (#854)', () => {
     // The artist has its own screen since #1512 (one question per screen).

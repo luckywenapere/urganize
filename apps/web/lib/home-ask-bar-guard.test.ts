@@ -15,7 +15,7 @@ describe('Home chat box', () => {
   });
 
   it('sends by opening the full chat page', () => {
-    expect(source).toContain("router.push('/dashboard/urgans')");
+    expect(source).toContain("router.push('/chappi')");
   });
 
   it('hands the message to the page that sends it', () => {

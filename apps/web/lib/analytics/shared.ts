@@ -653,7 +653,7 @@ export interface AnalyticsEventPropertiesMap {
   profile_link_shared: ProfileLinkSharedProperties;
   signup_from_profile: SignupFromProfileProperties;
   /**
-   * Short links on go.urganize.co (2026-11-10, #1185, lib/source-links.ts).
+   * Short links on urganize.co (2026-11-10, #1185, lib/source-links.ts).
    * Server-side. A tap is anonymous; the sign-up is sent against the new
    * account. Only values from the list in lib/source-links.json.
    */

@@ -22,7 +22,7 @@ import { useOpportunitiesStore } from '@/stores/useOpportunitiesStore';
 /**
  * The top of Home (URG-266, 2026-10-14): up to three open opportunities that
  * fit the team, matched grant suggestions first, then the team's own open ones,
- * and See all into /dashboard/opportunities. The rules are in
+ * and See all into /opportunities. The rules are in
  * lib/home/opportunities-card.ts. Live at merge, no flag of its own; the
  * suggestions half follows NEXT_PUBLIC_FEATURE_GRANT_SUGGESTIONS like the
  * Opportunities page does.

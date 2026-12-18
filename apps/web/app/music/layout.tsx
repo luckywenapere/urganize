@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default async function MusicLayout({ children }: { children: ReactNode }) {
   if (!MUSIC_SIDE_OPEN) {
     const host = (await headers()).get('host');
-    redirect(isMusicHost(host) ? `https://${TEAM_HOST}/` : '/dashboard');
+    redirect(isMusicHost(host) ? `https://${TEAM_HOST}/` : '/home');
   }
   return <MusicShell>{children}</MusicShell>;
 }

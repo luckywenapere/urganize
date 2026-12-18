@@ -18,7 +18,7 @@ export function UpNextCard({ next }: { next: UpNext }) {
       <div className="mt-4 flex">
         <Link
           href={next.href}
-          onClick={next.href === '/dashboard' ? leaveReleaseForCatalog : undefined}
+          onClick={next.href === '/home' ? leaveReleaseForCatalog : undefined}
           className="motion-focus motion-press inline-flex h-11 w-full items-center justify-center rounded-full bg-content-primary px-6 text-sm font-semibold text-content-inverse hover:opacity-90 sm:w-auto"
         >
           {next.action}

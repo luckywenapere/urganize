@@ -155,7 +155,7 @@ export default function FeedbackPageClient() {
     <div className="min-h-dvh text-foreground">
       <AppWallpaperMark />
       <header className="flex items-center justify-between border-b border-border bg-background/40 px-4 py-3.5 backdrop-blur-[18px] sm:px-8">
-        <Link href={signedIn ? '/dashboard' : 'https://urganize.co'} aria-label="Urganize">
+        <Link href={signedIn ? '/home' : 'https://urganize.co'} aria-label="Urganize">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/urganize-logo.png" alt="" className="app-wordmark h-[18px] w-auto" />
         </Link>
@@ -177,7 +177,7 @@ export default function FeedbackPageClient() {
                 : 'I read every answer myself. It helps me make Urganize better for you.'}
             </p>
             <a
-              href={signedIn ? '/dashboard' : 'https://urganize.co'}
+              href={signedIn ? '/home' : 'https://urganize.co'}
               className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-2 h-11 w-full bg-card/60 sm:w-auto')}
             >
               Back to Urganize

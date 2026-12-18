@@ -292,8 +292,8 @@ export function teamChatBriefLine(rooms: Array<{ title: string; unread: number }
  */
 export function teamChatPath(room: TeamChatRoom, projectArtistId?: string | null): string {
   // Since #1504 a rollout's chat opens on the rollout page itself, beside the plan.
-  if (room.kind === 'rollout') return `/dashboard?release=${encodeURIComponent(room.id)}&chat=1`;
-  if (!projectArtistId) return '/dashboard/artists';
+  if (room.kind === 'rollout') return `/home?release=${encodeURIComponent(room.id)}&chat=1`;
+  if (!projectArtistId) return '/artistes';
   return `${projectHref(projectArtistId, room.id)}?chat=1`;
 }
 

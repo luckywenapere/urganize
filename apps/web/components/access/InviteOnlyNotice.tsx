@@ -1,7 +1,7 @@
 'use client';
 
 // Closed sign-up (2026-10-15). What a signed-out visitor with no invite reads on
-// /auth and /onboarding, before any wizard: plain and short, founder copy.
+// /login and /signup, before any wizard: plain and short, founder copy.
 
 import Link from 'next/link';
 import { INVITE_ONLY_COPY, WAITLIST_URL } from '@/lib/access-gate';
@@ -11,14 +11,14 @@ const primaryPillClass =
   'flex w-full items-center justify-center rounded-full bg-brand px-5 py-3.5 text-lg font-semibold text-content-inverse transition-colors duration-fast ease-standard hover:bg-brand-hover';
 
 type Props = {
-  /** Where "Sign in." goes. Defaults to /auth. */
+  /** Where "Sign in." goes. Defaults to /login. */
   signInHref?: string;
-  /** Used instead of the link when the notice sits on /auth itself. */
+  /** Used instead of the link when the notice sits on /login itself. */
   onSignIn?: () => void;
   className?: string;
 };
 
-export function InviteOnlyNotice({ signInHref = '/auth', onSignIn, className = '' }: Props) {
+export function InviteOnlyNotice({ signInHref = '/login', onSignIn, className = '' }: Props) {
   return (
     <div role="status" className={`w-full text-center ${className}`}>
       <h2 className="font-display text-2xl font-normal text-content-primary">{INVITE_ONLY_COPY.title}</h2>

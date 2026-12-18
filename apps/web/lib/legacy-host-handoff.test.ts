@@ -11,39 +11,38 @@ const session = { access_token: 'a.b.c', refresh_token: 'r1' };
 const at = (pathname: string, search = '', hash = '') => ({ pathname, search, hash });
 
 describe('shareOrigin', () => {
-  it('puts go.urganize.co on links made on any product host', () => {
+  it('puts urganize.co on links made on any product host', () => {
     expect(shareOrigin('https://studio.urganize.co')).toBe(SHARE_ORIGIN);
-    expect(shareOrigin('https://team.urganize.app')).toBe(SHARE_ORIGIN);
-    expect(shareOrigin('https://my.urganize.app')).toBe(SHARE_ORIGIN);
-    expect(shareOrigin('https://app.urganize.app/')).toBe(SHARE_ORIGIN);
+    expect(shareOrigin('https://urganize.co/')).toBe(SHARE_ORIGIN);
     expect(shareOrigin('https://go.urganize.co')).toBe(SHARE_ORIGIN);
+    expect(SHARE_ORIGIN).toBe(APP_ORIGIN);
   });
 
-  it('keeps localhost, previews and the marketing site as they are', () => {
+  it('keeps localhost and previews as they are', () => {
     expect(shareOrigin('http://localhost:3000/')).toBe('http://localhost:3000');
     expect(shareOrigin('https://urganize-git-x.vercel.app')).toBe('https://urganize-git-x.vercel.app');
-    expect(shareOrigin('https://urganize.co')).toBe('https://urganize.co');
   });
 
   it('is empty on the server', () => {
     expect(currentShareOrigin()).toBe('');
   });
 
-  it('knows the old hosts only', () => {
-    expect(isLegacyAppHost('App.Urganize.App')).toBe(true);
-    expect(isLegacyAppHost('my.urganize.app')).toBe(true);
-    expect(isLegacyAppHost('team.urganize.app')).toBe(true);
-    expect(isLegacyAppHost('studio.urganize.co')).toBe(false);
+  it('knows the old host only, and nothing on the lapsed urganize.app', () => {
+    expect(isLegacyAppHost('Studio.Urganize.Co')).toBe(true);
+    expect(isLegacyAppHost('urganize.co')).toBe(false);
     expect(isLegacyAppHost('go.urganize.co')).toBe(false);
+    for (const gone of ['app.urganize.app', 'my.urganize.app', 'team.urganize.app']) {
+      expect(isLegacyAppHost(gone)).toBe(false);
+    }
   });
 });
 
 describe('buildHandoffUrl', () => {
-  it('carries a signed-in person to /auth/handoff with the session in the hash', () => {
-    const url = new URL(buildHandoffUrl(at('/dashboard', '?release=9'), session));
+  it('carries a signed-in person to /login/handoff with the session in the hash', () => {
+    const url = new URL(buildHandoffUrl(at('/home', '?release=9'), session));
     expect(url.origin).toBe(APP_ORIGIN);
-    expect(url.pathname).toBe('/auth/handoff');
-    expect(url.searchParams.get('next')).toBe('/dashboard?release=9');
+    expect(url.pathname).toBe('/login/handoff');
+    expect(url.searchParams.get('next')).toBe('/home?release=9');
     expect(url.search).not.toContain('a.b.c');
     expect(parseHandoffHash(url.hash)).toEqual(session);
     const hash = new URLSearchParams(url.hash.slice(1));
@@ -57,16 +56,16 @@ describe('buildHandoffUrl', () => {
 
   it('forwards a sign-in link in flight untouched, even when signed in', () => {
     const hash = '#access_token=x&refresh_token=y&type=signup';
-    expect(buildHandoffUrl(at('/auth/callback', '?next=/dashboard', hash), session)).toBe(
-      `${APP_ORIGIN}/auth/callback?next=/dashboard${hash}`
+    expect(buildHandoffUrl(at('/login/callback', '?next=/home', hash), session)).toBe(
+      `${APP_ORIGIN}/login/callback?next=/home${hash}`
     );
-    expect(buildHandoffUrl(at('/auth', '', '#error=access_denied&error_description=x'), session)).toBe(
-      `${APP_ORIGIN}/auth#error=access_denied&error_description=x`
+    expect(buildHandoffUrl(at('/login', '', '#error=access_denied&error_description=x'), session)).toBe(
+      `${APP_ORIGIN}/login#error=access_denied&error_description=x`
     );
   });
 
-  it('never hands off back into /auth/handoff', () => {
-    const url = new URL(buildHandoffUrl(at('/auth/handoff', '?next=/x'), session));
+  it('never hands off back into /login/handoff', () => {
+    const url = new URL(buildHandoffUrl(at('/login/handoff', '?next=/x'), session));
     expect(url.searchParams.get('next')).toBe('/');
   });
 });
@@ -98,15 +97,11 @@ describe('the early <head> script', () => {
 
   it('agrees with isAuthReturn on the old host', () => {
     const cases = [
-      'https://app.urganize.app/auth/callback?next=/x#access_token=a&refresh_token=b',
-      'https://app.urganize.app/auth/callback?code=1',
-      'https://app.urganize.app/auth#error=x&error_description=y',
-      'https://app.urganize.app/dashboard',
-      'https://app.urganize.app/k/tobi#photos',
-      'https://my.urganize.app/auth/callback#access_token=a&refresh_token=b',
-      'https://my.urganize.app/dashboard',
-      'https://team.urganize.app/auth/callback#access_token=a&refresh_token=b',
-      'https://team.urganize.app/dashboard',
+      'https://studio.urganize.co/login/callback?next=/x#access_token=a&refresh_token=b',
+      'https://studio.urganize.co/login/callback?code=1',
+      'https://studio.urganize.co/login#error=x&error_description=y',
+      'https://studio.urganize.co/home',
+      'https://studio.urganize.co/k/tobi#photos',
     ];
     for (const href of cases) {
       const url = new URL(href);
@@ -116,6 +111,6 @@ describe('the early <head> script', () => {
   });
 
   it('does nothing on the new host', () => {
-    expect(run('https://studio.urganize.co/auth/callback#access_token=a')).toBeNull();
+    expect(run('https://urganize.co/login/callback#access_token=a')).toBeNull();
   });
 });

@@ -15,7 +15,7 @@
 // WHY THE DECISION IS NOT SERVER-RENDERED: auth in this app is client-side
 // localStorage Supabase, so the server cannot know whether anyone is signed in.
 // What IS rendered immediately is the frame and the explanation; only the
-// Allow/Deny pair waits on the session. An unsigned visitor is sent to /auth
+// Allow/Deny pair waits on the session. An unsigned visitor is sent to /login
 // with a `next` that brings them straight back here.
 
 import { useCallback, useEffect, useState } from 'react';
@@ -97,13 +97,13 @@ export default function AuthorizePageClient() {
     setParamsReady(true);
   }, []);
 
-  // Not signed in → /auth, carrying the full authorization URL so the client's
+  // Not signed in → /login, carrying the full authorization URL so the client's
   // flow survives the detour.
   useEffect(() => {
     if (!paramsReady || authLoading || isAuthenticated) return;
     if (typeof window === 'undefined') return;
     const next = `${window.location.pathname}${window.location.search}`;
-    window.location.replace(`/auth?next=${encodeURIComponent(next)}`);
+    window.location.replace(`/login?next=${encodeURIComponent(next)}`);
   }, [paramsReady, authLoading, isAuthenticated]);
 
   const handleDeny = useCallback(() => {

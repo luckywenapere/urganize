@@ -3,7 +3,7 @@
 // /invite/accept — token-based invite acceptance.
 //
 // This is the dedicated entry point for invited teammates. It's NOT the
-// organic-signup path (/onboarding) because invitees are JOINING an
+// organic-signup path (/signup) because invitees are JOINING an
 // existing workspace; running them through "tell us about your release"
 // would create a phantom personal workspace and leave them disconnected
 // from the one that invited them.
@@ -20,12 +20,12 @@
 //         "Switch account" option.
 //      c. Authed → one-click "Accept and continue".
 //   4. On success → POST /api/invites/[token] to link the user, then
-//      redirect to /dashboard. The user now has access to the inviting
+//      redirect to /home. The user now has access to the inviting
 //      workspace via workspace_members.user_id.
 //
 // Google OAuth round-trip: the token is stashed in sessionStorage before
 // the redirect and read-and-cleared on return. Same pattern as the
-// /onboarding Google path.
+// /signup Google path.
 
 import { GoogleGate } from '@/components/auth/GoogleGate';
 import { AppleSignInButton } from '@/components/auth/AppleSignInButton';
@@ -308,7 +308,7 @@ export default function InviteAcceptPageClient({
     try {
       // Reuse the existing auth-store signup. INVITEE_PROFILE_ROLE keeps
       // the artist-name gate from firing. The auth-store handler triggers
-      // the same supabase.auth.signUp the standalone /auth signup uses.
+      // the same supabase.auth.signUp the standalone /login signup uses.
       //
       // pendingInviteToken makes the join durable: it lands in
       // auth.user_metadata, and the server-side deferred claim
@@ -322,7 +322,7 @@ export default function InviteAcceptPageClient({
 
       // Email confirmation (when the Supabase project requires it) means
       // signUp returns NO session — the accept POST below cannot run yet.
-      // That is fine: the token is in user_metadata, so /auth/callback joins
+      // That is fine: the token is in user_metadata, so /login/callback joins
       // them the moment they confirm (on any device), and the deferred claim
       // is the backstop. Check your inbox until then (URG-386).
       if (signupResult.status === 'confirmation_sent') {
@@ -372,7 +372,7 @@ export default function InviteAcceptPageClient({
     setIsGoogleRedirecting(true);
     try {
       writeResumeToken(token);
-      // The Google round-trip lands on /auth/callback then back here via
+      // The Google round-trip lands on /login/callback then back here via
       // `next=`. On return the resume effect (above) calls acceptInvite.
       await loginWithGoogle(selfPath);
     } catch (oauthError) {
@@ -491,7 +491,7 @@ export default function InviteAcceptPageClient({
                 </h1>
                 <p className="text-sm text-content-secondary">{loadState.message}</p>
                 <Link
-                  href="/auth"
+                  href="/login"
                   className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-content-inverse hover:bg-brand-hover"
                 >
                   Go to sign in
@@ -511,7 +511,7 @@ export default function InviteAcceptPageClient({
                   Sign in to continue to {displayWorkspace}.
                 </p>
                 <Link
-                  href="/auth"
+                  href="/login"
                   className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-content-inverse hover:bg-brand-hover"
                 >
                   Go to sign in
@@ -696,7 +696,7 @@ export default function InviteAcceptPageClient({
                     <p className="text-center text-xs text-content-tertiary">
                       Already have an account?{' '}
                       <Link
-                        href={`/auth?next=${encodeURIComponent(selfPath)}`}
+                        href={`/login?next=${encodeURIComponent(selfPath)}`}
                         className="text-brand hover:underline"
                       >
                         Sign in

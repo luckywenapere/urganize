@@ -107,7 +107,7 @@ const TAB_ICON: Record<string, IconComponent> = {
  * already say what each tab is. The More sheet's rows keep their tips.
  */
 export function BottomBar({ showHelp = false }: { showHelp?: boolean }) {
-  const pathname = usePathname() ?? '/dashboard';
+  const pathname = usePathname() ?? '/home';
   const areas = useShellAreas();
   const tabs = useMemo(() => buildMobileTabs(areas), [areas]);
   const active = activeMobileTab(areas, pathname);

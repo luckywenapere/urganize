@@ -41,7 +41,7 @@ export default function WelcomePageClient() {
   useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated || !user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     const key = `urganize.welcome-seen.${user.id}`;

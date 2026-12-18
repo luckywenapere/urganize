@@ -23,8 +23,8 @@ Use this before production launch. Run top to bottom.
 - Email/password enabled
 - Google auth enabled if used
 - Redirect URLs configured for:
-  - local `/auth/callback`
-  - production `/auth/callback`
+  - local `/login/callback`
+  - production `/login/callback`
 
 ## 2. Authentication And Profile Rules
 

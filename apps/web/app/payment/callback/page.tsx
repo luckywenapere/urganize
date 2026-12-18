@@ -28,7 +28,7 @@ import {
 //
 // User lands here after Paystack's hosted checkout via the callback_url
 // we pass in start-checkout. We poll /api/payments/verify until either:
-//   - status='success' (webhook fired and credited) → push to /dashboard
+//   - status='success' (webhook fired and credited) → push to /home
 //   - status='failed' (terminal — today only the card-trial webhook branch
 //     writes it, e.g. a non-reusable card) → failure state immediately
 //   - status='pending' for too long → show "Hang on, we're still finalizing"

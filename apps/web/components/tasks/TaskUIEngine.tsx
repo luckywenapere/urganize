@@ -1,4 +1,5 @@
 'use client';
+import { isWorkspacePath } from '@/lib/workspace-paths';
 
 import { isBareKey } from '@/lib/keyboard-shortcuts';
 import {
@@ -55,15 +56,15 @@ import {
 
 // The task UI engine (URG-314 batch 6, 2026-10-16): everything behind
 // useTaskUI() that is not the context itself. TaskUIProvider (the root
-// layout's light half) loads this file on demand, on /dashboard and /settings
+// layout's light half) loads this file on demand, on /home and /settings
 // or the moment anything asks for a task surface or loads the task store, so
-// /auth, onboarding and the public pages never download the task store, the
+// /login, onboarding and the public pages never download the task store, the
 // offline queue or the undo toast. It renders nothing on the server (the
 // provider mounts it ssr:false) and nothing on the client until a task is open,
 // a completion asks for a sheet, or the quick-create modal opens.
 
 // The four task surfaces below are lazy (2026-10-15, perf pass URG-314).
-// TaskUIProvider is mounted by AppShell for every page, /auth included, so as
+// TaskUIProvider is mounted by AppShell for every page, /login included, so as
 // static imports the detail pop-up (comments, attachments, pitch panel,
 // dependencies), the quick-create modal and the two completion sheets rode in
 // the root layout's render-blocking JavaScript of every route, around 60 KB
@@ -315,11 +316,11 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
   const [, setIsOptionsLoaded] = useState(false);
   const [isUploadingAttachment, setIsUploadingAttachment] = useState(false);
 
-  const shouldShowTaskShell = pathname?.startsWith('/dashboard') || pathname === '/settings';
+  const shouldShowTaskShell = isWorkspacePath(pathname) || pathname === '/settings';
 
   // Warm the lazy task surfaces once someone is inside the app, on idle and
   // only on a connection that can afford speculative bytes (lib/connection).
-  // /auth and the public pages never pay for them.
+  // /login and the public pages never pay for them.
   useEffect(() => {
     if (!shouldShowTaskShell || !shouldBackgroundPrefetch()) return;
     return runWhenIdle(warmTaskSurfaces, 5_000);
@@ -528,7 +529,7 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
   }, []);
 
   // Every activity opens its own page (#1446, founder 2026-11-29, replacing
-  // the 2026-07-23 pop-up): openTask navigates to /dashboard/activities/<id>,
+  // the 2026-07-23 pop-up): openTask navigates to /activities/<id>,
   // the URL then drives the state (the effect below), and the page shows the
   // detail. The page you leave is remembered so Back returns to it. Opening
   // one activity from another (a prerequisite) keeps the first remembered
@@ -1207,7 +1208,7 @@ export function TaskUIEngine({ bridge }: { bridge: TaskUIEngineBridge }) {
 }
 
 /**
- * The activity page's body (#1446). The route (app/dashboard/activities/[taskId])
+ * The activity page's body (#1446). The route (app/(workspace)/activities/[taskId])
  * renders an empty element and registers it in useActivityPageStore; this draws
  * TaskDetailView into it with the page controls (back arrow, "7 / 63", Copy
  * link). It replaces the 2026-07-23 pop-up: no scrim, no scroll lock, no focus

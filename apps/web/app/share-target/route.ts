@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 // arrives before the worker has taken control. It cannot read the share (the
 // session is not in a cookie), so it opens Bring your notes empty.
 function toNotes(request: Request) {
-  return NextResponse.redirect(new URL('/dashboard/notes?import=1', request.url), 303);
+  return NextResponse.redirect(new URL('/notes?import=1', request.url), 303);
 }
 
 export const GET = toNotes;

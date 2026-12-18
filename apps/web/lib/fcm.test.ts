@@ -6,7 +6,7 @@ describe('buildFcmMessage', () => {
     const message = buildFcmMessage('token-123', {
       title: 'Hello',
       body: 'World',
-      url: '/dashboard?release=abc',
+      url: '/home?release=abc',
       tag: 'release-abc',
     });
 
@@ -14,7 +14,7 @@ describe('buildFcmMessage', () => {
       message: {
         token: 'token-123',
         notification: { title: 'Hello', body: 'World' },
-        data: { url: '/dashboard?release=abc', tag: 'release-abc' },
+        data: { url: '/home?release=abc', tag: 'release-abc' },
         android: {
           notification: { tag: 'release-abc' },
           collapse_key: 'release-abc',
@@ -23,13 +23,13 @@ describe('buildFcmMessage', () => {
     });
   });
 
-  it('defaults url to /dashboard and tag to empty string when omitted', () => {
+  it('defaults url to /home and tag to empty string when omitted', () => {
     const message = buildFcmMessage('token-123', {
       title: 'Hello',
       body: 'World',
     }) as { message: { data: { url: string; tag: string }; android: Record<string, unknown> } };
 
-    expect(message.message.data.url).toBe('/dashboard');
+    expect(message.message.data.url).toBe('/home');
     expect(message.message.data.tag).toBe('');
     expect(message.message.android.notification).toEqual({ tag: undefined });
     expect(message.message.android.collapse_key).toBeUndefined();

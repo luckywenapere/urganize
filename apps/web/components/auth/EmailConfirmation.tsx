@@ -9,7 +9,7 @@
 // drives. One hero sentence, one accent action, everything else quiet.
 //
 // Pure presentation plus the resend call. The hosts (onboarding, invite,
-// curator, /auth, /auth/callback) own the flow around them.
+// curator, /login, /login/callback) own the flow around them.
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Logo } from '@urganize/ui/Logo';
@@ -452,7 +452,7 @@ export function LinkExpired({ email, releaseTitle, onSent, onChangeEmail }: Link
       ) : null}
       {/* A link tapped twice lands here too, after it already worked. */}
       <a
-        href="/auth"
+        href="/login"
         className="mt-3 inline-flex h-11 items-center rounded-full px-4 text-[15px] font-medium tracking-[-0.005em] text-content-primary/70 transition-colors duration-fast ease-standard hover:bg-bg-hover"
       >
         Already confirmed? Log in

@@ -30,10 +30,11 @@ const hostOf = (rule: Rule) => rule.has?.find((c) => c.type === 'host')?.value;
 const matches = (rule: Rule, path: string) => Boolean(match(rule.source)(path));
 
 describe('go.urganize.co rules', () => {
-  it('uses the share host and the app origin from lib/app-hosts', async () => {
-    const goRules = (await rules()).filter((r) => hostOf(r) === new URL(SHARE_ORIGIN).hostname);
+  it('forwards the old share host to the app origin from lib/app-hosts', async () => {
+    const goRules = (await rules()).filter((r) => hostOf(r) === 'go.urganize.co');
     expect(goRules.length).toBe(3);
     for (const rule of goRules) expect(rule.destination.startsWith(APP_ORIGIN)).toBe(true);
+    expect(SHARE_ORIGIN).toBe(APP_ORIGIN);
   });
 
   it('lets every source link slug through to the counting rewrite', async () => {
@@ -55,7 +56,7 @@ describe('go.urganize.co rules', () => {
 
   it('splits the bare root on the sign-in hint cookie', async () => {
     const roots = (await rules()).filter((r) => hostOf(r) === 'go.urganize.co' && r.source === '/');
-    expect(roots.map((r) => r.destination)).toEqual([`${APP_ORIGIN}/dashboard`, `${APP_ORIGIN}/auth`]);
+    expect(roots.map((r) => r.destination)).toEqual([`${APP_ORIGIN}/home`, `${APP_ORIGIN}/login`]);
     expect(roots[0].has?.some((c) => c.type === 'cookie' && c.key === LOGIN_COOKIE_NAME)).toBe(true);
     expect(roots[1].has?.some((c) => c.type === 'cookie')).toBe(false);
   });
@@ -77,7 +78,7 @@ describe('legacy app hosts', () => {
     for (const path of ['/api/webhooks/paystack', '/api', '/_next/static/chunk.js']) {
       expect(matches(rule, path), path).toBe(false);
     }
-    for (const path of ['/', '/dashboard', '/auth/callback', '/apiary', '/onboarding']) {
+    for (const path of ['/', '/home', '/login/callback', '/apiary', '/signup']) {
       expect(matches(rule, path), path).toBe(true);
     }
   });

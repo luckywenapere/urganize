@@ -117,7 +117,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
           } else if (target === 'drawer') {
             setRailOpen(true);
           } else {
-            router.push('/dashboard/urgans');
+            router.push('/chappi');
           }
         },
       });
@@ -162,7 +162,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
           group: 'Rollouts',
           label: release.title,
           hint: release.artistName ?? undefined,
-          run: () => router.push(`/dashboard?release=${release.id}`),
+          run: () => router.push(`/home?release=${release.id}`),
         });
       }
     }

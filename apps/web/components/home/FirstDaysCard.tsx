@@ -28,13 +28,13 @@ function hrefFor(id: ChecklistStepId, releaseId: string | null): string | null {
     case 'rollout':
       return null;
     case 'cover':
-      return releaseId ? `/dashboard?release=${releaseId}&scene=coverart` : null;
+      return releaseId ? `/home?release=${releaseId}&scene=coverart` : null;
     case 'tasks':
-      return releaseId ? `/dashboard?release=${releaseId}` : null;
+      return releaseId ? `/home?release=${releaseId}` : null;
     case 'invite':
       return settingsDeepLink({ segment: 'team' });
     case 'distribute':
-      return releaseId ? `/dashboard?release=${releaseId}&scene=distribute` : null;
+      return releaseId ? `/home?release=${releaseId}&scene=distribute` : null;
   }
 }
 

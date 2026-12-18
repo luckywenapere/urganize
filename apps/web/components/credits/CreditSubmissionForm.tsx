@@ -182,7 +182,7 @@ export function CreditSubmissionForm({
   // screen the moment the HTML lands, and the server cannot know what is in the
   // visitor's browser storage — reading it in a plain useEffect would show the
   // blank fields for a frame and then fill them in. A layout effect commits
-  // before the browser paints, which is the same window /onboarding uses to
+  // before the browser paints, which is the same window /signup uses to
   // restore a saved draft without flashing step 1. Reading during render
   // instead would be a hydration mismatch, so the setState here is unavoidable
   // and carries the documented react-hooks/set-state-in-effect warning.

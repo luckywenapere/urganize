@@ -138,7 +138,7 @@ describe('telling the inviter they earned credits', () => {
     expect(sendPush).toHaveBeenCalledTimes(1);
     const [, users, payload] = sendPush.mock.calls[0];
     expect(users).toEqual(['inviter_owner']);
-    expect(payload).toMatchObject({ title: 'You earned 100 credits', url: '/dashboard/credits' });
+    expect(payload).toMatchObject({ title: 'You earned 100 credits', url: '/funds' });
     expect(JSON.stringify(payload)).not.toContain('payer');
 
     expect(sendMail).toHaveBeenCalledTimes(1);
@@ -149,7 +149,7 @@ describe('telling the inviter they earned credits', () => {
       recipientUserId: 'inviter_owner',
       props: { recipientName: 'Ada Okafor', credits: 100 },
     });
-    expect(mail.props.creditsUrl).toMatch(/\/dashboard\/credits$/);
+    expect(mail.props.creditsUrl).toMatch(/\/funds$/);
   });
 
   it('tells them once, however many times the payment is delivered', async () => {

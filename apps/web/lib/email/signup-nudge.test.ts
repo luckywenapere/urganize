@@ -129,7 +129,7 @@ describe('the words Oyin picked (Option A, 27 Nov 2026)', () => {
   });
 
   it('link to the sign-up page, which opens the project form for an unfinished account', () => {
-    expect(SIGNUP_NUDGE_URL.endsWith('/onboarding')).toBe(true);
+    expect(SIGNUP_NUDGE_URL.endsWith('/signup')).toBe(true);
   });
 
   it('keep the house rules: no em dash, no "get started", no "start free"', () => {

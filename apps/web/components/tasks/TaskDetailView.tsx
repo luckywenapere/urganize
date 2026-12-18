@@ -693,7 +693,7 @@ export function TaskDetailView({
           ) : null}
           {task.releaseId && !page ? (
             <Link
-              href={`/dashboard?release=${encodeURIComponent(task.releaseId)}`}
+              href={`/home?release=${encodeURIComponent(task.releaseId)}`}
               onClick={onBack}
               className={DESKTOP_GHOST_BUTTON_CLASS}
             >

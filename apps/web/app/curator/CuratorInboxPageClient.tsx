@@ -537,7 +537,7 @@ export function CuratorInboxPageClient() {
 
           {/* The LIST waits, the page around it does not.
               Header and filters are real content and belong in the server HTML
-              so this page is legible before its JavaScript lands (the /auth
+              so this page is legible before its JavaScript lands (the /login
               precedent, see CLAUDE.md). The list itself is gated because its
               empty state makes a CLAIM — "No pitches yet" — that we cannot
               honestly make before the load resolves. Do not swap this for a

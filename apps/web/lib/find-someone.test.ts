@@ -7,7 +7,7 @@ describe('findSomeoneHref', () => {
       findSomeoneHref({ role: 'graphic_designer', releaseId: 'r 1', taskId: 't1' }),
       'https://x.test'
     );
-    expect(url.pathname).toBe('/dashboard/directory');
+    expect(url.pathname).toBe('/plug');
     expect(url.searchParams.get('role')).toBe('graphic_designer');
     expect(url.searchParams.get('availability')).toBe('open');
     expect(url.searchParams.get('from')).toBe('task');

@@ -7,7 +7,7 @@ import { unsubscribeScopeFor } from '../unsubscribe';
 const base = {
   recipientName: 'Ada Obi',
   releaseTitle: 'Ohema',
-  spendUrl: 'https://studio.urganize.co/dashboard?release=r1&scene=spend',
+  spendUrl: 'https://urganize.co/home?release=r1&scene=spend',
 };
 
 describe('ReleasePaybackQuestionEmail', () => {
@@ -22,7 +22,7 @@ describe('ReleasePaybackQuestionEmail', () => {
 
   it('carries the unsubscribe link when it is given one', async () => {
     const { html } = await renderEmail(
-      ReleasePaybackQuestionEmail({ ...base, unsubscribeUrl: 'https://studio.urganize.co/unsubscribe?t=x' })
+      ReleasePaybackQuestionEmail({ ...base, unsubscribeUrl: 'https://urganize.co/unsubscribe?t=x' })
     );
     expect(html).toContain('/unsubscribe?t=x');
   });

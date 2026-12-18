@@ -3,7 +3,7 @@ import { isReferralsEnabled, normalizeReferralCode } from './referrals';
 /**
  * "This person came in through a partner's link."
  *
- * A partner shares `/onboarding?ref=CODE`. Signing up is a whole wizard with an
+ * A partner shares `/signup?ref=CODE`. Signing up is a whole wizard with an
  * account, a Google round trip and a first rollout in the middle, so the code
  * has to be remembered across all of it and handed to the server once the
  * person's team exists (POST /api/referrals/attach).

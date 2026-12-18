@@ -6,7 +6,7 @@
 // dock's className stays a one-token swap, the same shape AppShell uses for
 // <main>'s bottom padding. Both rules live in globals.css.
 //
-// Its own module (URG-314 batch 7) so WorkspaceSkeleton, the /dashboard loading
+// Its own module (URG-314 batch 7) so WorkspaceSkeleton, the /home loading
 // fallback, can reserve the same offset without importing TasksPanel: that
 // import pulled the whole panel (search, plan controls, rows) into every
 // dashboard route's first load through the loading boundary.

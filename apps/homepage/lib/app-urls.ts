@@ -4,25 +4,27 @@ import { MONEY_BACK_GUARANTEE_DAYS } from "@urganize/pricing";
 // redirect (next.config.ts), the /signup page and anything added later can't
 // drift apart.
 //
-// The split between login and signup is not cosmetic: apps/web's /auth is
-// LOGIN-ONLY (see apps/web/app/auth/AuthPageClient.tsx — the old in-page
+// The split between login and signup is not cosmetic: apps/web's /login is
+// LOGIN-ONLY (see apps/web/app/login/AuthPageClient.tsx — the old in-page
 // mode toggle was removed and ?mode=signup now bounces). Organic signup
-// starts at /onboarding. Pointing a "Sign up" CTA at /auth would land people
+// starts at /signup. Pointing a "Sign up" CTA at /login would land people
 // on a form that has no way to create an account.
 
-// NEXT_PUBLIC_APP_ORIGIN overrides the address for a deployment that has to
-// run off the real domain (2026-12-17, #1600: urganize.co lapsed at the
-// registrar, so the app answered at a vercel.app address for a while). Unset,
-// which is the normal state, it is the real app address.
+// The app and this site share one address, urganize.co (Oyin, 18 Dec 2026,
+// #1615): the app's Vercel project answers the domain and sends what it has no
+// page for to this site. So an app link is just a path on the same address.
+// NEXT_PUBLIC_APP_ORIGIN overrides it for a deployment that has to run off the
+// real domain (2026-12-17, #1600: the old .app domain lapsed at the registrar,
+// so the app answered at a vercel.app address for a while).
 export const APP_ORIGIN = (
-  process.env.NEXT_PUBLIC_APP_ORIGIN?.trim() || "https://studio.urganize.co"
+  process.env.NEXT_PUBLIC_APP_ORIGIN?.trim() || "https://urganize.co"
 ).replace(/\/$/, "");
 
 /** Existing customers signing in. */
-export const APP_LOGIN_URL = `${APP_ORIGIN}/auth`;
+export const APP_LOGIN_URL = `${APP_ORIGIN}/login`;
 
-/** New accounts. NOT /auth — see the note above. */
-export const APP_SIGNUP_URL = `${APP_ORIGIN}/onboarding`;
+/** New accounts. NOT /login — see the note above. */
+export const APP_SIGNUP_URL = `${APP_ORIGIN}/signup`;
 
 /**
  * Where every "Join waitlist" button goes (2026-10-07, founder call: the site is

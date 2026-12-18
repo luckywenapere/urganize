@@ -49,7 +49,7 @@ export const WELCOME_STEP: DripStep = {
   delayMinutes: 0,
   title: 'You showed up. That’s the hard part',
   body: 'Your rollouts are lined up and listening. Knock one activity out while you’re here.',
-  url: '/dashboard',
+  url: '/home',
 };
 
 export const DRIP_STEPS: DripStep[] = [
@@ -58,35 +58,35 @@ export const DRIP_STEPS: DripStep[] = [
     delayMinutes: 30,
     title: 'Keep the streak alive',
     body: 'One more activity checked off today puts tomorrow ahead of schedule.',
-    url: '/dashboard',
+    url: '/home',
   },
   {
     kind: 'comeback_1d',
     delayMinutes: 24 * 60,
     title: 'Your rollout kept counting',
     body: 'A day has passed on the rollout clock. Come see what’s due and keep it on time.',
-    url: '/dashboard',
+    url: '/home',
   },
   {
     kind: 'comeback_7d',
     delayMinutes: 7 * 24 * 60,
     title: 'A week is a long time in music',
     body: 'Your rollout plan hasn’t stopped. Drop in, check your progress, move one thing forward.',
-    url: '/dashboard',
+    url: '/home',
   },
   {
     kind: 'comeback_14d',
     delayMinutes: 14 * 24 * 60,
     title: 'The stage misses you',
     body: 'Two weeks away. Five minutes today gets the rollout breathing again.',
-    url: '/dashboard',
+    url: '/home',
   },
   {
     kind: 'comeback_30d',
     delayMinutes: 30 * 24 * 60,
     title: 'Great rollouts don’t deliver themselves',
     body: 'It’s been a month. Open Urganize, pick one activity, and get the machine moving.',
-    url: '/dashboard',
+    url: '/home',
   },
 ];
 
@@ -216,9 +216,9 @@ export async function flushDueNotifications(
     let rows = dueResult.data as DueRow[];
 
     // A reminder about a rollout in Trash is cancelled, never sent. Release
-    // reminders carry `/dashboard?release=<id>` as their url.
+    // reminders carry `/home?release=<id>` as their url.
     const releaseIdOf = (row: DueRow): string | null =>
-      /^\/dashboard\?release=([0-9a-f-]{36})/i.exec(row.url || '')?.[1] ?? null;
+      /^\/(?:home|dashboard)\?release=([0-9a-f-]{36})/i.exec(row.url || '')?.[1] ?? null;
     const reminderReleaseIds = rows.map(releaseIdOf).filter((id): id is string => Boolean(id));
     if (reminderReleaseIds.length > 0) {
       const deleted = await findDeletedReleaseIds(adminClient, reminderReleaseIds);
@@ -252,7 +252,7 @@ export async function flushDueNotifications(
       const result = await sendPushToUsers(adminClient, [row.user_id], {
         title: row.title,
         body: row.body,
-        url: row.url || '/dashboard',
+        url: row.url || '/home',
         tag: `urganize-${row.kind}`,
       });
       return result.sent > 0;

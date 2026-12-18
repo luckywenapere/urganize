@@ -90,7 +90,7 @@ export function recallScene(releaseId: string): SceneName | null {
  * used to overwrite whatever `scene` the URL was carrying with whatever it
  * remembered for the incoming release, so an explicitly requested scene lost to
  * a scene the user had merely visited earlier. On a single-release account the
- * auto-scope runs setScope on arrival, so every return to /dashboard resolved
+ * auto-scope runs setScope on arrival, so every return to /home resolved
  * to the remembered scene and destroyed the one that had just been asked for.
  *
  * Order, highest first:
@@ -186,7 +186,7 @@ export function rememberScene(releaseId: string, scene: SceneName | null): void 
  * recording that the catalog was asked for, so a single-release workspace does
  * not auto-scope the navigation away. Both halves live behind ONE step,
  * lib/catalog-intent.ts's leaveReleaseForCatalog — call that, not this, from a
- * new catalog control. Every plain <Link href="/dashboard"> in the chrome now
+ * new catalog control. Every plain <Link href="/home"> in the chrome now
  * comes through it (the topbar icon, the side menu's Catalog row,
  * MobileNavBar's Home tab, the mobile search's page results); the workspace
  * back arrow reaches the scene half through SetScopeOptions.forgetScene

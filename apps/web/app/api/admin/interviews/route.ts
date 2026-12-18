@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getNeonClient, verifyAdmin } from '../_shared';
 
 // Booked artist-interview slots, ported from
-// apps/homepage/app/dashboard/(protected)/interviews into the admin hub
+// apps/homepage/app/(workspace)/(protected)/interviews into the admin hub
 // (2026-07-30, same pass that retired the homepage admin surfaces). Same
 // Neon query against "InterviewSlot"; the PUBLIC booking form and its API
 // stay on the homepage — only the internal view lives here.

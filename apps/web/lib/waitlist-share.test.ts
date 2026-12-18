@@ -40,8 +40,8 @@ describe('waitlist share rules', () => {
   });
 
   it('builds the link, message and labels', () => {
-    const url = buildShareUrl('https://studio.urganize.co/', 'ABCDEFGH');
-    expect(url).toBe('https://go.urganize.co/r/ABCDEFGH');
+    const url = buildShareUrl('https://urganize.co/', 'ABCDEFGH');
+    expect(url).toBe('https://urganize.co/r/ABCDEFGH');
     expect(buildShareMessage(url)).toContain(url);
     expect(buildShareMessage(url)).not.toMatch(/—|start free|sign up|get started/i);
     expect(SHARE_COPY.progress(1)).toBe('1 of 3 joined. Each friend who joins moves you up.');

@@ -183,7 +183,7 @@ export async function noticeToTeam(
   await notifyUser(admin, String(row.created_by || row.owner_user_id || '') || null, {
     title: notice.title,
     body: notice.body,
-    path: releaseId ? `/dashboard/creatives?release=${releaseId}` : '/dashboard/creatives',
+    path: releaseId ? `/artistes/creatives?release=${releaseId}` : '/artistes/creatives',
     tag: `creative-${String(row.id)}`,
     trigger: notice.trigger,
     ctaLabel: 'Open the job',

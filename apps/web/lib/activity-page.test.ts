@@ -14,40 +14,40 @@ describe('activity page path', () => {
   });
 
   it('ignores other paths and nested segments', () => {
-    expect(parseActivityPageId('/dashboard')).toBeNull();
-    expect(parseActivityPageId('/dashboard/activities/')).toBeNull();
-    expect(parseActivityPageId('/dashboard/activities/a/b')).toBeNull();
-    expect(parseActivityPageId('/dashboard/activitiesx/abc')).toBeNull();
+    expect(parseActivityPageId('/home')).toBeNull();
+    expect(parseActivityPageId('/activities/')).toBeNull();
+    expect(parseActivityPageId('/activities/a/b')).toBeNull();
+    expect(parseActivityPageId('/activitiesx/abc')).toBeNull();
     expect(parseActivityPageId(null)).toBeNull();
   });
 
   it('accepts a trailing slash and refuses odd characters', () => {
-    expect(parseActivityPageId('/dashboard/activities/abc-1/')).toBe('abc-1');
-    expect(parseActivityPageId('/dashboard/activities/%3Cscript%3E')).toBeNull();
-    expect(parseActivityPageId('/dashboard/activities/%E0%A4%A')).toBeNull();
+    expect(parseActivityPageId('/activities/abc-1/')).toBe('abc-1');
+    expect(parseActivityPageId('/activities/%3Cscript%3E')).toBeNull();
+    expect(parseActivityPageId('/activities/%E0%A4%A')).toBeNull();
   });
 });
 
 describe('resolveActivityReturn', () => {
   it('goes back to the remembered in-app page', () => {
-    expect(resolveActivityReturn({ remembered: '/dashboard?release=r1', releaseId: 'r2' })).toBe('/dashboard?release=r1');
+    expect(resolveActivityReturn({ remembered: '/home?release=r1', releaseId: 'r2' })).toBe('/home?release=r1');
   });
 
   it('never goes back to another activity page', () => {
-    expect(resolveActivityReturn({ remembered: '/dashboard/activities/t2?x=1', releaseId: 'r1' })).toBe(
-      '/dashboard?release=r1'
+    expect(resolveActivityReturn({ remembered: '/activities/t2?x=1', releaseId: 'r1' })).toBe(
+      '/home?release=r1'
     );
   });
 
   it('refuses a remembered value that leaves the site', () => {
-    expect(resolveActivityReturn({ remembered: '//evil.test', releaseId: null })).toBe('/dashboard');
-    expect(resolveActivityReturn({ remembered: '/\\evil.test', releaseId: null })).toBe('/dashboard');
-    expect(resolveActivityReturn({ remembered: 'https://evil.test', releaseId: null })).toBe('/dashboard');
+    expect(resolveActivityReturn({ remembered: '//evil.test', releaseId: null })).toBe('/home');
+    expect(resolveActivityReturn({ remembered: '/\\evil.test', releaseId: null })).toBe('/home');
+    expect(resolveActivityReturn({ remembered: 'https://evil.test', releaseId: null })).toBe('/home');
   });
 
   it('falls back to the rollout, then Home', () => {
-    expect(resolveActivityReturn({ remembered: null, releaseId: 'r 1' })).toBe('/dashboard?release=r%201');
-    expect(resolveActivityReturn({ remembered: null, releaseId: null })).toBe('/dashboard');
+    expect(resolveActivityReturn({ remembered: null, releaseId: 'r 1' })).toBe('/home?release=r%201');
+    expect(resolveActivityReturn({ remembered: null, releaseId: null })).toBe('/home');
   });
 });
 

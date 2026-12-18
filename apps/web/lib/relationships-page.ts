@@ -8,7 +8,7 @@ export const isRelationshipsPageEnabled = (): boolean =>
   isRelationshipsFlagOn() &&
   process.env.NEXT_PUBLIC_FEATURE_WORKSPACE === 'true';
 
-export const RELATIONSHIPS_HREF = '/dashboard/relationships';
+export const RELATIONSHIPS_HREF = '/relationships';
 
 export const relationshipHref = (personId: string): string =>
   `${RELATIONSHIPS_HREF}/${encodeURIComponent(personId)}`;

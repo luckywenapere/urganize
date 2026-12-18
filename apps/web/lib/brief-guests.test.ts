@@ -66,7 +66,7 @@ describe('guestMayChangeTask', () => {
 describe('links and words', () => {
   it('builds the page, the join link that lands on the brief, and the WhatsApp text', () => {
     expect(briefGuestPagePath('tok')).toBe('/brief/invite/tok');
-    expect(briefGuestJoinPath('tok', 'rel')).toBe('/invite/accept?token=tok&next=%2Fdashboard%3Frelease%3Drel%26scene%3Dbrief');
+    expect(briefGuestJoinPath('tok', 'rel')).toBe('/invite/accept?token=tok&next=%2Fhome%3Frelease%3Drel%26scene%3Dbrief');
     expect(briefGuestShareText({ senderName: 'Oyin', releaseTitle: 'First Light', link: 'https://x/y' })).toBe(
       'Oyin shared the brief for First Light with you.\nhttps://x/y'
     );

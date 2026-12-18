@@ -18,7 +18,7 @@ import type { PartnerOverview } from '@/lib/referrals-server';
 // out fresh from the payments we recorded, lets the founder record a payout,
 // and keeps a refunded payment out of the sum.
 //
-// Same gate as /admin/scoreboard: authLoading -> no user -> /auth, and the
+// Same gate as /admin/scoreboard: authLoading -> no user -> /login, and the
 // backing route's 401 or 403 is the real check.
 
 /** What the page sends. The server parses it (parseAdminRequest), so this
@@ -72,7 +72,7 @@ export default function ReferralsAdminPageClient() {
       try {
         const token = await tokenOrNull();
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const response = await fetch('/api/admin/referrals', {
@@ -80,7 +80,7 @@ export default function ReferralsAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as { partners?: PartnerOverview[]; error?: string };
@@ -104,7 +104,7 @@ export default function ReferralsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

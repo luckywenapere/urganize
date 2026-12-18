@@ -7,7 +7,7 @@
 // and a composer for sending the next one.
 //
 // Since 2026-09-09 both halves are shared components — SentPitchRow and
-// PitchComposer — because /dashboard/pitching renders the same things across
+// PitchComposer — because /push renders the same things across
 // every release. This file is the release-scoped shell over them: it owns the
 // scene cache read and the per-release waiting count, and nothing else. The
 // behaviour is deliberately unchanged from before the extraction.
@@ -17,7 +17,7 @@
 // the curator inbox link for dual accounts, the ?curator= deep link from a
 // curator's public page, the cancelled-payment notice, this rollout's
 // editorial pitch (Spotify and Apple Music), and its pitch payment receipts.
-// /dashboard/pitching survives only as a bridge into a rollout's Pitch tab,
+// /push survives only as a bridge into a rollout's Pitch tab,
 // so old emails, notifications and Paystack's cancel link still land.
 //
 // 2026-11-12 (#1215, part of #1175; approved mock docs/mocks/pitch-desktop):

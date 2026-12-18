@@ -15,7 +15,7 @@ const code = (...parts: string[]) =>
 
 const card = code('components', 'home-desktop', 'HomeChatCard.tsx');
 const desktop = code('components', 'home-desktop', 'HomeDesktop.tsx');
-const phoneHome = code('app', 'dashboard', 'artists', 'ArtistsPageClient.tsx');
+const phoneHome = code('app', '(workspace)', 'artistes', 'ArtistsPageClient.tsx');
 const frame = code('components', 'shell', 'swipe', 'SwipeFrame.tsx');
 
 describe('Home chat card', () => {

@@ -57,7 +57,7 @@ export function Cover({ release, size }: { release: ExecutionRelease; size: numb
 /**
  * `split` (Nov 2, 2026, computer layout, founder approved docs/mocks/desktop-nav):
  * the rollouts list on the left and the open rollout's chat on the right, with
- * the chat's own box. Used by the /dashboard/sessions page outside the swipe
+ * the chat's own box. Used by the /sessions page outside the swipe
  * shell; below lg it shows one of the two at a time, like the phone.
  */
 export function SessionsPane({ active, split = false }: { active: boolean; split?: boolean }) {

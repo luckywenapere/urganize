@@ -538,7 +538,7 @@ export function TeamWall() {
           <h1 className="font-display text-2xl font-semibold text-content-primary">
             Sign in to continue.
           </h1>
-          <Button variant="primary" onClick={() => router.push('/auth?next=/locked')}>
+          <Button variant="primary" onClick={() => router.push('/login?next=/locked')}>
             Sign in
           </Button>
         </div>
@@ -583,7 +583,7 @@ export function TeamWall() {
                 <button
                   type="button"
                   onClick={() => {
-                    void logout().then(() => router.push('/auth'));
+                    void logout().then(() => router.push('/login'));
                   }}
                   className="underline text-content-secondary hover:text-content-primary"
                 >
@@ -996,7 +996,7 @@ export function TeamWall() {
               <button
                 type="button"
                 onClick={() => {
-                  void logout().then(() => router.push('/auth'));
+                  void logout().then(() => router.push('/login'));
                 }}
                 className="underline text-content-secondary hover:text-content-primary"
               >

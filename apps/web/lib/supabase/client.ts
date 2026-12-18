@@ -156,7 +156,7 @@ export type Profile = {
   locale?: string | null;
   timezone?: string | null;
   // 'curator' is the playlist-pitching account type: invited, teamless, and
-  // never able to see a release. It routes to /curator instead of /dashboard
+  // never able to see a release. It routes to /curator instead of /home
   // (see resolveHomePath in lib/home-path.ts).
   role: ProfileRole;
   artist_name?: string | null;

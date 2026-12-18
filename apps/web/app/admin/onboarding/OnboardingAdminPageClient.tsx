@@ -1,9 +1,9 @@
 'use client';
 
 // Onboarding answers dashboard (URG-195): what users actually pick during
-// /onboarding, finally visible somewhere. Reached at /admin/onboarding — no
+// /signup, finally visible somewhere. Reached at /admin/onboarding — no
 // nav entry; access is gated server-side by ADMIN_EMAILS (the GET below
-// 401/403s for anyone else, and this page bounces them to /dashboard), same
+// 401/403s for anyone else, and this page bounces them to /home), same
 // shape as BroadcastPageClient. Layout mirrors
 // apps/homepage/app/admin/waitlist: stat cards -> aggregate pill rows ->
 // recent-signups table, translated to apps/web's theme tokens instead of
@@ -125,7 +125,7 @@ export default function OnboardingAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -138,7 +138,7 @@ export default function OnboardingAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as OnboardingAdminResponse | null;
@@ -147,7 +147,7 @@ export default function OnboardingAdminPageClient() {
           setChecked(true);
         }
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

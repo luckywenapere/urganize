@@ -83,7 +83,7 @@ function TabAction({ action }: { action: ShellSubTabAction | null }) {
 }
 
 export function SubNav() {
-  const pathname = usePathname() ?? '/dashboard';
+  const pathname = usePathname() ?? '/home';
   const areas = useShellAreas();
   const tabs = visibleSubTabs(activeShellArea(areas, pathname));
   const tip = useNavTip();

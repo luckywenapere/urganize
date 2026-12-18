@@ -4,7 +4,7 @@
 // release reminders, weekly motivational nudges, and deadline-tier copy.
 // Reached at /admin/notifications, gated server-side by ADMIN_EMAILS (the
 // GET below 401/403s for anyone else, and this page bounces them to
-// /dashboard) — same shape as /admin/broadcast.
+// /home) — same shape as /admin/broadcast.
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -51,7 +51,7 @@ export default function NotificationsPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -64,7 +64,7 @@ export default function NotificationsPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as { presets?: NotificationPresets } | null;
@@ -73,7 +73,7 @@ export default function NotificationsPageClient() {
           setChecked(true);
         }
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

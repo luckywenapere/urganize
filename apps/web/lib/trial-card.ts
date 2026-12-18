@@ -1,3 +1,5 @@
+import { WORKSPACE_SEGMENTS } from './workspace-paths';
+
 // Card-before-trial (NEXT_PUBLIC_FEATURE_CARD_TRIAL) — pure, client-safe logic.
 //
 // ⚠️ RETIRED 2026-09-10 (founder call). The flag is off in production and this
@@ -266,12 +268,12 @@ export function resolveCardTrialRequirement(
 // Why it exists: the login-time bounce above only fires on FULL page loads,
 // and both signup funnels finish with client-side navigations while the
 // current pathname is still a safe auth path (so the bounce early-returns):
-//   - /auth/callback runs checkAuth on /auth/callback (a /auth safe path),
+//   - /login/callback runs checkAuth on /login/callback (a /login safe path),
 //     then router.replace()s to the dashboard — a new Google signup lands in
 //     the app with no billing surface for the whole SPA session.
-//   - /auth email login races the same way: checkAuth's fetch usually
-//     resolves while the pathname is still /auth.
-//   - Back from /start-trial → /onboarding → its authenticated redirect →
+//   - /login email login races the same way: checkAuth's fetch usually
+//     resolves while the pathname is still /login.
+//   - Back from /start-trial → /signup → its authenticated redirect →
 //     dashboard is three SPA hops with no full load anywhere.
 // The gate closes those by consulting the server-computed cardTrialRequired
 // whenever a gated chrome path is reached in-session. Everything here is pure
@@ -282,9 +284,9 @@ export function resolveCardTrialRequirement(
 /** The chrome-bearing app surfaces the in-session gate covers. Deliberately
  * NOT /curator (the curator side is free by design), not the public token
  * pages (/epk, /credits, /capture), and not the auth/billing surfaces
- * (/auth, /onboarding, /start-trial, /locked, /payment, /redeem, /invite) —
+ * (/login, /signup, /start-trial, /locked, /payment, /redeem, /invite) —
  * bouncing those would loop or eat a flow mid-step. */
-const CARD_TRIAL_GATED_PATH_PREFIXES = ['/dashboard', '/settings', '/admin'] as const;
+const CARD_TRIAL_GATED_PATH_PREFIXES: readonly string[] = [...WORKSPACE_SEGMENTS.map((name) => `/${name}`), '/settings', '/admin'];
 
 export function isCardTrialGatedPath(pathname: string | null | undefined): boolean {
   const path = String(pathname ?? '');
@@ -297,10 +299,10 @@ export function isCardTrialGatedPath(pathname: string | null | undefined): boole
  * onboarding has had no dopamine hit yet — it created no release and saw no
  * plan — so billing-first would wall it cold. Sending it through the wizard
  * first means EVERY funnel reads the same: questions → their release and its
- * plan → billing → the app. Google signups from /auth are the ones this
+ * plan → billing → the app. Google signups from /login are the ones this
  * exists for: nothing routed them through onboarding, unlike the email
  * funnel, which starts there. */
-export const ONBOARDING_SETUP_PATH = '/onboarding?setup=1';
+export const ONBOARDING_SETUP_PATH = '/signup?setup=1';
 
 export function resolveCardTrialDestination(
   onboardingCompleted: boolean | null | undefined
@@ -367,15 +369,15 @@ export function shouldConsultCardTrialGate(input: CardTrialGateInput): boolean {
 }
 
 /**
- * Should /onboarding run in AUTHED-SETUP mode — i.e. serve the wizard to an
+ * Should /signup run in AUTHED-SETUP mode — i.e. serve the wizard to an
  * account that is already signed in but has never finished it, instead of
  * bouncing it home?
  *
- * Normally being signed in on /onboarding means "you already have an account,
+ * Normally being signed in on /signup means "you already have an account,
  * go to the app" (the wizard's redirect effect). Authed-setup is the narrow
- * exception the card-trial funnel needs: a fresh Google signup from /auth is
+ * exception the card-trial funnel needs: a fresh Google signup from /login is
  * authenticated but un-onboarded, and it must get the questions + its first
- * release BEFORE billing. Requires the marker param, so a normal /onboarding
+ * release BEFORE billing. Requires the marker param, so a normal /signup
  * visit is completely unaffected.
  *
  * Gated on the flag too: with card-trial off, nothing routes anyone here with

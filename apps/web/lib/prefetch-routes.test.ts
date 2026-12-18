@@ -31,11 +31,11 @@ describe('buildPrefetchRoutes', () => {
   it('always warms the two destinations every account has', async () => {
     const { buildPrefetchRoutes } = await loadRoutes(ALL_OFF);
     expect(buildPrefetchRoutes({ hasCuratorProfile: false })).toEqual([
-      '/dashboard',
-      '/dashboard/urgans',
-      '/dashboard/sessions',
-      '/dashboard/account',
-      '/dashboard/team',
+      '/home',
+      '/chappi',
+      '/sessions',
+      '/account',
+      '/team',
     ]);
   });
 
@@ -45,28 +45,17 @@ describe('buildPrefetchRoutes', () => {
   it('warms every nav destination when the flags are on', async () => {
     const { buildPrefetchRoutes } = await loadRoutes(ALL_ON);
     expect(buildPrefetchRoutes({ hasCuratorProfile: true })).toEqual([
-      '/dashboard',
-      '/dashboard/urgans',
-      '/dashboard/sessions',
-      '/dashboard/account',
-      '/dashboard/team',
-      '/dashboard/notes',
-      '/dashboard/opportunities',
+      '/home',
+      '/chappi',
+      '/sessions',
+      '/account',
+      '/team',
+      '/notes',
+      '/opportunities',
       '/curator',
     ]);
   });
 
-  // Home left the menu (2026-10-29, #876): its address only redirects now, so
-  // it is never warmed, even with its old flag on.
-  it('never warms Home, even with its old flag on', async () => {
-    const { buildPrefetchRoutes } = await loadRoutes({
-      notes: false,
-     
-      pitching: false,
-      home: true,
-    });
-    expect(buildPrefetchRoutes({ hasCuratorProfile: false })).not.toContain('/dashboard/home');
-  });
 
   // Pitching left the nav (2026-10-15) and lives inside each rollout, so its
   // old page (now a bridge) is never warmed, and an account with no playlists
@@ -74,7 +63,7 @@ describe('buildPrefetchRoutes', () => {
   it('never warms the old pitching page, now a bridge into a rollout', async () => {
     const { buildPrefetchRoutes } = await loadRoutes(ALL_ON);
     const routes = buildPrefetchRoutes({ hasCuratorProfile: false });
-    expect(routes).not.toContain('/dashboard/pitching');
+    expect(routes).not.toContain('/push');
     expect(routes).not.toContain('/curator');
   });
 
@@ -88,7 +77,7 @@ describe('buildPrefetchRoutes', () => {
     vi.stubEnv('NEXT_PUBLIC_FEATURE_PRESS_KITS', 'true');
     const { buildPrefetchRoutes } = await import('./prefetch-routes');
     expect(buildPrefetchRoutes({ hasCuratorProfile: true })).not.toContain(
-      '/dashboard/press-kits'
+      '/press-kits'
     );
   });
 
@@ -99,8 +88,8 @@ describe('buildPrefetchRoutes', () => {
       pitching: false,
     });
     const routes = buildPrefetchRoutes({ hasCuratorProfile: true });
-    expect(routes).not.toContain('/dashboard/shows');
-    expect(routes).not.toContain('/dashboard/notes');
+    expect(routes).not.toContain('/shows');
+    expect(routes).not.toContain('/notes');
     expect(routes).not.toContain('/curator');
   });
 
@@ -129,7 +118,7 @@ describe('buildPrefetchRoutes', () => {
   it('puts the shared destinations first, so a dying link warms those', async () => {
     const { buildPrefetchRoutes } = await loadRoutes(ALL_ON);
     const routes = buildPrefetchRoutes({ hasCuratorProfile: true });
-    expect(routes.slice(0, 4)).toEqual(['/dashboard', '/dashboard/urgans', '/dashboard/sessions', '/dashboard/account']);
+    expect(routes.slice(0, 4)).toEqual(['/home', '/chappi', '/sessions', '/account']);
     // Settings is a pop-up now; /settings is a redirect stub and worth no bytes.
     expect(routes).not.toContain('/settings');
   });

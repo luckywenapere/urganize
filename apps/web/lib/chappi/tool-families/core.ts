@@ -193,7 +193,7 @@ export const CORE_TOOLS: ChappiTool[] = [
       const clientAction: ChappiClientAction = releaseId
         ? {
             type: 'navigate',
-            href: `/dashboard?release=${releaseId}`,
+            href: `/home?release=${releaseId}`,
             ...(firstRelease ? { offerFirstShareFor: releaseId } : {}),
           }
         : { type: 'refresh' };
@@ -512,11 +512,11 @@ export const CORE_TOOLS: ChappiTool[] = [
     execute: async (_ctx, args) => {
       const target = argString(args, 'target');
       const releaseId = argString(args, 'releaseId');
-      let href = '/dashboard';
+      let href = '/home';
       if (target === 'settings') href = settingsDeepLink();
       else if (target === 'release') {
         if (!releaseId) return fail('releaseId is required to open a release.');
-        href = `/dashboard?release=${releaseId}`;
+        href = `/home?release=${releaseId}`;
       }
       return { ok: true, summary: 'Navigating…', clientAction: { type: 'navigate', href } };
     },

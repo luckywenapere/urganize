@@ -1,3 +1,4 @@
+import { isWorkspacePath } from '@/lib/workspace-paths';
 import { NextRequest, NextResponse } from 'next/server';
 import { ADDON_PRICES_NAIRA, canBuyAddon } from '@urganize/pricing';
 import { getEntitlement } from '@/lib/entitlements';
@@ -35,7 +36,7 @@ function appBase(request: NextRequest): string {
 /** Only our own pages, so the callback cannot be pointed elsewhere. */
 function safeReturn(value: unknown): string {
   const path = typeof value === 'string' ? value.trim() : '';
-  return path.startsWith('/dashboard') && !path.startsWith('//') ? path : '/dashboard?settings=billing';
+  return isWorkspacePath(path) && !path.startsWith('//') ? path : '/home?settings=billing';
 }
 
 export async function GET(request: NextRequest) {

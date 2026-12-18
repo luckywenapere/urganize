@@ -7,7 +7,7 @@
  * account exists, the way lib/referral-intent.ts carries a partner code:
  *
  *  - LOCALSTORAGE, so the choice survives the Google OAuth round trip (the
- *    browser leaves for Google and comes back to /onboarding), a reload, and a
+ *    browser leaves for Google and comes back to /signup), a reload, and a
  *    closed tab that signs up later.
  *  - BOTH OFF BY DEFAULT. Nothing is opted in unless the person taps it.
  *  - PUSH PERMISSION IS ASKED ONLY ON THE TOGGLE TAP, never on step load. A

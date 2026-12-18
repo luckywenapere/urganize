@@ -49,13 +49,13 @@ const VERIFY_GAP_MS = 2000;
 
 /** Hidden inside the iPhone app: Apple (3.1.1) bars an iOS app from selling
  * digital goods outside its own payment system. */
-export function BuyCredits({ account, onPurchased, returnTo = '/dashboard/credits' }: Props) {
+export function BuyCredits({ account, onPurchased, returnTo = '/funds' }: Props) {
   const purchasePromptsAllowed = usePurchasePromptsAllowed();
   if (!purchasePromptsAllowed) return null;
   return <BuyCreditsInner account={account} onPurchased={onPurchased} returnTo={returnTo} />;
 }
 
-function BuyCreditsInner({ account, onPurchased, returnTo = '/dashboard/credits' }: Props) {
+function BuyCreditsInner({ account, onPurchased, returnTo = '/funds' }: Props) {
   const [busyPrice, setBusyPrice] = useState<number | null>(null);
   const currency = useVisitorCurrency();
   const [error, setError] = useState('');

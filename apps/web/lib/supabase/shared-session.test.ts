@@ -20,7 +20,7 @@ const session = (expires_at: number, extra = '') =>
 describe('sharedCookieDomainFor', () => {
   it('shares across the live addresses only', () => {
     expect(sharedCookieDomainFor('music.urganize.co')).toBe('.urganize.co');
-    expect(sharedCookieDomainFor('studio.urganize.co')).toBe('.urganize.co');
+    expect(sharedCookieDomainFor('urganize.co')).toBe('.urganize.co');
     expect(sharedCookieDomainFor('urganize.co')).toBe('.urganize.co');
     expect(sharedCookieDomainFor('localhost')).toBeNull();
     expect(sharedCookieDomainFor('urganize-git-x.vercel.app')).toBeNull();
@@ -117,7 +117,7 @@ describe('createSharedSessionStorage', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('signs in once and the other address picks it up', async () => {
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     await createSharedSessionStorage(KEY).setItem(KEY, session(500));
     browser('music.urganize.co', jar, musicLocal);
     const music = createSharedSessionStorage(KEY);
@@ -126,14 +126,14 @@ describe('createSharedSessionStorage', () => {
   });
 
   it('keeps one lineage: the address that refreshed last wins on the other', async () => {
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     const team = createSharedSessionStorage(KEY);
     await team.setItem(KEY, session(500));
     browser('music.urganize.co', jar, musicLocal);
     const music = createSharedSessionStorage(KEY);
     await music.getItem(KEY);
     await music.setItem(KEY, session(900));
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     expect(await team.getItem(KEY)).toBe(session(900));
   });
 
@@ -144,7 +144,7 @@ describe('createSharedSessionStorage', () => {
   });
 
   it('sign-out clears both copies', async () => {
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     const team = createSharedSessionStorage(KEY);
     await team.setItem(KEY, session(500));
     await team.removeItem(KEY);
@@ -153,7 +153,7 @@ describe('createSharedSessionStorage', () => {
   });
 
   it('shrinking the session removes the leftover pieces', async () => {
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     const team = createSharedSessionStorage(KEY);
     await team.setItem(KEY, session(500, 'x'.repeat(4000)));
     expect(jar.size).toBe(2);
@@ -162,7 +162,7 @@ describe('createSharedSessionStorage', () => {
   });
 
   it('too big to share: keeps local, drops a stale shared copy', async () => {
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     const team = createSharedSessionStorage(KEY);
     await team.setItem(KEY, session(500));
     await team.setItem(KEY, session(600, 'x'.repeat(20000)));
@@ -171,7 +171,7 @@ describe('createSharedSessionStorage', () => {
   });
 
   it('other keys are plain localStorage', async () => {
-    browser('studio.urganize.co', jar, teamLocal);
+    browser('urganize.co', jar, teamLocal);
     const team = createSharedSessionStorage(KEY);
     await team.setItem(`${KEY}-code-verifier`, 'v');
     expect(jar.size).toBe(0);
@@ -187,7 +187,7 @@ describe('createSharedSessionStorage', () => {
 
   it('never throws when storage and cookies are blocked', async () => {
     vi.stubGlobal('window', {
-      location: { hostname: 'studio.urganize.co', protocol: 'https:' },
+      location: { hostname: 'urganize.co', protocol: 'https:' },
       get localStorage(): never {
         throw new Error('blocked');
       },

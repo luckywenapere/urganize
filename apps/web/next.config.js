@@ -56,17 +56,70 @@ const SOURCE_LINK_SLUGS = Object.keys(require('./lib/source-links.json'));
 // go.urganize.co (Vercel serves it with no domain-level redirect): a short
 // link slug is answered by the rewrite below with ONE 307 to its tagged final
 // page; the bare root goes to sign-in or the workspace by the sign-in hint
-// cookie; every other path goes to the same path on studio.urganize.co.
+// cookie; every other path goes to the same path on urganize.co. Share links
+// carry urganize.co itself since #1615; these rules only matter if the go.
+// name is ever pointed at this project.
 //
-// The old app hosts (on the lapsed .app domain, #1611: dead today, listed only
-// in case that domain is renewed) keep serving the app only for a browser
+// The old app host, studio.urganize.co (the app from 18 Dec 2026, #1611, until
+// it moved to urganize.co, #1615), keeps serving the app only for a browser
 // that holds the sign-in hint cookie, so lib/legacy-host-handoff.ts can carry
 // its localStorage session across. Everyone else, signed out, is sent to the
-// same path and query on studio.urganize.co before any page loads. API paths are
+// same path and query on urganize.co before any page loads. The .app names
+// are gone: urganize.app lapsed and will not be renewed. API paths are
 // never redirected, so webhook and MCP callers on an old host keep working.
-const APP_ORIGIN = 'https://studio.urganize.co';
+const APP_ORIGIN = 'https://urganize.co';
 const LOGIN_HINT_COOKIE = 'urganize_in';
-const LEGACY_APP_HOSTS = ['app.urganize.app', 'my.urganize.app', 'team.urganize.app'];
+const LEGACY_APP_HOSTS = ['studio.urganize.co'];
+
+// One address (#1615): urganize.co serves the app from this project and the
+// marketing site from the other Vercel project. Anything this app has no page
+// or file for falls through to the site (the fallback rewrite below), and the
+// bare root shows the site to a visitor with no sign-in hint cookie. Set
+// MARKETING_ORIGIN to the marketing project's own vercel.app address (never
+// urganize.co itself, which would loop). Unset, nothing is rewritten and this
+// app answers every address on its own, as it did on studio.urganize.co.
+const MARKETING_ORIGIN = (process.env.MARKETING_ORIGIN || '').trim().replace(/\/+$/, '');
+
+// Every page left /dashboard on 18 Dec 2026 (#1615). Old addresses in emails,
+// push notifications, bookmarks and installed apps forward here. Temporary
+// (307) until the names are confirmed; Next keeps the query string, so
+// ?release= and ?scene= survive. Order matters: the named pages first, then
+// what is left under /dashboard is an artist's page.
+const RENAMED = {
+  home: '/home', artists: '/artistes', releases: '/drops', pitching: '/push', distribute: '/distro', tasks: '/moves',
+  directory: '/plug', team: '/team', audience: '/fans', credits: '/funds', chappi: '/chappi', urgans: '/chappi',
+  notes: '/notes', settings: '/settings', account: '/account', activities: '/activities', cancel: '/cancel',
+  'front-desk': '/front-desk', opportunities: '/opportunities', relationships: '/relationships', sessions: '/sessions',
+  trash: '/trash',
+};
+const pathRedirects = [
+  { source: '/dashboard', destination: '/home', permanent: false },
+  // Shows were deleted (Oct 17, 2026) and the standalone press kit is hidden:
+  // the lists go Home, an artist's kit to that artist.
+  { source: '/dashboard/shows', destination: '/home', permanent: false },
+  { source: '/dashboard/shows/:path*', destination: '/home', permanent: false },
+  { source: '/dashboard/press-kits', destination: '/home', permanent: false },
+  // Names on the approved map (#1615) with no page of their own yet: the bare
+  // address goes Home. /epk/<token> is the public press kit and is untouched.
+  { source: '/epk', destination: '/home', permanent: false },
+  { source: '/shows', destination: '/home', permanent: false },
+  { source: '/dashboard/press-kits/:artistId', destination: '/artistes/:artistId', permanent: false },
+  ...Object.entries(RENAMED).flatMap(([from, to]) => [
+    { source: `/dashboard/${from}`, destination: to, permanent: false },
+    { source: `/dashboard/${from}/:path+`, destination: `${to}/:path+`, permanent: false },
+  ]),
+  { source: '/dashboard/:path+', destination: '/artistes/:path+', permanent: false },
+  { source: '/auth', destination: '/login', permanent: false },
+  { source: '/auth/:path+', destination: '/login/:path+', permanent: false },
+  { source: '/onboarding', destination: '/signup', permanent: false },
+  { source: '/onboarding/:path+', destination: '/signup/:path+', permanent: false },
+  // Older short links.
+  { source: '/urgans', destination: '/chappi', permanent: false },
+  { source: '/urgans/s/:id', destination: '/chappi?s=:id', permanent: false },
+  { source: '/urgans/m/:id', destination: '/chappi?m=:id', permanent: false },
+  { source: '/artists', destination: '/artistes', permanent: false },
+  { source: '/artists/:path+', destination: '/artistes/:path+', permanent: false },
+];
 const GO_HOST = 'go.urganize.co';
 const goSlugAlternation = SOURCE_LINK_SLUGS.join('|');
 
@@ -74,13 +127,13 @@ const hostRedirects = [
   {
     source: '/',
     has: [{ type: 'host', value: GO_HOST }, { type: 'cookie', key: LOGIN_HINT_COOKIE }],
-    destination: `${APP_ORIGIN}/dashboard`,
+    destination: `${APP_ORIGIN}/home`,
     permanent: false,
   },
   {
     source: '/',
     has: [{ type: 'host', value: GO_HOST }],
-    destination: `${APP_ORIGIN}/auth`,
+    destination: `${APP_ORIGIN}/login`,
     permanent: false,
   },
   {
@@ -169,26 +222,7 @@ const nextConfig = {
   async redirects() {
     return [
       ...hostRedirects,
-      // Short links for the three tabs (URG-380). Harmless with the swipe
-      // navigation off: they land on the same pages.
-      { source: '/home', destination: '/dashboard/home', permanent: false },
-      { source: '/urgans', destination: '/dashboard/urgans', permanent: false },
-      { source: '/urgans/s/:id', destination: '/dashboard/urgans?s=:id', permanent: false },
-      { source: '/urgans/m/:id', destination: '/dashboard/urgans?m=:id', permanent: false },
-      { source: '/artists', destination: '/dashboard', permanent: false },
-      { source: '/artists/:id', destination: '/dashboard/:id', permanent: false },
-      // An artist's page moved from /dashboard/artists/<id> to /dashboard/<id>
-      // (Oct 30, 2026, founder). Old links, emails and bookmarks follow. The
-      // bare /dashboard/artists is not redirected: see its page.tsx.
-      { source: '/dashboard/artists/:path+', destination: '/dashboard/:path+', permanent: false },
-      { source: '/dashboard/shows', destination: '/dashboard', permanent: false },
-      { source: '/dashboard/shows/:path*', destination: '/dashboard', permanent: false },
-      // The standalone press kit is hidden (Oct 17, 2026, founder approved
-      // "cuts-3"): the list goes to Artists, an artist's kit to that artist.
-      // The bio and contact are edited in a rollout's Pitch this!. Public
-      // /k links and the press-kit API are untouched.
-      { source: '/dashboard/press-kits', destination: '/dashboard', permanent: false },
-      { source: '/dashboard/press-kits/:artistId', destination: '/dashboard/:artistId', permanent: false },
+      ...pathRedirects,
     ];
   },
   // The recap card renderer reads static font binaries off disk at request
@@ -215,7 +249,7 @@ const nextConfig = {
   // lives at a path, and only then fall back to the root document. Serving one
   // and not the other works with some clients and silently fails with others.
   async rewrites() {
-    return [
+    const afterFiles = [
       // Order matters: /static must be matched before the catch-all, or the
       // recorder bundle is proxied to the ingest host and 404s. Pinned by test.
       {
@@ -244,6 +278,22 @@ const nextConfig = {
       },
       ...SOURCE_LINK_SLUGS.map((slug) => ({ source: `/${slug}`, destination: `/api/go/${slug}` })),
     ];
+    if (!MARKETING_ORIGIN) return afterFiles;
+    return {
+      beforeFiles: [
+        // The bare root is the marketing home for a visitor (no sign-in hint
+        // cookie) and for a signed-in person who asked to see it (?stay).
+        // Everyone else reaches app/page.tsx, which sends them to /home.
+        { source: '/', missing: [{ type: 'cookie', key: LOGIN_HINT_COOKIE }], destination: `${MARKETING_ORIGIN}/` },
+        { source: '/', has: [{ type: 'query', key: 'stay' }], destination: `${MARKETING_ORIGIN}/` },
+        // Both apps have /api/version. This app keeps the name; the site's
+        // answers here.
+        { source: '/api/site-version', destination: `${MARKETING_ORIGIN}/api/version` },
+      ],
+      afterFiles,
+      // Whatever this app has no page, route or file for is the site's.
+      fallback: [{ source: '/:path*', destination: `${MARKETING_ORIGIN}/:path*` }],
+    };
   },
   images: {
     remotePatterns: supabaseHostname

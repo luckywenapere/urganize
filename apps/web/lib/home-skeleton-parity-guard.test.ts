@@ -18,7 +18,7 @@ const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{
 const skeleton = code(read('components', 'loading', 'HomeSkeleton.tsx'));
 const oneThing = code(read('components', 'home', 'v2', 'OneThing.tsx'));
 const homeFour = code(read('components', 'home', 'v2', 'HomeFour.tsx'));
-const page = code(read('app', 'dashboard', 'home', 'HomePageClient.tsx'));
+const page = code(read('app', '(workspace)', 'home', 'HomePageClient.tsx'));
 const movesStore = code(read('stores', 'useNextMovesStore.ts'));
 
 const column = (() => {

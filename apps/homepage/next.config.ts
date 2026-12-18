@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
-import { APP_CURATOR_APPLY_URL, APP_ORIGIN, APP_FEEDBACK_URL, APP_LOGIN_URL, WAITLIST_URL } from "./lib/app-urls";
+import { WAITLIST_URL } from "./lib/app-urls";
 
 const nextConfig: NextConfig = {
+  // One address (#1615): the app's Vercel project answers urganize.co and
+  // passes this site's pages through. Both apps would serve /_next, so this
+  // site's built files and image optimiser live under /site-assets instead.
+  // Next serves /site-assets/_next/* itself; no rewrite is needed here.
+  assetPrefix: "/site-assets",
+  images: { path: "/site-assets/_next/image" },
   async headers() {
     return [
       {
@@ -19,30 +25,14 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // urganize.co/login is the one login link (#1057, founder 2026-11-03),
-      // like claude.ai/login. Sign-in itself stays on studio.urganize.co,
-      // where the session lives; /auth there already sends someone who is
-      // signed in straight into the app. Replaces the indexable /login page
-      // kept for Google sitelinks since 2026-08-09. Temporary, so a later
-      // change of mind is not cached in every browser.
-      {
-        source: "/login",
-        destination: APP_LOGIN_URL,
-        permanent: false,
-      },
-      // Short pitch link (#1497). Curators read their link out in videos and
-      // post it on their status, so urganize.co/pitch/<slug> opens the
-      // curator's pitch page in the app. Temporary, like /login.
-      {
-        source: "/pitch/:slug",
-        destination: `${APP_ORIGIN}/pitch/:slug`,
-        permanent: false,
-      },
-      // Old short login link. Needs go.urganize.co added as a domain on this
+      // /login, /signup, /pitch/<slug>, /curator and /feedback are the app's own
+      // pages now that both share urganize.co (#1615): the app's project answers
+      // the domain first, so this site no longer redirects them.
+      // Old short login link. Needs urganize.co added as a domain on this
       // Vercel project to take effect.
       {
         source: "/:path*",
-        has: [{ type: "host", value: "go.urganize.co" }],
+        has: [{ type: "host", value: "urganize.co" }],
         destination: "https://urganize.co/login",
         permanent: false,
       },
@@ -64,26 +54,12 @@ const nextConfig: NextConfig = {
         destination: "/for-executives",
         permanent: false,
       },
-      // Short links printed on the end card of the walkthrough videos (#908),
-      // so they must keep working for as long as the videos circulate.
-      // /curator is the curator video's link to the application form;
-      // /pitch is the team video's link to the waitlist.
-      {
-        source: "/curator",
-        destination: APP_CURATOR_APPLY_URL,
-        permanent: false,
-      },
+      // Short link printed on the end card of the team walkthrough video (#908),
+      // so it must keep working for as long as the video circulates. The app
+      // has /pitch/<slug> but no bare /pitch, so this one still reaches the site.
       {
         source: "/pitch",
         destination: WAITLIST_URL,
-        permanent: false,
-      },
-      // urganize.co/feedback (#1481): our own feedback form in the app. It
-      // pointed at a Google form for a day before this. Temporary, so the
-      // destination can move later.
-      {
-        source: "/feedback",
-        destination: APP_FEEDBACK_URL,
         permanent: false,
       },
     ];

@@ -8,9 +8,9 @@ import { morphUpdate } from '@/lib/morph';
 /**
  * URL param naming which release "scene" is open as an overlay window over the
  * workspace (2026-08-04). Before this, Metadata / Calendar / Files / Press kit
- * were each a full route under /dashboard/releases/[releaseId]/* — which meant
+ * were each a full route under /drops/[releaseId]/* — which meant
  * the topbar lost its release context (AppTopbar's ContextTitle only renders
- * release identity on /dashboard with ?release=), and every open paid a route
+ * release identity on /home with ?release=), and every open paid a route
  * transition plus a PAGE-level skeleton on top of each section's own internal
  * one. Founder call: open them in place, like the activity pop-up does.
  *
@@ -96,16 +96,16 @@ const isSceneName = (value: string | null): value is SceneName =>
   Boolean(value) && (SCENE_NAMES as readonly string[]).includes(value as string);
 
 /** The page that hosts the scenes. Its server part is a thin wrapper around a
- * client page that reads every param itself (app/dashboard/page.tsx). */
-const SCENE_HOST_PATH = '/dashboard';
+ * client page that reads every param itself (app/(workspace)/home/page.tsx). */
+const SCENE_HOST_PATH = '/home';
 
 /**
  * Write a scene URL (Oct 18, 2026, the morph pass). On the scene host the
  * param is written with the History API, which Next syncs into useSearchParams
  * locally, the same way the Settings pop-up writes `?settings=` (URG-362):
- * router.push/replace fetched the /dashboard server payload for every scene
+ * router.push/replace fetched the /home server payload for every scene
  * change, and when that missed the router cache the page dropped to
- * app/dashboard/loading.tsx in between, so opening Fill in details on a phone
+ * app/(workspace)/loading.tsx in between, so opening Fill in details on a phone
  * flashed the tab row, a Rollouts-shaped skeleton, then the scene. Null state
  * on purpose (Next copies its own internals in; a state carrying __NA is
  * written straight through with no sync). The write runs inside a view

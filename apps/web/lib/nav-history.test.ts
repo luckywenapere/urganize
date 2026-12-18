@@ -21,8 +21,8 @@ const OTHER_RELEASE = '11111111-2222-3333-4444-555555555555';
 
 describe('nextNavigationStack', () => {
   it('pushes a forward move', () => {
-    expect(nextNavigationStack([], '/dashboard')).toEqual(['/dashboard']);
-    expect(nextNavigationStack(['/dashboard'], '/settings')).toEqual(['/dashboard', '/settings']);
+    expect(nextNavigationStack([], '/home')).toEqual(['/home']);
+    expect(nextNavigationStack(['/home'], '/settings')).toEqual(['/home', '/settings']);
   });
 
   it('ignores a re-render of the same URL', () => {
@@ -34,16 +34,16 @@ describe('nextNavigationStack', () => {
   // THE FIX. Without this the trail only ever grows, and the entry beneath the
   // top is always the page you just came back from.
   it('pops when returning to the entry directly beneath the top', () => {
-    expect(nextNavigationStack(['/dashboard', '/settings'], '/dashboard')).toEqual(['/dashboard']);
+    expect(nextNavigationStack(['/home', '/settings'], '/home')).toEqual(['/home']);
   });
 
   it('pops for a browser back or an edge swipe too — it cannot tell them apart, and must not', () => {
-    const trail = ['/dashboard', `/dashboard?release=${RELEASE}`, '/settings'];
-    expect(nextNavigationStack(trail, `/dashboard?release=${RELEASE}`)).toEqual(trail.slice(0, -1));
+    const trail = ['/home', `/home?release=${RELEASE}`, '/settings'];
+    expect(nextNavigationStack(trail, `/home?release=${RELEASE}`)).toEqual(trail.slice(0, -1));
   });
 
   it('does not pop a one-entry trail, which has nothing beneath it', () => {
-    expect(nextNavigationStack(['/dashboard'], '/dashboard')).toEqual(['/dashboard']);
+    expect(nextNavigationStack(['/home'], '/home')).toEqual(['/home']);
   });
 
   it('pushes a match that is deeper than one step down', () => {
@@ -63,15 +63,15 @@ describe('nextNavigationStack', () => {
 
   it('refuses to record anything that is not a same-origin relative path', () => {
     for (const url of ['https://evil.example/x', '//evil.example', 'dashboard', '']) {
-      expect(nextNavigationStack(['/dashboard'], url)).toEqual(['/dashboard']);
+      expect(nextNavigationStack(['/home'], url)).toEqual(['/home']);
     }
   });
 
   // The regression that started this. Every back press must shrink the trail,
   // so the loop below has to reach a floor instead of oscillating forever.
   it('terminates the release <-> Settings loop the founder was trapped in', () => {
-    const release = `/dashboard?release=${RELEASE}`;
-    let trail = ['/dashboard'];
+    const release = `/home?release=${RELEASE}`;
+    let trail = ['/home'];
     trail = nextNavigationStack(trail, release);
     trail = nextNavigationStack(trail, '/settings');
 
@@ -79,23 +79,23 @@ describe('nextNavigationStack', () => {
     // catalog again, NOT Settings; under the old shape it was Settings, and
     // that is precisely what made the next tap come straight back here.
     trail = nextNavigationStack(trail, release);
-    expect(trail).toEqual(['/dashboard', release]);
-    expect(trail[trail.length - 2]).toBe('/dashboard');
+    expect(trail).toEqual(['/home', release]);
+    expect(trail[trail.length - 2]).toBe('/home');
 
     // Workspace back -> the catalog, and there the trail is exhausted.
-    trail = nextNavigationStack(trail, '/dashboard');
-    expect(trail).toEqual(['/dashboard']);
+    trail = nextNavigationStack(trail, '/home');
+    expect(trail).toEqual(['/home']);
     expect(trail[trail.length - 2]).toBeUndefined();
   });
 
   it('terminates a two-release loop, which AI and note chips can both start', () => {
-    const a = `/dashboard?release=${RELEASE}`;
-    const b = `/dashboard?release=${OTHER_RELEASE}`;
-    let trail = nextNavigationStack(nextNavigationStack(['/dashboard'], a), b);
+    const a = `/home?release=${RELEASE}`;
+    const b = `/home?release=${OTHER_RELEASE}`;
+    let trail = nextNavigationStack(nextNavigationStack(['/home'], a), b);
     trail = nextNavigationStack(trail, a);
-    expect(trail).toEqual(['/dashboard', a]);
-    trail = nextNavigationStack(trail, '/dashboard');
-    expect(trail).toEqual(['/dashboard']);
+    expect(trail).toEqual(['/home', a]);
+    trail = nextNavigationStack(trail, '/home');
+    expect(trail).toEqual(['/home']);
   });
 });
 
@@ -125,26 +125,26 @@ describe('recordNavigation / readPreviousLocation', () => {
     stubSessionStorage();
     expect(readPreviousLocation()).toBeNull();
 
-    recordNavigation('/dashboard');
+    recordNavigation('/home');
     expect(readPreviousLocation()).toBeNull();
 
-    recordNavigation(`/dashboard?release=${RELEASE}`);
-    expect(readPreviousLocation()).toBe('/dashboard');
+    recordNavigation(`/home?release=${RELEASE}`);
+    expect(readPreviousLocation()).toBe('/home');
 
     recordNavigation('/settings');
-    expect(readPreviousLocation()).toBe(`/dashboard?release=${RELEASE}`);
+    expect(readPreviousLocation()).toBe(`/home?release=${RELEASE}`);
 
     // Back to the release: previous is the catalog again, not Settings.
-    recordNavigation(`/dashboard?release=${RELEASE}`);
-    expect(readPreviousLocation()).toBe('/dashboard');
+    recordNavigation(`/home?release=${RELEASE}`);
+    expect(readPreviousLocation()).toBe('/home');
   });
 
   it('survives a junk or legacy value instead of throwing', () => {
     const { store } = stubSessionStorage();
-    for (const junk of ['not json', '{"current":"/dashboard"}', '[1,2,3]', '["//evil.example"]']) {
+    for (const junk of ['not json', '{"current":"/home"}', '[1,2,3]', '["//evil.example"]']) {
       store.set('urganize.nav.stack', junk);
       expect(readPreviousLocation()).toBeNull();
-      expect(() => recordNavigation('/dashboard')).not.toThrow();
+      expect(() => recordNavigation('/home')).not.toThrow();
     }
   });
 
@@ -160,11 +160,11 @@ describe('recordNavigation / readPreviousLocation', () => {
     };
     (globalThis as { window?: unknown }).window = { sessionStorage: throwing };
     expect(readPreviousLocation()).toBeNull();
-    expect(() => recordNavigation('/dashboard')).not.toThrow();
+    expect(() => recordNavigation('/home')).not.toThrow();
   });
 
   it('does nothing at all on the server', () => {
     expect(readPreviousLocation()).toBeNull();
-    expect(() => recordNavigation('/dashboard')).not.toThrow();
+    expect(() => recordNavigation('/home')).not.toThrow();
   });
 });

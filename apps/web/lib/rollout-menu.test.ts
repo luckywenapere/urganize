@@ -302,7 +302,7 @@ describe('the two variants', () => {
   it('is a plain Notes link on desktop, pre-filtered to the rollout', () => {
     const note = build({ variant: 'rail' }).find((entry) => entry.key === 'note');
     expect(note?.label).toBe('Jot a note');
-    expect(note?.target).toEqual({ kind: 'link', href: '/dashboard/notes?release=rel-1' });
+    expect(note?.target).toEqual({ kind: 'link', href: '/notes?release=rel-1' });
   });
 
   it('is “Note this” on a phone and asks for a blank note straight away', () => {
@@ -312,13 +312,13 @@ describe('the two variants', () => {
     expect(note?.label).toBe('Note this');
     expect(note?.target).toEqual({
       kind: 'link',
-      href: '/dashboard/notes?release=rel-1&new=1',
+      href: '/notes?release=rel-1&new=1',
     });
   });
 
   it('encodes a rollout id that is not URL-safe', () => {
     const note = build({ releaseId: 'a b/c' }).find((entry) => entry.key === 'note');
-    expect(note?.target).toEqual({ kind: 'link', href: '/dashboard/notes?release=a%20b%2Fc' });
+    expect(note?.target).toEqual({ kind: 'link', href: '/notes?release=a%20b%2Fc' });
   });
 
   it('differs only in the notes row', () => {

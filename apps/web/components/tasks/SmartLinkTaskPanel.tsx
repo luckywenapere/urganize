@@ -69,7 +69,7 @@ export function SmartLinkTaskPanel({ releaseId }: { releaseId: string }) {
   }, [releaseId]);
 
   const href = (tab: 'stores' | 'link' | 'numbers') =>
-    `/dashboard/distribute/${encodeURIComponent(releaseId)}${tab === 'stores' ? '' : `?tab=${tab}`}`;
+    `/distro/${encodeURIComponent(releaseId)}${tab === 'stores' ? '' : `?tab=${tab}`}`;
 
   if (failed || (view && !view.enabled)) return null;
   if (!view) {

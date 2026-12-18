@@ -53,7 +53,7 @@ export function TrashDesk<T extends TrashDeskItem>({
       {restoredTitle ? (
         <p role="status" className="mb-4 rounded-xl border border-stroke-default bg-bg-surface px-4 py-3 text-sm text-content-primary">
           &ldquo;{restoredTitle}&rdquo; is back, with all its activities.{' '}
-          <Link href="/dashboard" className="font-semibold text-brand underline underline-offset-4">
+          <Link href="/home" className="font-semibold text-brand underline underline-offset-4">
             Open
           </Link>
         </p>

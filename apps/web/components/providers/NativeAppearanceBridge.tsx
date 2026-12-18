@@ -44,7 +44,7 @@ export function NativeAppearanceBridge() {
     const start = () => {
       report();
       const observer = new MutationObserver(report);
-      // data-auth-session: removing it on /auth hides the pre-hydration loader.
+      // data-auth-session: removing it on /login hides the pre-hydration loader.
       observer.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme', 'class', 'data-auth-session'],

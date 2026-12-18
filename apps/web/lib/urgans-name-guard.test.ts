@@ -7,7 +7,7 @@ import { changelog } from '@urganize/changelog';
  * The assistant is called "AI" in copy, never "UrgAns" (founder call,
  * 2026-11-03, #1056: "we're not using UrgAns anywhere again").
  *
- * Code keeps the old names (urgans_* tables and events, /dashboard/urgans,
+ * Code keeps the old names (urgans_* tables and events, /chappi,
  * UrgansPanel, the Chappi env vars), so this looks for the capitalised word
  * "UrgAns" outside comments, which is how the name was always written in copy.
  * Test files and the changelog's old entries are history and are not read.

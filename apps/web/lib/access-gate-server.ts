@@ -2,7 +2,7 @@
 //
 // Closed sign-up (invite-only), 2026-10-15: the reads and writes behind the
 // rules in lib/access-gate.ts. Every check here is a server check; the screens
-// on /auth and /onboarding only save an invite-less visitor a wasted wizard.
+// on /login and /signup only save an invite-less visitor a wasted wizard.
 //
 // Where it is enforced:
 //   - requireActiveAccount (app/api/_shared/paywall.ts): 402 reason

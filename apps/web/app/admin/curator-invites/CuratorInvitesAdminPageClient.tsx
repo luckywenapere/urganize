@@ -4,7 +4,7 @@
 // invite-only, so this page is the only door into that side of the product.
 //
 // The gate is the page's own GET (verifyAdmin / ADMIN_EMAILS): a 401 or 403
-// bounces to /dashboard, the same shape as every other admin page client.
+// bounces to /home, the same shape as every other admin page client.
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -74,7 +74,7 @@ export default function CuratorInvitesAdminPageClient() {
         });
         if (!response.ok) {
           if (opts?.asGate && (response.status === 401 || response.status === 403)) {
-            router.replace('/dashboard');
+            router.replace('/home');
             return;
           }
           // A 404 here means the pitching flag is off, which is a real answer
@@ -101,7 +101,7 @@ export default function CuratorInvitesAdminPageClient() {
         setChecked(true);
       } catch (loadError) {
         if (opts?.asGate) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         setError(loadError instanceof Error ? loadError.message : 'Could not load the invites.');
@@ -114,7 +114,7 @@ export default function CuratorInvitesAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

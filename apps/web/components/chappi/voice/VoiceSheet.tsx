@@ -167,7 +167,7 @@ export function VoiceSheet({
               <Button type="button" variant="secondary" onClick={close}>
                 Type instead
               </Button>
-              <Link href="/dashboard/credits" className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-content-inverse">
+              <Link href="/funds" className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-content-inverse">
                 Buy credits
               </Link>
             </div>

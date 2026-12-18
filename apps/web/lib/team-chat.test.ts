@@ -60,9 +60,9 @@ describe('rooms', () => {
   });
 
   it('links a rollout to its chat and a project to its page with the chat open', () => {
-    expect(teamChatPath({ kind: 'rollout', id: R })).toBe(`/dashboard?release=${R}&chat=1`);
-    expect(teamChatPath({ kind: 'project', id: R }, 'artist-1')).toBe(`/dashboard/artist-1/projects/${R}?chat=1`);
-    expect(teamChatPath({ kind: 'project', id: R })).toBe('/dashboard/artists');
+    expect(teamChatPath({ kind: 'rollout', id: R })).toBe(`/home?release=${R}&chat=1`);
+    expect(teamChatPath({ kind: 'project', id: R }, 'artist-1')).toBe(`/artistes/artist-1/projects/${R}?chat=1`);
+    expect(teamChatPath({ kind: 'project', id: R })).toBe('/artistes');
   });
 });
 

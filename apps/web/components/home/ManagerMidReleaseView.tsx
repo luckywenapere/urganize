@@ -12,7 +12,7 @@ import type { HomePayload } from "@/lib/home/types";
  *
  * The UrgAns box is not in here: on a phone it is pinned to the bottom of the
  * screen (HomeAskBar), and on a desktop Home has no chat (2026-10-27); UrgAns
- * is its own page. See app/dashboard/home/HomePageClient.tsx.
+ * is its own page. See app/(workspace)/home/HomePageClient.tsx.
  */
 export function ManagerMidReleaseView({
   home,

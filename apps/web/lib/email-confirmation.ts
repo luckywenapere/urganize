@@ -39,10 +39,10 @@ export const PENDING_CONFIRMATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const PENDING_KEY = 'urganize.email_confirmation.pending';
 
-/** One-shot (sessionStorage): the callback just confirmed an email, so /onboarding shows "You're in". */
+/** One-shot (sessionStorage): the callback just confirmed an email, so /signup shows "You're in". */
 export const EMAIL_CONFIRMED_FLAG_KEY = 'urg:email-confirmed';
 
-/** Query flag the callback adds when it hands a confirmed sign-up to /onboarding. */
+/** Query flag the callback adds when it hands a confirmed sign-up to /signup. */
 export const EMAIL_CONFIRMED_PARAM = 'confirmed';
 
 /** The Gmail search that finds the confirmation email, wherever it was filed. */
@@ -110,7 +110,7 @@ export function formatCooldown(ms: number): string {
 
 /** Where the confirmation link sends the browser. Must be on the Supabase redirect allow-list. */
 export function emailRedirectUrl(origin: string): string {
-  return `${origin.replace(/\/+$/, '')}/auth/callback`;
+  return `${origin.replace(/\/+$/, '')}/login/callback`;
 }
 
 const isRole = (value: unknown): value is OnboardingRoleForResume =>
@@ -269,7 +269,7 @@ export function readAuthRedirectError(href: string): { code: string; description
     const code = pick('error_code');
     const error = pick('error');
     const description = pick('error_description');
-    // Our own /auth?error=callback_* codes never reach the callback page, but
+    // Our own /login?error=callback_* codes never reach the callback page, but
     // be strict anyway: only Supabase's shape (error + error_code, or a
     // description) counts.
     if (!code && !description) return null;

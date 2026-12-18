@@ -81,7 +81,7 @@ export function recordNavigation(url: string) {
     window.sessionStorage.setItem(STACK_KEY, JSON.stringify(next));
   } catch {
     // sessionStorage can throw in private modes — the back buttons fall back
-    // to their own floors (/dashboard for Settings, dropping the release
+    // to their own floors (/home for Settings, dropping the release
     // scope for the workspace), both of which are always safe.
   }
 }
@@ -106,6 +106,6 @@ export function readPreviousLocation(): string | null {
 // is the whole point of it (founder request, 2026-07-23). It guards only
 // against landing back on `/settings`, so the flow-page rejection the deleted
 // resolver carried is gone with it — a Settings back CAN in principle land on
-// a page like `/auth` that bounces an authenticated user straight into the
+// a page like `/login` that bounces an authenticated user straight into the
 // app. Pre-existing rather than introduced here (the resolver never guarded
 // Settings), and worth a guard of its own if it ever shows up in practice.

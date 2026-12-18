@@ -11,7 +11,6 @@ const SITE_URL = "https://urganize.co";
 // 2026-10-18). WHEN YOU CHANGE A PAGE, BUMP ITS DATE HERE in the same commit.
 const LAST_MODIFIED = {
   home: "2026-11-09",
-  signup: "2026-11-09",
   features: "2026-11-09",
   pricing: "2026-11-09",
   whyUrganize: "2026-11-09",
@@ -35,12 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // searching the brand to get in, and to be a sitelink candidate above
     // Features (founder call, 2026-08-09). /login used to sit here too; it
     // became a redirect into the app on 2026-11-03 (#1057).
-    {
-      url: `${SITE_URL}/signup`,
-      lastModified: LAST_MODIFIED.signup,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    // /signup left this list on 2026-12-18 (#1615): it is the app's sign-up
+    // page now, not a page of this site.
     {
       url: `${SITE_URL}/features`,
       lastModified: LAST_MODIFIED.features,

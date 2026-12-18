@@ -105,7 +105,7 @@ describe('the account menu', () => {
   const menu = read('components', 'app', 'WorkspaceMenu.tsx');
 
   it('shows credits as one row to the history, warm when low, nothing when unknown', () => {
-    expect(menu).toContain('href="/dashboard/credits"');
+    expect(menu).toContain('href="/funds"');
     expect(menu).toContain("credits.low ? 'text-status-warning'");
     expect(menu).toContain('{credits ? (');
     expect(menu).toContain('{credits?.low ? (');

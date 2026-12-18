@@ -13,11 +13,11 @@ import { isUuid } from '@/lib/next-records';
 
 export const RECORD_CAPTURE_PLACEHOLDER = 'Tell AI what happened…';
 
-// The project page lives at /dashboard/<artistId>/records/<id> (artistHref in
-// lib/artist-page.ts). The older /dashboard/artists/... form is still read so a
+// The project page lives at /artistes/<artistId>/records/<id> (artistHref in
+// lib/artist-page.ts). The older /artistes/... form is still read so a
 // stale link scopes too. Until 4 Nov 2026 only that older form was read, so the
 // box on a project page never knew it was on one.
-const RECORD_PATH = /^\/dashboard\/(?:artists\/)?[^/]+\/(?:projects|records)\/([^/?#]+)\/?$/;
+const RECORD_PATH = /^\/artistes\/[^/]+\/(?:projects|records)\/([^/?#]+)\/?$/;
 
 /** The record id when the page is a record page, else null. */
 export function recordIdFromPath(pathname: string | null | undefined): string | null {

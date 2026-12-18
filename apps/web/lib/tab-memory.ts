@@ -7,7 +7,7 @@
 // PURE so the rule is tested without a DOM. The store and the pager use it.
 
 export type TabMemoryPlace = {
-  /** pathname + search, e.g. /dashboard?release=r1&scene=brief */
+  /** pathname + search, e.g. /home?release=r1&scene=brief */
   path: string;
   /** The place is one of the swipe tabs themselves (Home, Assistant, ...). */
   onTab: boolean;

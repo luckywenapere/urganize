@@ -1,5 +1,5 @@
 // Home's Opportunities card (URG-266, 2026-10-14): the newest open things a team
-// can go after, at the top of Home, with a way into /dashboard/opportunities.
+// can go after, at the top of Home, with a way into /opportunities.
 //
 // Two sources, both read through the routes the Opportunities page already uses.
 // No new table and no new query:
@@ -20,7 +20,7 @@ import { isClosed, KIND_LABEL, type OpportunityView } from '@/lib/opportunities'
 import { isSuggestionLive, type GrantSuggestionView } from '@/lib/grants/suggestions';
 
 export const HOME_OPPORTUNITIES_MAX = 3;
-export const HOME_OPPORTUNITIES_HREF = '/dashboard/opportunities';
+export const HOME_OPPORTUNITIES_HREF = '/opportunities';
 
 export const HOME_OPPORTUNITIES_COPY = {
   label: 'Opportunities',

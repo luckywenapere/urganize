@@ -33,7 +33,7 @@ export const PUSH_SUBSCRIPTIONS_TABLE = 'push_subscriptions';
 export type PushPayload = {
   title: string;
   body: string;
-  /** In-app path the notification click opens; defaults to /dashboard. */
+  /** In-app path the notification click opens; defaults to /home. */
   url?: string;
   /** Collapse key — a newer notification with the same tag replaces the
    * older one instead of stacking. */

@@ -97,12 +97,12 @@ describe('purchaseDedupeKey', () => {
 describe('resolveCreditsReturnPath', () => {
   it('returns to the AI page behind the wall when asked', () => {
     expect(resolveCreditsReturnPath('/locked/urgans')).toBe('/locked/urgans');
-    expect(resolveCreditsReturnPath('/dashboard/credits')).toBe('/dashboard/credits');
+    expect(resolveCreditsReturnPath('/funds')).toBe('/funds');
   });
 
   it('answers the credits page for anything else, so the browser cannot pick where Paystack sends someone', () => {
     for (const value of [undefined, null, '', 'https://evil.test', '//evil.test', '/locked', '/locked/urgans/', 42]) {
-      expect(resolveCreditsReturnPath(value)).toBe('/dashboard/credits');
+      expect(resolveCreditsReturnPath(value)).toBe('/funds');
     }
   });
 });

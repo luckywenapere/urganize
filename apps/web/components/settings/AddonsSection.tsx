@@ -41,7 +41,7 @@ type AddonsState = {
   artists: Array<{ id: string; name: string; hasDistribution: boolean }>;
 };
 
-const RETURN_TO = '/dashboard?settings=billing';
+const RETURN_TO = '/home?settings=billing';
 const naira = (value: number): string => `₦${Math.round(value).toLocaleString('en')}`;
 const errorOf = (data: Record<string, unknown>): string => (typeof data.error === 'string' ? data.error : '');
 

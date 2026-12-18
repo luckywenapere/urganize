@@ -1,6 +1,6 @@
 /**
  * Urganize Music has its own address, music.urganize.co (#1378), and
- * studio.urganize.co opens the workspace. Pure, so the rules for which
+ * urganize.co opens the workspace. Pure, so the rules for which
  * address a person lands on, and where a link between the two sides points,
  * are held by tests.
  *
@@ -12,14 +12,14 @@ export const MUSIC_HOST = 'music.urganize.co';
 
 /**
  * The public music side is closed for now (#1460, Oyin 2026-11-29): music is
- * moving under the app's own address (studio.urganize.co) and is being
+ * moving under the app's own address (urganize.co) and is being
  * rethought as private sharing for feedback. Nothing is deleted. While this is
  * false, music.urganize.co and every /music page send people to the
  * workspace, and the public /api/music routes answer 404. Set it back to true
  * to reopen the side as it was.
  */
 export const MUSIC_SIDE_OPEN = false;
-export const TEAM_HOST = 'studio.urganize.co';
+export const TEAM_HOST = 'urganize.co';
 
 const PRODUCTION_HOSTS = new Set([MUSIC_HOST, TEAM_HOST]);
 
@@ -34,8 +34,8 @@ export function isMusicHost(host: string | null | undefined): boolean {
 
 /** Where the site root sends someone: the music side on the music address,
  *  the workspace everywhere else (signed-out people bounce on to sign-in). */
-export function rootPathForHost(host: string | null | undefined): '/music' | '/dashboard' {
-  return MUSIC_SIDE_OPEN && isMusicHost(host) ? '/music' : '/dashboard';
+export function rootPathForHost(host: string | null | undefined): '/music' | '/home' {
+  return MUSIC_SIDE_OPEN && isMusicHost(host) ? '/music' : '/home';
 }
 
 /**
@@ -43,26 +43,26 @@ export function rootPathForHost(host: string | null | undefined): '/music' | '/d
  * Supabase session sits in localStorage, which the server cannot read, so the
  * parent-domain `urganize_in` hint cookie (lib/login-cookie.ts) stands in: a
  * person with it goes straight to the workspace, a person without it goes
- * straight to sign-in, one redirect either way, instead of /dashboard painting
- * a skeleton and then bouncing to /auth in the browser. A wrong hint costs
- * nothing: /auth sends a signed-in person on, and the workspace sends a
+ * straight to sign-in, one redirect either way, instead of /home painting
+ * a skeleton and then bouncing to /login in the browser. A wrong hint costs
+ * nothing: /login sends a signed-in person on, and the workspace sends a
  * signed-out one back. Only live product hosts see the cookie, so previews and
  * local copies keep going to the workspace.
  */
 export function entryPathForRequest(
   host: string | null | undefined,
   hasSignedInHint: boolean
-): '/music' | '/dashboard' | '/auth' {
+): '/music' | '/home' | '/login' {
   if (MUSIC_SIDE_OPEN && isMusicHost(host)) return '/music';
   const clean = cleanHost(host);
   const onLiveSite = clean === 'urganize.co' || clean.endsWith('.urganize.co');
-  if (!onLiveSite) return '/dashboard';
-  return hasSignedInHint ? '/dashboard' : '/auth';
+  if (!onLiveSite) return '/home';
+  return hasSignedInHint ? '/home' : '/login';
 }
 
 /** Where a plain sign-in lands: back on music when it happened on the music
  *  address, the workspace otherwise. */
-export function defaultSignInPath(host: string | null | undefined): '/music' | '/dashboard' {
+export function defaultSignInPath(host: string | null | undefined): '/music' | '/home' {
   return rootPathForHost(host);
 }
 
@@ -78,7 +78,7 @@ export function musicHref(currentHost: string | null | undefined, path = '/music
 }
 
 /** A link to the workspace from the music side, the same way round. */
-export function teamHref(currentHost: string | null | undefined, path = '/dashboard'): string {
+export function teamHref(currentHost: string | null | undefined, path = '/home'): string {
   const host = cleanHost(currentHost);
   if (host !== MUSIC_HOST) return path;
   return `https://${TEAM_HOST}${path}`;

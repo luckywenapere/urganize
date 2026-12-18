@@ -7,10 +7,10 @@ type Mode = "sign_in" | "sign_up";
 
 /**
  * Sign-in/sign-up panel for the roadmap board. Independent of apps/web's
- * /auth flow (separate session, same auth.users pool -- see
+ * /login flow (separate session, same auth.users pool -- see
  * lib/supabase/client.ts). Every call passes an EXPLICIT redirect target
  * rather than relying on the Supabase project's shared Site URL, which
- * defaults to studio.urganize.co -- omitting this would strand homepage users
+ * defaults to urganize.co -- omitting this would strand homepage users
  * on the wrong domain after a confirmation email or OAuth round-trip.
  */
 export function AuthPanel({ onClose }: { onClose?: () => void }) {

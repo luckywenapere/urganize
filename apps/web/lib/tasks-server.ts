@@ -2554,7 +2554,7 @@ export function resolveAppBaseUrl(): string {
  *
  * Old invites that pre-date the token system still work via the email-link
  * trigger (20260605010000_invite_linkage_trigger.sql) — those URLs point
- * at /auth?email=... and rely on the auth.users INSERT trigger to link
+ * at /login?email=... and rely on the auth.users INSERT trigger to link
  * the new user to the matching pending row.
  */
 /**

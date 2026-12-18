@@ -1,4 +1,5 @@
 'use client';
+import { isWorkspacePath } from '@/lib/workspace-paths';
 
 import { create } from 'zustand';
 import { registerSignOutReset } from '@/lib/sign-out-resets';
@@ -7,7 +8,7 @@ import { HOME_MEMORY_KEY as KEY } from '@/lib/tab-memory';
 function read(): string | null {
   try {
     const value = window.sessionStorage.getItem(KEY);
-    return value && value.startsWith('/dashboard') ? value : null;
+    return value && isWorkspacePath(value) ? value : null;
   } catch {
     return null;
   }

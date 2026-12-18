@@ -30,7 +30,7 @@ const REDIRECTS = new Set([
   'components/providers/HardPaywallGate.tsx',
   'components/app/AppShell.tsx',
   // Redirects to /locked when an account is not approved yet; no link is shown.
-  'app/onboarding/OnboardingPageClient.tsx',
+  'app/signup/OnboardingPageClient.tsx',
   'app/r/[code]/FriendLinkClient.tsx',
 ]);
 

@@ -3,7 +3,7 @@
 // the localStorage reads/writes and the fetching; this module owns the rules
 // about WHAT may be cached, for HOW long, and how much of it to keep.
 //
-// Why a cache at all: the scenes are inline panels on /dashboard, so opening
+// Why a cache at all: the scenes are inline panels on /home, so opening
 // one is a single click with no route transition — but every open re-fetched
 // from scratch behind a spinner, even re-opening the same scene seconds later.
 // On a high-latency mobile link that reads as "the app is slow", which it

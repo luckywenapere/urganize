@@ -208,7 +208,7 @@ function handoffCountRef(cardId: string, count: number): number {
   return handoffCounts.get(cardId) as number;
 }
 
-/** /dashboard/urgans?m=<id>: scroll to the turn and ring it for 1.2s. */
+/** /chappi?m=<id>: scroll to the turn and ring it for 1.2s. */
 function highlightMessage(id: string) {
   window.setTimeout(() => {
     const el = document.querySelector<HTMLElement>(`[data-swipe-pane="urgans"] [data-message-id="${CSS.escape(id)}"]`);
@@ -305,7 +305,7 @@ function NeedsYouTurn({ items }: { items: TaskNotification[] }) {
                 if (item.taskId) {
                   openTask(item.taskId);
                 } else {
-                  router.push(item.taskReleaseId ? `/dashboard?release=${encodeURIComponent(item.taskReleaseId)}` : '/dashboard');
+                  router.push(item.taskReleaseId ? `/home?release=${encodeURIComponent(item.taskReleaseId)}` : '/home');
                 }
               }}
               className="motion-focus flex w-full items-start gap-3 border-b border-content-primary/[0.07] py-2.5 text-left last:border-b-0"

@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     payload = {
       title: step.title,
       body: step.body.replace('{releaseTitle}', 'Test Release'),
-      url: '/dashboard',
+      url: '/home',
       tag: 'urganize-test',
     };
   } else if (category === 'motivational') {
@@ -39,13 +39,13 @@ export async function POST(request: NextRequest) {
     if (!nudge) {
       return NextResponse.json({ error: 'No motivational nudges configured.' }, { status: 400 });
     }
-    payload = { title: nudge.title, body: nudge.body, url: '/dashboard', tag: 'urganize-test' };
+    payload = { title: nudge.title, body: nudge.body, url: '/home', tag: 'urganize-test' };
   } else if (category === 'deadlineReminders') {
     const copy = presets.deadlineReminders.copy.task_due_soon;
     payload = {
       title: copy.title,
       body: copy.body.replace('{taskTitle}', '“Test Activity”'),
-      url: '/dashboard',
+      url: '/home',
       tag: 'urganize-test',
     };
   } else if (category === 'creditSubmissions') {
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
         collaboratorName: 'Ada Example',
         releaseTitle: 'Test Release',
       }),
-      url: '/dashboard',
+      url: '/home',
       tag: 'urganize-test',
     };
   } else {

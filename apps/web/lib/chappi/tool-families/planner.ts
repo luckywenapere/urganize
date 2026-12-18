@@ -468,7 +468,7 @@ export const PLANNER_TOOLS: ChappiTool[] = [
           tasksRemoved: removed.length,
           exclusionsCount: appliedExclusions.length,
         },
-        clientAction: { type: 'navigate', href: `/dashboard?release=${releaseId}` },
+        clientAction: { type: 'navigate', href: `/home?release=${releaseId}` },
       };
     },
   },

@@ -13,7 +13,7 @@ const PRESS_KITS_ENABLED = process.env.NEXT_PUBLIC_FEATURE_PRESS_KITS === 'true'
  * view"). The side menu row, the topbar icon, the phone's bottom tab and the
  * page-search entry all left the same day.
  *
- * THE PAGES DID NOT MOVE. They still live at /dashboard/press-kits, so every
+ * THE PAGES DID NOT MOVE. They still live at /press-kits, so every
  * link already pointing there still resolves — the plan-approval banner's
  * "Open the press kit" CTA (PostPlanKitPrompt), an UrgAns navigate action, a
  * bookmark. Moving the route under /settings would have broken all three and
@@ -38,7 +38,7 @@ export function PressKitsSection() {
           link to press and it stays current on its own.
         </p>
         <Link
-          href="/dashboard/press-kits"
+          href="/press-kits"
           className="mt-4 inline-block rounded-lg border border-stroke-default bg-bg-surface px-4 py-2 text-sm font-medium text-content-primary hover:bg-bg-hover"
         >
           Open press kits

@@ -51,7 +51,7 @@ describe('copy', () => {
   });
 
   it('points at the existing Distribute tab', () => {
-    expect(HOME_DISTRIBUTE_HREF).toBe('/dashboard/distribute');
+    expect(HOME_DISTRIBUTE_HREF).toBe('/distro');
   });
 });
 

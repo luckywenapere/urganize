@@ -2,7 +2,7 @@
 
 // The team screens (#854, spec S2 and S3): You're invited (one Join card per
 // invite), Set up your team, and Ask your team to invite you. Presentation
-// only: the page (app/onboarding/OnboardingPageClient.tsx) owns the calls,
+// only: the page (app/signup/OnboardingPageClient.tsx) owns the calls,
 // the checking for invites and where each button goes.
 
 import { ProjectStepsSkeleton } from './ProjectSteps';
@@ -451,7 +451,7 @@ export function AskInviteScreen({
                     inputMode="url"
                     value={link}
                     onChange={(event) => setLink(event.target.value)}
-                    placeholder="studio.urganize.co/invite/…"
+                    placeholder="urganize.co/invite/…"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}

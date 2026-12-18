@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
   const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   switch (body.action) {
     case 'card_checkout': {
-      const started = await startCardCheck(admin, { team, user, callbackUrl: `${appBase(request)}/dashboard/credits` });
+      const started = await startCardCheck(admin, { team, user, callbackUrl: `${appBase(request)}/funds` });
       return started.ok
         ? NextResponse.json({ ok: true, authorizationUrl: started.authorizationUrl })
         : NextResponse.json({ error: started.error }, { status: started.status });

@@ -10,7 +10,7 @@
 // the same "N waiting" badge as the Overview; Applications carries "N new".
 //
 // Gate: GET /api/admin/me (verifyAdmin / ADMIN_EMAILS), anyone else bounces to
-// /dashboard, as on every admin page. The Runway row opens a sheet whose form
+// /home, as on every admin page. The Runway row opens a sheet whose form
 // saves through PUT /api/admin/runway (DELETE to clear), then the cockpit is
 // read again so runway is worked out on the server, in one place.
 
@@ -107,7 +107,7 @@ export default function MoreAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -119,12 +119,12 @@ export default function MoreAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         setChecked(true);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {
@@ -246,7 +246,7 @@ function MoreList() {
       {/* The way out on phone (the top "Catalog" link went with the strip);
           the desktop sidebar keeps its own "Back to catalog". */}
       <Link
-        href="/dashboard"
+        href="/home"
         className="motion-focus mt-8 flex min-h-12 items-center gap-3 rounded-2xl border border-stroke-default bg-bg-surface px-4 py-3 text-sm text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary lg:hidden"
       >
         <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -3,7 +3,7 @@
 // Net Promoter Score answers (2026-10-11). The in-app ask on Home writes them
 // (components/home/NpsPrompt.tsx, rules in lib/nps.ts); this page reads them.
 // Access is gated server-side by ADMIN_EMAILS: the GET below doubles as the
-// check and anyone else is sent to /dashboard, the onboarding page's pattern.
+// check and anyone else is sent to /home, the onboarding page's pattern.
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -80,7 +80,7 @@ export default function NpsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -95,13 +95,13 @@ export default function NpsAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as NpsAdminResponse | null;
         if (!cancelled && payload) setData(payload);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

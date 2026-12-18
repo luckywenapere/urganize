@@ -553,7 +553,7 @@ describe('runEditorialPitchReminderSweep', () => {
       });
       expect(vi.mocked(sendPushToUsers).mock.calls[0][2]).toMatchObject({
         body: copy,
-        url: '/dashboard?release=rel-1',
+        url: '/home?release=rel-1',
       });
     }
   });

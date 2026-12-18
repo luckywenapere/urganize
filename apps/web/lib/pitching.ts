@@ -315,5 +315,5 @@ export function rolloutPitchPath(
   // A credits top-up from Pitch this! (URG-345) comes back with Paystack's
   // reference; the picker verifies it and sends the waiting pitches.
   if (extra.reference) params.set('reference', extra.reference);
-  return `/dashboard?${params.toString()}`;
+  return `/home?${params.toString()}`;
 }

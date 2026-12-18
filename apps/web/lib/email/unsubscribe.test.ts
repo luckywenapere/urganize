@@ -50,11 +50,11 @@ describe('unsubscribe tokens', () => {
 
 describe('links and headers', () => {
   it('builds a page link and one-click headers from the origin', () => {
-    expect(buildUnsubscribeUrl('https://studio.urganize.co/', 'a b')).toBe(
-      'https://studio.urganize.co/unsubscribe?t=a%20b'
+    expect(buildUnsubscribeUrl('https://urganize.co/', 'a b')).toBe(
+      'https://urganize.co/unsubscribe?t=a%20b'
     );
-    expect(buildUnsubscribeHeaders('https://studio.urganize.co', 'tok')).toEqual({
-      'List-Unsubscribe': '<https://studio.urganize.co/api/email/unsubscribe?t=tok>',
+    expect(buildUnsubscribeHeaders('https://urganize.co', 'tok')).toEqual({
+      'List-Unsubscribe': '<https://urganize.co/api/email/unsubscribe?t=tok>',
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     });
   });

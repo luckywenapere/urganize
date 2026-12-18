@@ -19,7 +19,7 @@ import type { SignupReturnTable } from '@/lib/admin-signup-return';
 // /admin/scoreboard — the scoreboard from the strategy doc
 // (docs/strategy/company-strategy.md, sections 2 and 7), worked out from the
 // database each time it loads. Read-only. Follows the /admin/urgans gate:
-// authLoading -> no user -> /auth; the backing GET's 401/403 is the real gate.
+// authLoading -> no user -> /login; the backing GET's 401/403 is the real gate.
 
 type Payload = {
   scoreboard: Scoreboard;
@@ -51,7 +51,7 @@ export default function ScoreboardAdminPageClient() {
         } = await supabase.auth.getSession();
         const token = session?.access_token;
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         // The first load may reuse a read the cockpit made a moment ago (one
@@ -61,7 +61,7 @@ export default function ScoreboardAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<Payload> & {
@@ -92,7 +92,7 @@ export default function ScoreboardAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

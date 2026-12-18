@@ -225,7 +225,7 @@ export function HomeLoadError({ onRetry }: { onRetry: () => void }) {
           {HOME_FOUR_COPY.tryAgain}
         </button>
         <Link
-          href="/dashboard"
+          href="/home"
           className="motion-focus inline-flex h-11 items-center rounded-full border border-stroke-default px-5 text-sm font-semibold text-content-primary hover:border-stroke-strong"
         >
           {HOME_FOUR_COPY.openCatalogue}

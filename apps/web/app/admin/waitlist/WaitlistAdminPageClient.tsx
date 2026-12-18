@@ -5,7 +5,7 @@
 // stats / role breakdown / searchable table, but behind the normal account
 // login (verifyAdmin on the API) instead of the homepage's shared-secret
 // cookie, and rendered on apps/web's theme tokens. The GET doubles as the
-// admin gate — non-admins bounce to /dashboard.
+// admin gate — non-admins bounce to /home.
 //
 // 2026-08-04: added waitlist operations (founder request) — a one-tap
 // "Mark contacted" counter + timestamp, an outcome status pipeline, inline
@@ -201,7 +201,7 @@ export default function WaitlistAdminPageClient() {
         });
         if (!response.ok) {
           if (opts?.asGate && (response.status === 401 || response.status === 403)) {
-            router.replace('/dashboard');
+            router.replace('/home');
             return;
           }
           const payload = (await response.json().catch(() => ({}))) as { error?: string };
@@ -216,7 +216,7 @@ export default function WaitlistAdminPageClient() {
         }
       } catch (err) {
         if (opts?.asGate) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         setError(err instanceof Error ? err.message : 'Could not load the waitlist.');
@@ -228,7 +228,7 @@ export default function WaitlistAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void loadWaitlist('', 'all', { asGate: true });

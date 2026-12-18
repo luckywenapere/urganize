@@ -34,14 +34,13 @@ describe('morph helpers outside a browser', () => {
 
 describe('which screen changes fade in', () => {
   it('gives the two catalogue tabs one key (their list fade already runs)', () => {
-    expect(morphScreenKey('/dashboard/artists')).toBe('catalogue');
-    expect(morphScreenKey('/dashboard')).toBe('catalogue');
+    expect(morphScreenKey('/artistes')).toBe('catalogue');
+    expect(morphScreenKey('/home')).toBe('catalogue');
   });
 
   it('tells Home, AI and an artist apart', () => {
-    expect(morphScreenKey('/dashboard/home')).toBe('/dashboard/home');
-    expect(morphScreenKey('/dashboard/urgans')).toBe('/dashboard/urgans');
-    expect(morphScreenKey('/dashboard/artists/a1')).toBe('/dashboard/artists/a1');
+    expect(morphScreenKey('/chappi')).toBe('/chappi');
+    expect(morphScreenKey('/artistes/a1')).toBe('/artistes/a1');
   });
 
   it('never reads search params in the shell (that would end static rendering under it)', () => {

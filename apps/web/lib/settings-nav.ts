@@ -1,3 +1,4 @@
+import { isWorkspacePath } from '@/lib/workspace-paths';
 import { normalizeAppRole } from '@/lib/role-permissions';
 
 // The settings pop-up's map (2026-09-29).
@@ -190,7 +191,7 @@ export function canDeleteRollouts(role: string | null | undefined): boolean {
  */
 export function canHostSettings(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
-  return pathname.startsWith('/dashboard') || pathname === '/settings';
+  return isWorkspacePath(pathname) || pathname === '/settings';
 }
 
 /**
@@ -335,12 +336,12 @@ export function closeSettingsUrl(pathname: string, search: string): string {
  */
 export function settingsDeepLink(target: SettingsTarget = {}): string {
   if (target.segment === 'team') return TEAM_PAGE_HREF;
-  return buildSettingsUrl('/dashboard', '', target);
+  return buildSettingsUrl('/home', '', target);
 }
 
 /** Settings → Team became the Team tab (#853). Kept here as a literal so this
  *  module stays free of imports from the nav it is imported by. */
-export const TEAM_PAGE_HREF = '/dashboard/team';
+export const TEAM_PAGE_HREF = '/team';
 
 // ── Old /settings links ─────────────────────────────────────────────────────
 

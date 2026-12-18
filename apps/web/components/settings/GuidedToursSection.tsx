@@ -34,7 +34,7 @@ export function GuidedToursSection() {
     if (!firstReleaseId) return;
     // The rollout tour's anchors are all on the scoped view, so navigating
     // there IS the whole precondition.
-    router.push(`/dashboard?release=${firstReleaseId}`);
+    router.push(`/home?release=${firstReleaseId}`);
     start('rollout', ROLLOUT_TOUR_STEPS);
   };
 

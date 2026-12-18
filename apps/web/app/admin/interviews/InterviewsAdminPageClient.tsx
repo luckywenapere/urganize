@@ -1,10 +1,10 @@
 'use client';
 
 // Booked artist-interview slots, ported into the admin hub from
-// apps/homepage/app/dashboard/(protected)/interviews (2026-07-30, the pass
+// apps/homepage/app/(workspace)/(protected)/interviews (2026-07-30, the pass
 // that retired the homepage admin surfaces). The public booking form stays
 // on the marketing site; this is the internal view of what's booked. The
-// GET doubles as the admin gate — non-admins bounce to /dashboard.
+// GET doubles as the admin gate — non-admins bounce to /home.
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -41,7 +41,7 @@ export default function InterviewsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -54,7 +54,7 @@ export default function InterviewsAdminPageClient() {
         });
         if (cancelled) return;
         if (response.status === 401 || response.status === 403) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         if (!response.ok) {
@@ -69,7 +69,7 @@ export default function InterviewsAdminPageClient() {
           setChecked(true);
         }
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

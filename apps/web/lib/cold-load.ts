@@ -16,8 +16,8 @@
 //   3. Weak data: the bundle is 40 to 60 script tags and some never arrive.
 //      -> a watchdog that, after 10 seconds without hydration on the front-door
 //      routes, shows "Taking long? Retry" and a way to open the link elsewhere.
-//   4. A signed-out visitor on /dashboard downloads the whole workspace to be
-//      bounced to /auth. -> if nothing says they ever signed in, leave before
+//   4. A signed-out visitor on /home downloads the whole workspace to be
+//      bounced to /login. -> if nothing says they ever signed in, leave before
 //      the bundle is fetched.
 //
 // This is a STRING that runs in <head> before React (app/layout.tsx), the same
@@ -33,6 +33,7 @@
 // budget allows.
 
 import { LEGACY_APP_HOSTS } from './app-hosts';
+import { WORKSPACE_SEGMENTS } from './workspace-paths';
 import {
   CHUNK_RELOAD_COOLDOWN_MS,
   CHUNK_RELOAD_MAX_ATTEMPTS,
@@ -48,14 +49,14 @@ export const HYDRATED_ATTRIBUTE = 'data-hydrated';
 /** The bar's element id, so the beacon can take it down. */
 export const COLD_LOAD_BAR_ID = 'urg-cold-load-bar';
 
-/** Pages where a stuck load is worth a bar: the front doors, /dashboard's
+/** Pages where a stuck load is worth a bar: the front doors, /home's
  *  skeleton and the curator invite. The sign-in callback and handoff are
  *  machine steps with their own states and are left alone. */
 export const COLD_LOAD_WATCHDOG_PATHS =
-  '^/(auth(?!/(callback|handoff)(/|$))|onboarding|invite|join|dashboard|curator/join)(/|$)';
+  `^/(login(?!/(callback|handoff)(/|$))|signup|invite|join|${WORKSPACE_SEGMENTS.join('|')}|curator/join)(/|$)`;
 
 /** The workspace routes that need a signed-in person. */
-export const SIGNED_IN_ONLY_PATHS = '^/(dashboard|settings)(/|$)';
+export const SIGNED_IN_ONLY_PATHS = `^/(${[...WORKSPACE_SEGMENTS, 'settings'].join('|')})(/|$)`;
 
 const COPY = {
   oldTitle: 'Your browser is too old to open Urganize.',
@@ -82,7 +83,7 @@ export const COLD_LOAD_BOOT_SCRIPT = `
   // 0. A form tapped before React is running. The front doors are server
   // rendered, so the form is on screen seconds before its handlers exist; on a
   // slow phone link people type and tap in that gap, the browser submits the
-  // form itself, the page reloads as /auth? and the email is gone (#1388).
+  // form itself, the page reloads as /login? and the email is gone (#1388).
   // Until hydration, swallow the submit of any form with no action of its own
   // (every React-handled form), and mark <html> so CSS can show a waiting state
   // (data-js is also what keeps that state away from visitors with no JS).
@@ -199,7 +200,7 @@ export const COLD_LOAD_BOOT_SCRIPT = `
           if (parsed && parsed.state && parsed.state.isAuthenticated === true) signedIn = true;
         }
       }
-      if (!signedIn) { l.replace('/auth'); return; }
+      if (!signedIn) { l.replace('/login'); return; }
     }
   } catch (e) { /* storage blocked or odd: let the app decide */ }
 

@@ -10,7 +10,7 @@ import { openClaimLink } from '@/lib/seeding-server';
 //   { welcomeToken }  a founder /welcome seeding link the browser kept
 // With neither it only reports. Always answers { approved, outcome? }.
 //
-// Called after sign-in by /auth/callback, by onboarding before it makes the
+// Called after sign-in by /login/callback, by onboarding before it makes the
 // first rollout, by /start/<code> when already signed in, and by the "You're on
 // the list" screen, which is how a held account notices it was let in.
 

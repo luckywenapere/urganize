@@ -80,24 +80,24 @@ describe('resolveAppearance', () => {
 describe('wallpaperForEveryone', () => {
   it('is true on Urganize Music only', () => {
     for (const path of ['/music', '/music/collection', '/music/search']) expect(wallpaperForEveryone(path)).toBe(true);
-    for (const path of ['/', '/musical', '/dashboard', '/authors', '/onboardings', '/feedbacks', '/settings/feedback']) expect(wallpaperForEveryone(path)).toBe(false);
+    for (const path of ['/', '/musical', '/home', '/authors', '/onboardings', '/feedbacks', '/settings/feedback']) expect(wallpaperForEveryone(path)).toBe(false);
     for (const path of ['/feedback', '/feedback/']) expect(wallpaperForEveryone(path)).toBe(true);
     // The song a curator was pitched (#1501).
     for (const path of ['/song/abc123', '/song']) expect(wallpaperForEveryone(path)).toBe(true);
     expect(wallpaperForEveryone('/songs')).toBe(false);
     // Sign-in and onboarding (#1512).
-    for (const path of ['/auth', '/auth/', '/auth/forgot-password', '/onboarding', '/onboarding/']) expect(wallpaperForEveryone(path)).toBe(true);
+    for (const path of ['/login', '/login/', '/login/forgot-password', '/signup', '/signup/']) expect(wallpaperForEveryone(path)).toBe(true);
   });
 });
 
 describe('isAppShellPath', () => {
   it('is true for the signed-in app', () => {
-    for (const path of ['/dashboard', '/dashboard/urgans', '/dashboard/account', '/settings', '/admin', '/admin/teams', '/curator', '/curator/', '/curator/playlists', '/curator/profile', '/curator/earnings']) {
+    for (const path of ['/home', '/chappi', '/account', '/settings', '/admin', '/admin/teams', '/curator', '/curator/', '/curator/playlists', '/curator/profile', '/curator/earnings']) {
       expect(isAppShellPath(path)).toBe(true);
     }
   });
   it('is false for sign-in, onboarding, the paywall and public pages', () => {
-    for (const path of ['/', '/auth', '/onboarding', '/locked', '/add-card', '/k/abc', '/r/x', '/brief/invite/t', '/dashboards', '/administer', '/curator/join/abc', '/curator/apply', '/curator/front-desk', '/curators', '/curator/playlists/x']) {
+    for (const path of ['/', '/login', '/signup', '/locked', '/add-card', '/k/abc', '/r/x', '/brief/invite/t', '/dashboards', '/administer', '/curator/join/abc', '/curator/apply', '/curator/front-desk', '/curators', '/curator/playlists/x']) {
       expect(isAppShellPath(path)).toBe(false);
     }
   });
@@ -153,7 +153,7 @@ describe('APPEARANCE_BOOT_SCRIPT', () => {
       for (const systemLight of [true, false]) {
         it(`matches the rule for ${value ?? 'nothing stored'} at ${hour}:00, system ${systemLight ? 'light' : 'dark'}`, () => {
           const expected = resolveAppearance({ choice: parseThemeChoice(value) as ThemeChoice, hour, systemLight });
-          const root = run({ stored: value, hour, systemLight, path: '/dashboard', signedIn: true });
+          const root = run({ stored: value, hour, systemLight, path: '/home', signedIn: true });
           expect(root.dataset.theme).toBe(expected.theme);
           expect([...root.classes]).toEqual([expected.theme]);
           expect(root.attrs['data-wallpaper']).toBe(expected.wallpaper);
@@ -165,13 +165,13 @@ describe('APPEARANCE_BOOT_SCRIPT', () => {
 
   it('marks the app shell only on app pages for someone signed in', () => {
     expect(run({ stored: null, hour: 9, systemLight: true, path: '/pricing', signedIn: true }).attrs['data-app-shell']).toBeUndefined();
-    expect(run({ stored: null, hour: 9, systemLight: true, path: '/dashboard', signedIn: false }).attrs['data-app-shell']).toBeUndefined();
+    expect(run({ stored: null, hour: 9, systemLight: true, path: '/home', signedIn: false }).attrs['data-app-shell']).toBeUndefined();
     // The theme still applies everywhere.
-    expect(run({ stored: null, hour: 14, systemLight: true, path: '/auth', signedIn: false }).dataset.theme).toBe('dark');
+    expect(run({ stored: null, hour: 14, systemLight: true, path: '/login', signedIn: false }).dataset.theme).toBe('dark');
   });
 
   it('marks sign-in and onboarding for everyone, signed in or not (#1512)', () => {
-    for (const path of ['/auth', '/auth/forgot-password', '/onboarding']) {
+    for (const path of ['/login', '/login/forgot-password', '/signup']) {
       expect(run({ stored: null, hour: 9, systemLight: true, path, signedIn: false }).attrs['data-app-shell']).toBe('1');
     }
   });

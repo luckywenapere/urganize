@@ -111,15 +111,15 @@ describe('flushDueNotifications', () => {
     const { sendPushToUsers } = await import('@/lib/push-server');
     const { admin, writes } = makeAdmin({
       scheduled_notifications: [
-        { id: 'n-live', user_id: 'u1', kind: 'release_reminder_a', title: 't', body: 'b', url: `/dashboard?release=${LIVE}`, sent_at: null, canceled_at: null },
-        { id: 'n-dead', user_id: 'u1', kind: 'release_reminder_a', title: 't', body: 'b', url: `/dashboard?release=${DEAD}`, sent_at: null, canceled_at: null },
+        { id: 'n-live', user_id: 'u1', kind: 'release_reminder_a', title: 't', body: 'b', url: `/home?release=${LIVE}`, sent_at: null, canceled_at: null },
+        { id: 'n-dead', user_id: 'u1', kind: 'release_reminder_a', title: 't', body: 'b', url: `/home?release=${DEAD}`, sent_at: null, canceled_at: null },
       ],
       releases,
     });
     await flushDueNotifications(admin);
     const pushed = (sendPushToUsers as unknown as { mock: { calls: unknown[][] } }).mock.calls;
     expect(pushed).toHaveLength(1);
-    expect((pushed[0][2] as { url: string }).url).toBe(`/dashboard?release=${LIVE}`);
+    expect((pushed[0][2] as { url: string }).url).toBe(`/home?release=${LIVE}`);
     const cancel = writes.find((w) => (w.args[0] as { canceled_at?: string })?.canceled_at);
     expect(cancel).toBeTruthy();
   });

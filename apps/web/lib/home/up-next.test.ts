@@ -7,7 +7,7 @@ describe('pickUpNext', () => {
   it('offers the rollout that comes out soonest, ignoring past and undated ones', () => {
     const next = pickUpNext([release('past', -4), release('undated', null), release('far', 40), release('soon', 6)]);
     expect(next.kind).toBe('release');
-    expect(next.href).toBe('/dashboard?release=soon');
+    expect(next.href).toBe('/home?release=soon');
     expect(next.detail).toBe('Dorian · out in 6 days');
   });
 

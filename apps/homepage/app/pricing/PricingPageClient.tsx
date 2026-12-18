@@ -26,7 +26,7 @@ import { TrialButton } from "../components/landing/TrialButton";
 //
 // What made removing the gate the right trade rather than a shortcut: THIS PAGE
 // HAS NO RISK SURFACE. Every CTA is a mailto in both modes and nothing here
-// links to studio.urganize.co, so the rollback lever was never protecting money —
+// links to urganize.co, so the rollback lever was never protecting money —
 // it was protecting a headline. Reverting it is a one-line code change either
 // way.
 //
@@ -45,8 +45,8 @@ import { TrialButton } from "../components/landing/TrialButton";
 //     does too, so all THREE cards start a trial now — and since 2026-09-09,
 //     when Group was removed, there is no fourth card left to email us at all.
 //     What the old rule was really protecting is intact: nobody lands in the
-//     product without an account, because APP_SIGNUP_URL is /onboarding rather
-//     than the login-only /auth.
+//     product without an account, because APP_SIGNUP_URL is /signup rather
+//     than the login-only /login.
 //   * This is NOT the pre-2026-07-23 layout (Monthly/Annual/Label cards,
 //     geo-resolved currency toggle, billing FAQ + JSON-LD). That one sold legacy
 //     plans in two currencies on a monthly/annual toggle; the tier model is

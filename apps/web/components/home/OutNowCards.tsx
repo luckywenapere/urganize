@@ -144,7 +144,7 @@ function OutNowCard({
   );
 
   const cover = release.coverThumbUrl ?? release.coverArtUrl ?? null;
-  const typeCodeHref = `/dashboard?release=${encodeURIComponent(release.id)}&scene=metadata&field=upc`;
+  const typeCodeHref = `/home?release=${encodeURIComponent(release.id)}&scene=metadata&field=upc`;
 
   // Only a question the team must answer shows before the link: "Is this your
   // song?", or the "Type the code yourself" a song not found by then gets.
@@ -154,7 +154,7 @@ function OutNowCard({
   if (!url && !finderAsks && !offerSetup) return null;
 
   if (variant === 'line') {
-    const releaseLink = `/dashboard?release=${encodeURIComponent(release.id)}`;
+    const releaseLink = `/home?release=${encodeURIComponent(release.id)}`;
     const found = finderAsks && finder.view?.status === 'found' ? finder.view.candidate : null;
     const copy = async () => {
       if (!url) return;
@@ -221,7 +221,7 @@ function OutNowCard({
             Type the code yourself
           </Link>
         ) : (
-          <Link href={`/dashboard/distribute/${encodeURIComponent(release.id)}?tab=link`} className={LINE_LINK}>
+          <Link href={`/distro/${encodeURIComponent(release.id)}?tab=link`} className={LINE_LINK}>
             Set up the smart link
           </Link>
         )}
@@ -253,7 +253,7 @@ function OutNowCard({
       </button>
 
       <Link
-        href={`/dashboard?release=${encodeURIComponent(release.id)}`}
+        href={`/home?release=${encodeURIComponent(release.id)}`}
         className="motion-focus flex items-center gap-4 rounded-xl pr-10"
       >
         {cover ? (
@@ -294,7 +294,7 @@ function OutNowCard({
           />
         ) : offerSetup ? (
           <Link
-            href={`/dashboard/distribute/${encodeURIComponent(release.id)}?tab=link`}
+            href={`/distro/${encodeURIComponent(release.id)}?tab=link`}
             className="motion-focus motion-press flex h-11 items-center justify-center rounded-full border border-stroke-control text-sm font-semibold text-content-primary hover:bg-bg-hover"
           >
             Set up the smart link

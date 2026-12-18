@@ -255,5 +255,5 @@ export function takeOnboardingPlannerHandoff(
 
 /** Where onboarding lands: the new rollout when there is one, else Home. */
 export function onboardingLandingPath(releaseId: string | null | undefined, homePath: string): string {
-  return releaseId ? `/dashboard?release=${encodeURIComponent(releaseId)}` : homePath;
+  return releaseId ? `/home?release=${encodeURIComponent(releaseId)}` : homePath;
 }

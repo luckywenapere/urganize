@@ -31,7 +31,7 @@ export type FirstReleaseRequiredInput = {
   isAuthenticated: boolean;
   isAuthLoading: boolean;
   /** `profiles.onboarding_completed === true`. While onboarding is still in
-   * flight, /onboarding owns this moment — its wizard creates the first
+   * flight, /signup owns this moment — its wizard creates the first
    * release itself before completion is stamped (runPostSignupHandoff), so
    * prompting mid-flow would talk over the flow that already does the job.
    * (An earlier revision cited FirstTimeOnboardingGate here; that gate was

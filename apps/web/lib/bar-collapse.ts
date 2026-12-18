@@ -19,7 +19,7 @@ export const TOP_ZONE_PX = 24;
 
 /** The one page where the bar never folds: the chat. */
 export function barNeverCollapsesOn(pathname: string): boolean {
-  return pathname === '/dashboard/urgans' || pathname.startsWith('/dashboard/urgans/');
+  return pathname === '/chappi' || pathname.startsWith('/chappi/');
 }
 
 export type ScrollReading = {

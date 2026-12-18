@@ -61,7 +61,7 @@ describe('admin menu', () => {
     // The desktop sidebar keeps the way out; on phone it is the foot of More.
     expect(nav).toContain('Back to the app');
     expect(nav).toMatch(/aria-label="Admin menu" className="hidden [^"]*lg:flex/);
-    expect(read('app/admin/more/MoreAdminPageClient.tsx')).toMatch(/href="\/dashboard"[\s\S]*Back to catalog/);
+    expect(read('app/admin/more/MoreAdminPageClient.tsx')).toMatch(/href="\/home"[\s\S]*Back to catalog/);
   });
 });
 
@@ -128,7 +128,7 @@ describe('the lit tab and the back button', () => {
     expect(activeNavKey('/admin/nps')).toBe('more');
     expect(activeNavKey('/admin/chappi')).toBe('more');
     expect(activeNavKey('/admin/teams')).toBe('teams');
-    expect(activeNavKey('/dashboard')).toBe(null);
+    expect(activeNavKey('/home')).toBe(null);
   });
 
   it('names the parent tab on every page below a tab, and nothing on a tab', () => {
@@ -275,7 +275,7 @@ describe('the desktop menu (2026-11-12, #1241)', () => {
     expect(activeDesktopKey('/admin/emails/new')).toBe('emails');
     expect(activeDesktopKey('/admin/more')).toBe('more');
     expect(activeDesktopKey('/admin/nps')).toBe('nps');
-    expect(activeDesktopKey('/dashboard')).toBe(null);
+    expect(activeDesktopKey('/home')).toBe(null);
   });
 
   it('draws a back button on a computer only below an entry', () => {

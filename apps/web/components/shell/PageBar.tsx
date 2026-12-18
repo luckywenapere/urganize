@@ -44,7 +44,7 @@ export function usePageBarEndSlot(enabled: boolean): HTMLElement | null {
 }
 
 export function PageBar() {
-  const pathname = usePathname() ?? '/dashboard';
+  const pathname = usePathname() ?? '/home';
   const areas = useShellAreas();
   const title = shellPageTitle(areas, pathname);
   // With a side menu the bar always shows (its title or breadcrumb; the fold

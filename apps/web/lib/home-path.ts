@@ -2,17 +2,17 @@
 // where a signed-in user lands. Every post-auth entry point (login, OAuth
 // callback, root /, onboarding completion, invite accept, paywall unlock,
 // promo redemption, post-checkout) imports this instead of hardcoding
-// '/dashboard', so the landing surface can't drift between entries.
+// '/home', so the landing surface can't drift between entries.
 //
-// 2026-07-23: the releases view at /dashboard briefly became the landing
+// 2026-07-23: the releases view at /home briefly became the landing
 // surface again. 2026-07-31 (URG-205, founder decision): reversed —
 // the assistant is the front door once more when its flag is on. With the
-// flag off, this resolves to '/dashboard' and matches ChappiPageClient's
+// flag off, this resolves to '/home' and matches ChappiPageClient's
 // own flag-off bounce, so there's no redirect loop either way.
 //
-// 2026-08-04 (URG-212): the assistant's page moved from /dashboard/chappi
-// to /dashboard/urgans alongside its user-facing rename to UrgAns. The old
-// path still 308-redirects (app/dashboard/chappi/page.tsx) for anyone
+// 2026-08-04 (URG-212): the assistant's page moved from /chappi
+// to /chappi alongside its user-facing rename to UrgAns. The old
+// path still 308-redirects (app/(workspace)/chappi/page.tsx) for anyone
 // mid-session or with an installed PWA pointed at it.
 //
 // 2026-08-12 (founder decision): the catalog is the front door again, and
@@ -33,21 +33,21 @@
 // the Chappi flag, so a deployment that has both on lands on Home rather
 // than UrgAns.
 //
-// THE FLAG READS ARE NOT OPTIONAL. HomePageClient bounces to '/dashboard'
+// THE FLAG READS ARE NOT OPTIONAL. HomePageClient bounces to '/home'
 // when NEXT_PUBLIC_FEATURE_HOME is off (mirroring ChappiPageClient's own
-// bounce for its flag), so an unconditional '/dashboard/home' would send
+// bounce for its flag), so an unconditional '/home' would send
 // every flag-off deployment through a bounce on every sign-in. Falling
-// through to the Chappi check — and finally to '/dashboard' — matches those
+// through to the Chappi check — and finally to '/home' — matches those
 // bounces exactly, so there is no round trip in any flag combination.
 //
 // It is inlined at build time like every other NEXT_PUBLIC_* read, so a flag
 // flip needs a deploy that actually rebuilds apps/web before this moves.
 //
 // 2026-10-29 (founder, #876): Home left the menu and Artists is the front
-// door. /dashboard/home itself redirects to Artists for old links.
-// 2026-10-30 (founder): the artist list moved to /dashboard (the Rollouts list
+// door. /home itself redirects to Artists for old links.
+// 2026-10-30 (founder): the artist list moved to /home (the Rollouts list
 // was turned off), so Home has no "artists" in its address.
-export const HOME_PATH = '/dashboard';
+export const HOME_PATH = '/home';
 
 /**
  * The music side (2026-11-21, founder): the front door for anyone, signed in or
@@ -59,7 +59,7 @@ export const MUSIC_PATH = '/music';
 
 /**
  * True for a `next` that is only a filler default rather than a place somebody
- * asked to go: the dashboard (what /auth used to default to) or the music side
+ * asked to go: the dashboard (what /login used to default to) or the music side
  * (what it defaults to now). The Google callback uses it to tell "a plain
  * sign-in" from "a sign-in with somewhere to be", so a never-onboarded Google
  * account is still sent to the wizard instead of being waved to the song list.
@@ -95,7 +95,7 @@ export function resolveHomePath(role?: string | null): string {
 }
 
 /** True on Home, the artist list. Since 2026-10-30 Home and a rollout share
- *  the path /dashboard, so the query decides: ?release=<id> is a rollout. */
+ *  the path /home, so the query decides: ?release=<id> is a rollout. */
 export function isHomeLocation(pathname: string | null | undefined, search?: string | null): boolean {
   const path = (pathname || '').replace(/\/+$/, '') || '/';
   if (path !== HOME_PATH) return false;

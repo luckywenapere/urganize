@@ -235,5 +235,5 @@ export function buildChatMentionPush(input: {
 
 /** Where a chat notification takes you: the rollout with its chat open. */
 export function releaseChatPath(releaseId: string): string {
-  return `/dashboard?release=${encodeURIComponent(releaseId)}&scene=chat`;
+  return `/home?release=${encodeURIComponent(releaseId)}&scene=chat`;
 }

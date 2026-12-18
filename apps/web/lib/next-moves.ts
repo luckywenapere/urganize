@@ -132,7 +132,7 @@ export function nextMoveKey(rule: NextMoveRule, releaseId: string, extra?: strin
   return extra ? `${rule}:${releaseId}:${extra}` : `${rule}:${releaseId}`;
 }
 
-const rolloutHref = (releaseId: string, extra = '') => `/dashboard?release=${encodeURIComponent(releaseId)}${extra}`;
+const rolloutHref = (releaseId: string, extra = '') => `/home?release=${encodeURIComponent(releaseId)}${extra}`;
 
 function clip(text: string, max = NEXT_MOVE_TITLE_MAX): string {
   const clean = text.replace(/\s+/g, ' ').trim();

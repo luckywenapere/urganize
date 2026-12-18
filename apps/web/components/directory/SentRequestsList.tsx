@@ -150,7 +150,7 @@ export function SentRequestsList({
               <p className="mt-2 text-sm text-content-primary">
                 You are on their team now.{' '}
                 <Link
-                  href={`/dashboard?release=${request.accepted_release_id}`}
+                  href={`/home?release=${request.accepted_release_id}`}
                   className="motion-focus font-medium text-brand hover:underline"
                 >
                   Open the shared rollout

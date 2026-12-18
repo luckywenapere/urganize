@@ -25,14 +25,14 @@ describe('decideTaskOwner', () => {
 
 describe('taskHref', () => {
   it('a rollout task opens the rollout', () => {
-    expect(taskHref({ releaseId: R, record: null })).toBe(`/dashboard?release=${R}`);
+    expect(taskHref({ releaseId: R, record: null })).toBe(`/home?release=${R}`);
   });
   it('a project task opens the project page', () => {
-    expect(taskHref({ releaseId: null, record: { id: P, artistId: 'a1' } })).toBe(`/dashboard/a1/projects/${P}`);
+    expect(taskHref({ releaseId: null, record: { id: P, artistId: 'a1' } })).toBe(`/artistes/a1/projects/${P}`);
   });
   it('falls back to the dashboard when nothing is known', () => {
-    expect(taskHref({ releaseId: null, record: null })).toBe('/dashboard');
-    expect(taskHref({ releaseId: null, record: { id: P, artistId: '' } })).toBe('/dashboard');
+    expect(taskHref({ releaseId: null, record: null })).toBe('/home');
+    expect(taskHref({ releaseId: null, record: { id: P, artistId: '' } })).toBe('/home');
   });
 });
 

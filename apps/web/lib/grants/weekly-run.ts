@@ -122,7 +122,7 @@ export function programmeFromRow(row: GrantProgrammeRow): GrantProgramme {
  * scheduled_notifications queue, so the cron's own flush sends it.
  */
 export const GRANT_PUSH_KIND = 'grant_suggestions';
-export const GRANT_PUSH_URL = '/dashboard/opportunities';
+export const GRANT_PUSH_URL = '/opportunities';
 
 export function grantPushCopy(count: number): { title: string; body: string } {
   const n = Math.max(1, Math.floor(count));

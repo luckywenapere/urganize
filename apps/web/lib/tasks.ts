@@ -3,8 +3,8 @@ import { PITCH_REMINDER_NOTIFICATION_TYPES, pitchNotificationMessage } from '@/l
 
 /**
  * Audit findings before building collaborative tasks:
- * 1. Releases are the app's center of gravity. The workspace's scoped view (`/dashboard?release=<id>`) is the active
- *    release workspace (2026-08-04 — absorbed the former `/dashboard/releases/[releaseId]` detail page), with
+ * 1. Releases are the app's center of gravity. The workspace's scoped view (`/home?release=<id>`) is the active
+ *    release workspace (2026-08-04 — absorbed the former `/drops/[releaseId]` detail page), with
  *    Metadata, the content calendar, files, press kit, and credits all hanging off a release id.
  * 2. Team structure already exists in two places: owner-led `organizations` + `organization_members` for workspace-ish
  *    settings, and release-specific `release_collaborators` for credits collection. Neither currently powers assignment.

@@ -736,7 +736,7 @@ async function loadOwner(admin: Db, workspaceId: string) {
 
 async function tellOwner(admin: Db, ownerId: string | null, title: string, body: string) {
   if (!ownerId) return;
-  await sendPushToUsers(admin, [ownerId], { title, body, url: '/dashboard', tag: `whatsapp-${Date.now()}` });
+  await sendPushToUsers(admin, [ownerId], { title, body, url: '/home', tag: `whatsapp-${Date.now()}` });
 }
 
 /** The task a reply is about, only if it still belongs to the person replying. */

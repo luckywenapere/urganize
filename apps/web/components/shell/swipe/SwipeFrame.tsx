@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import ArtistsPageClient from '@/app/dashboard/artists/ArtistsPageClient';
+import ArtistsPageClient from '@/app/(workspace)/artistes/ArtistsPageClient';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { PageBar } from '@/components/shell/PageBar';
 import { MainMorph } from '@/components/motion/MainMorph';
@@ -72,8 +72,8 @@ export function SwipeFrame({
   showHelp: boolean;
 }) {
   const pathname = usePathname();
-  // /dashboard is the Artists tab; /dashboard?release=<id> is a rollout, a
-  // pushed page drawn over it (Oct 30, 2026: the artist list moved to /dashboard).
+  // /home is the Artists tab; /home?release=<id> is a rollout, a
+  // pushed page drawn over it (Oct 30, 2026: the artist list moved to /home).
   const searchParams = useSearchParams();
   const tab = swipeTabForPath(pathname, searchParams);
   const onTab = tab !== null;
@@ -336,7 +336,7 @@ function PageComposer() {
           store.setPendingAttachments(files);
           store.setScopedRecordId(recordId);
           store.setSendInputOnOpen(true);
-          router.push('/dashboard/urgans');
+          router.push('/chappi');
         });
       }}
     />

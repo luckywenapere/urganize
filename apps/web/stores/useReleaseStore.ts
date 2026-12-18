@@ -222,7 +222,7 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
         // Silent: this now runs on mount WITHOUT waiting for the auth store
         // (so the request races the GoTrue chain instead of queuing behind
         // it), which means "no session yet" is a normal state here, not an
-        // error. The page's own auth effect owns the /auth redirect — showing
+        // error. The page's own auth effect owns the /login redirect — showing
         // "Session expired" would just flash a wrong message on the way out.
         set({ isRefreshing: false });
         return null;
@@ -414,7 +414,7 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
  * Forget the signed-in account's rollouts and today's directive. Called on
  * SIGNED_OUT (lib/auth-store.ts) — the same exposure as resetPressKitsStore /
  * resetArtistRosterStore / resetEventsStore: this store is module-level, so a
- * client-side navigation to /auth never tears it down, and within
+ * client-side navigation to /login never tears it down, and within
  * COMMAND_CENTER_FRESH_MS the recency guard would otherwise skip the next
  * account's load and leave account A's catalog on screen for account B. The
  * disk cache needs no clearing here — it is already keyed by session user id

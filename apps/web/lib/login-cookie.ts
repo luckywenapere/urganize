@@ -1,10 +1,10 @@
 // A "this browser is signed in" hint the marketing site (urganize.co) can read.
 //
-// The Supabase session lives in localStorage on studio.urganize.co, and
+// The Supabase session lives in localStorage on urganize.co, and
 // localStorage is per origin, so the marketing site cannot see it. A cookie on
 // the parent domain is the one signal both hosts can read. It holds the single
 // character "1" and nothing else: no token, no user id. It is a HINT, like the
-// pre-paint `data-auth-session` probe on /auth. If the session has since
+// pre-paint `data-auth-session` probe on /login. If the session has since
 // expired the visitor is sent to the app and lands on its login form, which
 // already handles that.
 //

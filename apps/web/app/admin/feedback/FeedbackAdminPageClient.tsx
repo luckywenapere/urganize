@@ -2,7 +2,7 @@
 
 // Answers from the feedback form at /feedback (2026-12-02, #1481; mock screen
 // 5, docs/mocks/feedback-form). Access is gated server-side by ADMIN_EMAILS:
-// the GET doubles as the check and anyone else is sent to /dashboard, like
+// the GET doubles as the check and anyone else is sent to /home, like
 // the NPS page.
 
 import { Fragment, useEffect, useState } from 'react';
@@ -84,7 +84,7 @@ export default function FeedbackAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -99,13 +99,13 @@ export default function FeedbackAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as FeedbackAdminResponse | null;
         if (!cancelled && payload) setData(payload);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

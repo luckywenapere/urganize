@@ -19,8 +19,8 @@ import { isOpportunitiesEnabled, isRelationshipsFlagOn } from '@/lib/paused-feat
 //     them speculatively spends bytes on pages most users never see once.
 //   - /admin is internal and reachable by a couple of accounts. It is one more
 //     entry for almost nobody, so it stays off the list.
-//   - The redirect stubs (/dashboard/releases, /dashboard/tasks,
-//     /dashboard/chappi) resolve to routes already on the list.
+//   - The redirect stubs (/drops, /moves,
+//     /chappi) resolve to routes already on the list.
 //
 // This list has to keep pace with the nav, which is the mistake it was written
 // to fix: it sat at three entries while the identity card and the mobile bar
@@ -42,16 +42,14 @@ const RELATIONSHIPS_ENABLED =
   process.env.NEXT_PUBLIC_FEATURE_WORKSPACE === 'true';
 // Paused Oct 27, 2026 (lib/paused-features.ts).
 const OPPORTUNITIES_ENABLED = isOpportunitiesEnabled();
-// Home left the menu (founder, 2026-10-29, #876).
-const HOME_ENABLED = false;
 
 /** The destinations every signed-in team account has: Home, Assistant, and
  *  since Nov 2, 2026 the phone's two newer pages of the swipe row, Rollouts
- *  (/dashboard/sessions, where a message typed on a rollout lands) and Settings
- *  (/dashboard/account, which your photo opens from any page). They were
+ *  (/sessions, where a message typed on a rollout lands) and Settings
+ *  (/account, which your photo opens from any page). They were
  *  added to the nav without being added here. /settings stays a redirect stub
  *  and worth no bytes. */
-const BASE_ROUTES = ['/dashboard', '/dashboard/urgans', '/dashboard/sessions', '/dashboard/account'] as const;
+const BASE_ROUTES = ['/home', '/chappi', '/sessions', '/account'] as const;
 
 export type PrefetchAudience = {
   /**
@@ -78,15 +76,14 @@ export function buildPrefetchRoutes({ hasCuratorProfile }: PrefetchAudience): st
   // FIRST, ahead of every other push below: with the flag on this is the new
   // landing destination (HOME_PATH), so it is the single most likely page a
   // signed-in account reaches right after the three base routes above warm.
-  if (HOME_ENABLED) routes.push('/dashboard/home');
-  if (ARTIST_PAGE_ENABLED) routes.push('/dashboard');
-  routes.push('/dashboard/team');
-  if (NOTES_ENABLED) routes.push('/dashboard/notes');
+  if (ARTIST_PAGE_ENABLED) routes.push('/home');
+  routes.push('/team');
+  if (NOTES_ENABLED) routes.push('/notes');
   // Pitching left the nav (founder, 2026-10-15) and lives inside each
-  // rollout, so /dashboard/pitching (now a bridge) is no longer prefetched.
-  if (DIRECTORY_ENABLED) routes.push('/dashboard/directory');
-  if (RELATIONSHIPS_ENABLED) routes.push('/dashboard/relationships');
-  if (OPPORTUNITIES_ENABLED) routes.push('/dashboard/opportunities');
+  // rollout, so /push (now a bridge) is no longer prefetched.
+  if (DIRECTORY_ENABLED) routes.push('/plug');
+  if (RELATIONSHIPS_ENABLED) routes.push('/relationships');
+  if (OPPORTUNITIES_ENABLED) routes.push('/opportunities');
   // Both halves required: the feature has to be on AND this account has to
   // actually be a playlist owner. Everyone else has no such nav entry.
   if (PITCHING_ENABLED && hasCuratorProfile === true) routes.push('/curator');

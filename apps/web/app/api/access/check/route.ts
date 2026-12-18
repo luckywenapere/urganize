@@ -3,13 +3,13 @@ import { createAccessAdminClient, isEmailLetIn } from '@/lib/access-gate-server'
 import { normalizeAccessEmail } from '@/lib/access-gate';
 
 // Closed sign-up (2026-10-15). Signed out, no login: may this email start an
-// account? /auth and /onboarding ask before walking someone through the wizard,
+// account? /login and /signup ask before walking someone through the wizard,
 // so an invite-less visitor reads "Urganize is invite-only for now" first
 // instead of after five steps.
 //
 // A courtesy screen, not the gate: the gate is server-side after sign-up
 // (requireActiveAccount, ensureOwnedWorkspace). So it fails OPEN on any read
-// error, and its answer is a single boolean, the same thing /auth already
+// error, and its answer is a single boolean, the same thing /login already
 // reveals about whether an account exists.
 
 export async function POST(request: NextRequest) {

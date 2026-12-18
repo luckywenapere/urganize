@@ -43,7 +43,7 @@ describe('the AI page behind the wall', () => {
 
   it('bounces a team whose switches are off, and a signed-out visitor', () => {
     const client = read('app/locked/urgans/UrgansHubClient.tsx');
-    expect(client).toContain("router.replace('/auth')");
+    expect(client).toContain("router.replace('/login')");
     expect(client).toContain('!CREDITS_ENABLED || !CHAPPI_ENABLED');
   });
 });

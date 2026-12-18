@@ -92,7 +92,7 @@ import { useNavTip } from './useNavTip';
  * sub-tab row and on a phone cannot disagree.
  */
 export function TopNav() {
-  const pathname = usePathname() ?? '/dashboard';
+  const pathname = usePathname() ?? '/home';
   // Home and Assistant on a computer (#1218): Rollouts' chats live in the Assistant.
   const areas = topBarAreas(useShellAreas());
   const active = activeShellArea(areas, pathname);
@@ -106,7 +106,7 @@ export function TopNav() {
     // A press that opens a new tab or window is left alone.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     if (!saveHomeEdit()) return;
-    // Refused on purpose, so tell the stall watchdog, or it loads /dashboard
+    // Refused on purpose, so tell the stall watchdog, or it loads /home
     // itself seven seconds later (lib/nav-blocked-guard.test.ts).
     event.preventDefault();
     markNavigationBlocked(event.nativeEvent);
@@ -132,7 +132,7 @@ export function TopNav() {
             stamps (those all went 2026-08-16). Desktop only, like the mark. */}
         <div className="hidden shrink-0 items-center gap-2 justify-self-start lg:inline-flex">
           <Link
-            href="/dashboard"
+            href="/home"
             aria-label="Urganize, Artists"
             onClick={pressHome}
             className="motion-focus inline-flex rounded-md transition-opacity hover:opacity-80"

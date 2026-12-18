@@ -73,7 +73,7 @@ describe('thumbnail surfaces (guard)', () => {
   it('small cover slots read the thumb and never paint through next/image', () => {
     const files = [
       'components/artists/CoverThumbEditor.tsx',
-      'app/dashboard/distribute/DistributePageClient.tsx',
+      'app/(workspace)/distro/DistributePageClient.tsx',
       'components/chappi/ChappiScopePicker.tsx',
       'components/notes/NoteReleasePicker.tsx',
       'components/notes/NotesList.tsx',

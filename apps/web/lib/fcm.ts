@@ -20,7 +20,7 @@ export type FcmSendOutcome = 'sent' | 'prune' | 'error';
  * replaces the older one in the system tray instead of stacking.
  */
 export function buildFcmMessage(token: string, payload: PushPayload): Record<string, unknown> {
-  const url = payload.url || '/dashboard';
+  const url = payload.url || '/home';
   const tag = payload.tag || '';
 
   return {

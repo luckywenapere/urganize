@@ -67,7 +67,7 @@ export function briefGuestPagePath(token: string): string {
 
 /** Join, then land on the rollout's brief. */
 export function briefGuestJoinPath(token: string, releaseId: string): string {
-  const next = `/dashboard?release=${releaseId}&scene=brief`;
+  const next = `/home?release=${releaseId}&scene=brief`;
   return `/invite/accept?token=${encodeURIComponent(token)}&next=${encodeURIComponent(next)}`;
 }
 

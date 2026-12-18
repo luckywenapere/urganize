@@ -86,7 +86,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
         artistName: facts.facts.primaryArtist || null,
         releaseType: releaseKindOf(facts.facts),
         user: actor,
-        callbackUrl: `${appBase(request)}/dashboard/distribute/${releaseId}`,
+        callbackUrl: `${appBase(request)}/distro/${releaseId}`,
       });
       return started.ok
         ? NextResponse.json({ ok: true, authorizationUrl: started.authorizationUrl, reference: started.reference })

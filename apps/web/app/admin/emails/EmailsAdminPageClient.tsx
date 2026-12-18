@@ -90,7 +90,7 @@ export default function EmailsAdminPageClient() {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
-        router.replace('/dashboard');
+        router.replace('/home');
         return;
       }
       const response = await fetch('/api/admin/emails', {
@@ -98,7 +98,7 @@ export default function EmailsAdminPageClient() {
         cache: 'no-store',
       });
       if (response.status === 401 || response.status === 403) {
-        router.replace('/dashboard');
+        router.replace('/home');
         return;
       }
       const body = (await response.json().catch(() => ({}))) as Partial<EmailsPayload> & {
@@ -125,7 +125,7 @@ export default function EmailsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load();

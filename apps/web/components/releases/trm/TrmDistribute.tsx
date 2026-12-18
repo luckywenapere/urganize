@@ -236,7 +236,7 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
     if (destination?.kind === 'artist') return () => onChangeArtist?.();
     // On the standalone Distribute page there is no details sheet: open the rollout.
     if (fieldPath === 'release_date' || fieldPath === 'title' || fieldPath === 'artist') {
-      return () => router.push(`/dashboard?release=${releaseId}`);
+      return () => router.push(`/home?release=${releaseId}`);
     }
     return null;
   };
@@ -847,7 +847,7 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
             title={`${album ? 'Albums' : 'EPs'} need distribution for ${data.primaryArtist || 'this artist'}`}
             reason={album ? '₦25,500 a year. No monthly limit, albums too.' : '₦7,100 a month (7 releases) or ₦25,500 a year.'}
           >
-            <Link href="/dashboard?settings=billing" className={DESK_SEND_BUTTON}>
+            <Link href="/home?settings=billing" className={DESK_SEND_BUTTON}>
               Add distribution
             </Link>
             {ownAccountLine}
@@ -1153,7 +1153,7 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
               meta={album ? '₦25,500 a year. No monthly limit, albums too.' : '₦7,100 a month (7 releases) or ₦25,500 a year.'}
             />
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:gap-3">
-              <Link href="/dashboard?settings=billing" className={PRIMARY}>
+              <Link href="/home?settings=billing" className={PRIMARY}>
                 Add distribution
               </Link>
             </div>

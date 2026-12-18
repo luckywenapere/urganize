@@ -78,7 +78,7 @@ type SidebarProps = {
  * More sheet, unchanged.
  */
 export function Sidebar(_props: SidebarProps = {}) {
-  const pathname = usePathname() ?? '/dashboard';
+  const pathname = usePathname() ?? '/home';
   const areas = useShellAreas();
   const menu = shellSideMenu(areas, pathname);
   const tip = useNavTip({ prefer: 'right' });

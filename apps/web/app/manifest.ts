@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SHORT_DESCRIPTION,
     // Cold-launch destination for an installed PWA — kept in sync with the
     // root, which picks music or the workspace by address (#1378).
-    start_url: '/',
+    start_url: '/home',
     display: 'standalone',
     // The dark theme's ground (2026-10-18; it was the old ink #0d120e, a shade
     // greener than the page, so an installed app's launch read as a second

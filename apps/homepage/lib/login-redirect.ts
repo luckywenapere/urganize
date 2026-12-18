@@ -35,5 +35,5 @@ export function shouldRedirectToApp(cookieHeader: string, search: string): boole
  * the browser with no imports. Kept deliberately small.
  */
 export const LOGIN_REDIRECT_SCRIPT = `(function(){try{var s=location.search;if(/(?:^|[?&])stay(?:=|&|$)/.test(s))return;var c=document.cookie.split(";");for(var i=0;i<c.length;i++){if(c[i].trim()==="${LOGIN_COOKIE_NAME}=1"){location.replace(${JSON.stringify(
-  `${APP_ORIGIN}/`,
+  `${APP_ORIGIN}/home`,
 )});return}}}catch(e){}})();`;

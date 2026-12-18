@@ -59,23 +59,23 @@ describe('shownRolloutChats', () => {
 
 describe('the Rollouts address on a computer', () => {
   it('opens the Assistant on the rollout named in the address first', () => {
-    expect(sessionsRedirectHref({ search: '?release=abc', openReleaseId: 'other' })).toBe('/dashboard/urgans?rollout=abc');
+    expect(sessionsRedirectHref({ search: '?release=abc', openReleaseId: 'other' })).toBe('/chappi?rollout=abc');
   });
 
   it('then on the rollout chat that was open', () => {
-    expect(sessionsRedirectHref({ search: '', openReleaseId: 'r-1' })).toBe('/dashboard/urgans?rollout=r-1');
+    expect(sessionsRedirectHref({ search: '', openReleaseId: 'r-1' })).toBe('/chappi?rollout=r-1');
   });
 
   it('otherwise on the general chat', () => {
-    expect(sessionsRedirectHref({ search: '', openReleaseId: null })).toBe('/dashboard/urgans');
-    expect(sessionsRedirectHref({ search: '?release=', openReleaseId: null })).toBe('/dashboard/urgans');
+    expect(sessionsRedirectHref({ search: '', openReleaseId: null })).toBe('/chappi');
+    expect(sessionsRedirectHref({ search: '?release=', openReleaseId: null })).toBe('/chappi');
   });
 
   it('round-trips through the Assistant address', () => {
-    expect(assistantHref('a b')).toBe('/dashboard/urgans?rollout=a%20b');
+    expect(assistantHref('a b')).toBe('/chappi?rollout=a%20b');
     expect(readAssistantRollout('?rollout=a%20b')).toBe('a b');
     expect(readAssistantRollout('?rollout=')).toBeNull();
     expect(readAssistantRollout('')).toBeNull();
-    expect(assistantHref(null)).toBe('/dashboard/urgans');
+    expect(assistantHref(null)).toBe('/chappi');
   });
 });

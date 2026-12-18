@@ -39,7 +39,7 @@ export default function SequencePageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -47,7 +47,7 @@ export default function SequencePageClient() {
       const result = await adminRequest<SequencePayload>('/api/admin/emails/sequence');
       if (cancelled) return;
       if (result.ok) setPayload(result.data);
-      else if (result.forbidden) router.replace('/dashboard');
+      else if (result.forbidden) router.replace('/home');
       else setError(result.error);
     })();
     return () => {

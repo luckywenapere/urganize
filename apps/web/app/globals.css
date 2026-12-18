@@ -1257,7 +1257,7 @@ html[data-theme='dark'] body {
    This sits at z-index 0 and .app-layout sits at 1, so any wrapper in it with a
    background covers the whole layer. Every page carried `bg-bg-base` until
    2026-09-07, which left the grain reaching only the ~38px margins either side
-   and never the content area — measured on /auth, where cranking the weave to
+   and never the content area — measured on /login, where cranking the weave to
    bright red at 90% still rendered a flat field. `body` carries the ground
    instead, so a wrapper needs none. lib/textile-ground-guard.test.ts holds the
    rule, since the symptom is ornament that silently does not arrive. */
@@ -2201,7 +2201,7 @@ html select.field-native {
 /* dvh, not vh (2026-08-17): `100vh` on mobile is the LARGE viewport (browser
    chrome collapsed), so this floor held the DOCUMENT taller than the visible
    screen by exactly the chrome's height whenever that chrome was showing. On a
-   route sized in `dvh` and designed never to scroll (/dashboard/urgans), that
+   route sized in `dvh` and designed never to scroll (/chappi), that
    slack was the whole bug: one swipe slid the locked column — and the composer
    pinned to its bottom edge — up the screen. PR #325 diagnosed this exact
    mechanism but converted only .app-shell-frame; the frame's height is
@@ -2730,7 +2730,7 @@ body:focus-within .keyboard-hint {
 
 /* The Chappi page's <main> bottom padding, replacing AppShell's default
    pb-28 there. pb-28 exists to clear the floating ChappiDock launcher, but
-   ChappiDock renders null on /dashboard/urgans (the page IS the chat) — so
+   ChappiDock renders null on /chappi (the page IS the chat) — so
    on mobile the 7rem gap just floats the message box mid-screen instead of
    docking it to the bottom. A thin safe-area-aware gap replaces it. Desktop
    keeps the same md:pb-10 AppShell already used. */
@@ -3226,11 +3226,11 @@ body:focus-within .keyboard-hint {
   }
 }
 
-/* Pre-hydration session gate for /auth. Paired with the session-probe script
-   in app/layout.tsx and the gate in app/auth/AuthPageClient.tsx — read those
+/* Pre-hydration session gate for /login. Paired with the session-probe script
+   in app/layout.tsx and the gate in app/login/AuthPageClient.tsx — read those
    two before changing any of this.
 
-   /auth server-renders the real login form so a failed or slow hydration still
+   /login server-renders the real login form so a failed or slow hydration still
    leaves a usable page (bug report, 2026-08-12). A visitor who is already
    signed in must not see that form, and "not see" has to mean "never painted",
    which rules out deciding it in React. The script sets the attribute below
@@ -3963,7 +3963,7 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   display: none;
 }
 
-/* /dashboard/urgans?m=<id>: the turn rings for 1.2s. */
+/* /chappi?m=<id>: the turn rings for 1.2s. */
 .swipe-message-ring {
   border-radius: 1rem;
   animation: swipe-turn-ring 1200ms ease-out both;

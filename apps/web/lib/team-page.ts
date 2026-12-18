@@ -11,7 +11,7 @@ import { lagosToday } from '@/lib/next-records';
 import { sortTeamPresence } from '@/lib/home/team-presence';
 import { isTaskClosed } from '@/types/tasks';
 
-export const TEAM_HREF = '/dashboard/team';
+export const TEAM_HREF = '/team';
 
 export const TEAM_COPY = {
   title: 'Team',

@@ -38,7 +38,7 @@ describe('the call to action link', () => {
 
   it('round-trips through the route parser', () => {
     const href = profileCtaHref('mix-by-kemi', 'manager');
-    const params = new URL(href, 'https://studio.urganize.co').searchParams;
+    const params = new URL(href, 'https://urganize.co').searchParams;
     expect(parseProfileCtaQuery(params)).toEqual({ slug: 'mix-by-kemi', cta: 'manager' });
   });
 
@@ -56,12 +56,12 @@ describe('the call to action link', () => {
 describe('sign-up attribution', () => {
   it('uses ?from=, never ?ref= (that is a partner referral code)', () => {
     const path = profileSignupPath({ slug: 'tobi-ade', cta: 'collaborator' });
-    expect(path).toBe('/onboarding?from=profile&slug=tobi-ade&cta=collaborator');
+    expect(path).toBe('/signup?from=profile&slug=tobi-ade&cta=collaborator');
     expect(path).not.toMatch(/[?&]ref=/);
   });
 
   it('drops a bad slug or kind but still sends them to sign up', () => {
-    expect(profileSignupPath({ slug: '<script>', cta: null })).toBe('/onboarding?from=profile');
+    expect(profileSignupPath({ slug: '<script>', cta: null })).toBe('/signup?from=profile');
   });
 
   it('parses what the CTA route sends', () => {
@@ -205,14 +205,14 @@ describe('event payloads carry no names, contacts or titles', () => {
 
 describe('sharing your own page', () => {
   it('builds the page address and refuses a bad slug', () => {
-    expect(publicProfileUrl('https://studio.urganize.co/', 'tobi-ade')).toBe('https://go.urganize.co/p/tobi-ade');
-    expect(publicProfileUrl('https://studio.urganize.co', '../x')).toBeNull();
+    expect(publicProfileUrl('https://urganize.co/', 'tobi-ade')).toBe('https://urganize.co/p/tobi-ade');
+    expect(publicProfileUrl('https://urganize.co', '../x')).toBeNull();
   });
 
   it('the WhatsApp link carries the text and the page address', () => {
-    const href = profileWhatsappHref('https://studio.urganize.co/p/tobi-ade');
+    const href = profileWhatsappHref('https://urganize.co/p/tobi-ade');
     expect(href.startsWith('https://wa.me/?text=')).toBe(true);
-    expect(decodeURIComponent(href.split('text=')[1])).toBe(profileShareText('https://studio.urganize.co/p/tobi-ade'));
+    expect(decodeURIComponent(href.split('text=')[1])).toBe(profileShareText('https://urganize.co/p/tobi-ade'));
   });
 
   it('accepts the database slug shape only', () => {

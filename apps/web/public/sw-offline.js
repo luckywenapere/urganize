@@ -47,13 +47,17 @@ const OFFLINE_CACHE_PREFIX = 'urganize-offline-';
 // collaborator submitting credits, a fan, a curator, a fresh visitor) and
 // showing them somebody's workspace would be a privacy failure, not a
 // convenience.
-const PUBLIC_ONLY_PREFIXES = ['/epk/', '/credits/', '/capture/', '/curator', '/auth', '/join', '/invite'];
+const PUBLIC_ONLY_PREFIXES = ['/epk/', '/credits/', '/capture/', '/curator', '/login', '/join', '/invite'];
 
 // Signed-in app chrome — an unrecognized URL under these prefixes (or the
 // root) falls back to the cached dashboard shell rather than a dead end,
 // since navigating deeper into the app almost always means "take me
 // somewhere inside it," not "show me this exact page."
-const APP_CHROME_PREFIXES = ['/dashboard', '/settings', '/admin'];
+// The workspace pages, repeated from lib/workspace-paths.ts (this file cannot
+// import); lib/workspace-paths.test.ts keeps the two lists equal. The site root
+// is not one of them: on urganize.co it is the marketing home (#1615).
+const WORKSPACE_SEGMENTS = ['account', 'activities', 'artistes', 'cancel', 'chappi', 'distro', 'drops', 'fans', 'front-desk', 'funds', 'home', 'moves', 'notes', 'opportunities', 'plug', 'push', 'relationships', 'sessions', 'team', 'trash'];
+const APP_CHROME_PREFIXES = [...WORKSPACE_SEGMENTS.map((name) => '/' + name), '/settings', '/admin'];
 
 // Room for every nav destination the page warms (see lib/prefetch-routes.ts)
 // plus the pages the user has actually opened.
@@ -105,7 +109,7 @@ function isPublicOnlyPath(pathname) {
 }
 
 function isAppChromePath(pathname) {
-  return pathname === '/' || APP_CHROME_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return APP_CHROME_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
 }
 
 function withTimeout(promise, ms) {
@@ -146,7 +150,7 @@ async function trimCache(cacheName, maxEntries) {
 // the device at once and refreshed in the background for next time.
 //
 // Rules that keep this safe:
-// - Only APP_CHROME_PREFIXES, never PUBLIC_ONLY_PREFIXES (/auth included),
+// - Only APP_CHROME_PREFIXES, never PUBLIC_ONLY_PREFIXES (/login included),
 //   never /api/*, never a dynamic (server-rendered) page: those stay
 //   network-first exactly as before.
 // - Only a copy stamped with THIS worker's build (`x-urg-build`, set by
@@ -242,7 +246,7 @@ async function handleNavigation(request, event) {
     }
 
     if (isAppChromePath(url.pathname)) {
-      const shell = await caches.match('/dashboard');
+      const shell = await caches.match('/home');
       if (shell) return shell;
     }
 

@@ -4,7 +4,7 @@ import SOURCE_LINK_DATA from './source-links.json';
  * Short links that say where a visitor came from (2026-11-10, #1185).
  * See docs/notes/2026-11-10-source-links.md.
  *
- * go.urganize.co/x, /ig, /fb ... go in bios and posts. The go host is served
+ * urganize.co/x, /ig, /fb ... go in bios and posts. The go host is served
  * by this app with no Vercel domain redirect (#1380), where next.config.js
  * rewrites /<slug> to /api/go/<slug>: one hop, no stop on team. That route counts the
  * tap, remembers the link in a cookie for 30 days and sends the visitor to the
@@ -45,7 +45,7 @@ export const SOURCE_LINKS: readonly SourceLink[] = Object.entries(DATA).map(([sl
 }));
 
 /** The host the short links live on, for showing a link as people type it. */
-export const SOURCE_LINK_HOST = 'go.urganize.co';
+export const SOURCE_LINK_HOST = 'urganize.co';
 
 export const SOURCE_LINK_CAMPAIGN = 'go_link';
 export const SOURCE_LINK_LANDING = 'https://urganize.co/';
@@ -72,7 +72,7 @@ export function sourceLinkDestination(link: SourceLink): string {
 /**
  * The cookie's Domain. On a urganize.co host it is the whole site, so a tap
  * that lands on urganize.co is still known when the person signs up on
- * studio.urganize.co. Anywhere else (localhost, a preview) it is host-only.
+ * urganize.co. Anywhere else (localhost, a preview) it is host-only.
  */
 export function sourceLinkCookieDomain(hostname: string | null | undefined): string | undefined {
   const host = (hostname || '').trim().toLowerCase().replace(/:\d+$/, '');

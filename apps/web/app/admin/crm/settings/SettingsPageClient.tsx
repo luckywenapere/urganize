@@ -28,11 +28,11 @@ export default function SettingsPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void crmRequest<{ people: unknown[] }>('/api/admin/crm').then((response) => {
-      if (!response.ok && response.forbidden) router.replace('/dashboard');
+      if (!response.ok && response.forbidden) router.replace('/home');
       if (response.ok) setCounts({ people: response.data.people.length });
     });
   }, [authLoading, user, router]);

@@ -445,13 +445,16 @@ export function isFirstPartyUrl(url: string): boolean {
 /**
  * Rewrites the custom-scheme redirect Supabase sends after Google sign-in
  * (com.urganize.app://auth/callback?next=/x#access_token=...) into the
- * same-origin path the existing /auth/callback page handles. Returns null for
+ * same-origin path the existing /login/callback page handles. Returns null for
  * anything that does not start with the expected prefix.
  */
 export function oauthRedirectToPath(redirectUrl: string, schemePrefix: string): string | null {
   if (!redirectUrl.startsWith(schemePrefix)) return null;
   const rest = redirectUrl.slice(schemePrefix.length).replace(/^\/+/, '');
-  return `/${rest}`;
+  // The scheme link keeps its old path (com.urganize.app://auth/callback is
+  // what Supabase allows and what installed apps send); the page it lands on
+  // is /login/callback since the sign-in page moved to /login (#1615).
+  return `/${rest.replace(/^auth(?=\/|\?|#|$)/, 'login')}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -601,7 +604,7 @@ export function isSameOriginPath(url: unknown): url is string {
   if (typeof url !== 'string' || !url.startsWith('/')) return false;
   if (url.startsWith('//') || url.startsWith('/\\')) return false;
   try {
-    const base = 'https://studio.urganize.co';
+    const base = 'https://urganize.co';
     return new URL(url, base).origin === base;
   } catch {
     return false;
@@ -679,21 +682,21 @@ export function createShellDispatcher(deps: {
 export type AndroidBackAction = 'go-back' | 'go-home' | 'exit';
 
 /** Where Android back lands. Must equal `HOME_PATH` in apps/web/lib/home-path.ts
- * (a web test holds the two together). Home moved from /dashboard/artists to
- * /dashboard on Oct 30, 2026; /dashboard?release=<id> is a rollout, not Home. */
-export const SHELL_HOME_PATH = '/dashboard';
+ * (a web test holds the two together). Home moved from /artistes to
+ * /home on Oct 30, 2026; /home?release=<id> is a rollout, not Home. */
+export const SHELL_HOME_PATH = '/home';
 /** Home's old address, which still shows the artist list (apps built before
  *  the move send Back there). Back leaves the app from it too. */
-const OLD_SHELL_HOME_PATH = '/dashboard/artists';
+const OLD_SHELL_HOME_PATH = '/artistes';
 
 /** Pages Android Back sends to Home even when history exists (tab roots and the paywall flow).
- *  Home is Artists since 2026-10-29 (#876); /dashboard/home only redirects there. */
-const GO_HOME_EXACT = ['/dashboard/urgans', '/dashboard/team', '/dashboard/home'];
+ *  Home is Artists since 2026-10-29 (#876). */
+const GO_HOME_EXACT = ['/chappi', '/team'];
 const GO_HOME_PREFIXES = [
   '/locked',
   '/start-trial',
   '/payment',
-  '/auth',
+  '/login',
 ];
 
 /**

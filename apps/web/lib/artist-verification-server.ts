@@ -154,7 +154,7 @@ export async function notifyTeam(
     });
     if (userIds.length === 0) return;
 
-    const url = `/dashboard/${artist.id}`;
+    const url = `/artistes/${artist.id}`;
     await sendPushToUsers(admin, userIds, {
       title: PUSH_TITLE[kind](artist.name),
       body: note?.trim() || 'Open Urganize to see where it stands.',

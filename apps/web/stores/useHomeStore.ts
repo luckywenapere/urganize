@@ -44,7 +44,7 @@ export const useHomeStore = create<HomeStore>((set, get) => ({
         // Same "no session yet is normal, not an error" reasoning as
         // useReleaseStore.loadCommandCenter: this races the GoTrue chain
         // rather than waiting on the auth store, and the page's own auth
-        // effect owns the /auth redirect.
+        // effect owns the /login redirect.
         set({ isLoading: false });
         return;
       }

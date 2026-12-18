@@ -17,7 +17,7 @@ import { HelpTip } from '@/components/shared/HelpTip';
  * gate, and the DeleteReleaseDialog this button opens. It also carries the
  * orientation copy the `?new=1` guide would have shown — that guide's
  * consumption effect is mount-once and cannot fire for the empty-state entry
- * (the user is already on /dashboard), so the banner does both jobs.
+ * (the user is already on /home), so the banner does both jobs.
  *
  * Copy rules: short words, "you", no em dash, and never the word "workspace"
  * (banned on mascot-adjacent surfaces, and this sits one slot from them).

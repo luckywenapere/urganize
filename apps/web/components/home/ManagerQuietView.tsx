@@ -36,7 +36,7 @@ export function ManagerQuietView({
       <HomeBlocks home={home} viewerId={viewerId} hideStartUpNext={between} />
       <div className="flex flex-wrap items-center gap-3">
         {between ? <Button onClick={onNewRollout}>Start a new rollout</Button> : null}
-        <Link href="/dashboard" className={secondaryLinkClass}>
+        <Link href="/home" className={secondaryLinkClass}>
           Open your catalog
         </Link>
       </div>

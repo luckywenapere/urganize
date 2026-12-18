@@ -165,8 +165,8 @@ describe('saving', () => {
   });
 
   it('writes the invite in their name with the link at the end', () => {
-    const message = careerInviteMessage({ name: 'Kanmi Gold', next: 'new_music', date: '' }, 'https://studio.urganize.co/join/abc');
-    expect(message).toBe('Kanmi, I’ve put the next record on Urganize. Your jobs are in it. Tap to join: https://studio.urganize.co/join/abc');
+    const message = careerInviteMessage({ name: 'Kanmi Gold', next: 'new_music', date: '' }, 'https://urganize.co/join/abc');
+    expect(message).toBe('Kanmi, I’ve put the next record on Urganize. Your jobs are in it. Tap to join: https://urganize.co/join/abc');
   });
 });
 

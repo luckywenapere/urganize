@@ -5,9 +5,9 @@ describe('in-app history', () => {
     vi.resetModules();
     const history = await import('./in-app-history');
     expect(history.hasInAppPredecessor()).toBe(false);
-    history.noteInAppPath('/dashboard/account', '/dashboard/account');
+    history.noteInAppPath('/account', '/account');
     expect(history.hasInAppPredecessor()).toBe(false);
-    history.noteInAppPath('/dashboard', '/dashboard/account');
+    history.noteInAppPath('/home', '/account');
     expect(history.hasInAppPredecessor()).toBe(true);
   });
 });

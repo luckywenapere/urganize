@@ -165,7 +165,7 @@ export function InviteGate() {
   }, []);
 
   // Ask on sign-in and whenever the scoped rollout changes (a brand new plan
-  // lands on /dashboard?release=<id>).
+  // lands on /home?release=<id>).
   useEffect(() => {
     if (!ENABLED || !isAuthenticated) return;
     void refresh().then((next) => {

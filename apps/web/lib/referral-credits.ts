@@ -131,7 +131,7 @@ export function decideClawback(
 }
 
 /** Where "you earned credits" points: the credit history shows the reward. */
-export const REFERRAL_REWARD_URL = '/dashboard/credits';
+export const REFERRAL_REWARD_URL = '/funds';
 
 /**
  * The push for an earned reward. It names no one: the invited team did not agree

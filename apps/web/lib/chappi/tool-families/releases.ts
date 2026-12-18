@@ -239,7 +239,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
         summary: 'Moved the rollout to Trash. It can be restored from Settings for 30 days.',
         // Back to the catalog: the scoped view the user may be sitting on now
         // points at a release that no longer exists.
-        clientAction: { type: 'navigate', href: '/dashboard' },
+        clientAction: { type: 'navigate', href: '/home' },
       };
     },
   },

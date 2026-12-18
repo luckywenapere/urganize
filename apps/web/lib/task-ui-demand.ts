@@ -3,7 +3,7 @@
  * batch 6, 2026-10-16)
  *
  * TaskUIProvider sits on the shared chain of every route and must not import
- * stores/useTaskStore. On /dashboard and /settings it loads the engine
+ * stores/useTaskStore. On /home and /settings it loads the engine
  * (components/tasks/TaskUIEngine) anyway. Elsewhere it loads it on demand:
  * when something calls useTaskUI(), or when the task store asks for one of the
  * engine's surfaces (the undo toast or a completion sheet) by calling

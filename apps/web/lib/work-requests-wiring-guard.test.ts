@@ -21,7 +21,7 @@ const answerRoute = read('app/api/directory/requests/[requestId]/route.ts');
 const cronRoute = read('app/api/cron/due-date-notifications/route.ts');
 const adminRoute = read('app/api/admin/directory/route.ts');
 const adminPage = read('app/admin/directory/DirectoryAdminPageClient.tsx');
-const card = read('app/dashboard/directory/DirectoryPageClient.tsx');
+const card = read('app/(workspace)/plug/DirectoryPageClient.tsx');
 const sentList = read('components/directory/SentRequestsList.tsx');
 
 describe('POST /api/directory/requests', () => {

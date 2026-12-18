@@ -164,12 +164,12 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
       ? {
           key: 'note',
           label: 'Note this',
-          target: { kind: 'link', href: `/dashboard/notes?release=${id}&new=1` },
+          target: { kind: 'link', href: `/notes?release=${id}&new=1` },
         }
       : {
           key: 'note',
           label: 'Jot a note',
-          target: { kind: 'link', href: `/dashboard/notes?release=${id}` },
+          target: { kind: 'link', href: `/notes?release=${id}` },
         };
 
   const entries: (RolloutMenuEntry | null)[] = [

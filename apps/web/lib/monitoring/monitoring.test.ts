@@ -62,12 +62,12 @@ describe('sentry options', () => {
 
   it('knows a local host', () => {
     for (const host of ['localhost', '127.0.0.1', '0.0.0.0', 'mac.local']) expect(isLocalHost(host)).toBe(true);
-    for (const host of ['studio.urganize.co', 'urganize-git-x.vercel.app', '']) expect(isLocalHost(host)).toBe(false);
+    for (const host of ['urganize.co', 'urganize-git-x.vercel.app', '']) expect(isLocalHost(host)).toBe(false);
   });
 
   it('drops events from localhost and aborted requests, keeps the rest', () => {
-    const local = { request: { url: 'http://localhost:3000/dashboard' } } as ErrorEvent;
-    const live = { request: { url: 'https://studio.urganize.co/dashboard' } } as ErrorEvent;
+    const local = { request: { url: 'http://localhost:3000/home' } } as ErrorEvent;
+    const live = { request: { url: 'https://urganize.co/home' } } as ErrorEvent;
     expect(sentryBeforeSend(local, {})).toBeNull();
     expect(sentryBeforeSend(live, {})).toBe(live);
     const abort = Object.assign(new Error('aborted'), { name: 'AbortError' });
@@ -87,7 +87,7 @@ describe('Sentry tracing scope', () => {
     const { serverTracesSampler, SENTRY_CLIENT_TRACES_SAMPLE_RATE } = await import('./sentry-options');
     expect(serverTracesSampler({ name: 'POST /api/urgans' })).toBe(1);
     expect(serverTracesSampler({ name: 'POST /api/urgans/transcribe' })).toBe(1);
-    expect(serverTracesSampler({ normalizedRequest: { url: 'https://studio.urganize.co/api/urgans?x=1' } })).toBe(1);
+    expect(serverTracesSampler({ normalizedRequest: { url: 'https://urganize.co/api/urgans?x=1' } })).toBe(1);
     expect(serverTracesSampler({ name: 'GET /api/releases' })).toBe(0);
     expect(serverTracesSampler({ name: 'GET /api/urgansomething' })).toBe(0);
     expect(serverTracesSampler({})).toBe(0);

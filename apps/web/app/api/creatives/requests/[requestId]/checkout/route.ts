@@ -112,7 +112,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
 
   const base = appBase(request);
   const releaseId = row.release_id ? String(row.release_id) : '';
-  const back = releaseId ? `${base}/dashboard/creatives?release=${releaseId}` : `${base}/dashboard/creatives`;
+  const back = releaseId ? `${base}/artistes/creatives?release=${releaseId}` : `${base}/artistes/creatives`;
   const initialized = await initializePaystackTransaction({
     email,
     amountKobo: budgetKobo,

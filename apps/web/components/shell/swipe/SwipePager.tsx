@@ -64,7 +64,7 @@ const reach = (index: number) => (index === COUNT - 1 ? COUNT : COUNT - 1);
 
 export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> }) {
   const pathname = usePathname();
-  // The query too: /dashboard is Artists, /dashboard?release= a rollout over it.
+  // The query too: /home is Artists, /home?release= a rollout over it.
   const searchParams = useSearchParams();
   const routeTab = swipeTabForPath(pathname, searchParams) ?? 'artists';
   // Landing on the Settings address (a reload, a link) puts Settings in the row.

@@ -50,7 +50,7 @@ describe('isFirstReleaseRequired', () => {
   });
 
   it('does not prompt while onboarding is still in flight', () => {
-    // The /onboarding wizard owns this moment and creates the first release
+    // The /signup wizard owns this moment and creates the first release
     // itself before completion is stamped; prompting mid-flow would talk over
     // the flow that already does the job.
     expect(withOverrides({ hasCompletedOnboarding: false })).toBe(false);

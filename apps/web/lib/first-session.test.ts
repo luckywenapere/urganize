@@ -207,8 +207,8 @@ describe('the onboarding → planner hand-off', () => {
 
 describe('onboardingLandingPath', () => {
   it('lands on the new rollout, or Home without one', () => {
-    expect(onboardingLandingPath('rel-1', '/dashboard/home')).toBe('/dashboard?release=rel-1');
-    expect(onboardingLandingPath(null, '/dashboard/home')).toBe('/dashboard/home');
-    expect(onboardingLandingPath('a b&c', '/dashboard/home')).toBe('/dashboard?release=a%20b%26c');
+    expect(onboardingLandingPath('rel-1', '/home')).toBe('/home?release=rel-1');
+    expect(onboardingLandingPath(null, '/home')).toBe('/home');
+    expect(onboardingLandingPath('a b&c', '/home')).toBe('/home?release=a%20b%26c');
   });
 });
