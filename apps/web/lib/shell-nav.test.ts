@@ -50,10 +50,10 @@ describe('shell nav', () => {
   it('Rollouts took Team\'s place (Nov 2, 2026): one destination, lit on its page', () => {
     const areas = buildShellAreas(ALL_OFF);
     const rollouts = areas.find((a) => a.key === 'rollouts')!;
-    expect(rollouts.href).toBe('/dashboard/sessions');
+    expect(rollouts.href).toBe('/sessions');
     expect(rollouts.subTabs).toEqual([]);
-    expect(activeShellArea(areas, '/dashboard/sessions')?.key).toBe('rollouts');
-    expect(activeMobileTab(areas, '/dashboard/sessions')).toBe('rollouts');
+    expect(activeShellArea(areas, '/sessions')?.key).toBe('rollouts');
+    expect(activeMobileTab(areas, '/sessions')).toBe('rollouts');
     // Team is a page of Settings now, not in the menu.
     expect(areas.some((a) => a.key === 'team')).toBe(false);
   });
@@ -88,11 +88,11 @@ describe('shell nav', () => {
 
   it('relationships lands on Directory, then My People, and Shows is not a tab (URG-303)', () => {
     const rel = buildShellAreas(ALL_ON).find((a) => a.key === 'relationships')!;
-    expect(rel.href).toBe('/dashboard/directory');
+    expect(rel.href).toBe('/plug');
     expect(rel.subTabs.map((t) => t.label)).toEqual(['Directory', 'My People']);
     expect(
       buildShellAreas({ ...ALL_OFF, relationships: true }).find((a) => a.key === 'relationships')?.href
-    ).toBe('/dashboard/relationships');
+    ).toBe('/relationships');
     expect(buildShellAreas(ALL_OFF).find((a) => a.key === 'relationships')).toBeUndefined();
   });
 
@@ -108,51 +108,50 @@ describe('shell nav', () => {
 
   it('shows the sub-tab row only when there is a choice', () => {
     const areas = buildShellAreas(ALL_OFF);
-    expect(visibleSubTabs(activeShellArea(areas, '/dashboard/team'))).toEqual([]);
+    expect(visibleSubTabs(activeShellArea(areas, '/team'))).toEqual([]);
     const on = buildShellAreas(ALL_ON);
-    expect(visibleSubTabs(activeShellArea(on, '/dashboard')).length).toBe(2);
+    expect(visibleSubTabs(activeShellArea(on, '/home')).length).toBe(2);
     // Artists alone: no tab row at all (founder, Oct 30, 2026).
     const artistsOnly = buildShellAreas({ ...ALL_ON, notes: false });
-    expect(visibleSubTabs(activeShellArea(artistsOnly, '/dashboard'))).toEqual([]);
+    expect(visibleSubTabs(activeShellArea(artistsOnly, '/home'))).toEqual([]);
     expect(visibleSubTabs(null)).toEqual([]);
   });
 
   it('lights the right area for every route, and none for pages outside the six', () => {
     const areas = buildShellAreas(ALL_ON);
     const at = (p: string) => activeShellArea(areas, p)?.key ?? null;
-    expect(at('/dashboard/home')).toBeNull();
-    expect(at('/dashboard/sessions')).toBe('rollouts');
-    expect(at('/dashboard')).toBe('catalogue');
-    expect(at('/dashboard/artists/abc')).toBe('catalogue');
-    expect(at('/dashboard/abc')).toBe('catalogue');
-    expect(at('/dashboard/abc/records/r1')).toBe('catalogue');
-    expect(at('/dashboard/distribute')).toBe('catalogue');
-    expect(at('/dashboard/notes')).toBe('catalogue');
-    expect(at('/dashboard/directory')).toBe('relationships');
+    expect(at('/sessions')).toBe('rollouts');
+    expect(at('/home')).toBe('catalogue');
+    expect(at('/artistes/abc')).toBe('catalogue');
+    expect(at('/artistes/abc')).toBe('catalogue');
+    expect(at('/artistes/abc/records/r1')).toBe('catalogue');
+    expect(at('/distro')).toBe('catalogue');
+    expect(at('/notes')).toBe('catalogue');
+    expect(at('/plug')).toBe('relationships');
     // A bridge into a rollout's Pitch tab, in no area of its own.
-    expect(at('/dashboard/pitching')).toBeNull();
-    expect(at('/dashboard/relationships/p1')).toBe('relationships');
-    expect(at('/dashboard/opportunities')).toBe('opportunities');
-    expect(at('/dashboard/audience')).toBeNull();
-    expect(at('/dashboard/urgans')).toBe('urgans');
-    expect(at('/dashboard/credits')).toBeNull();
+    expect(at('/push')).toBeNull();
+    expect(at('/relationships/p1')).toBe('relationships');
+    expect(at('/opportunities')).toBe('opportunities');
+    expect(at('/fans')).toBeNull();
+    expect(at('/chappi')).toBe('urgans');
+    expect(at('/funds')).toBeNull();
     expect(at('/settings')).toBeNull();
   });
 
   it('does not treat a longer path that merely starts with the same letters as a match', () => {
     const areas = buildShellAreas(ALL_ON);
     expect(activeShellArea(areas, '/dashboardx')).toBeNull();
-    expect(activeShellArea(areas, '/dashboard/teamwork')?.key).not.toBe('team');
-    expect(activeShellArea(areas, '/dashboard/urgansx')?.key).not.toBe('urgans');
+    expect(activeShellArea(areas, '/teamwork')?.key).not.toBe('team');
+    expect(activeShellArea(areas, '/chappix')?.key).not.toBe('urgans');
   });
 
   it('lights the matching sub-tab', () => {
     const area = buildShellAreas(ALL_ON).find((a) => a.key === 'catalogue')!;
     const lit = (p: string) => area.subTabs.filter((t) => t.isActive(p)).map((t) => t.key);
-    expect(lit('/dashboard')).toEqual(['artists']);
-    expect(lit('/dashboard/abc')).toEqual(['artists']);
-    expect(lit('/dashboard/artists')).toEqual(['artists']);
-    expect(lit('/dashboard/notes')).toEqual(['notes']);
+    expect(lit('/home')).toEqual(['artists']);
+    expect(lit('/artistes/abc')).toEqual(['artists']);
+    expect(lit('/artistes')).toEqual(['artists']);
+    expect(lit('/notes')).toEqual(['notes']);
   });
 
   it('gives each Artists-section tab its own action, drawn by the tab row (tab jump fix, Oct 18, 2026)', () => {
@@ -173,8 +172,8 @@ describe('shell nav', () => {
     expect(buildMobileTabs().map((t) => t.key)).toEqual(['catalogue', 'urgans', 'rollouts']);
     expect(buildMobileTabs().map((t) => t.label)).toEqual(['Home', 'Ask Chappi', 'Rollouts']);
     // The Artists tab lands on Artists when the artist page is on, Rollouts when it is off.
-    expect(buildMobileTabs(buildShellAreas(ALL_ON))[0].href).toBe('/dashboard');
-    expect(buildMobileTabs(buildShellAreas(ALL_OFF))[0].href).toBe('/dashboard');
+    expect(buildMobileTabs(buildShellAreas(ALL_ON))[0].href).toBe('/home');
+    expect(buildMobileTabs(buildShellAreas(ALL_OFF))[0].href).toBe('/home');
     // A role view that tucks Team leaves it off the bar.
     const noTeam = buildShellAreas(ALL_OFF).filter((a) => a.key !== 'rollouts');
     expect(buildMobileTabs(noTeam).map((t) => t.key)).toEqual(['catalogue', 'urgans']);
@@ -193,10 +192,10 @@ describe('shell nav', () => {
 
   it('lights More for an area the bar does not carry, AI for its page', () => {
     const areas = buildShellAreas(ALL_ON);
-    expect(activeMobileTab(areas, '/dashboard/artists')).toBe('catalogue');
-    expect(activeMobileTab(areas, '/dashboard/sessions')).toBe('rollouts');
-    expect(activeMobileTab(areas, '/dashboard/urgans')).toBe('urgans');
-    expect(activeMobileTab(areas, '/dashboard/directory')).toBe('more');
+    expect(activeMobileTab(areas, '/artistes')).toBe('catalogue');
+    expect(activeMobileTab(areas, '/sessions')).toBe('rollouts');
+    expect(activeMobileTab(areas, '/chappi')).toBe('urgans');
+    expect(activeMobileTab(areas, '/plug')).toBe('more');
     expect(activeMobileTab(areas, '/settings')).toBe('more');
   });
 });

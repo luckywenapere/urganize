@@ -159,15 +159,15 @@
     "size": 1,
     "mono": 5
   },
-  "app/auth/AuthPageClient.tsx": {
+  "app/login/AuthPageClient.tsx": {
     "size": 6,
     "mono": 0
   },
-  "app/auth/forgot-password/page.tsx": {
+  "app/login/forgot-password/page.tsx": {
     "size": 2,
     "mono": 0
   },
-  "app/auth/reset-password/page.tsx": {
+  "app/login/reset-password/page.tsx": {
     "size": 3,
     "mono": 0
   },
@@ -235,83 +235,83 @@
     "size": 9,
     "mono": 0
   },
-  "app/dashboard/[artistId]/ArtistPageClient.tsx": {
+  "app/(workspace)/artistes/[artistId]/ArtistPageClient.tsx": {
     "size": 3,
     "mono": 1
   },
-  "app/dashboard/[artistId]/feedback/[projectId]/[trackId]/ReportPageClient.tsx": {
+  "app/(workspace)/artistes/[artistId]/feedback/[projectId]/[trackId]/ReportPageClient.tsx": {
     "size": 19,
     "mono": 3
   },
-  "app/dashboard/[artistId]/feedback/[projectId]/ProjectPageClient.tsx": {
+  "app/(workspace)/artistes/[artistId]/feedback/[projectId]/ProjectPageClient.tsx": {
     "size": 26,
     "mono": 2
   },
-  "app/dashboard/[artistId]/projects/[projectId]/ProjectPageClient.tsx": {
+  "app/(workspace)/artistes/[artistId]/projects/[projectId]/ProjectPageClient.tsx": {
     "size": 11,
     "mono": 0
   },
-  "app/dashboard/artists/ArtistsPageClient.tsx": {
+  "app/(workspace)/artistes/ArtistsPageClient.tsx": {
     "size": 6,
     "mono": 0
   },
-  "app/dashboard/credits/CreditsPageClient.tsx": {
+  "app/(workspace)/funds/CreditsPageClient.tsx": {
     "size": 1,
     "mono": 0
   },
-  "app/dashboard/DashboardPageClient.tsx": {
+  "app/(workspace)/home/DashboardPageClient.tsx": {
     "size": 2,
     "mono": 0
   },
-  "app/dashboard/directory/DirectoryPageClient.tsx": {
+  "app/(workspace)/plug/DirectoryPageClient.tsx": {
     "size": 4,
     "mono": 2
   },
-  "app/dashboard/distribute/[releaseId]/DistributeReleaseClient.tsx": {
+  "app/(workspace)/distro/[releaseId]/DistributeReleaseClient.tsx": {
     "size": 1,
     "mono": 0
   },
-  "app/dashboard/distribute/DistributePageClient.tsx": {
+  "app/(workspace)/distro/DistributePageClient.tsx": {
     "size": 1,
     "mono": 0
   },
-  "app/dashboard/home/HomePageClient.tsx": {
+  "app/(workspace)/home/HomePageClient.tsx": {
     "size": 1,
     "mono": 0
   },
-  "app/dashboard/opportunities/OpportunitiesPageClient.tsx": {
+  "app/(workspace)/opportunities/OpportunitiesPageClient.tsx": {
     "size": 2,
     "mono": 0
   },
-  "app/dashboard/pitching/paid/PitchPaidPageClient.tsx": {
+  "app/(workspace)/push/paid/PitchPaidPageClient.tsx": {
     "size": 1,
     "mono": 1
   },
-  "app/dashboard/press-kits/[artistId]/PressKitPageClient.tsx": {
+  "app/(workspace)/press-kits/[artistId]/PressKitPageClient.tsx": {
     "size": 3,
     "mono": 1
   },
-  "app/dashboard/press-kits/PressKitsPageClient.tsx": {
+  "app/(workspace)/press-kits/PressKitsPageClient.tsx": {
     "size": 1,
     "mono": 0
   },
-  "app/dashboard/relationships/[personId]/RelationshipPageClient.tsx": {
+  "app/(workspace)/relationships/[personId]/RelationshipPageClient.tsx": {
     "size": 2,
     "mono": 3
   },
-  "app/dashboard/relationships/PersonFace.tsx": {
+  "app/(workspace)/relationships/PersonFace.tsx": {
     "size": 1,
     "mono": 0
   },
-  "app/dashboard/relationships/RelationshipsPageClient.tsx": {
+  "app/(workspace)/relationships/RelationshipsPageClient.tsx": {
     "size": 2,
     "mono": 2
   },
-  "app/dashboard/team/TeamPageClient.tsx": {
+  "app/(workspace)/team/TeamPageClient.tsx": {
     "size": 18,
     "mono": 2
   },
-  "app/dashboard/trash/TrashPageClient.tsx": {
+  "app/(workspace)/trash/TrashPageClient.tsx": {
     "size": 2,
     "mono": 1
   },
@@ -363,7 +363,7 @@
     "size": 2,
     "mono": 0
   },
-  "app/onboarding/OnboardingPageClient.tsx": {
+  "app/signup/OnboardingPageClient.tsx": {
     "size": 6,
     "mono": 0
   },

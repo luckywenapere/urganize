@@ -105,7 +105,7 @@ export default function AddCardPageClient() {
 
   useEffect(() => {
     if (isAuthLoading) return;
-    if (!isAuthenticated) router.replace('/auth');
+    if (!isAuthenticated) router.replace('/login');
     else if (isIOSApp()) router.replace(HOME_PATH);
   }, [isAuthLoading, isAuthenticated, router]);
 
@@ -182,7 +182,7 @@ export default function AddCardPageClient() {
     try {
       const token = await accessToken();
       if (!token) {
-        router.replace('/auth');
+        router.replace('/login');
         return;
       }
       captureAnalyticsEvent({ name: 'card_trial_card_page_opened', properties: { plan, period } });
@@ -344,7 +344,7 @@ export default function AddCardPageClient() {
         <button
           type="button"
           onClick={() => {
-            void logout().then(() => router.replace('/auth'));
+            void logout().then(() => router.replace('/login'));
           }}
           className={textLinkClass}
         >

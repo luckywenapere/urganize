@@ -151,7 +151,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             lib/cold-load.ts). An engine too old for Next gets a notice, a page
             that names chunks a newer deploy removed reloads once (bounded), a
             front door that has not hydrated in 10 seconds gets a Retry bar,
-            and a visitor with no sign of a session leaves /dashboard before the
+            and a visitor with no sign of a session leaves /home before the
             workspace bundle downloads. HydrationBeacon is its other half. */}
         <script dangerouslySetInnerHTML={{ __html: COLD_LOAD_BOOT_SCRIPT }} />
         {/* The theme and the wallpaper before the first paint (#1320): one
@@ -159,11 +159,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             lib/appearance.ts, which the test runs this script against. */}
         <script dangerouslySetInnerHTML={{ __html: `(function () {${APPEARANCE_BOOT_SCRIPT}})();` }} />
         {/*
-          Pre-hydration session probe for /auth, the same shape as the theme
+          Pre-hydration session probe for /login, the same shape as the theme
           script above and for the same reason: a decision that has to be made
           before the first paint cannot wait for React.
 
-          /auth server-renders the real login form so it survives a failed or
+          /login server-renders the real login form so it survives a failed or
           slow hydration (bug report, 2026-08-12). The server cannot know
           whether the visitor is already signed in, and the React gate in
           AuthPageClient can only correct that after hydration — which is fine
@@ -184,7 +184,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: `
               (function () {
                 try {
-                  if (!/^\\/auth\\/?$/.test(window.location.pathname)) return;
+                  if (!/^\\/login\\/?$/.test(window.location.pathname)) return;
                   var raw = localStorage.getItem('urganize-auth');
                   if (!raw) return;
                   var parsed = JSON.parse(raw);

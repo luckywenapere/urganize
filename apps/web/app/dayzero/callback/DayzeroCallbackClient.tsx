@@ -37,7 +37,7 @@ import { clearDayzeroActivatedFlag } from '@/components/providers/DayzeroClaimer
 
 const DAYZERO_URL = 'https://dayzero.ltd';
 const SUPPORT_MAILTO = 'mailto:contact@urganize.app?subject=Day%20Zero%20license';
-const SIGN_IN_PATH = `/auth?next=${encodeURIComponent('/dayzero/callback')}`;
+const SIGN_IN_PATH = `/login?next=${encodeURIComponent('/dayzero/callback')}`;
 
 type View = 'checking' | 'start' | 'needs_account' | 'attached' | 'other_account' | 'expired' | 'error';
 
@@ -167,7 +167,7 @@ function renderView(view: View, switchAccount: () => void): ReactNode {
           <Heading>Your Day Zero license is ready</Heading>
           <Body>Create your Urganize account, or sign in to the one you have. Solo Plus goes on it straight away.</Body>
           <Actions>
-            <Link href="/onboarding" className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            <Link href="/signup" className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
               Create your account
             </Link>
             <Link href={SIGN_IN_PATH} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'w-full')}>

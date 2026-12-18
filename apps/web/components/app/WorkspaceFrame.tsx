@@ -36,7 +36,7 @@ import { isChappiHistoryEnabled } from '@/lib/chappi/history-flag';
 // One shared copy of the workspace stores (URG-314 batch 7). Every workspace
 // page, its loading fallback, the search bar and the UrgAns launcher import
 // these; each is its own client chunk, and without a copy here each chunk
-// carried its own (useTaskStore three times on /dashboard). Loaded with the
+// carried its own (useTaskStore three times on /home). Loaded with the
 // frame, they are available to all of them. Side-effect imports on purpose:
 // the frame itself reads none of them.
 import '@/stores/useTaskStore';
@@ -47,11 +47,11 @@ import '@/stores/useSceneDataStore';
  * The workspace chrome: top bar, side menu, page bar, phone bottom bar, the
  * search bar and the floating UrgAns launcher (URG-314 batch 7, 2026-10-16).
  *
- * Mounted by the /dashboard and /settings route layouts, the only routes that
+ * Mounted by the /home and /settings route layouts, the only routes that
  * ever show it, instead of by AppShell in the root layout. Same markup, same
  * conditions and same order as when AppShell rendered it, so nothing on screen
  * changes; what changes is that its code ships only with those routes, and
- * /auth, onboarding and every public page stop downloading the app frame.
+ * /login, onboarding and every public page stop downloading the app frame.
  *
  * Why this works now when two earlier attempts did not: there is no
  * app/loading.tsx any more (each segment that needs one has its own), so no
@@ -89,7 +89,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   const isAuthLoading = useAuthStore((state) => state.isLoading);
   const user = useAuthStore((state) => state.user);
   const pathname = usePathname();
-  // Home and a rollout share /dashboard since Oct 30, 2026; ?release= tells
+  // Home and a rollout share /home since Oct 30, 2026; ?release= tells
   // them apart (read through a store: useSearchParams here would fail the build).
   const releaseParam = useReleaseParamStore((state) => state.releaseId);
   const swipeNav = useSwipeNav();
@@ -103,7 +103,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   // The same rules AppShell used, narrowed to the routes this frame is mounted
-  // on (/dashboard/* and /settings): a curator-only account has no workspace to
+  // on (/artistes/* and /settings): a curator-only account has no workspace to
   // put chrome around (AppShell sends it to /curator), and a signed-out visitor
   // gets the plain page while auth sends them on.
   const isCuratorAccount = user?.role === 'curator';
@@ -115,7 +115,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   // the pb-28 every other dashboard page carries to clear the dock's corner
   // launcher just floats the message box mid-screen here. See the
   // .chappi-main-padding rule in globals.css.
-  const isChappiRoute = pathname === '/dashboard/urgans';
+  const isChappiRoute = pathname === '/chappi';
   // An open team chat sits on the right; the page makes room for it (#1504).
   const teamChatOpen = useTeamChatPanelStore((state) => state.room !== null);
   // The bottom bar is 4rem tall below lg and needs clearing; from lg up there is
@@ -175,7 +175,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
         // that decides how wide an authenticated page renders. TopNav and
         // <main> both sit inside it so chrome (topbar nav, scrollbar
         // alignment) and content edges share one value — navigating between
-        // /dashboard and /settings cannot produce a width jump.
+        // /home and /settings cannot produce a width jump.
         //
         // Pages MUST NOT add their own outer max-width. If a page wants its
         // content narrower (e.g. Settings constrains forms to ~960px for
@@ -192,7 +192,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
               static 100vh is the LARGE viewport (address bar collapsed),
               which is taller than the actual visible viewport the moment the
               address bar is showing. That mismatch alone made a "locked,
-              never-scrolls" route (e.g. /dashboard/urgans, sized in dvh)
+              never-scrolls" route (e.g. /chappi, sized in dvh)
               scrollable by exactly the address bar's height — one swipe was
               enough to shift the whole page and reveal it. 100dvh tracks the
               real visible viewport instead, so there is no residual slack. */}

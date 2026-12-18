@@ -94,7 +94,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'home',
       label: 'Home',
-      href: '/dashboard/home',
+      href: '/home',
       keywords: ['brief', 'today', 'what needs me'],
     });
   }
@@ -103,14 +103,14 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     {
       key: 'catalog',
       label: 'Rollouts',
-      href: '/dashboard',
+      href: '/home',
       keywords: ['catalogue', 'catalog', 'rollouts', 'releases', 'all rollouts', 'all releases'],
       leavesRelease: true,
     },
     {
       key: 'urgans',
       label: 'AI',
-      href: '/dashboard/urgans',
+      href: '/chappi',
       keywords: ['assistant', 'chat', 'ai', 'ask', 'session', 'sessions', 'urgans', 'rollout chat', 'rollout chats'],
     }
   );
@@ -119,7 +119,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'artists',
       label: 'Artists',
-      href: '/dashboard',
+      href: '/home',
       // The press kit words moved to Pitch this! (Oct 17, 2026), where the
       // artist's bio and contact are edited now.
       keywords: ['artist', 'roster', 'act', 'catalogue', 'catalog'],
@@ -131,7 +131,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
   pages.push({
     key: 'team',
     label: 'Team',
-    href: '/dashboard/team',
+    href: '/team',
     keywords: ['team', 'teammates', 'invite', 'members', 'people', 'seats', 'access', 'workspace name', 'leave'],
   });
 
@@ -139,7 +139,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'relationships',
       label: 'My People',
-      href: '/dashboard/relationships',
+      href: '/relationships',
       keywords: ['people', 'contacts', 'contact', 'crm', 'network', 'follow up', 'producer', 'dj'],
     });
   }
@@ -148,7 +148,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'opportunities',
       label: 'Opportunities',
-      href: '/dashboard/opportunities',
+      href: '/opportunities',
       // Open gig calls sit here since Shows left Relationships (URG-303).
       keywords: ['deal', 'grant', 'sync', 'brand', 'partnership', 'sponsor', 'licensing', 'offer', 'gig', 'gigs', 'show', 'shows'],
     });
@@ -158,7 +158,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'notes',
       label: 'Notes',
-      href: '/dashboard/notes',
+      href: '/notes',
       keywords: ['note', 'idea', 'capture'],
     });
   }
@@ -167,7 +167,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'directory',
       label: 'Directory',
-      href: '/dashboard/directory',
+      href: '/plug',
       // Nobody opens this thinking the word "directory". They think of the JOB
       // they need doing, which is why the roles carry it — and "find" and
       // "hire", which is what the manager is actually trying to do.
@@ -187,7 +187,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
   }
 
   // The team side of pitching. Since 2026-10-15 it lives in each rollout's
-  // Pitch this! scene; /dashboard/pitching is only a bridge that forwards to
+  // Pitch this! scene; /push is only a bridge that forwards to
   // the latest rollout's Pitch this!, so the entry is named for where it lands
   // (2026-10-17), not for a standalone page that no longer exists. The flag
   // alone gates it, unlike the curator crossing below, which additionally
@@ -196,7 +196,7 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     pages.push({
       key: 'pitching',
       label: 'Pitch this!',
-      href: '/dashboard/pitching',
+      href: '/push',
       // The platforms are here because a manager thinking about this thinks
       // "get on a Spotify playlist" rather than "pitching".
       keywords: [

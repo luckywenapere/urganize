@@ -49,7 +49,7 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
   const team = useWorkspaceIdentityStore((state) => state.name);
   const loadTeam = useWorkspaceIdentityStore((state) => state.load);
   const [signingOut, setSigningOut] = useState(false);
-  // On music.urganize.co the work side lives on studio.urganize.co (#1378).
+  // On music.urganize.co the work side lives on urganize.co (#1378).
   const host = useHost();
 
   useEffect(() => lockBodyScroll(), []);
@@ -107,7 +107,7 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
             hasTeam || hasPlaylists ? (
               <Group>
                 {hasTeam ? (
-                  <Link href={teamHref(host, '/dashboard')} onClick={onClose} className={ROW}>
+                  <Link href={teamHref(host, '/home')} onClick={onClose} className={ROW}>
                     <Row accent icon={<LayoutDashboard className="h-5 w-5" />} title="Artist dashboard" hint="Your rollouts and team" />
                   </Link>
                 ) : null}
@@ -126,14 +126,14 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
           ) : (
             <div className="mt-4 space-y-2.5">
               <Link
-                href={teamHref(host, '/onboarding')}
+                href={teamHref(host, '/signup')}
                 data-autofocus
                 className="motion-focus motion-press flex h-12 items-center justify-center rounded-[14px] bg-content-primary px-5 text-[15px] font-semibold text-bg-base transition-opacity hover:opacity-90"
               >
                 Create my account
               </Link>
               <Link
-                href="/auth"
+                href="/login"
                 className="motion-focus motion-press flex h-12 items-center justify-center rounded-[14px] border border-content-primary/[0.16] px-5 text-[15px] font-semibold text-content-primary transition-colors hover:bg-content-primary/[0.06]"
               >
                 I have an account. Sign in

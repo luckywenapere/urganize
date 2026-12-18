@@ -41,35 +41,34 @@ describe('swipe navigation switch', () => {
 
 describe('tabs and areas', () => {
   it('knows the two tab routes and nothing else', () => {
-    expect(swipeTabForPath('/dashboard/home')).toBeNull();
     // Team moved to the account page (Nov 1, 2026): a pushed page now.
-    expect(swipeTabForPath('/dashboard/team')).toBeNull();
-    expect(swipeTabForPath('/dashboard/urgans/')).toBe('urgans');
-    // Home, the artist list, moved to /dashboard (Oct 30, 2026); the old
+    expect(swipeTabForPath('/team')).toBeNull();
+    expect(swipeTabForPath('/chappi/')).toBe('urgans');
+    // Home, the artist list, moved to /home (Oct 30, 2026); the old
     // address still shows it.
-    expect(swipeTabForPath('/dashboard')).toBe('artists');
-    expect(swipeTabForPath('/dashboard/')).toBe('artists');
-    expect(swipeTabForPath('/dashboard/artists')).toBe('artists');
-    expect(swipeTabForPath('/dashboard/abc')).toBeNull();
-    expect(swipeTabForPath('/dashboard/artists/abc')).toBeNull();
+    expect(swipeTabForPath('/home')).toBe('artists');
+    expect(swipeTabForPath('/home/')).toBe('artists');
+    expect(swipeTabForPath('/artistes')).toBe('artists');
+    expect(swipeTabForPath('/artistes/abc')).toBeNull();
+    expect(swipeTabForPath('/artistes/abc')).toBeNull();
   });
 
-  it('reads /dashboard?release= as a rollout pushed over Home, not as the Artists tab', () => {
-    expect(swipeTabForPath('/dashboard', '?release=r1')).toBeNull();
-    expect(swipeTabForPath('/dashboard', 'release=r1&scene=brief')).toBeNull();
-    expect(swipeTabForPath('/dashboard', new URLSearchParams('release=r1'))).toBeNull();
-    expect(swipeTabForPath('/dashboard', '?settings=team')).toBe('artists');
-    expect(swipeTabForPath('/dashboard', '')).toBe('artists');
-    expect(swipeAreaForPath('/dashboard', '?release=r1')).toBe('artists');
+  it('reads /home?release= as a rollout pushed over Home, not as the Artists tab', () => {
+    expect(swipeTabForPath('/home', '?release=r1')).toBeNull();
+    expect(swipeTabForPath('/home', 'release=r1&scene=brief')).toBeNull();
+    expect(swipeTabForPath('/home', new URLSearchParams('release=r1'))).toBeNull();
+    expect(swipeTabForPath('/home', '?settings=team')).toBe('artists');
+    expect(swipeTabForPath('/home', '')).toBe('artists');
+    expect(swipeAreaForPath('/home', '?release=r1')).toBe('artists');
   });
 
   it('lights Artists on catalogue screens and nothing on settings', () => {
-    expect(swipeAreaForPath('/dashboard')).toBe('artists');
-    expect(swipeAreaForPath('/dashboard/artists/abc')).toBe('artists');
-    expect(swipeAreaForPath('/dashboard/abc')).toBe('artists');
-    expect(swipeAreaForPath('/dashboard/abc/records/r1')).toBe('artists');
-    expect(swipeAreaForPath('/dashboard/releases/x')).toBe('artists');
-    expect(swipeAreaForPath('/dashboard/opportunities')).toBeNull();
+    expect(swipeAreaForPath('/home')).toBe('artists');
+    expect(swipeAreaForPath('/artistes/abc')).toBe('artists');
+    expect(swipeAreaForPath('/artistes/abc')).toBe('artists');
+    expect(swipeAreaForPath('/artistes/abc/records/r1')).toBe('artists');
+    expect(swipeAreaForPath('/drops/x')).toBe('artists');
+    expect(swipeAreaForPath('/opportunities')).toBeNull();
   });
 });
 
@@ -215,10 +214,10 @@ describe('the swipe tabs', () => {
   it('are Home, Assistant and Sessions, with Team a pushed page that has a way back', async () => {
     const { SWIPE_TABS, swipeBackFor, swipeAreaForPath } = await import('./swipe-nav');
     expect(SWIPE_TABS.map((tab) => tab.key)).toEqual(['artists', 'urgans']);
-    expect(swipeTabForPath('/dashboard/sessions')).toBe('sessions');
-    expect(swipeTabForPath('/dashboard/sessions/')).toBe('sessions');
-    expect(swipeBackFor('/dashboard/team')).toEqual({ href: '/dashboard' });
-    expect(swipeAreaForPath('/dashboard/team')).toBeNull();
+    expect(swipeTabForPath('/sessions')).toBe('sessions');
+    expect(swipeTabForPath('/sessions/')).toBe('sessions');
+    expect(swipeBackFor('/team')).toEqual({ href: '/home' });
+    expect(swipeAreaForPath('/team')).toBeNull();
   });
 });
 
@@ -232,7 +231,7 @@ describe('swipeDocumentTitle', () => {
   it('the pager sets it and Directory leaves the brand to the template', async () => {
     const { readFileSync } = await import('node:fs');
     expect(readFileSync('components/shell/swipe/SwipePager.tsx', 'utf8')).toContain('document.title = swipeDocumentTitle(');
-    expect(readFileSync('app/dashboard/directory/page.tsx', 'utf8')).not.toMatch(/Urganize/);
+    expect(readFileSync('app/(workspace)/plug/page.tsx', 'utf8')).not.toMatch(/Urganize/);
   });
 });
 
@@ -241,7 +240,7 @@ describe('the Settings page in the swipe row', () => {
     const { SWIPE_PAGES, SWIPE_TABS, swipeTabForPath, swipeTabIndex, swipeDocumentTitle } = await import('./swipe-nav');
     expect(SWIPE_TABS).toHaveLength(2);
     expect(SWIPE_PAGES.map((page) => page.key)).toEqual(['artists', 'urgans', 'sessions', 'settings']);
-    expect(swipeTabForPath('/dashboard/account')).toBe('settings');
+    expect(swipeTabForPath('/account')).toBe('settings');
     expect(swipeTabIndex('settings')).toBe(3);
     expect(swipeDocumentTitle('settings')).toBe('Settings | Urganize');
   });

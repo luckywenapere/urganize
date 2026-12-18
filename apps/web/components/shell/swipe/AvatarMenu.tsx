@@ -394,7 +394,7 @@ export function MenuBody({
         {has('security') ? <ActionRow icon={ShieldCheck} label="Security & account" onClick={inSettings('security')} /> : null}
         {/* Trash keeps its one door here now that Delete rollouts left Settings: a deleted rollout waits 30 days there. */}
         {String(user?.role || '').toLowerCase() === 'curator' ? null : (
-          <MenuLink href="/dashboard/trash" icon={Trash2} label="Trash" onClose={onClose} />
+          <MenuLink href="/trash" icon={Trash2} label="Trash" onClose={onClose} />
         )}
         {has('admin') ? <ActionRow icon={Gauge} label="Admin" onClick={inSettings('admin')} /> : null}
       </MenuGroup>
@@ -435,7 +435,7 @@ function LogOutRow() {
           setBusy(true);
           try {
             await logout();
-            router.push('/auth');
+            router.push('/login');
           } finally {
             setBusy(false);
           }

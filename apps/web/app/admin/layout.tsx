@@ -8,7 +8,7 @@ import { AppWallpaperMark } from '@/components/app/AppWallpaper';
 // /admin/* pages — the outer <main>, padding, and the AdminNav left menu —
 // so individual pages render content only. Access control is NOT here: it
 // stays server-side on each page's backing API (verifyAdmin / ADMIN_EMAILS),
-// with each page client bouncing non-admins to /dashboard.
+// with each page client bouncing non-admins to /home.
 //
 // Since 2026-10-18 the menu is the desktop sidebar (lg+) and a bottom bar on
 // phone, and every page below a tab opens with a back button to that tab

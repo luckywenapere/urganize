@@ -209,7 +209,7 @@ export function WorkRequestsInbox() {
               <p className="mt-2 text-sm text-content-primary">
                 {started[request.id].artistName} is on your team and has their rollout.{' '}
                 <Link
-                  href={`/dashboard?release=${started[request.id].releaseId}`}
+                  href={`/home?release=${started[request.id].releaseId}`}
                   className="motion-focus font-medium text-brand hover:underline"
                 >
                   Open it

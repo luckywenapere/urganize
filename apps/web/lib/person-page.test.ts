@@ -80,7 +80,7 @@ describe('small helpers', () => {
     expect(initialsOf('Tobi Adeyemi')).toBe('TA');
     expect(initialsOf('Wizkid')).toBe('W');
     expect(shareCardPath('tobi')).toBe('/p/tobi/card');
-    expect(displayLink('https://studio.urganize.co/p/tobi/')).toBe('studio.urganize.co/p/tobi');
+    expect(displayLink('https://urganize.co/p/tobi/')).toBe('urganize.co/p/tobi');
     expect(displayLink('https://www.example.com/p/x')).toBe('example.com/p/x');
   });
 });

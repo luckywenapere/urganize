@@ -5,11 +5,11 @@ import { createClient } from '@supabase/supabase-js';
 
 // Legacy-invite escape hatch.
 //
-// Old invite emails point at `/auth?next=/dashboard/tasks&email=foo@bar`
-// (the pre-token URL format). After /auth went login-only, those
+// Old invite emails point at `/login?next=/moves&email=foo@bar`
+// (the pre-token URL format). After /login went login-only, those
 // recipients would have no native path forward — clicking "Sign up"
-// would dump them into /onboarding and create a phantom workspace. This
-// endpoint is the bridge: /auth detects the legacy URL signature and
+// would dump them into /signup and create a phantom workspace. This
+// endpoint is the bridge: /login detects the legacy URL signature and
 // POSTs the invited email here, the endpoint mints a fresh invite_token
 // against the pending workspace_members row, and the client redirects
 // the user to /invite/accept?token=… (the same surface new invitees use).

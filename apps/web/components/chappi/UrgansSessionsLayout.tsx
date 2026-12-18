@@ -53,7 +53,7 @@ type ChatRow = { id: string; release: ExecutionRelease; last: string | null; rel
  * that never resets (#1207: the morning brief and "Show earlier" live in it),
  * and under it each rollout's own chat, most recently used first. The right
  * side is the open chat with a thin header. The Rollouts top tab left the
- * computer's top bar; /dashboard/sessions forwards here (?rollout=<id>).
+ * computer's top bar; /sessions forwards here (?rollout=<id>).
  *
  * The mock also drew "New chat" and "Past chats"; both were left out on
  * purpose, because since #1207 the general chat never resets and old sessions

@@ -24,7 +24,7 @@ describe('isChunkLoadError', () => {
       'Loading chunk 4821 failed.',
       'Loading CSS chunk app/layout failed.',
       // Chromium
-      'Failed to fetch dynamically imported module: https://studio.urganize.co/_next/static/chunks/x.js',
+      'Failed to fetch dynamically imported module: https://urganize.co/_next/static/chunks/x.js',
       // Firefox
       'error loading dynamically imported module',
       // Safari
@@ -116,8 +116,8 @@ describe('shouldReload', () => {
   });
 });
 
-const APP = 'https://studio.urganize.co';
-const CURRENT = `${APP}/dashboard?release=r1`;
+const APP = 'https://urganize.co';
+const CURRENT = `${APP}/home?release=r1`;
 
 const linkClick = (overrides: Partial<LinkClick> = {}): LinkClick => ({
   href: `${APP}/settings`,
@@ -141,7 +141,7 @@ describe('isInAppNavigationClick', () => {
       ['download attribute', linkClick({ hasDownload: true })],
       ['opens a new tab', linkClick({ target: '_blank' })],
       ['named frame', linkClick({ target: 'preview' })],
-      ['another origin', linkClick({ href: 'https://urganize.co/pricing' })],
+      ['another origin', linkClick({ href: 'https://paystack.com/pay/x' })],
       ['mailto', linkClick({ href: 'mailto:contact@urganize.app' })],
       ['tel', linkClick({ href: 'tel:+2347067367057' })],
       ['app deep link', linkClick({ href: 'com.urganize.app://auth/callback' })],
@@ -158,7 +158,7 @@ describe('isInAppNavigationClick', () => {
   });
 
   it('resolves a relative href against the current page', () => {
-    expect(isInAppNavigationClick(linkClick({ href: '/dashboard/notes' }), CURRENT)).toBe(true);
+    expect(isInAppNavigationClick(linkClick({ href: '/notes' }), CURRENT)).toBe(true);
   });
 });
 
@@ -186,7 +186,7 @@ describe('resolveRecoveryTarget', () => {
   });
 
   it('treats a different query string as a real navigation', () => {
-    const target = `${APP}/dashboard?release=r2`;
+    const target = `${APP}/home?release=r2`;
     expect(resolveRecoveryTarget(CURRENT, fresh(target), now)).toBe(target);
   });
 

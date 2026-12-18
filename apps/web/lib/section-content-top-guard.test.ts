@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 // list with the same spacer and nothing else, and the tab row draws its own
 // action in the first frame.
 const read = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8').replace(/\r\n/g, '\n');
-const artists = read('app/dashboard/artists/ArtistsPageClient.tsx');
+const artists = read('app/(workspace)/artistes/ArtistsPageClient.tsx');
 const catalogue = read('components/workspace/CatalogueView.tsx');
 const view = read('components/workspace/WorkspaceView.tsx');
 const skeleton = read('components/loading/WorkspaceSkeleton.tsx');

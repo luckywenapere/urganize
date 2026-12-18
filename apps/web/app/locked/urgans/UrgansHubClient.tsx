@@ -45,7 +45,7 @@ export default function UrgansHubClient() {
   useEffect(() => {
     if (isAuthLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     // Both switches, or this page does not exist: nothing here works without them.

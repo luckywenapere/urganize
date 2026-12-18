@@ -26,10 +26,10 @@ describe('orderSpendCardRollouts', () => {
 
 describe('spendSceneHref', () => {
   it('opens the Spend scene of the rollout', () => {
-    expect(spendSceneHref('r1')).toBe('/dashboard?release=r1&scene=spend');
+    expect(spendSceneHref('r1')).toBe('/home?release=r1&scene=spend');
   });
 
   it('opens it with the add form when asked', () => {
-    expect(spendSceneHref('r1', { add: true })).toBe('/dashboard?release=r1&scene=spend&field=add');
+    expect(spendSceneHref('r1', { add: true })).toBe('/home?release=r1&scene=spend&field=add');
   });
 });

@@ -1,30 +1,24 @@
-// The product app's front doors. See
-// docs/notes/2026-10-28-two-front-doors-my-and-go.md.
+// The product app's address. See docs/notes/2026-12-18-one-address.md.
 //
-// studio.urganize.co is where the app lives. The whole site moved from the
-// old .app domain to urganize.co on 18 Dec 2026 (#1611), after that domain
-// lapsed. go.urganize.co is the name we put on links
-// people hand to someone else (a team invite, a press kit, a profile). Since
-// #1380 the app answers it itself (next.config.js): a source-link slug is one
-// 307 to its tagged page, any other path is one 308 to the same path on
-// studio.urganize.co. Vercel's domain setting must not redirect it first.
-// LEGACY_APP_HOSTS are the old app addresses on the lapsed .app domain. They
-// were not recreated on urganize.co (#1611), so today nothing reaches them and
-// nothing depends on them. They stay listed only so that, if that domain is
-// ever renewed and pointed here, a visitor is moved to studio.urganize.co,
-// still signed in (lib/legacy-host-handoff.ts). If it is not renewed, delete
-// the list and the hand-off together.
-// music.urganize.co is the music side's own address (#1378, lib/music-host.ts).
+// urganize.co is the one address for the site and the app (Oyin, 18 Dec 2026,
+// #1615). This app answers it; what it has no page for is the marketing site
+// (next.config.js). Links people hand to someone else (a team invite, a press
+// kit, a profile) carry the same address: the separate go. share host is gone,
+// and next.config.js still forwards go.urganize.co if it is ever pointed here.
+//
+// LEGACY_APP_HOSTS are the addresses the app used to live on. A browser on one
+// that holds the sign-in hint cookie is still served the app so its session
+// can be moved across (lib/legacy-host-handoff.ts), because a Supabase session
+// is kept in localStorage, which is per origin; everyone else is redirected to
+// the same path on urganize.co. studio.urganize.co was the app from 18 Dec
+// 2026 (#1611). The older .app names are gone: urganize.app lapsed on 17 Dec
+// 2026 and will not be renewed, so nothing here forwards from it.
 
-export const APP_ORIGIN = 'https://studio.urganize.co';
-export const SHARE_ORIGIN = 'https://go.urganize.co';
-export const LEGACY_APP_HOSTS: readonly string[] = [
-  'app.urganize.app',
-  'my.urganize.app',
-  'team.urganize.app',
-];
+export const APP_ORIGIN = 'https://urganize.co';
+export const SHARE_ORIGIN = APP_ORIGIN;
+export const LEGACY_APP_HOSTS: readonly string[] = ['studio.urganize.co'];
 
-const PRODUCT_HOSTS = new Set(['studio.urganize.co', 'go.urganize.co', ...LEGACY_APP_HOSTS]);
+const PRODUCT_HOSTS = new Set(['urganize.co', 'www.urganize.co', 'go.urganize.co', ...LEGACY_APP_HOSTS]);
 
 function hostOf(origin: string): string {
   try {
@@ -36,7 +30,7 @@ function hostOf(origin: string): string {
 
 /**
  * The origin a link meant for someone else should carry. On any production
- * product host that is go.urganize.co; anywhere else (localhost, a preview
+ * product host that is urganize.co; anywhere else (localhost, a preview
  * deployment) the origin is kept, so a link made there still opens there.
  */
 export function shareOrigin(origin: string): string {

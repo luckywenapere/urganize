@@ -19,7 +19,7 @@ const isSceneName = (value: string | null): value is SceneName =>
  * URL param that scopes the task list to a single release.
  *
  * INVARIANT: this is the SAME key the existing Tasks page reads —
- * `app/dashboard/tasks/page.tsx` calls `searchParams.get('release')` (line 116)
+ * `app/(workspace)/moves/page.tsx` calls `searchParams.get('release')` (line 116)
  * and writes it back via `syncFilter({ release: ... })` (line 353). The
  * workspace scope toggle and the Tasks page's Release filter (until it is
  * removed) read from one piece of state. Do not rename in one place without
@@ -64,8 +64,8 @@ export type SetScopeOptions = {
   scene?: SceneName | null;
   /**
    * Leaving a release (releaseId null): land on this path instead of staying
-   * on /dashboard. The back arrow passes the artist's page (Oct 30, 2026): the
-   * Rollouts list at /dashboard is off and a rollout opens from its artist.
+   * on /home. The back arrow passes the artist's page (Oct 30, 2026): the
+   * Rollouts list at /home is off and a rollout opens from its artist.
    */
   toPath?: string;
 };

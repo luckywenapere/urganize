@@ -548,7 +548,7 @@ export async function runCardTrialReminderSweep(admin: Admin, now: Date = new Da
         planName: PRICING_TIERS[row.plan]?.label ?? 'your plan',
         amountUsd: row.amount_minor / 100,
         trialEnd: row.trial_end,
-        cancelUrl: `${APP_URL}/dashboard?settings=billing`,
+        cancelUrl: `${APP_URL}/home?settings=billing`,
       });
       const send = await sendEmail(admin, {
         templateId: 'card_trial_reminder',

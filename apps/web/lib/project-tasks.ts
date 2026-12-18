@@ -30,9 +30,9 @@ export function taskHref(input: {
   releaseId: string | null;
   record: { id: string; artistId: string } | null;
 }): string {
-  if (input.releaseId) return `/dashboard?release=${input.releaseId}`;
+  if (input.releaseId) return `/home?release=${input.releaseId}`;
   if (input.record?.id && input.record.artistId) {
     return projectHref(input.record.artistId, input.record.id);
   }
-  return '/dashboard';
+  return '/home';
 }

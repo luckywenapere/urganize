@@ -24,7 +24,7 @@ function dueRows(count: number): Row[] {
     kind: 'comeback_1d',
     title: 'Hi',
     body: 'Come back',
-    url: '/dashboard',
+    url: '/home',
   }));
 }
 

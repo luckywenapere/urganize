@@ -222,7 +222,7 @@ describe('links', () => {
   });
 
   it('shows only the label for an in-app path', () => {
-    expect(parseModelMarkup('[Open it](/dashboard?release=r1)')).toEqual([P('Open it')]);
+    expect(parseModelMarkup('[Open it](/home?release=r1)')).toEqual([P('Open it')]);
   });
 
   it('shows a mailto address in parentheses', () => {

@@ -65,7 +65,7 @@ export function ProfileActions({ slug }: { slug: string }) {
   }, [isAuthenticated, isDesktop, slug]);
 
   const signIn = () => {
-    window.location.href = `/auth?next=${encodeURIComponent(`/p/${slug}`)}`;
+    window.location.href = `/login?next=${encodeURIComponent(`/p/${slug}`)}`;
   };
 
   const reach = () => {

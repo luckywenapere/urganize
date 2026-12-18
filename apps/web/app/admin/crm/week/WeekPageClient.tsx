@@ -83,7 +83,7 @@ export default function WeekPageClient() {
       setData(null);
       const response = await crmRequest<Payload>(`/api/admin/crm/week${wanted ? `?start=${encodeURIComponent(wanted)}` : ''}`);
       if (!response.ok) {
-        if (response.forbidden) router.replace('/dashboard');
+        if (response.forbidden) router.replace('/home');
         else setError(response.error);
         return;
       }
@@ -96,7 +96,7 @@ export default function WeekPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load(start);

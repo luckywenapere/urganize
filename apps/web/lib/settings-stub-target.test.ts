@@ -5,7 +5,7 @@ import { SETTINGS_SEGMENTS, settingsDeepLink, type SettingsRequest } from './set
 import { SETTINGS_SEARCH_ENTRIES } from './settings-search';
 import { settingsStubTarget } from './settings-stub-target';
 
-// /dashboard/settings had no route (the 404 with the pop-up drawn over it, and
+// /settings had no route (the 404 with the pop-up drawn over it, and
 // a dead page on reload). Both Settings paths are now the same redirect stub,
 // and this is the map that stub follows.
 
@@ -14,7 +14,7 @@ const land = (search: string, hash = '') => settingsDeepLink(settingsStubTarget(
 describe('settingsStubTarget', () => {
   it('a bare path opens the menu (General on a wide screen)', () => {
     expect(settingsStubTarget('', '')).toEqual({ segment: 'menu', section: null });
-    expect(land('')).toBe('/dashboard?settings=menu');
+    expect(land('')).toBe('/home?settings=menu');
   });
 
   it.each(SETTINGS_SEGMENTS.map((segment) => [segment]))(
@@ -22,13 +22,13 @@ describe('settingsStubTarget', () => {
     (segment) => {
       expect(settingsStubTarget(`?settings=${segment}`, '')).toEqual({ segment, section: null });
       // Team is its own tab since #853; every other segment opens the pop-up.
-      expect(land(`?settings=${segment}`)).toBe(segment === 'team' ? '/dashboard/team' : `/dashboard?settings=${segment}`);
+      expect(land(`?settings=${segment}`)).toBe(segment === 'team' ? '/team' : `/home?settings=${segment}`);
     }
   );
 
   it('keeps the section with the segment', () => {
     expect(land('?settings=security&section=delete-rollouts')).toBe(
-      '/dashboard?settings=security&section=delete-rollouts'
+      '/home?settings=security&section=delete-rollouts'
     );
   });
 
@@ -36,7 +36,7 @@ describe('settingsStubTarget', () => {
     expect(settingsStubTarget('settings=notifications', '').segment).toBe('notifications');
   });
 
-  it('an unknown or empty ?settings= opens the menu, as it would on /dashboard', () => {
+  it('an unknown or empty ?settings= opens the menu, as it would on /home', () => {
     expect(settingsStubTarget('?settings=nonsense', '').segment).toBe('menu');
     expect(settingsStubTarget('?settings=', '').segment).toBe('menu');
   });
@@ -65,7 +65,7 @@ describe('settingsStubTarget', () => {
       segment: 'security',
       section: 'delete-rollouts',
     });
-    expect(land('', '#delete-account')).toBe('/dashboard?settings=security&section=delete-account');
+    expect(land('', '#delete-account')).toBe('/home?settings=security&section=delete-account');
   });
 
   it('every section id in the search index resolves to its own segment', () => {
@@ -85,31 +85,28 @@ describe('settingsStubTarget', () => {
     expect(target).toEqual({ segment: 'menu', section: null });
   });
 
-  it('always lands on /dashboard, where the pop-up is mounted (Team, its own tab since #853, aside)', () => {
-    expect(land('?settings=team')).toBe('/dashboard/team');
+  it('always lands on /home, where the pop-up is mounted (Team, its own tab since #853, aside)', () => {
+    expect(land('?settings=team')).toBe('/team');
     for (const [search, hash] of [
       ['', ''],
       ['', '#delete-rollouts'],
       ['?tab=account', ''],
     ]) {
-      expect(land(search, hash).startsWith('/dashboard?settings=')).toBe(true);
+      expect(land(search, hash).startsWith('/home?settings=')).toBe(true);
     }
   });
 });
 
-describe('the /dashboard/settings route', () => {
+describe('the /settings route', () => {
   const APP = join(__dirname, '..', 'app');
 
-  it('exists, so the path is not a 404', () => {
-    expect(existsSync(join(APP, 'dashboard', 'settings', 'page.tsx'))).toBe(true);
-  });
-
-  it('is the same redirect stub as /settings, with a Settings title', () => {
-    const page = readFileSync(join(APP, 'dashboard', 'settings', 'page.tsx'), 'utf8');
-    expect(page).toMatch(/import SettingsRedirect from '@\/app\/settings\/SettingsRedirect'/);
-    expect(page).toMatch(/title: 'Settings'/);
+  it('exists, and the old /dashboard/settings address forwards to it (#1615)', () => {
+    expect(existsSync(join(APP, 'settings', 'page.tsx'))).toBe(true);
+    const config = readFileSync(join(APP, '..', 'next.config.js'), 'utf8');
+    expect(config).toMatch(/settings: '\/settings'/);
     const legacy = readFileSync(join(APP, 'settings', 'page.tsx'), 'utf8');
     expect(legacy).toMatch(/SettingsRedirect/);
+    expect(legacy).toMatch(/title: 'Settings'/);
   });
 
   it('the stub follows settingsStubTarget and replaces (so Back leaves)', () => {

@@ -2,7 +2,7 @@ import { isOnboardingPersona } from './onboarding';
 
 // The one-time "Who are you?" ask on Home (URG-262, 2026-10-14), for accounts
 // made before onboarding asked it, or that skipped onboarding (a Google
-// sign-in from /auth lands with no answer). Every outside account had none on
+// sign-in from /login lands with no answer). Every outside account had none on
 // the day it shipped, which is why the founder could not tell whether artists
 // were overtaking managers.
 //

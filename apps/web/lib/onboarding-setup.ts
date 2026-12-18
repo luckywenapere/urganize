@@ -1,10 +1,10 @@
 /**
  * Should a just-signed-in account be sent to the onboarding team screen
- * (/onboarding?setup=1) instead of the app?
+ * (/signup?setup=1) instead of the app?
  *
  * Why this exists (Oct 14, 2026): a brand-new person who opens
- * studio.urganize.co directly lands on /auth. Typing a new email routes them to
- * /onboarding, but "Continue with Google" created the account and dropped them
+ * urganize.co directly lands on /login. Typing a new email routes them to
+ * /signup, but "Continue with Google" created the account and dropped them
  * straight into the app.
  *
  * Since #854 (29 Oct 2026) the 30-minute "fresh sign-up" window is gone:

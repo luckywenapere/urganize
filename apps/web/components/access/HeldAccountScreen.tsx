@@ -220,7 +220,7 @@ export function HeldAccountScreen() {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
-        if (!cancelled) router.replace('/auth');
+        if (!cancelled) router.replace('/login');
         return;
       }
       const metadata = (data.session?.user.user_metadata || {}) as Record<string, unknown>;
@@ -265,7 +265,7 @@ export function HeldAccountScreen() {
     try {
       await logout();
     } finally {
-      router.replace('/auth');
+      router.replace('/login');
     }
   };
 

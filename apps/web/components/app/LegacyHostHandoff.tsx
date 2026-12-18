@@ -7,7 +7,7 @@ import { isLegacyAppHost } from '@/lib/app-hosts';
 import { buildHandoffUrl } from '@/lib/legacy-host-handoff';
 
 /**
- * On an old host (LEGACY_APP_HOSTS in lib/app-hosts.ts), moves the visitor to studio.urganize.co, signed in if they
+ * On an old host (LEGACY_APP_HOSTS in lib/app-hosts.ts), moves the visitor to urganize.co, signed in if they
  * were signed in here. Renders nothing anywhere else. See
  * lib/legacy-host-handoff.ts for why the old host still serves the app.
  */

@@ -107,8 +107,8 @@ async function computeCardTrialRequired(
   }
 }
 
-// onboardingSetupRequired: a brand-new sign-up (e.g. Google from /auth) that
-// never went through /onboarding. Independent of the card-trial flag. See
+// onboardingSetupRequired: a brand-new sign-up (e.g. Google from /login) that
+// never went through /signup. Independent of the card-trial flag. See
 // lib/onboarding-setup.ts. Fails closed (false) on any read error.
 async function computeOnboardingSetupRequired(userId: string, supabaseUrl: string): Promise<boolean> {
   const admin = createAdminClient(supabaseUrl);
@@ -241,7 +241,7 @@ export async function GET(request: NextRequest) {
     auth.supabaseUrl,
     snapshot
   );
-  // Only asked for by /auth/callback (?onboardingCheck=1), so every other
+  // Only asked for by /login/callback (?onboardingCheck=1), so every other
   // consumer of this hot endpoint pays nothing extra.
   const onboardingSetupRequired =
     request.nextUrl.searchParams.get('onboardingCheck') === '1'

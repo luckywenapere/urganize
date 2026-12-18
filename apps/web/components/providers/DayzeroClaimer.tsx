@@ -3,7 +3,7 @@
 // Day Zero (#1393): finishes a license claim that was waiting for an account.
 //
 // A signed-out buyer leaves /dayzero/callback with their license held in an
-// httpOnly cookie, then signs in (/auth) or makes an account (/onboarding, or
+// httpOnly cookie, then signs in (/login) or makes an account (/signup, or
 // Google). Whichever way they come back, this sees the readable
 // `urg_dz_pending` marker once they are signed in and asks the server to attach
 // the license. Then it shows the "Solo Plus is yours" screen, except mid-onboarding,
@@ -47,7 +47,7 @@ const hasPendingCookie = () =>
   document.cookie.split(';').some((part) => part.trim() === `${DAYZERO_PENDING_COOKIE}=1`);
 
 /** Places where jumping to the success screen would interrupt the person. */
-const isMidFlow = (path: string) => path.startsWith('/onboarding') || path.startsWith('/auth');
+const isMidFlow = (path: string) => path.startsWith('/signup') || path.startsWith('/login');
 
 export function DayzeroClaimer() {
   const pathname = usePathname() ?? '/';

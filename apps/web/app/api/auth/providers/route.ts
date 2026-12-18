@@ -15,8 +15,8 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const email = normalizeEmail((body as Record<string, unknown>).email);
 
-  // `exists` drives /auth's identifier-first branch (registered → password
-  // field, unregistered → /onboarding hand-off). It must only be false when
+  // `exists` drives /login's identifier-first branch (registered → password
+  // field, unregistered → /signup hand-off). It must only be false when
   // we are CERTAIN there is no account: the client treats a lookup error as
   // "unknown" and fails open to the password field, so a 500 here is safer
   // than a guessed false.

@@ -8,7 +8,7 @@ import { ROLLOUT_CHAT_KEY as OPEN_KEY } from '@/lib/tab-memory';
  * The Sessions tab's own state (Nov 2, 2026): which rollout's session is open
  * (null = the list of rollouts), and the brief "Back to <rollout>" pill that a
  * message typed on a rollout page leaves behind. Not in the URL: the tab's
- * address stays /dashboard/sessions, and the arrow in the session's header is
+ * address stays /sessions, and the arrow in the session's header is
  * the way back to the list.
  */
 type SessionsViewState = {

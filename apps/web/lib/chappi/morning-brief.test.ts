@@ -101,7 +101,7 @@ describe('buildMorningBrief', () => {
   it('lists release days in the next two weeks only', () => {
     const brief = buildMorningBrief(input());
     expect(brief.upcoming).toEqual([
-      { text: 'Midnight comes out', meta: 'Fri 20 Nov · 9 days', tone: 'plain', href: `/dashboard?release=${REL}` },
+      { text: 'Midnight comes out', meta: 'Fri 20 Nov · 9 days', tone: 'plain', href: `/home?release=${REL}` },
     ]);
     const past = buildMorningBrief(
       input({ releases: [{ id: REL, title: 'Old one', artistName: 'D', releaseDate: '2026-11-01' }] })
@@ -121,7 +121,7 @@ describe('buildMorningBrief', () => {
     expect(brief.next).toEqual({
       text: 'Check what is left on Midnight while it is quiet.',
       label: 'Open the rollout',
-      href: `/dashboard?release=${REL}`,
+      href: `/home?release=${REL}`,
     });
   });
 
@@ -305,7 +305,7 @@ describe('team chats in the brief (#1483)', () => {
     expect(brief.changed[0]).toEqual({
       text: '3 new messages in Lagos Rain and 1 in Sunday Sessions EP.',
       tone: 'plain',
-      href: '/dashboard?release=99999999-2222-4333-8444-555555555555&chat=1',
+      href: '/home?release=99999999-2222-4333-8444-555555555555&chat=1',
     });
   });
 

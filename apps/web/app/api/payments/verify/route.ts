@@ -15,7 +15,7 @@ import { TRANSFER_CHECKOUT_SOURCE } from '@/lib/self-serve';
 //
 //   - The webhook usually arrives first. The UI lookup returns
 //     status='success', the page shows a celebratory state, and pushes
-//     the user into /dashboard.
+//     the user into /home.
 //   - In the race window where the user lands here before the webhook,
 //     the row still says 'pending'. We return that verbatim and the
 //     callback page polls / retries.

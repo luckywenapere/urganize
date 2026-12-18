@@ -246,7 +246,7 @@ export function PitchSongField({
       {data.out && !data.smartLinkUrl ? (
         <p className="mx-4 mb-3 rounded-lg bg-status-warning/10 px-3 py-2 text-[13px] text-content-primary">
           {NO_SMART_LINK}{' '}
-          <Link href={`/dashboard/distribute/${releaseId}?tab=link`} className="font-semibold text-brand underline-offset-2 hover:underline">
+          <Link href={`/distro/${releaseId}?tab=link`} className="font-semibold text-brand underline-offset-2 hover:underline">
             Set up your smart link
           </Link>
         </p>

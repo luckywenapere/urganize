@@ -9,21 +9,21 @@ const base = {
   artistName: 'Tems',
   releaseTitle: 'Free Mind',
   roles: ['producer'],
-  claimUrl: 'https://studio.urganize.co/claim/abc123',
+  claimUrl: 'https://urganize.co/claim/abc123',
 };
 
 describe('ClaimPageEmail', () => {
   it('the first email: the credit, the page, one button and a plain-text part that says the same', async () => {
     const { html, text } = await renderEmail(
-      ClaimPageEmail({ ...base, kind: 'invite', unsubscribeUrl: 'https://studio.urganize.co/unsubscribe?t=x' })
+      ClaimPageEmail({ ...base, kind: 'invite', unsubscribeUrl: 'https://urganize.co/unsubscribe?t=x' })
     );
     expect(text).toContain('Hey Ada,');
     expect(text).toContain("Tems' team credited you as producer on Free Mind.");
     expect(text).toContain('Your page is ready.');
     expect(text).toContain('Claim your page');
     // The plain-text fallback carries the link itself, not only the button label.
-    expect(text).toContain('https://studio.urganize.co/claim/abc123');
-    expect(html).toContain('href="https://studio.urganize.co/claim/abc123"');
+    expect(text).toContain('https://urganize.co/claim/abc123');
+    expect(html).toContain('href="https://urganize.co/claim/abc123"');
     expect(html).toContain('/unsubscribe?t=x');
     expect(html.match(/claim\/abc123/g)?.length).toBe(1);
     expect(html).not.toContain('var(--');

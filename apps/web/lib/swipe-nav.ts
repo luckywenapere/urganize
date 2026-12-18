@@ -1,3 +1,4 @@
+import { isWorkspacePath } from '@/lib/workspace-paths';
 // The swipe navigation (URG-380, Oyin approved the mocks Oct 18, 2026).
 //
 // Two top tabs you swipe between since #1320, Home · Ask Chappi (the rollout
@@ -19,10 +20,10 @@ export type SwipeTabKey = 'artists' | 'urgans' | 'sessions' | 'settings';
 
 /** The Settings page (Nov 2, 2026): the fourth page of the swipe row, after
  *  Rollouts, opened from your photo. It has no label in the tab row. */
-export const SETTINGS_PAGE_HREF = '/dashboard/account';
+export const SETTINGS_PAGE_HREF = '/account';
 
 /** The Sessions tab: one session per rollout (Nov 2, 2026). */
-export const SESSIONS_HREF = '/dashboard/sessions';
+export const SESSIONS_HREF = '/sessions';
 
 export type SwipeTab = { key: SwipeTabKey; label: string; href: string };
 
@@ -113,8 +114,8 @@ export function readSwipeNavQuery(value: string | null | undefined): boolean | n
  *  Next's ReadonlyURLSearchParams). */
 type SearchLike = string | { get: (name: string) => string | null } | null | undefined;
 
-/** True when the address opens a rollout: /dashboard?release=<id>. Since
- *  Oct 30, 2026 /dashboard alone is the artist list, so the path cannot tell
+/** True when the address opens a rollout: /home?release=<id>. Since
+ *  Oct 30, 2026 /home alone is the artist list, so the path cannot tell
  *  the two apart; the query does. */
 export function opensRollout(search: SearchLike): boolean {
   if (!search) return false;
@@ -123,14 +124,14 @@ export function opensRollout(search: SearchLike): boolean {
 }
 
 /** Which tab a path is, or null for a pushed screen (a rollout, settings…).
- *  Pass the query too: /dashboard is the Artists tab, but /dashboard?release=
+ *  Pass the query too: /home is the Artists tab, but /home?release=
  *  is a rollout pushed over it. */
 export function swipeTabForPath(pathname: string | null | undefined, search?: SearchLike): SwipeTabKey | null {
   if (!pathname) return null;
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path === ARTISTS_HREF) return opensRollout(search) ? null : 'artists';
   // The old address still shows the list (for Android apps built before the move).
-  if (path === '/dashboard/artists') return 'artists';
+  if (path === '/artistes') return 'artists';
   if (path === URGANS_HREF) return 'urgans';
   if (path === SESSIONS_HREF) return 'sessions';
   if (path === SETTINGS_PAGE_HREF) return 'settings';
@@ -147,15 +148,15 @@ export function swipeAreaForPath(pathname: string | null | undefined, search?: S
   if (tab) return tab;
   if (!pathname) return null;
   if (
-    pathname === '/dashboard' ||
-    pathname.startsWith('/dashboard/releases') ||
-    pathname.startsWith('/dashboard/artists') ||
+    pathname === '/home' ||
+    pathname.startsWith('/drops') ||
+    pathname.startsWith('/artistes') ||
     artistIdFromPath(pathname) !== null ||
-    pathname.startsWith('/dashboard/distribute')
+    pathname.startsWith('/distro')
   ) {
     return 'artists';
   }
-  if (pathname.startsWith('/dashboard/urgans')) return 'urgans';
+  if (pathname.startsWith('/chappi')) return 'urgans';
   return null;
 }
 
@@ -166,10 +167,10 @@ export function swipeAreaForPath(pathname: string | null | undefined, search?: S
  * artist, a person, credits, notes) already carry their own back control.
  */
 export const SWIPE_BACK_PATHS: readonly string[] = [
-  '/dashboard/directory',
-  '/dashboard/relationships',
-  '/dashboard/opportunities',
-  '/dashboard/press-kits',
+  '/plug',
+  '/relationships',
+  '/opportunities',
+  '/press-kits',
   // Team left the tabs for the account page (Nov 1, 2026), so it is a pushed page.
   TEAM_HREF,
 ];
@@ -183,7 +184,7 @@ export function swipeBackFor(pathname: string | null | undefined): { href: strin
 
 /** An earlier in-app page is a fine place to go back to only when it is inside the app. */
 export function swipeBackTarget(previous: string | null, current: string, fallback: string): string {
-  if (previous && previous.startsWith('/dashboard') && previous.split('?')[0] !== current) return previous;
+  if (previous && isWorkspacePath(previous) && previous.split('?')[0] !== current) return previous;
   return fallback;
 }
 
@@ -315,7 +316,7 @@ export function lerpIndicator(
 
 export type UrgansLink = { session: string | null; message: string | null; fromCard: string | null };
 
-/** /dashboard/urgans?s=<chat>, ?m=<message> and ?from=card:<id>. */
+/** /chappi?s=<chat>, ?m=<message> and ?from=card:<id>. */
 export function readUrgansLink(search: string | URLSearchParams | null | undefined): UrgansLink {
   const params = typeof search === 'string' || !search ? new URLSearchParams(search ?? '') : search;
   const from = params.get('from');

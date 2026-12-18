@@ -259,7 +259,7 @@ export function buildMorningBrief(input: BriefInput): MorningBrief {
         text: clip(who ? `${who} finished ${task.title}` : `${task.title} is done`, MAX_TEXT),
         ...(title ? { meta: clip(title, MAX_META) } : {}),
         tone: 'good' as const,
-        ...(task.releaseId ? { href: `/dashboard?release=${task.releaseId}` } : {}),
+        ...(task.releaseId ? { href: `/home?release=${task.releaseId}` } : {}),
       };
     });
 
@@ -288,7 +288,7 @@ export function buildMorningBrief(input: BriefInput): MorningBrief {
     text: clip(days === 0 ? `${release.title} comes out today` : `${release.title} comes out`, MAX_TEXT),
     meta: days === 0 ? clip(release.artistName, MAX_META) : `${shortDayLabel(release.releaseDate ?? '')} · ${plural(days, 'day', 'days')}`,
     tone: 'plain' as const,
-    href: `/dashboard?release=${release.id}`,
+    href: `/home?release=${release.id}`,
   }));
 
   const nearest = soon[0]?.release ?? null;
@@ -379,7 +379,7 @@ function templateNext(needs: readonly MorningBriefItem[], nearest: BriefRelease 
     return {
       text: clip(`Check what is left on ${nearest.title} while it is quiet.`, MAX_TEXT),
       label: 'Open the rollout',
-      href: `/dashboard?release=${nearest.id}`,
+      href: `/home?release=${nearest.id}`,
     };
   }
   return null;

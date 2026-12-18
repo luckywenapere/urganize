@@ -82,7 +82,7 @@ export async function sendWeeklyMotivationalNudges(
       await sendPushToUsers(adminClient, [profile.id], {
         title: nudge.title,
         body: nudge.body,
-        url: '/dashboard',
+        url: '/home',
         tag: `urganize-${MOTIVATIONAL_KIND}`,
       });
 
@@ -94,7 +94,7 @@ export async function sendWeeklyMotivationalNudges(
         kind: MOTIVATIONAL_KIND,
         title: nudge.title,
         body: nudge.body,
-        url: '/dashboard',
+        url: '/home',
         send_at: nowIso,
         sent_at: nowIso,
       });

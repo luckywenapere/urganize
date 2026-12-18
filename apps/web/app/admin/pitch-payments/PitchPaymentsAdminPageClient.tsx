@@ -12,7 +12,7 @@ import { formatNaira } from '@/lib/pitch-payments';
 // settle cleanly, a refund that failed, and a curator paused by strikes.
 //
 // Follows the /admin/teams pattern exactly: gate on the backing GET
-// (authLoading -> !user -> /auth; the GET's own 401/403 -> /dashboard), a
+// (authLoading -> !user -> /login; the GET's own 401/403 -> /home), a
 // runAction helper that POSTs {action, ...} and refetches on success, and a
 // per-row busy id. Deliberately NOT flag-gated in the API — the note on
 // the route explains why: a failed refund has to stay visible whether or not
@@ -118,7 +118,7 @@ export default function PitchPaymentsAdminPageClient() {
       try {
         const token = await getAccessToken();
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const response = await fetch('/api/admin/pitch-payments', {
@@ -126,7 +126,7 @@ export default function PitchPaymentsAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<Payload> & { error?: string };
@@ -162,7 +162,7 @@ export default function PitchPaymentsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

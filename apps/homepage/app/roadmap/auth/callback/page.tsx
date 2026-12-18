@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
-// Mirrors apps/web/app/auth/callback/page.tsx's PKCE + hash-token handling,
+// Mirrors apps/web/app/login/callback/page.tsx's PKCE + hash-token handling,
 // simplified: no profiles upsert (the roadmap doesn't use profiles) and no
 // role/onboarding logic — just resolve the session and return to /roadmap.
 export default function RoadmapAuthCallbackPage() {

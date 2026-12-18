@@ -111,7 +111,7 @@ export function CareerQuestions({
   onChange,
   today,
   onDone,
-  loginHref = '/auth',
+  loginHref = '/login',
 }: {
   draft: CareerDraft;
   onChange: (next: CareerDraft) => void;

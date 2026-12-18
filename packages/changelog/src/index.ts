@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.321.0",
+    date: "December 18, 2026",
+    title: "One address: urganize.co",
+    tag: "App",
+    highlights: [
+      "Urganize now has one address: urganize.co. Open it and sign in there.",
+      "Pages have short names now, like urganize.co/home and urganize.co/chappi. Your old links and bookmarks still open the right page.",
+    ],
+  },
+  {
     version: "1.320.0",
     date: "December 18, 2026",
     highlights: [

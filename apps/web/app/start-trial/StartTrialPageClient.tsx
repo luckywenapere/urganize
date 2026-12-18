@@ -43,7 +43,7 @@ import {
 // Redirect rules (deliberately narrow):
 //   - flag off            → HOME_PATH (three-guard pattern: effect + fetch
 //                           skip + render null)
-//   - not signed in       → /auth?next=/start-trial
+//   - not signed in       → /login?next=/start-trial
 //   - curator-only        → /curator (team billing never applies to them)
 //   - hasAccess           → HOME_PATH (also fires when the webhook lands
 //                           while this page is open — see visibilitychange)
@@ -98,7 +98,7 @@ export default function StartTrialPageClient() {
   useEffect(() => {
     if (!CARD_TRIAL_ENABLED || isAuthLoading) return;
     if (!isAuthenticated) {
-      router.replace('/auth?next=/start-trial');
+      router.replace('/login?next=/start-trial');
       return;
     }
     if (String(user?.role || '').toLowerCase() === 'curator') {

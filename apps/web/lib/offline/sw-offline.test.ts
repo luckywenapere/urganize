@@ -60,12 +60,12 @@ function fakeResponse(body: string, options: { ok?: boolean; type?: string } = {
 }
 
 // The real Cache API resolves a relative URL string against the current
-// origin before matching (e.g. caches.match('/dashboard') matches an entry
-// keyed by 'https://studio.urganize.co/dashboard') — sw-offline.js relies on
+// origin before matching (e.g. caches.match('/home') matches an entry
+// keyed by 'https://urganize.co/home') — sw-offline.js relies on
 // exactly that when it looks up the cached app shell by the relative path
-// '/dashboard'. This fake mirrors that resolution rather than doing plain
+// '/home'. This fake mirrors that resolution rather than doing plain
 // string equality, so the test proves the SAME behavior the browser gives.
-const FAKE_ORIGIN = 'https://studio.urganize.co';
+const FAKE_ORIGIN = 'https://urganize.co';
 function resolveCacheKey(request: { url: string } | string): string {
   const raw = typeof request === 'string' ? request : request.url;
   return new URL(raw, FAKE_ORIGIN).href;
@@ -116,7 +116,7 @@ function loadServiceWorker(fetchImpl: typeof fetch, search = '') {
   const { cacheStorage } = createFakeCacheStorage();
 
   const fakeSelf = {
-    location: { origin: 'https://studio.urganize.co', search },
+    location: { origin: 'https://urganize.co', search },
     addEventListener: (type: string, listener: Listener) => {
       listeners[type] = listeners[type] || [];
       listeners[type].push(listener);
@@ -175,7 +175,7 @@ describe('sw-offline.js routing', () => {
   it('never intercepts /api/* requests', async () => {
     const fetchImpl = vi.fn();
     const { listeners } = loadServiceWorker(fetchImpl);
-    const request = fakeRequest('https://studio.urganize.co/api/command-center');
+    const request = fakeRequest('https://urganize.co/api/command-center');
     const responded = await dispatchFetch(listeners, request);
     expect(responded).toBeUndefined();
     expect(fetchImpl).not.toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe('sw-offline.js routing', () => {
   it('never intercepts a non-GET request', async () => {
     const fetchImpl = vi.fn();
     const { listeners } = loadServiceWorker(fetchImpl);
-    const request = fakeRequest('https://studio.urganize.co/dashboard', { method: 'POST' });
+    const request = fakeRequest('https://urganize.co/home', { method: 'POST' });
     const responded = await dispatchFetch(listeners, request);
     expect(responded).toBeUndefined();
   });
@@ -200,7 +200,7 @@ describe('sw-offline.js routing', () => {
   it('serves /_next/static/* cache-first', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(fakeResponse('body-v1'));
     const { listeners } = loadServiceWorker(fetchImpl);
-    const url = 'https://studio.urganize.co/_next/static/chunks/main.js';
+    const url = 'https://urganize.co/_next/static/chunks/main.js';
 
     const first = await dispatchFetch(listeners, fakeRequest(url));
     await first;
@@ -220,7 +220,7 @@ describe('sw-offline.js routing', () => {
       .mockResolvedValueOnce(fakeResponse('<html>settings</html>'))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
     const { listeners } = loadServiceWorker(fetchImpl);
-    const request = () => fakeRequest('https://studio.urganize.co/settings', { mode: 'navigate' });
+    const request = () => fakeRequest('https://urganize.co/settings', { mode: 'navigate' });
 
     const firstResponse = await (await dispatchFetch(listeners, request()))!;
     expect(await firstResponse.text()).toBe('<html>settings</html>');
@@ -239,7 +239,7 @@ describe('sw-offline.js routing', () => {
     let work: Promise<unknown> | undefined;
     for (const listener of listeners.message || []) {
       listener({
-        data: { type: 'precache-routes', paths: ['/dashboard/notes', '//evil.test', '/api/x'] },
+        data: { type: 'precache-routes', paths: ['/notes', '//evil.test', '/api/x'] },
         waitUntil: (p: Promise<unknown>) => {
           work = p;
         },
@@ -251,7 +251,7 @@ describe('sw-offline.js routing', () => {
 
     const offline = await (await dispatchFetch(
       listeners,
-      fakeRequest('https://studio.urganize.co/dashboard/notes', { mode: 'navigate' })
+      fakeRequest('https://urganize.co/notes', { mode: 'navigate' })
     ))!;
     expect(await offline.text()).toBe('<html>notes</html>');
   });
@@ -262,7 +262,7 @@ describe('sw-offline.js routing', () => {
       .mockResolvedValueOnce(fakeResponse('rsc-payload'))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
     const { listeners } = loadServiceWorker(fetchImpl);
-    const url = 'https://studio.urganize.co/dashboard/notes?_rsc=abc';
+    const url = 'https://urganize.co/notes?_rsc=abc';
 
     await (await dispatchFetch(listeners, fakeRequest(url)))!;
     const offline = await (await dispatchFetch(listeners, fakeRequest(url)))!;
@@ -279,7 +279,7 @@ describe('sw-offline.js routing', () => {
     // Prime the dashboard shell in the cache.
     const dashboardResponse = await (await dispatchFetch(
       listeners,
-      fakeRequest('https://studio.urganize.co/dashboard', { mode: 'navigate' })
+      fakeRequest('https://urganize.co/home', { mode: 'navigate' })
     ))!;
     expect(await dashboardResponse.text()).toBe('<html>dashboard-shell</html>');
 
@@ -287,7 +287,7 @@ describe('sw-offline.js routing', () => {
     // still resolve to the app shell rather than a dead end.
     const scopedResponse = await (await dispatchFetch(
       listeners,
-      fakeRequest('https://studio.urganize.co/dashboard?release=abc', { mode: 'navigate' })
+      fakeRequest('https://urganize.co/home?release=abc', { mode: 'navigate' })
     ))!;
     expect(await scopedResponse.text()).toBe('<html>dashboard-shell</html>');
   });
@@ -303,7 +303,7 @@ describe('sw-offline.js routing', () => {
     // observable rather than accidentally matching an empty cache.
     await (await dispatchFetch(
       listeners,
-      fakeRequest('https://studio.urganize.co/dashboard', { mode: 'navigate' })
+      fakeRequest('https://urganize.co/home', { mode: 'navigate' })
     ))!;
 
     const publicPaths = [
@@ -312,7 +312,7 @@ describe('sw-offline.js routing', () => {
       '/capture/some-token',
       '/curator',
       '/curator/join/abc',
-      '/auth',
+      '/login',
       '/join/abc',
       '/invite/accept',
     ];
@@ -320,7 +320,7 @@ describe('sw-offline.js routing', () => {
     for (const path of publicPaths) {
       const response = await (await dispatchFetch(
         listeners,
-        fakeRequest(`https://studio.urganize.co${path}`, { mode: 'navigate' })
+        fakeRequest(`https://urganize.co${path}`, { mode: 'navigate' })
       ))!;
       const body = await response.text();
       expect(body).not.toContain('dashboard-shell');
@@ -334,7 +334,7 @@ describe('sw-offline.js routing', () => {
 
     const response = await (await dispatchFetch(
       listeners,
-      fakeRequest('https://studio.urganize.co/some/random/path', { mode: 'navigate' })
+      fakeRequest('https://urganize.co/some/random/path', { mode: 'navigate' })
     ))!;
     const body = await response.text();
     expect(body).toContain("You're offline");
@@ -378,7 +378,7 @@ describe('sw-offline.js stale-while-revalidate shell (URG-314)', () => {
     };
     return withHeaders;
   }
-  const nav = (path: string) => fakeRequest(`https://studio.urganize.co${path}`, { mode: 'navigate' });
+  const nav = (path: string) => fakeRequest(`https://urganize.co${path}`, { mode: 'navigate' });
   const STATIC_B1 = { 'x-nextjs-prerender': '1', 'x-urg-build': 'b1' };
 
   it('answers a static app page from the device and refreshes it in the background', async () => {
@@ -388,10 +388,10 @@ describe('sw-offline.js stale-while-revalidate shell (URG-314)', () => {
       .mockResolvedValueOnce(stamped('<html>second</html>', STATIC_B1));
     const { listeners } = loadServiceWorker(fetchImpl as unknown as typeof fetch, '?v=b1');
 
-    const first = await (await dispatchFetch(listeners, nav('/dashboard')))!;
+    const first = await (await dispatchFetch(listeners, nav('/home')))!;
     expect(await first.text()).toBe('<html>first</html>');
 
-    const second = await (await dispatchFetch(listeners, nav('/dashboard')))!;
+    const second = await (await dispatchFetch(listeners, nav('/home')))!;
     // Served the cached copy instantly, while the network refresh ran.
     expect(await second.text()).toBe('<html>first</html>');
     expect(fetchImpl).toHaveBeenCalledTimes(2);
@@ -403,18 +403,18 @@ describe('sw-offline.js stale-while-revalidate shell (URG-314)', () => {
       .mockResolvedValueOnce(stamped('<html>old build</html>', { 'x-nextjs-prerender': '1', 'x-urg-build': 'b0' }))
       .mockResolvedValueOnce(stamped('<html>net</html>', STATIC_B1));
     const { listeners } = loadServiceWorker(fetchImpl as unknown as typeof fetch, '?v=b1');
-    await (await dispatchFetch(listeners, nav('/dashboard')))!;
-    const second = await (await dispatchFetch(listeners, nav('/dashboard')))!;
+    await (await dispatchFetch(listeners, nav('/home')))!;
+    const second = await (await dispatchFetch(listeners, nav('/home')))!;
     expect(await second.text()).toBe('<html>net</html>');
   });
 
-  it('keeps dynamic pages and /auth network-first', async () => {
+  it('keeps dynamic pages and /login network-first', async () => {
     const fetchImpl = vi.fn().mockImplementation(async () => stamped('<html>live</html>', { 'x-urg-build': 'b1' }));
     const { listeners } = loadServiceWorker(fetchImpl as unknown as typeof fetch, '?v=b1');
-    await (await dispatchFetch(listeners, nav('/dashboard/releases/abc')))!;
-    await (await dispatchFetch(listeners, nav('/dashboard/releases/abc')))!;
-    await (await dispatchFetch(listeners, nav('/auth')))!;
-    await (await dispatchFetch(listeners, nav('/auth')))!;
+    await (await dispatchFetch(listeners, nav('/drops/abc')))!;
+    await (await dispatchFetch(listeners, nav('/drops/abc')))!;
+    await (await dispatchFetch(listeners, nav('/login')))!;
+    await (await dispatchFetch(listeners, nav('/login')))!;
     expect(fetchImpl).toHaveBeenCalledTimes(4);
   });
 
@@ -432,7 +432,7 @@ describe('sw-offline.js stale-while-revalidate shell (URG-314)', () => {
   it('versions its caches by build and clears everything on clear-all', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(stamped('<html>x</html>', STATIC_B1));
     const { listeners, cacheStorage } = loadServiceWorker(fetchImpl as unknown as typeof fetch, '?v=b1');
-    await (await dispatchFetch(listeners, nav('/dashboard')))!;
+    await (await dispatchFetch(listeners, nav('/home')))!;
     expect(await cacheStorage.keys()).toContain('urganize-offline-html-b1');
     await cacheStorage.open('some-unrelated-cache');
 

@@ -22,7 +22,7 @@ export function findSomeoneHref(input: {
     release: input.releaseId,
     task: input.taskId,
   });
-  return `/dashboard/directory?${params.toString()}`;
+  return `/plug?${params.toString()}`;
 }
 
 export type TaskAsk = {

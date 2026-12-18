@@ -72,11 +72,11 @@ describe('copy', () => {
     expect(roleWithArticle('mix_engineer')).toBe('a mix engineer');
   });
   it('the share text says it is private first, and carries the link', () => {
-    const text = directoryInviteShareText({ name: 'Tobi Ade', role: 'video_director', url: 'https://studio.urganize.co/welcome/abc' });
+    const text = directoryInviteShareText({ name: 'Tobi Ade', role: 'video_director', url: 'https://urganize.co/welcome/abc' });
     expect(text.startsWith('Hi Tobi,')).toBe(true);
     expect(text).toContain('as a video director');
     expect(text).toContain('Only you can see it until you publish it.');
-    expect(text.endsWith('https://studio.urganize.co/welcome/abc')).toBe(true);
+    expect(text.endsWith('https://urganize.co/welcome/abc')).toBe(true);
   });
   it('the WhatsApp link carries the text, encoded', () => {
     expect(whatsappShareHref('a b&c')).toBe('https://wa.me/?text=a%20b%26c');

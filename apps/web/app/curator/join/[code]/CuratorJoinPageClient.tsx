@@ -273,7 +273,7 @@ export function CuratorJoinPageClient({
       // 'curator' goes into auth metadata so the OAuth callback's fallback
       // profile upsert cannot write a team role over it.
       // The code rides in user_metadata (URG-386): with email confirmation
-      // on there is no session yet, and /auth/callback redeems it once the
+      // on there is no session yet, and /login/callback redeems it once the
       // email is confirmed, on whichever device opens the link. It used to
       // fail here with "Could not use this link."
       const signupResult = await signup(email.trim().toLowerCase(), password, trimmedName, 'curator', undefined, {
@@ -389,7 +389,7 @@ export function CuratorJoinPageClient({
           {/* The form below is server-rendered but still needs JS to SUBMIT
               (supabase-js owns sign-up and the Google redirect), so a browser
               with scripting blocked has to be told rather than left tapping a
-              dead button. Same notice /auth and /onboarding carry. */}
+              dead button. Same notice /login and /signup carry. */}
           <noscript>
             <p className="mb-4 rounded-lg border border-stroke-default bg-bg-surface p-3 text-sm text-content-secondary">
               JavaScript is switched off in this browser, so signing up will not
@@ -430,7 +430,7 @@ export function CuratorJoinPageClient({
                 <p className="text-sm text-content-secondary">{stateMessage(loadState.state)}</p>
                 {loadState.state === 'used' ? (
                   <Link
-                    href="/auth"
+                    href="/login"
                     className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-content-inverse hover:bg-brand-hover"
                   >
                     Go to sign in
@@ -489,7 +489,7 @@ export function CuratorJoinPageClient({
                     invited stranger — who is essentially never signed in — got a
                     skeleton until ~1MB of JS had hydrated. Same removal, for the
                     same reason, that "The front door is server-rendered" made on
-                    /auth. The rare already-signed-in visitor sees this form for
+                    /login. The rare already-signed-in visitor sees this form for
                     one frame before the branch above replaces it, which is a far
                     better trade than everyone seeing nothing. */}
                 {!hasMounted || !isAuthenticated ? (
@@ -585,7 +585,7 @@ export function CuratorJoinPageClient({
                     <p className="text-center text-xs text-content-tertiary">
                       Already have an account?{' '}
                       <Link
-                        href={`/auth?next=${encodeURIComponent(`/curator/join/${code}`)}`}
+                        href={`/login?next=${encodeURIComponent(`/curator/join/${code}`)}`}
                         className="text-brand hover:underline"
                       >
                         Sign in

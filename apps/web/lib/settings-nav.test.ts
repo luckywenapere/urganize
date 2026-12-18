@@ -234,53 +234,53 @@ describe('resolveDesktopSegment', () => {
 
 describe('buildSettingsUrl', () => {
   it('opens on the current page and keeps every other param', () => {
-    expect(buildSettingsUrl('/dashboard', 'release=abc&scene=metadata', { segment: 'billing' })).toBe(
-      '/dashboard?release=abc&scene=metadata&settings=billing'
+    expect(buildSettingsUrl('/home', 'release=abc&scene=metadata', { segment: 'billing' })).toBe(
+      '/home?release=abc&scene=metadata&settings=billing'
     );
   });
 
   it('opens at the menu when no segment is given', () => {
-    expect(buildSettingsUrl('/dashboard', '')).toBe('/dashboard?settings=menu');
+    expect(buildSettingsUrl('/home', '')).toBe('/home?settings=menu');
   });
 
   it('carries the section', () => {
-    expect(buildSettingsUrl('/dashboard', '', { segment: 'artists', section: 'brand-colors' })).toBe(
-      '/dashboard?settings=artists&section=brand-colors'
+    expect(buildSettingsUrl('/home', '', { segment: 'artists', section: 'brand-colors' })).toBe(
+      '/home?settings=artists&section=brand-colors'
     );
   });
 
   it('drops a stale section when the next target has none', () => {
-    expect(buildSettingsUrl('/dashboard', 'settings=artists&section=brand-colors', { segment: 'team' })).toBe(
-      '/dashboard?settings=team'
+    expect(buildSettingsUrl('/home', 'settings=artists&section=brand-colors', { segment: 'team' })).toBe(
+      '/home?settings=team'
     );
   });
 
   it('accepts a leading question mark on the search string', () => {
-    expect(buildSettingsUrl('/dashboard', '?release=abc', { segment: 'team' })).toBe(
-      '/dashboard?release=abc&settings=team'
+    expect(buildSettingsUrl('/home', '?release=abc', { segment: 'team' })).toBe(
+      '/home?release=abc&settings=team'
     );
   });
 });
 
 describe('closeSettingsUrl', () => {
   it('removes only the settings params', () => {
-    expect(closeSettingsUrl('/dashboard', 'release=abc&settings=team&section=teammates&scene=timeline')).toBe(
-      '/dashboard?release=abc&scene=timeline'
+    expect(closeSettingsUrl('/home', 'release=abc&settings=team&section=teammates&scene=timeline')).toBe(
+      '/home?release=abc&scene=timeline'
     );
   });
 
   it('leaves a clean path when nothing else was there', () => {
-    expect(closeSettingsUrl('/dashboard', 'settings=general')).toBe('/dashboard');
+    expect(closeSettingsUrl('/home', 'settings=general')).toBe('/home');
   });
 });
 
 describe('settingsDeepLink', () => {
   it('points at the dashboard, because callers outside app chrome need somewhere with chrome', () => {
-    expect(settingsDeepLink({ segment: 'billing' })).toBe('/dashboard?settings=billing');
+    expect(settingsDeepLink({ segment: 'billing' })).toBe('/home?settings=billing');
     expect(settingsDeepLink({ segment: 'directory', section: 'directory' })).toBe(
-      '/dashboard?settings=directory&section=directory'
+      '/home?settings=directory&section=directory'
     );
-    expect(settingsDeepLink()).toBe('/dashboard?settings=menu');
+    expect(settingsDeepLink()).toBe('/home?settings=menu');
   });
 });
 
@@ -326,9 +326,9 @@ describe('legacySettingsTarget (the /settings redirect stub)', () => {
 
 describe('canHostSettings', () => {
   it('is true where AppShell mounts the pop-up', () => {
-    expect(canHostSettings('/dashboard')).toBe(true);
-    expect(canHostSettings('/dashboard/urgans')).toBe(true);
-    expect(canHostSettings('/dashboard/notes')).toBe(true);
+    expect(canHostSettings('/home')).toBe(true);
+    expect(canHostSettings('/chappi')).toBe(true);
+    expect(canHostSettings('/notes')).toBe(true);
     expect(canHostSettings('/settings')).toBe(true);
   });
 
@@ -367,18 +367,18 @@ describe('isPlainLeftClick', () => {
 });
 
 describe('settingsLeaveHref', () => {
-  const base = 'https://studio.urganize.co/dashboard?settings=menu';
+  const base = 'https://urganize.co/home?settings=menu';
   it('returns the path for a plain in-app link', () => {
-    expect(settingsLeaveHref({ href: 'https://studio.urganize.co/dashboard/press-kits' }, base)).toBe(
-      '/dashboard/press-kits'
+    expect(settingsLeaveHref({ href: 'https://urganize.co/press-kits' }, base)).toBe(
+      '/press-kits'
     );
-    expect(settingsLeaveHref({ href: '/dashboard/home?x=1#a' }, base)).toBe('/dashboard/home?x=1#a');
+    expect(settingsLeaveHref({ href: '/home?x=1#a' }, base)).toBe('/home?x=1#a');
   });
   it('leaves other tabs, downloads, other sites and settings links alone', () => {
     expect(settingsLeaveHref({ href: '/x', target: '_blank' }, base)).toBeNull();
     expect(settingsLeaveHref({ href: '/x', download: true }, base)).toBeNull();
     expect(settingsLeaveHref({ href: 'https://example.com/x' }, base)).toBeNull();
-    expect(settingsLeaveHref({ href: '/dashboard?settings=team' }, base)).toBeNull();
+    expect(settingsLeaveHref({ href: '/home?settings=team' }, base)).toBeNull();
   });
 });
 

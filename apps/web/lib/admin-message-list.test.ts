@@ -106,7 +106,7 @@ describe('messageComposeHref (Draft in Emails)', () => {
   it('opens the admin composer aimed at the owner alone, with the subject and opener filled in', () => {
     const href = messageComposeHref({ email: 'ada@example.com', teamName: 'Obi & Co', stage: 'convert' });
     expect(href?.startsWith('/admin/emails/new?')).toBe(true);
-    const draft = parseComposePrefill(new URL(href as string, 'https://studio.urganize.co').searchParams);
+    const draft = parseComposePrefill(new URL(href as string, 'https://urganize.co').searchParams);
     expect(draft).toEqual({
       to: 'ada@example.com',
       subject: 'Checking in on Obi & Co',

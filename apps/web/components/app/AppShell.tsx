@@ -1,4 +1,5 @@
 'use client';
+import { isWorkspacePath } from '@/lib/workspace-paths';
 
 import { Suspense, useEffect, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
@@ -60,15 +61,15 @@ function refreshCatalog(options?: { force?: boolean }) {
 // None of these are needed for first paint — the onboarding wizard, the
 // create-release modal, and the floating support widgets used to be
 // static imports, which shipped their code (the ~1,000-line onboarding flow
-// included) in the render-blocking bundle of every route, /auth included.
+// included) in the render-blocking bundle of every route, /login included.
 // next/dynamic moves each into its own async chunk that loads after hydration.
 // ssr:false is safe: all render nothing on the server today. (HelpMenu moved
 // into the top bar's right cluster 2026-07-23; since 2026-10-14 its rows are
 // in the account menu, useHelpMenuGroups.)
 // The workspace chrome (top bar, side menu, bottom bar, the search bar and the
 // floating UrgAns launcher) lives in components/app/WorkspaceFrame.tsx, mounted
-// by the /dashboard and /settings route layouts (URG-314 batch 7), so none of
-// it rides in /auth's or a public page's first load.
+// by the /home and /settings route layouts (URG-314 batch 7), so none of
+// it rides in /login's or a public page's first load.
 // The invite gate only ever opens after its own /api answer arrives, on a
 // signed-in dashboard page, so its code (and the next-moves engine behind it)
 // does not need to ride in every route's first load (URG-314, 2026-10-16).
@@ -190,7 +191,7 @@ const shouldLoadVercelAnalytics = process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTIC
 // the assistant flag). The bridge that saves and restores chats lives in the
 // workspace layout (WorkspaceFrame); here it only gates warming the two
 // history requests right after sign-in (lib/chappi/history-warm.ts), so Home
-// opens on the last chat without loading the history store on /auth.
+// opens on the last chat without loading the history store on /login.
 const CHAT_HISTORY_ENABLED = isChappiHistoryEnabled();
 
 // In-app issue reporting. Gates the dialog here and the two entry points that
@@ -246,7 +247,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const createOrigin = useShellStore((state) => state.createOrigin);
 
   const isAuthRoute =
-    pathname?.startsWith('/auth') ||
+    pathname?.startsWith('/login') ||
     pathname === '/locked' ||
     // UrgAns for a team behind the wall (app/locked/urgans): no help menu, and
     // the artist-name gate must not intercept a page whose job is to keep
@@ -260,11 +261,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     // Self-serve checkout and its welcome page (2026-10-22): a held account
     // pays here, so no app chrome and no gates.
     pathname?.startsWith('/checkout') ||
-    pathname?.startsWith('/onboarding') ||
+    pathname?.startsWith('/signup') ||
     pathname?.startsWith('/invite');
-  const isDashboardRoute = pathname?.startsWith('/dashboard');
+  const isDashboardRoute = isWorkspacePath(pathname);
   const isPreSavePublicRoute = pathname?.startsWith('/p/');
-  const isOnboardingRoute = pathname?.startsWith('/onboarding');
+  const isOnboardingRoute = pathname?.startsWith('/signup');
   const isInviteRoute = pathname?.startsWith('/invite');
   const isSettingsRoute = pathname === '/settings';
   // The curator surface carries its own frame (CuratorShell) and shows none of
@@ -274,7 +275,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname === '/' ||
     // The sign-in page (#1053): its two-column hero and footer are measured to
     // the window edge, so the signed-in gutter would push them off true.
-    pathname === '/auth' ||
+    pathname === '/login' ||
     // The unsubscribe link in an email, opened by someone who may not be signed in.
     pathname === '/unsubscribe' ||
     // Day Zero activation (#1393), opened by a buyer who may have no account yet.
@@ -566,7 +567,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ArtistNameGate />
       ) : isDashboardRoute || isSettingsRoute ? (
         // The workspace chrome (top bar, side menu, page bar, bottom bar,
-        // search bar, UrgAns launcher) is mounted by the /dashboard and
+        // search bar, UrgAns launcher) is mounted by the /home and
         // /settings route layouts (components/app/WorkspaceFrame.tsx), so its
         // code ships only with those routes (URG-314 batch 7). The frame
         // applies the same signed-in / curator rules showWorkspaceChrome does.
@@ -650,7 +651,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             // form, so the release view — where name and date get
             // prompted — is the destination, wherever the modal was opened
             // from. Flag off, the stay-put behavior above is unchanged.
-            router.push(`/dashboard?release=${releaseId}`);
+            router.push(`/home?release=${releaseId}`);
           }
         }}
       />
@@ -723,11 +724,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {shouldLoadVercelAnalytics ? <Analytics /> : null}
       {/* FirstTimeOnboardingGate was mounted here until 2026-07-29 (URG-191).
           It was a SECOND, legacy onboarding implementation — a 5-step
-          full-screen dashboard takeover that predated the current /onboarding
+          full-screen dashboard takeover that predated the current /signup
           route and never got the 0.16/0.21 visual passes. It fired for any
           profile with onboarding_completed !== true, which meant every path
-          into the app that wasn't /onboarding (invite acceptance above all)
-          hit a stale, unskippable wizard. /onboarding is the only onboarding
+          into the app that wasn't /signup (invite acceptance above all)
+          hit a stale, unskippable wizard. /signup is the only onboarding
           flow now; restore from git history if a post-signup overlay is ever
           wanted again. */}
     </TaskUIProvider>

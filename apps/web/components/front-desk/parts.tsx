@@ -178,7 +178,7 @@ export function DeskGate({ access, children, standalone = true }: { access: Desk
   const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
-    if (access.state === 'signed_out') router.replace(`/auth?next=${encodeURIComponent(pathname || '/front-desk')}`);
+    if (access.state === 'signed_out') router.replace(`/login?next=${encodeURIComponent(pathname || '/front-desk')}`);
   }, [access.state, pathname, router]);
 
   if (access.state === 'on') return <>{children}</>;
@@ -189,7 +189,7 @@ export function DeskGate({ access, children, standalone = true }: { access: Desk
         <p className={s.sub} style={{ margin: '12px auto 0' }}>
           This part of Urganize isn&rsquo;t on for your account.
         </p>
-        <Link href="/dashboard" className={cx(s.btn, s.quiet)} style={{ marginTop: 28 }}>
+        <Link href="/home" className={cx(s.btn, s.quiet)} style={{ marginTop: 28 }}>
           Go home
         </Link>
       </div>

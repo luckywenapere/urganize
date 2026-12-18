@@ -1088,7 +1088,7 @@ async function notifyMissedWindow(admin: Db, pitchId: string, strikeCount: numbe
   await notifyUser(admin, pitch.created_by, {
     title: 'Pitch refunded',
     body: autoRefundLine(payment?.curatorName || 'The curator', payment?.priceKobo ?? 0),
-    path: '/dashboard/pitching',
+    path: '/push',
     tag: `pitch-refund-${pitchId}`,
     trigger: 'pitch_auto_refund',
     ctaLabel: 'See your pitches',
@@ -1134,7 +1134,7 @@ export async function notifyArtistOfReply(admin: Db, pitchId: string): Promise<v
   await notifyUser(admin, pitch.created_by, {
     title: accepted ? 'A curator said yes' : 'A curator replied',
     body: accepted ? acceptedLine(curator, pitch.song_title) : passedLine(curator, pitch.song_title),
-    path: '/dashboard/pitching',
+    path: '/push',
     tag: `pitch-reply-${pitchId}`,
     trigger: 'pitch_replied',
     ctaLabel: 'Read the reply',

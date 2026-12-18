@@ -112,7 +112,7 @@ describe('sign-up attribution', () => {
   });
 
   it('onboarding remembers it on arrival and reports it at the end', () => {
-    const onboarding = read('app/onboarding/OnboardingPageClient.tsx');
+    const onboarding = read('app/signup/OnboardingPageClient.tsx');
     expect(onboarding).toContain('captureSignupSourceFromSearch(window.location.search)');
     expect(onboarding).toContain('reportSignupSource(token)');
   });

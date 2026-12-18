@@ -28,7 +28,7 @@ import { CREATIVE_APPLICATIONS_TABLE, seedCreativeProfileFromInvite } from '@/li
 //   2. A TEAM ACCOUNT IS NOT CONVERTED, IT GAINS A SIDE. Being a curator is the
 //      existence of a curator_profiles row, so an account that already runs
 //      releases keeps its team role untouched and simply becomes dual: inbox at
-//      /curator, workspace still at /dashboard. Only an account with no team
+//      /curator, workspace still at /home. Only an account with no team
 //      footprint at all is written as role='curator', which means "curator-only,
 //      team side never activated" and is undone by POST /api/curator/activate-team.
 //      Flipping a footprinted account to 'curator' would strand its releases

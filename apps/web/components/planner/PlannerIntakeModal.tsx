@@ -289,7 +289,7 @@ function PlannerIntakeModalV1() {
           typeof window !== 'undefined' &&
           new URLSearchParams(window.location.search).get('release') === abandonedReleaseId
         ) {
-          router.replace('/dashboard');
+          router.replace('/home');
         }
       });
     }
@@ -505,7 +505,7 @@ function PlannerIntakeModalV1() {
         });
 
       closeIntake();
-      router.push(`/dashboard?release=${releaseId}`);
+      router.push(`/home?release=${releaseId}`);
     } catch (submitError) {
       setView('error');
       setError(

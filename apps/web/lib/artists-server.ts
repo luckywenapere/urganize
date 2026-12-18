@@ -691,7 +691,7 @@ export async function deleteArtistCatalog(
 /**
  * True when the workspace-consolidation feature flag is enabled at runtime.
  * Mirrors the inline `process.env.NEXT_PUBLIC_FEATURE_WORKSPACE === 'true'`
- * pattern used elsewhere (app/dashboard/page.tsx, the modal/topbar gates).
+ * pattern used elsewhere (app/(workspace)/home/page.tsx, the modal/topbar gates).
  * Centralized here so server routes can read it once and we have a single
  * point to flip when the flag retires.
  */

@@ -19,8 +19,8 @@ import { AI_CONSENT_EVENT, isAiConsentRefusal } from '@/lib/ai-consent';
 
 const SAFE_PATHS = new Set([
   '/locked',
-  '/auth',
-  '/onboarding',
+  '/login',
+  '/signup',
   '/invite',
   '/redeem',
   '/start-trial',

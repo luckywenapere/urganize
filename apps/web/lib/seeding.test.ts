@@ -147,7 +147,7 @@ describe('the claim link', () => {
   });
 
   it('builds the page address and checks the shape of a token', () => {
-    expect(claimUrl('https://studio.urganize.co/', 'abc')).toBe('https://studio.urganize.co/welcome/abc');
+    expect(claimUrl('https://urganize.co/', 'abc')).toBe('https://urganize.co/welcome/abc');
     expect(isPlausibleClaimToken('a'.repeat(32))).toBe(true);
     expect(isPlausibleClaimToken('short')).toBe(false);
     expect(isPlausibleClaimToken('has spaces and are not url safe!!')).toBe(false);
@@ -197,11 +197,11 @@ describe('parseClaimBody: publishing is theirs alone', () => {
 });
 
 describe('the message', () => {
-  const messages = buildSeedMessages({ name: 'Ada Obi', url: 'https://studio.urganize.co/welcome/tok' });
+  const messages = buildSeedMessages({ name: 'Ada Obi', url: 'https://urganize.co/welcome/tok' });
 
   it('carries the link and is signed Oyin', () => {
-    expect(messages.whatsapp).toContain('https://studio.urganize.co/welcome/tok');
-    expect(messages.emailBody).toContain('https://studio.urganize.co/welcome/tok');
+    expect(messages.whatsapp).toContain('https://urganize.co/welcome/tok');
+    expect(messages.emailBody).toContain('https://urganize.co/welcome/tok');
     expect(messages.emailBody.trim().endsWith('Oyin')).toBe(true);
     expect(messages.whatsapp).toContain('Hi Ada,');
   });

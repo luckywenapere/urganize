@@ -5,7 +5,7 @@
  * SIGNED_OUT, or a same-tab sign-in as another account paints the previous
  * account's data (see lib/auth-store.ts). auth-store used to import each
  * store to call its reset, which put every one of those stores into the
- * shared bundle, /auth included.
+ * shared bundle, /login included.
  *
  * Instead each store registers its reset here when its module first loads.
  * A store that never loaded in this tab holds nothing in memory, so there is

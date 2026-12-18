@@ -8,7 +8,7 @@
 //
 // It also holds the access rules in ONE place, so no page repeats them:
 //   flag off           -> the marketing site
-//   not signed in      -> /auth with a next back to here
+//   not signed in      -> /login with a next back to here
 //   no curator profile -> that account's own home
 //
 // The gate is the curator_profiles row (hasCuratorProfile), not profiles.role:
@@ -95,7 +95,7 @@ export function CuratorShell({ children }: { children: ReactNode }) {
     }
     if (isAuthLoading) return;
     if (!isAuthenticated) {
-      router.replace(`/auth?next=${encodeURIComponent(pathname || '/curator')}`);
+      router.replace(`/login?next=${encodeURIComponent(pathname || '/curator')}`);
       return;
     }
     if (hasCuratorProfile === false) {

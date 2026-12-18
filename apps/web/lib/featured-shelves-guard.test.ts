@@ -133,7 +133,7 @@ describe('featured shelves: routes', () => {
 
 describe('featured shelves: the page', () => {
   it('shows the shelves only in the default view, never over search results', () => {
-    const source = stripTsComments(read('app/dashboard/directory/DirectoryPageClient.tsx'));
+    const source = stripTsComments(read('app/(workspace)/plug/DirectoryPageClient.tsx'));
     const shelf = source.indexOf('<DirectoryShelves');
     expect(shelf).toBeGreaterThan(0);
     expect(source.slice(source.lastIndexOf('isDefaultView ?', shelf), shelf)).toContain('isDefaultView ?');
@@ -141,7 +141,7 @@ describe('featured shelves: the page', () => {
   });
 
   it('never ranks the search results by the shelves', () => {
-    const source = stripTsComments(read('app/dashboard/directory/DirectoryPageClient.tsx'));
+    const source = stripTsComments(read('app/(workspace)/plug/DirectoryPageClient.tsx'));
     // activeFilters is the same filters plus the desktop Open to work switch (#1221).
     expect(source).toContain('applyDirectoryFilters(people, activeFilters)');
     expect(source).not.toMatch(/shelves\.(featured|onTheRise)[\s\S]{0,40}results/);

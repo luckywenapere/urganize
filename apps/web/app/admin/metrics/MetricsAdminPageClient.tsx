@@ -17,7 +17,7 @@ import { formatClock, timeAgo } from '@/lib/usage-metrics-format';
 
 // /admin/metrics — who is using Urganize and how (2026-10-07). Worked out from
 // the database on every load and refreshed every minute while the tab is on
-// screen. Follows the scoreboard's gate: authLoading -> no user -> /auth; the
+// screen. Follows the scoreboard's gate: authLoading -> no user -> /login; the
 // backing GET's 401/403 is the real gate.
 
 type Payload = {
@@ -58,7 +58,7 @@ export default function MetricsAdminPageClient() {
         } = await supabase.auth.getSession();
         const token = session?.access_token;
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const response = await fetch(`/api/admin/metrics${options.team ? '?team=1' : ''}`, {
@@ -66,7 +66,7 @@ export default function MetricsAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<Payload> & { error?: string };
@@ -101,7 +101,7 @@ export default function MetricsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true, team: false });

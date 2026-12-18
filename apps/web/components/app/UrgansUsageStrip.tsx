@@ -36,7 +36,7 @@ export function UrgansUsageStrip() {
           {creditsNextLine(credits, { account: usage.credits.account, nextGrantAt: usage.credits.nextGrantAt })}
         </p>
         <Link
-          href="/dashboard/credits"
+          href="/funds"
           className="shrink-0 text-sm font-medium text-content-secondary underline-offset-4 hover:underline"
         >
           {purchasePromptsAllowed && isCreditsPurchasable() ? 'Buy credits' : 'History'}

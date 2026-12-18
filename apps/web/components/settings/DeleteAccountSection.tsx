@@ -42,7 +42,7 @@ export function DeleteAccountSection() {
       if (!res.ok) throw new Error(data?.error || 'Could not delete account');
 
       await logout();
-      router.push('/auth');
+      router.push('/login');
     } catch (err) {
       setError(errorMessage(err, 'Could not delete account'));
     } finally {

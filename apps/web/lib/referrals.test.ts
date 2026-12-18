@@ -79,8 +79,8 @@ describe('codes', () => {
   });
 
   it('builds the link a partner shares', () => {
-    expect(referralLink('SOUNDWAVE')).toBe('https://go.urganize.co/onboarding?ref=SOUNDWAVE');
-    expect(referralLink('X Y', 'https://example.com/')).toBe('https://example.com/onboarding?ref=X%20Y');
+    expect(referralLink('SOUNDWAVE')).toBe('https://urganize.co/signup?ref=SOUNDWAVE');
+    expect(referralLink('X Y', 'https://example.com/')).toBe('https://example.com/signup?ref=X%20Y');
   });
 });
 

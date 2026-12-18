@@ -101,11 +101,11 @@ function run(env: Env = {}) {
         };
   const win: Record<string, unknown> = {
     location: {
-      pathname: env.path ?? '/dashboard',
-      hostname: env.hostname ?? 'studio.urganize.co',
+      pathname: env.path ?? '/home',
+      hostname: env.hostname ?? 'urganize.co',
       search: env.search ?? '',
       hash: env.hash ?? '',
-      href: `https://${env.hostname ?? 'studio.urganize.co'}${env.path ?? '/dashboard'}`,
+      href: `https://${env.hostname ?? 'urganize.co'}${env.path ?? '/home'}`,
       replace: (u: string) => calls.replace.push(u),
       reload: () => {
         calls.reload += 1;
@@ -144,11 +144,11 @@ function run(env: Env = {}) {
   };
 }
 
-const staleChunk = { target: { tagName: 'SCRIPT', src: 'https://studio.urganize.co/_next/static/chunks/abc.js' } };
+const staleChunk = { target: { tagName: 'SCRIPT', src: 'https://urganize.co/_next/static/chunks/abc.js' } };
 
 describe('unsupported engines', () => {
   it('shows the update notice when fetch is missing, and nothing else runs', () => {
-    const r = run({ noFetch: true, path: '/auth' });
+    const r = run({ noFetch: true, path: '/login' });
     expect(r.bar()?.text()).toContain('too old');
     expect(r.timers).toHaveLength(0);
     expect(r.listeners.error).toBeUndefined();
@@ -159,7 +159,7 @@ describe('unsupported engines', () => {
     // @ts-expect-error simulating an engine without it
     delete Object.hasOwn;
     try {
-      const r = run({ path: '/auth' });
+      const r = run({ path: '/login' });
       expect(r.bar()?.text()).toContain('too old');
     } finally {
       Object.hasOwn = original;
@@ -167,25 +167,25 @@ describe('unsupported engines', () => {
   });
 
   it('shows the notice when Promise is missing', () => {
-    const r = run({ path: '/auth', noPromise: true });
+    const r = run({ path: '/login', noPromise: true });
     expect(r.bar()?.text()).toContain('too old');
   });
 
   it('shows nothing on a modern engine', () => {
-    expect(run({ path: '/auth' }).bar()).toBeNull();
+    expect(run({ path: '/login' }).bar()).toBeNull();
   });
 });
 
 describe('signed-out visitor on a workspace route', () => {
-  it('leaves for /auth when the browser holds no sign of a session', () => {
-    const r = run({ path: '/dashboard', local: {} });
-    expect(r.calls.replace).toEqual(['/auth']);
+  it('leaves for /login when the browser holds no sign of a session', () => {
+    const r = run({ path: '/home', local: {} });
+    expect(r.calls.replace).toEqual(['/login']);
     expect(r.timers).toHaveLength(0);
   });
 
   it('covers /settings and nested dashboard pages too', () => {
-    expect(run({ path: '/settings' }).calls.replace).toEqual(['/auth']);
-    expect(run({ path: '/dashboard/artists' }).calls.replace).toEqual(['/auth']);
+    expect(run({ path: '/settings' }).calls.replace).toEqual(['/login']);
+    expect(run({ path: '/artistes' }).calls.replace).toEqual(['/login']);
   });
 
   it('stays when a Supabase session is stored', () => {
@@ -197,7 +197,7 @@ describe('signed-out visitor on a workspace route', () => {
   });
 
   it('ignores unrelated cookies', () => {
-    expect(run({ cookie: 'sb-abcd-auth-token-x=1; theme=dark' }).calls.replace).toEqual(['/auth']);
+    expect(run({ cookie: 'sb-abcd-auth-token-x=1; theme=dark' }).calls.replace).toEqual(['/login']);
   });
 
   it('stays when the auth store says signed in', () => {
@@ -207,7 +207,7 @@ describe('signed-out visitor on a workspace route', () => {
 
   it('leaves when the auth store says signed out and no session exists', () => {
     const state = JSON.stringify({ state: { isAuthenticated: false } });
-    expect(run({ local: { 'urganize-auth': state } }).calls.replace).toEqual(['/auth']);
+    expect(run({ local: { 'urganize-auth': state } }).calls.replace).toEqual(['/login']);
   });
 
   it('lets the app decide when storage is corrupt or blocked', () => {
@@ -216,7 +216,7 @@ describe('signed-out visitor on a workspace route', () => {
   });
 
   it('never leaves on the old hosts, in the phone app, or mid sign-in link', () => {
-    expect(run({ hostname: 'app.urganize.app' }).calls.replace).toEqual([]);
+    expect(run({ hostname: 'studio.urganize.co' }).calls.replace).toEqual([]);
     expect(run({ native: true }).calls.replace).toEqual([]);
     expect(run({ ua: 'Mozilla UrganizeApp/1.2' }).calls.replace).toEqual([]);
     expect(run({ hash: '#access_token=abc' }).calls.replace).toEqual([]);
@@ -224,7 +224,7 @@ describe('signed-out visitor on a workspace route', () => {
   });
 
   it('does not touch public and front-door routes', () => {
-    for (const path of ['/auth', '/onboarding', '/music', '/epk/x', '/invite/abc']) {
+    for (const path of ['/login', '/signup', '/music', '/epk/x', '/invite/abc']) {
       expect(run({ path }).calls.replace).toEqual([]);
     }
   });
@@ -232,22 +232,22 @@ describe('signed-out visitor on a workspace route', () => {
 
 describe('hydration watchdog', () => {
   it('arms a 10 second timer on the front doors and the dashboard skeleton', () => {
-    for (const path of ['/auth', '/onboarding', '/invite/abc', '/join/abc', '/curator/join/abc']) {
+    for (const path of ['/login', '/signup', '/invite/abc', '/join/abc', '/curator/join/abc']) {
       const r = run({ path });
       expect(r.timers.map((t) => t.ms)).toEqual([COLD_LOAD_WATCHDOG_MS]);
     }
-    const r = run({ path: '/dashboard', local: { 'sb-x-auth-token': '1' } });
+    const r = run({ path: '/home', local: { 'sb-x-auth-token': '1' } });
     expect(r.timers.map((t) => t.ms)).toEqual([COLD_LOAD_WATCHDOG_MS]);
   });
 
   it('stays off public pages and the sign-in machine steps', () => {
-    for (const path of ['/music', '/epk/x', '/auth/callback', '/auth/handoff', '/pitch/x']) {
+    for (const path of ['/music', '/epk/x', '/login/callback', '/login/handoff', '/pitch/x']) {
       expect(run({ path }).timers).toHaveLength(0);
     }
   });
 
   it('shows the Retry bar when the page never hydrated', () => {
-    const r = run({ path: '/auth' });
+    const r = run({ path: '/login' });
     r.runTimers();
     const bar = r.bar();
     expect(bar?.text()).toContain('taking long');
@@ -256,14 +256,14 @@ describe('hydration watchdog', () => {
   });
 
   it('shows nothing once the page has hydrated', () => {
-    const r = run({ path: '/auth' });
+    const r = run({ path: '/login' });
     r.root.attrs[HYDRATED_ATTRIBUTE] = '1';
     r.runTimers();
     expect(r.bar()).toBeNull();
   });
 
   it('waits while the tab is in the background', () => {
-    const r = run({ path: '/auth', hidden: true });
+    const r = run({ path: '/login', hidden: true });
     r.runTimers();
     expect(r.bar()).toBeNull();
     expect(r.timers.map((t) => t.ms)).toEqual([5000]);
@@ -287,7 +287,7 @@ describe('a first load that names missing chunks', () => {
     const r = run({ path: '/music' });
     r.fireErrors({
       message: "Unexpected token '<'",
-      filename: 'https://studio.urganize.co/_next/static/chunks/abc.js',
+      filename: 'https://urganize.co/_next/static/chunks/abc.js',
     });
     r.runTimers();
     expect(r.calls.reload).toBe(1);
@@ -296,8 +296,8 @@ describe('a first load that names missing chunks', () => {
   it('ignores scripts and errors that are not the app bundle', () => {
     const r = run({ path: '/music' });
     r.fireErrors({ target: { tagName: 'SCRIPT', src: 'https://cdn.example.com/widget.js' } });
-    r.fireErrors({ target: { tagName: 'IMG', src: 'https://studio.urganize.co/_next/static/x.png' } });
-    r.fireErrors({ message: 'boom', filename: 'https://studio.urganize.co/_next/static/a.js' });
+    r.fireErrors({ target: { tagName: 'IMG', src: 'https://urganize.co/_next/static/x.png' } });
+    r.fireErrors({ message: 'boom', filename: 'https://urganize.co/_next/static/a.js' });
     r.runTimers();
     expect(r.calls.reload).toBe(0);
     expect(r.bar()).toBeNull();
@@ -369,19 +369,19 @@ describe('a form submitted before React is running (#1388)', () => {
   const reactForm = { tagName: 'FORM', getAttribute: () => null };
 
   it('marks the page as having JavaScript and listens in the capture phase', () => {
-    const r = run({ path: '/auth' });
+    const r = run({ path: '/login' });
     expect(r.root.attrs['data-js']).toBe('1');
     expect(r.docListeners.submit?.[0].capture).toBe(true);
   });
 
   it('cancels the browser submit until the page has hydrated', () => {
-    const event = submit(run({ path: '/auth' }), reactForm);
+    const event = submit(run({ path: '/login' }), reactForm);
     expect(event.prevented).toBe(true);
     expect(event.stopped).toBe(true);
   });
 
   it('lets the submit through once hydrated', () => {
-    const r = run({ path: '/auth' });
+    const r = run({ path: '/login' });
     r.root.attrs[HYDRATED_ATTRIBUTE] = '1';
     const event = submit(r, reactForm);
     expect(event.prevented).toBe(false);

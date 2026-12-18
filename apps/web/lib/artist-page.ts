@@ -10,48 +10,45 @@ export const isArtistPageEnabled = (): boolean =>
 /** Where a release opens: the catalogue's scoped view, the one place a rollout
  *  is worked. */
 export const releaseHref = (releaseId: string): string =>
-  `/dashboard?release=${encodeURIComponent(releaseId)}`;
+  `/home?release=${encodeURIComponent(releaseId)}`;
 
-/** An artist's page sits straight under /dashboard (Oct 30, 2026, founder:
- *  Home is the artist list, with no "artists" in the address). The old
- *  /dashboard/artists/<id> addresses redirect here (next.config.js). */
+/** An artist's page: /artistes/<id> (18 Dec 2026, #1615). It sat straight under
+ *  /dashboard from 30 Oct 2026; those addresses redirect here (next.config.js). */
 export const artistHref = (artistId: string): string =>
-  `/dashboard/${encodeURIComponent(artistId)}`;
+  `/artistes/${encodeURIComponent(artistId)}`;
 
-/** Every folder under app/dashboard. /dashboard/<x> is that page when x is one
- *  of these, and an artist's page otherwise. lib/dashboard-sections.test.ts
- *  holds this list to the folders on disk, so a new page cannot be read as an
- *  artist. */
+/** Every folder under app/(workspace): the signed-in pages, each at /<name>.
+ *  lib/dashboard-sections.test.ts holds this list to the folders on disk, and
+ *  lib/workspace-paths.ts reads it to tell a workspace page from a public one.
+ *  press-kits holds old components only and has no page. */
 export const DASHBOARD_SECTIONS: readonly string[] = [
   'account',
   'activities',
-  'artists',
-  'audience',
+  'artistes',
   'cancel',
   'chappi',
-  'credits',
-  'directory',
-  'distribute',
+  'distro',
+  'drops',
+  'fans',
   'front-desk',
+  'funds',
   'home',
+  'moves',
   'notes',
   'opportunities',
-  'pitching',
+  'plug',
   'press-kits',
+  'push',
   'relationships',
-  'releases',
   'sessions',
-  'settings',
-  'tasks',
   'team',
   'trash',
-  'urgans',
 ];
 
 /** The artist whose page (or record) a path is, or null for any other page. */
 export function artistIdFromPath(pathname: string | null | undefined): string | null {
-  const match = /^\/dashboard\/([^/?#]+)/.exec(pathname ?? '');
-  if (!match || DASHBOARD_SECTIONS.includes(match[1])) return null;
+  const match = /^\/artistes\/([^/?#]+)/.exec(pathname ?? '');
+  if (!match) return null;
   try {
     return decodeURIComponent(match[1]);
   } catch {

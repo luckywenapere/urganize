@@ -65,7 +65,7 @@ async function sql(query) {
 
 async function answers(base) {
   try {
-    const response = await fetch(`${base}/auth`, { redirect: 'manual' });
+    const response = await fetch(`${base}/login`, { redirect: 'manual' });
     return response.status < 500;
   } catch {
     return false;
@@ -113,7 +113,7 @@ async function stopApp(child) {
 }
 
 async function signIn(page, base, email) {
-  await page.goto(`${base}/auth`, { waitUntil: 'domcontentloaded', timeout: PAGE_TIMEOUT_MS });
+  await page.goto(`${base}/login`, { waitUntil: 'domcontentloaded', timeout: PAGE_TIMEOUT_MS });
   await page.waitForLoadState('networkidle', { timeout: PAGE_TIMEOUT_MS }).catch(() => {});
   // A field filled before React takes over the page is wiped, so fill until it sticks.
   const emailField = page.locator('input[type="email"]').first();
@@ -130,7 +130,7 @@ async function signIn(page, base, email) {
   }
   await password.fill(SEED.password);
   await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL((url) => !url.pathname.startsWith('/auth'), { timeout: PAGE_TIMEOUT_MS });
+  await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: PAGE_TIMEOUT_MS });
   // The app may redirect again once it has the session; let it land first.
   await page.waitForLoadState('networkidle', { timeout: PAGE_TIMEOUT_MS }).catch(() => {});
 }

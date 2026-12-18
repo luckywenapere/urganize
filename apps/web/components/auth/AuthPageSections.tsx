@@ -1,6 +1,6 @@
 'use client';
 
-// The three sections under the sign-in card on /auth (#1053, mock approved
+// The three sections under the sign-in card on /login (#1053, mock approved
 // 3 Nov 2026): the plans, three questions and the footer. Laid out after a
 // reference login page; Urganize's own words, type and colours.
 //
@@ -150,7 +150,7 @@ export function AuthPlans() {
               </p>
               <p className="mt-1 min-h-[17px] text-[13px] leading-[18px] text-content-secondary md:text-xs md:leading-[17px]">{sub ?? ''}</p>
               <a
-                href="/auth?mode=signup"
+                href="/login?mode=signup"
                 data-plan={tierId}
                 className="mt-[18px] flex h-11 items-center justify-center rounded-lg bg-content-primary text-[15px] font-semibold text-bg-base transition-opacity hover:opacity-90 md:mt-5 md:h-[38px] md:text-[13px]"
               >
@@ -257,7 +257,7 @@ const FOOTER_COLUMNS = [
     links: [
       { href: 'https://wa.me/2347067367057', label: 'Chat with us on WhatsApp' },
       { href: 'mailto:contact@urganize.app', label: 'Email us' },
-      { href: '/auth/forgot-password', label: 'Forgot password' },
+      { href: '/login/forgot-password', label: 'Forgot password' },
     ],
   },
   {

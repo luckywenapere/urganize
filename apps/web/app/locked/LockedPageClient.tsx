@@ -255,7 +255,7 @@ function LegacyLockedPage() {
   return (
     <div className="relative min-h-screen flex items-center justify-center px-4 py-12">
       {/* Gold-thread ray fan (NEXT_PUBLIC_FEATURE_TEXTILE), inert with the flag
-          off. Same entrance treatment as /auth — this is the other page a
+          off. Same entrance treatment as /login — this is the other page a
           signed-out or lapsed user lands on. */}
       <div className="urg-ground-sunburst" aria-hidden="true" />
       <div className="urg-above w-full max-w-md flex flex-col items-center gap-6">
@@ -451,7 +451,7 @@ function LegacyLockedPage() {
               <Button
                 variant="primary"
                 className="w-full"
-                onClick={() => router.push('/auth?next=/locked')}
+                onClick={() => router.push('/login?next=/locked')}
               >
                 Sign in
               </Button>

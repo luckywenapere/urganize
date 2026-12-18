@@ -8,7 +8,7 @@ import { roleLine } from '@/lib/relationships-page';
 import { firstName, MAX_VOUCH_NOTE, suggestSkills } from '@/lib/vouches';
 import { useRelationshipsStore } from '@/stores/useRelationshipsStore';
 import { useTaskStore, type VouchPromptState } from '@/stores/useTaskStore';
-import { PersonFace } from '@/app/dashboard/relationships/PersonFace';
+import { PersonFace } from '@/app/(workspace)/relationships/PersonFace';
 
 /**
  * "How was {first name} on this?" (Vouch, slice 1; founder approved the mock

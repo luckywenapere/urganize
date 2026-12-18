@@ -321,7 +321,7 @@ async function notifyMissedCreditPitch(
     await notifyUser(admin, pitch.created_by ? String(pitch.created_by) : null, {
       title: 'Credits back',
       body: creditRefundNotice(curatorName, credits),
-      path: releaseId ? `/dashboard?release=${releaseId}&scene=pitch` : '/dashboard/pitching',
+      path: releaseId ? `/home?release=${releaseId}&scene=pitch` : '/push',
       tag: `pitch-refund-${pitchId}`,
       trigger: 'pitch_auto_refund',
       ctaLabel: 'See your pitches',

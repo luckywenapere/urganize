@@ -27,7 +27,7 @@ describe('Home on a computer has no chat', () => {
   });
 
   it('draws Home on a computer as one centred page, with no split and no conversation', () => {
-    const page = read('app', 'dashboard', 'home', 'HomePageClient.tsx');
+    const page = read('app', '(workspace)', 'home', 'HomePageClient.tsx');
     expect(existsSync(join(WEB, 'components', 'home', 'HomeDesktopSplit.tsx'))).toBe(false);
     expect(page).not.toContain('HomeDesktopSplit');
     expect(page).not.toContain('ChappiConversation');
@@ -36,22 +36,21 @@ describe('Home on a computer has no chat', () => {
   });
 
   it('keeps New rollout on Home on a computer', () => {
-    const page = read('app', 'dashboard', 'home', 'HomePageClient.tsx');
+    const page = read('app', '(workspace)', 'home', 'HomePageClient.tsx');
     expect(page).toMatch(/onClick=\{openCreate\}[\s\S]*New rollout/);
   });
 
   it('keeps the phone’s pinned box on the phone branch only', () => {
-    const page = read('app', 'dashboard', 'home', 'HomePageClient.tsx');
+    const page = read('app', '(workspace)', 'home', 'HomePageClient.tsx');
     const desktop = page.slice(page.indexOf('isDesktop ? ('), page.indexOf(') : (', page.indexOf('isDesktop ? (')));
     expect(desktop).not.toContain('<HomeAskBar');
     expect(page).toContain('<HomeAskBar />');
   });
 
   it('shows a computer the one chat on the AI page, never bouncing to Home (#1207)', () => {
-    const page = read('app', 'dashboard', 'urgans', 'ChappiPageClient.tsx');
+    const page = read('app', '(workspace)', 'chappi', 'ChappiPageClient.tsx');
     expect(page).toContain('<UrgansSessionsLayout');
     expect(page).not.toContain('router.replace(HOME_PATH)');
-    expect(page).not.toMatch(/router\.replace\(['"]\/dashboard\/home['"]\)/);
     const layout = read('components', 'chappi', 'UrgansSessionsLayout.tsx');
     // One chat that never resets: no sessions list and no "New session".
     expect(layout).not.toContain('ChappiHistoryList');

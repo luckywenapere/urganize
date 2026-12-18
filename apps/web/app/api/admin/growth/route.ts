@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getNeonClient, verifyAdmin } from '../_shared';
 
 // Growth (weekly signup) data, ported from
-// apps/homepage/app/dashboard/(protected)/growth (founder request,
+// apps/homepage/app/(workspace)/(protected)/growth (founder request,
 // 2026-07-30: one admin hub). Same Neon query — cumulative user counts per
 // ISO week over the last 12 weeks — gated by verifyAdmin instead of the
 // homepage's shared-secret cookie. The homepage page remains untouched.

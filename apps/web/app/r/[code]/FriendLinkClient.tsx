@@ -80,10 +80,10 @@ export default function FriendLinkClient({ code }: { code: string }) {
               Join the waitlist for Urganize. You both move up the line.
             </p>
             <div className="mt-10 w-full space-y-3">
-              <Link href="/onboarding" className={primaryPillClass}>
+              <Link href="/signup" className={primaryPillClass}>
                 Join the waitlist
               </Link>
-              <Link href="/auth" className={outlinePillClass}>
+              <Link href="/login" className={outlinePillClass}>
                 I already have an account
               </Link>
             </div>

@@ -70,10 +70,10 @@ describe('canSignInWithApple', () => {
 describe('every screen that offers Google also offers Apple', () => {
   const ROOT = join(__dirname, '..');
   const SCREENS_WITH_GOOGLE = [
-    'app/auth/AuthPageClient.tsx',
+    'app/login/AuthPageClient.tsx',
     'app/curator/join/[code]/CuratorJoinPageClient.tsx',
     'app/invite/accept/InviteAcceptPageClient.tsx',
-    'app/onboarding/OnboardingPageClient.tsx',
+    'app/signup/OnboardingPageClient.tsx',
   ];
 
   function walk(dir: string, out: string[] = []): string[] {

@@ -46,7 +46,7 @@ export function ReleaseReviewCard() {
         <p className="mt-0.5 truncate text-[13px] text-content-tertiary">{detail}</p>
       </div>
       <Link
-        href={`/dashboard?release=${reviewDue.releaseId}`}
+        href={`/home?release=${reviewDue.releaseId}`}
         className="motion-focus motion-press inline-flex h-10 shrink-0 items-center rounded-full border border-stroke-default px-4 text-sm font-semibold text-content-primary hover:border-stroke-strong"
       >
         Open

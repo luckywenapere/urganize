@@ -18,16 +18,16 @@ describe('sign-up cooldown', () => {
   });
 });
 
-describe('/auth keeps next on this site', () => {
+describe('/login keeps next on this site', () => {
   it('rejects off-site next values', () => {
     for (const bad of ['https://example.com', '//example.com', '/\\example.com', 'javascript:alert(1)', '/\t/example.com']) {
       expect(isSafeNextPath(bad)).toBe(false);
     }
-    expect(isSafeNextPath('/dashboard/tasks')).toBe(true);
+    expect(isSafeNextPath('/moves')).toBe(true);
   });
 
   it('the sign-in page checks next before navigating to it', () => {
-    const source = readFileSync(join(__dirname, '..', 'app', 'auth', 'AuthPageClient.tsx'), 'utf8');
+    const source = readFileSync(join(__dirname, '..', 'app', 'login', 'AuthPageClient.tsx'), 'utf8');
     // Only the checked value is used. The fallback (where a plain sign-in
     // lands) is product choice, not the security property, so it is not pinned.
     expect(source).toMatch(/isSafeNextPath\(requestedNext\)\s*\?\s*requestedNext\s*:/);

@@ -93,18 +93,18 @@ export function readShellFlags(): ShellFlags {
 
 /** Home left the menu (founder, 2026-10-29, #876). Its old address now opens
  *  Artists, so anything still pointing here lands where the menu starts. */
-export const HOME_HREF = '/dashboard';
-export const URGANS_HREF = '/dashboard/urgans';
+export const HOME_HREF = '/home';
+export const URGANS_HREF = '/chappi';
 /** The rollout chats page (the Rollouts tab). */
-export const ROLLOUT_CHATS_HREF = '/dashboard/sessions';
-/** /dashboard with ?release=<id> is a rollout. Without it, it was the Rollouts
+export const ROLLOUT_CHATS_HREF = '/sessions';
+/** /home with ?release=<id> is a rollout. Without it, it was the Rollouts
  *  list until Oct 30, 2026, and is now the artist list (founder: "disable
  *  rollouts", each rollout opens from its artist's page). */
-export const CATALOGUE_HREF = '/dashboard';
-export const DISTRIBUTE_HREF = '/dashboard/distribute';
-/** The artist list, Home's one page, at /dashboard since Oct 30, 2026 (it was
- *  /dashboard/artists, which still shows the list for old Android apps). */
-export const ARTISTS_HREF = '/dashboard';
+export const CATALOGUE_HREF = '/home';
+export const DISTRIBUTE_HREF = '/distro';
+/** The artist list, Home's one page, at /home since Oct 30, 2026 (it was
+ *  /artistes, which still shows the list for old Android apps). */
+export const ARTISTS_HREF = '/home';
 /** The Team tab (issue #853, 2026-10-29): who is on the team, when they were
  *  last in, their tasks, and the workspace's settings. */
 export { TEAM_HREF };
@@ -127,7 +127,7 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
       key: 'artists',
       label: 'Artists',
       href: ARTISTS_HREF,
-      isActive: (p) => p === ARTISTS_HREF || startsWithPath(p, '/dashboard/artists') || artistIdFromPath(p) !== null,
+      isActive: (p) => p === ARTISTS_HREF || startsWithPath(p, '/artistes') || artistIdFromPath(p) !== null,
       action: { label: 'Add artist', press: 'addArtist' },
     });
   } else {
@@ -139,19 +139,19 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
       key: 'releases',
       label: 'Rollouts',
       href: CATALOGUE_HREF,
-      isActive: (p) => p === '/dashboard' || startsWithPath(p, '/dashboard/releases'),
+      isActive: (p) => p === '/home' || startsWithPath(p, '/drops'),
       action: { label: 'New rollout', press: 'openCreate' },
     });
   }
   // Distribute left the tab row (founder call, 2026-10-15): it is reached from
-  // inside each rollout (its Distribute scene). /dashboard/distribute still
+  // inside each rollout (its Distribute scene). /distro still
   // lights Catalogue, so an old link lands somewhere that makes sense.
   if (flags.notes) {
     catalogueTabs.push({
       key: 'notes',
       label: 'Notes',
-      href: '/dashboard/notes',
-      isActive: (p) => startsWithPath(p, '/dashboard/notes'),
+      href: '/notes',
+      isActive: (p) => startsWithPath(p, '/notes'),
       // Keeps the slot's space, no button: the row stays one shape.
       action: null,
     });
@@ -165,8 +165,8 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
     relationshipTabs.push({
       key: 'directory',
       label: 'Directory',
-      href: '/dashboard/directory',
-      isActive: (p) => startsWithPath(p, '/dashboard/directory'),
+      href: '/plug',
+      isActive: (p) => startsWithPath(p, '/plug'),
       action: null,
     });
   }
@@ -174,8 +174,8 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
     relationshipTabs.push({
       key: 'people',
       label: 'My People',
-      href: '/dashboard/relationships',
-      isActive: (p) => startsWithPath(p, '/dashboard/relationships'),
+      href: '/relationships',
+      isActive: (p) => startsWithPath(p, '/relationships'),
       action: null,
     });
   }
@@ -191,14 +191,14 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
       live: true,
       subTabs: catalogueTabs,
       isActive: (p) =>
-        p === '/dashboard' ||
-        startsWithPath(p, '/dashboard/releases') ||
-        startsWithPath(p, '/dashboard/artists') ||
+        p === '/home' ||
+        startsWithPath(p, '/drops') ||
+        startsWithPath(p, '/artistes') ||
         artistIdFromPath(p) !== null ||
         startsWithPath(p, DISTRIBUTE_HREF) ||
-        startsWithPath(p, '/dashboard/notes') ||
+        startsWithPath(p, '/notes') ||
         // An activity's own page (#1446) belongs to its rollout, under Home.
-        startsWithPath(p, '/dashboard/activities'),
+        startsWithPath(p, '/activities'),
     },
     // The pill opens the assistant's own page, which on a desktop is the
     // sessions view (UrgansSessionsLayout).
@@ -231,11 +231,11 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
           {
             key: 'relationships' as const,
             label: 'Relationships',
-            href: relationshipTabs[0]?.href ?? '/dashboard/directory',
+            href: relationshipTabs[0]?.href ?? '/plug',
             live: relationshipTabs.length > 0,
             subTabs: relationshipTabs,
             isActive: (p: string) =>
-              startsWithPath(p, '/dashboard/relationships') || startsWithPath(p, '/dashboard/directory'),
+              startsWithPath(p, '/relationships') || startsWithPath(p, '/plug'),
           },
         ]
       : []),
@@ -245,15 +245,15 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
           {
             key: 'opportunities' as const,
             label: 'Opportunities',
-            href: '/dashboard/opportunities',
+            href: '/opportunities',
             live: true,
             subTabs: [],
-            isActive: (p: string) => startsWithPath(p, '/dashboard/opportunities'),
+            isActive: (p: string) => startsWithPath(p, '/opportunities'),
           },
         ]
       : []),
     // Audience left the nav (Oct 16, 2026 cuts, URG-319): a top-bar pill that
-    // only said "Coming soon". It comes back when it exists. /dashboard/audience
+    // only said "Coming soon". It comes back when it exists. /fans
     // forwards to Artists.
   ];
 }

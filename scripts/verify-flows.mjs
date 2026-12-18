@@ -24,18 +24,18 @@ export const FLOWS = {
   'sign-in': {
     description: 'The sign-in page, signed out',
     account: null,
-    path: '/auth',
+    path: '/login',
     ready: 'input[type="email"]',
   },
   home: {
     description: 'Home for the seeded team owner',
     account: 'owner',
-    path: '/dashboard',
+    path: '/home',
   },
   rollout: {
     description: 'The rollout "First Light" and its plan',
     account: 'owner',
-    path: `/dashboard?release=${SEED.releaseId}`,
+    path: `/home?release=${SEED.releaseId}`,
     ready: 'text=First Light',
   },
   'activity-page': {
@@ -45,13 +45,13 @@ export const FLOWS = {
       const id = await sql(
         `select id from public.tasks where release_id = '${SEED.releaseId}' order by position limit 1`
       );
-      return `/dashboard/activities/${id}`;
+      return `/activities/${id}`;
     },
   },
   artist: {
     description: 'The artist page for "Test Artist"',
     account: 'owner',
-    path: `/dashboard/${SEED.artistId}`,
+    path: `/artistes/${SEED.artistId}`,
     ready: 'text=Test Artist',
   },
 };

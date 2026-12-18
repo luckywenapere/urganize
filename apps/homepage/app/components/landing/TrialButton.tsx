@@ -35,7 +35,7 @@ export type TrialButtonLocation =
 // LandingAnalytics counts every trial click on the site under one event.
 //
 // A plain <a>, not next/link: APP_SIGNUP_URL leaves the marketing domain for
-// the product app. It is /onboarding, NOT /auth — /auth is login-only and a
+// the product app. It is /signup, NOT /login — /login is login-only and a
 // "start" button pointed there lands people on a form with no way to create
 // an account (see lib/app-urls.ts).
 //

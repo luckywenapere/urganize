@@ -35,7 +35,7 @@ export const NOTE_COLUMNS =
 // NEXT_PUBLIC_FEATURE_NOTES is 'true'. Every handler checks this first and
 // 404s when off, so direct API calls cannot reach the feature either (the
 // EPK / plan route precedent). The page checks the same flag and
-// bounces to /dashboard.
+// bounces to /home.
 export const isNotesFeatureEnabled = (): boolean =>
   process.env.NEXT_PUBLIC_FEATURE_NOTES === 'true';
 

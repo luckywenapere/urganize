@@ -200,7 +200,7 @@ export default function CheckPageClient() {
   const load = useCallback(async () => {
     const [check, overview] = await Promise.all([crmRequest<Payload>('/api/admin/crm/check'), crmRequest<{ team: Teammate[]; people: Person[] }>('/api/admin/crm')]);
     if (!check.ok) {
-      if (check.forbidden) router.replace('/dashboard');
+      if (check.forbidden) router.replace('/home');
       else setError(check.error);
       return;
     }
@@ -211,7 +211,7 @@ export default function CheckPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load();

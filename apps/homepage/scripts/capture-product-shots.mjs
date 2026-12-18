@@ -11,7 +11,7 @@
 //   pnpm --filter @urganize/homepage shots -- --mode=seed  seed the demo team (one-off)
 //   pnpm --filter @urganize/homepage shots -- --mode=all   seed, then capture
 //
-// Flags: --base=https://studio.urganize.co  --release=<id>  --epk=<token>
+// Flags: --base=https://urganize.co  --release=<id>  --epk=<token>
 //        --hero-title="Harmattan Gold"  --login-timeout=900000
 //        --refresh-covers[=renamed]  (redraw cover art, all or renamed artists only)
 //        --anonymise="Real Name=Dami Okafor"  (swap the signed-in person's
@@ -69,7 +69,7 @@ const args = Object.fromEntries(
   }),
 );
 const MODE = args.mode ?? "capture";
-const BASE = (args.base ?? "https://studio.urganize.co").replace(/\/$/, "");
+const BASE = (args.base ?? "https://urganize.co").replace(/\/$/, "");
 const LOGIN_TIMEOUT_MS = Number(args["login-timeout"] ?? 15 * 60 * 1000);
 const ONLY = args.only ? new Set(args.only.split(",").map((s) => s.trim())) : null;
 // THE ACCOUNT GUARD (2026-11-15, #1299). A run that month was signed in to the
@@ -127,7 +127,7 @@ const DEMO_TEAM = {
 // session, and the Admin entry the identity card shows an operator account
 // (ADMIN_EMAILS) — real customers never see it, so the marketing site must
 // not either.
-const PROMPT_CARDS = ['[aria-labelledby="install-prompt-title"]', '[aria-labelledby="push-prompt-title"]', 'a[href="/admin"]', 'nav a[href^="/dashboard?release="]'];
+const PROMPT_CARDS = ['[aria-labelledby="install-prompt-title"]', '[aria-labelledby="push-prompt-title"]', 'a[href="/admin"]', 'nav a[href^="/home?release="]'];
 // Buckets default to collapsed; open every live one so activity rows exist
 // (a release weeks out has empty Overdue and Due today buckets). Done stays
 // shut: a list of struck-through rows says nothing about the work ahead. Run
@@ -153,15 +153,15 @@ const EXIT_FULL_SCREEN = { type: "eval", expression: "(() => { const b = [...doc
 const SHOTS = [
   // The rollout list has no search box since the 2026-10 redesign, so wait for
   // the hero release's title instead.
-  { name: "catalog", legacy: "workspace-releases", viewport: "desktop", url: "/dashboard", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
-  { name: "catalog-phone", viewport: "phone", url: "/dashboard", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
+  { name: "catalog", legacy: "workspace-releases", viewport: "desktop", url: "/home", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
+  { name: "catalog-phone", viewport: "phone", url: "/home", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
   {
-    name: "scoped-release", legacy: "workspace-tasks", viewport: "desktop", url: "/dashboard?release=$ID",
+    name: "scoped-release", legacy: "workspace-tasks", viewport: "desktop", url: "/home?release=$ID",
     waitFor: { text: "$HERO_TITLE" },
     actions: [{ type: "wait", selector: '[data-ph-capture-attribute-section="tasks"]' }, { type: "settle", ms: 800 }, EXIT_FULL_SCREEN, { type: "settle", ms: 1200 }, HIDE_CREDITS_BANNER, { type: "settle", ms: 400 }],
   },
   {
-    name: "activity-detail", viewport: "desktop", url: "/dashboard?release=$ID",
+    name: "activity-detail", viewport: "desktop", url: "/home?release=$ID",
     waitFor: { selector: "aside button[aria-expanded][aria-controls]" },
     actions: [
       ...OPEN_BUCKETS,
@@ -175,7 +175,7 @@ const SHOTS = [
     ],
   },
   {
-    name: "timeline", viewport: "desktop", url: "/dashboard?release=$ID&scene=timeline",
+    name: "timeline", viewport: "desktop", url: "/home?release=$ID&scene=timeline",
     waitFor: { selector: ".tl-scene-container" },
     // Phases start collapsed; open the two with live work so the axis shows
     // activities as markers and bars, not four summary strips.
@@ -188,14 +188,14 @@ const SHOTS = [
   },
   {
     // The roster has its own page since the 2026-10 redesign.
-    name: "artists-roster", viewport: "desktop", url: "/dashboard/artists",
+    name: "artists-roster", viewport: "desktop", url: "/artistes",
     waitFor: { text: "Kanmi Gold" },
     actions: [{ type: "settle", ms: 700 }, HIDE_CREDITS_BANNER],
   },
   // The phone partner of catalog-phone for the homepage hero's Artists |
   // Rollouts tabs (URG-378): same viewport, same chrome, Artists selected.
   {
-    name: "artists-phone", viewport: "phone", url: "/dashboard/artists",
+    name: "artists-phone", viewport: "phone", url: "/artistes",
     waitFor: { text: "Kanmi Gold" },
     actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER],
   },
@@ -205,7 +205,7 @@ const SHOTS = [
   // beforeunload prompt could stall the run.
   { name: "epk-phone", viewport: "phone", url: "/epk/$EPK", themes: ["dark"], waitFor: { text: "Press kit", timeoutMs: 60_000 }, rail: "keep" },
   {
-    name: "urgans-confirmation", viewport: "desktop", url: "/dashboard/urgans", rail: "keep",
+    name: "urgans-confirmation", viewport: "desktop", url: "/chappi", rail: "keep",
     waitFor: { selector: '[aria-label="Message AI"]' },
     // Two turns that mirror the section copy exactly: one thing it just does
     // (completing an activity is not gated) and one it must ask about first
@@ -883,12 +883,12 @@ async function main() {
     await client.send("Page.enable");
     await client.send("Runtime.enable");
 
-    await client.send("Page.navigate", { url: LOGIN_URL || `${BASE}/auth` });
+    await client.send("Page.navigate", { url: LOGIN_URL || `${BASE}/login` });
     console.log(LOGIN_URL ? "\nSigning in with the one-time link." : "\nA Chrome window is open at the sign-in page. Sign in to the DEMO account (email + password).");
-    console.log("Waiting for the app to land on /dashboard …\n");
-    // Sign-in lands on /dashboard/home since the Home tab shipped, so any
-    // /dashboard path counts as signed in.
-    await client.waitFor(`location.pathname === "/dashboard" || location.pathname.startsWith("/dashboard/")`, "sign-in", LOGIN_TIMEOUT_MS);
+    console.log("Waiting for the app to land on /home …\n");
+    // Sign-in lands on /home since the Home tab shipped, so any
+    // /home path counts as signed in.
+    await client.waitFor(`location.pathname === "/home" || location.pathname.startsWith("/artistes/")`, "sign-in", LOGIN_TIMEOUT_MS);
     await sleep(1500);
     await client.evaluate(PAGE_API);
 

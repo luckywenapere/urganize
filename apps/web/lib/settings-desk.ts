@@ -14,7 +14,7 @@ import {
 
 /** The Account address (SETTINGS_PAGE_HREF in lib/swipe-nav; a literal here so
  *  this module needs nothing from the nav). */
-export const SETTINGS_PAGE_ACCOUNT_HREF = '/dashboard/account';
+export const SETTINGS_PAGE_ACCOUNT_HREF = '/account';
 
 export type DeskPage =
   | 'team'
@@ -48,8 +48,8 @@ export const DESK_PAGE_LABELS: Record<DeskPage, string> = {
 /** Pages with an address of their own. The rest live on the Account address. */
 const OWN_ADDRESS: Partial<Record<DeskPage, string>> = {
   team: TEAM_PAGE_HREF,
-  credits: '/dashboard/credits',
-  trash: '/dashboard/trash',
+  credits: '/funds',
+  trash: '/trash',
 };
 
 export const DESK_DEFAULT_PAGE: DeskPage = 'profile';

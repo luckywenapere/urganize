@@ -31,7 +31,7 @@
   "NEXT_PUBLIC_FEATURE_INVITE_GATE": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/invite-gate.ts", "cut": true },
   "NEXT_PUBLIC_FEATURE_MCP_CONNECT": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/mcp/config.ts", "cut": true },
   "NEXT_PUBLIC_FEATURE_METADATA": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/claim-auto-email.ts" },
-  "NEXT_PUBLIC_FEATURE_MOBILE_NAV": { "default": "off", "apps": ["apps/web"], "home": "apps/web/app/dashboard/urgans/ChappiPageClient.tsx" },
+  "NEXT_PUBLIC_FEATURE_MOBILE_NAV": { "default": "off", "apps": ["apps/web"], "home": "apps/web/app/(workspace)/chappi/ChappiPageClient.tsx" },
   "NEXT_PUBLIC_FEATURE_NATIVE_PUSH": { "default": "off", "apps": ["apps/web"], "home": "apps/web/components/app/PushPermissionPrompt.tsx" },
   "NEXT_PUBLIC_FEATURE_NOTES": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/app-pages.ts", "cut": true },
   "NEXT_PUBLIC_FEATURE_OFFLINE": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/offline/register.ts" },

@@ -100,7 +100,7 @@ export default function IssueReportsAdminPageClient() {
       try {
         const token = await getAccessToken();
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const response = await fetch('/api/admin/issue-reports', {
@@ -108,7 +108,7 @@ export default function IssueReportsAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<ReportsPayload> & {
@@ -134,7 +134,7 @@ export default function IssueReportsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

@@ -57,7 +57,7 @@ function session(over: Record<string, unknown> = {}) {
 
 function call(body: Record<string, unknown>) {
   return POST(
-    new NextRequest('https://studio.urganize.co/api/urgans/voice/tool', {
+    new NextRequest('https://urganize.co/api/urgans/voice/tool', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer user-token' },
       body: JSON.stringify(body),

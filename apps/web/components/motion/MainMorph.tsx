@@ -22,7 +22,7 @@ import { fadeIn } from '@/lib/morph';
  */
 export function morphScreenKey(pathname: string): string {
   // The two catalogue tabs share one key: their own list fade runs there.
-  if (pathname === '/dashboard/artists' || pathname === '/dashboard') return 'catalogue';
+  if (pathname === '/artistes' || pathname === '/home') return 'catalogue';
   return pathname;
 }
 

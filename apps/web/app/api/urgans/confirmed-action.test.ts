@@ -70,7 +70,7 @@ describe('POST /api/urgans — confirmed actions', () => {
     executeToolCall.mockResolvedValue({
       ok: true,
       summary: 'Deleted the release.',
-      clientAction: { type: 'navigate', href: '/dashboard' },
+      clientAction: { type: 'navigate', href: '/home' },
     });
     closeConfirmedAction.mockResolvedValue('Done — that release is gone.');
 
@@ -89,7 +89,7 @@ describe('POST /api/urgans — confirmed actions', () => {
     // The agent loop must not run on this path — the user already decided.
     expect(runChappiAgent).not.toHaveBeenCalled();
     expect(body.reply).toBe('Done — that release is gone.');
-    expect(body.clientActions).toEqual([{ type: 'navigate', href: '/dashboard' }]);
+    expect(body.clientActions).toEqual([{ type: 'navigate', href: '/home' }]);
     expect(body.pendingConfirmation).toBeNull();
   });
 

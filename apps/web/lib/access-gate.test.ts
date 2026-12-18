@@ -78,8 +78,8 @@ describe('inputs', () => {
 describe('sharing', () => {
   it('builds the start path and a first-name message', () => {
     expect(buildStartPath('AbCdEfGh23456789')).toBe('/start/AbCdEfGh23456789');
-    expect(buildInviteMessage('https://studio.urganize.co/start/x', 'Ada Lovelace')).toBe(
-      "Hi Ada, you're in. Start using Urganize here: https://studio.urganize.co/start/x"
+    expect(buildInviteMessage('https://urganize.co/start/x', 'Ada Lovelace')).toBe(
+      "Hi Ada, you're in. Start using Urganize here: https://urganize.co/start/x"
     );
     expect(buildInviteMessage('L', '')).toBe("Hi, you're in. Start using Urganize here: L");
   });

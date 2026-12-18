@@ -198,7 +198,7 @@ describe('resource URIs', () => {
       'urganize://release/abc',
       'urganize://release/abc/context/extra',
       'urganize://release/../../etc/context',
-      'https://studio.urganize.co/release/abc/context',
+      'https://urganize.co/release/abc/context',
       'urganize://release/abc/CONTEXT',
     ]) {
       expect(parseReleaseContextUri(uri), uri).toBeNull();

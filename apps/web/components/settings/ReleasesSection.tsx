@@ -163,7 +163,7 @@ export function ReleasesSection() {
           </div>
         )}
         <Link
-          href="/dashboard/trash"
+          href="/trash"
           className="hit-44 relative mt-4 inline-flex text-[13px] font-medium text-brand-primary underline underline-offset-4"
         >
           {trashCount === null ? 'Trash' : `Trash (${trashCount})`}

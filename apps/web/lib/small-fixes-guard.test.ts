@@ -7,7 +7,7 @@ const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8
 
 describe('small fixes', () => {
   it('Escape closes the person edit form like Cancel', () => {
-    const page = read('app', 'dashboard', 'relationships', '[personId]', 'RelationshipPageClient.tsx');
+    const page = read('app', '(workspace)', 'relationships', '[personId]', 'RelationshipPageClient.tsx');
     expect(page).toMatch(/event\.key === 'Escape'[\s\S]{0,120}setDraft\(null\)/);
   });
   it('the admin test rollouts count is singular for one', () => {

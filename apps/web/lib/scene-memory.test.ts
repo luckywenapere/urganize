@@ -152,7 +152,7 @@ describe('resetSceneMemory', () => {
 });
 
 // The shared "leave this release" step, used by all four exits that are plain
-// <Link>s to /dashboard and so never reach setScope: the workspace back arrow's
+// <Link>s to /home and so never reach setScope: the workspace back arrow's
 // sibling controls — MobileNavBar's Home tab, the side menu's Catalog row and
 // the topbar's Catalog icon. It reads the live url rather than a render-time
 // copy, which is the part worth pinning: every caller is a click handler in
@@ -261,7 +261,7 @@ describe('decideIncomingScene', () => {
     vi.unstubAllEnvs();
   });
 
-  // Scoping from nothing: a bare /dashboard, a deep link, or the
+  // Scoping from nothing: a bare /home, a deep link, or the
   // single-release auto-scope. Anything in the URL was written for the release
   // about to be scoped.
   const fromNothing = { previousReleaseId: null };

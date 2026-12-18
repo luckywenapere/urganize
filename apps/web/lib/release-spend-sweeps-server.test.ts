@@ -205,7 +205,7 @@ describe('runPaybackQuestionSweep', () => {
     expect(push.mock.calls[0][1]).toEqual(['owner-1']);
     expect(push.mock.calls[0][2]).toMatchObject({
       title: 'What did Ohema pay back?',
-      url: `/dashboard?release=${R1}&scene=spend`,
+      url: `/home?release=${R1}&scene=spend`,
       tag: `payback-${R1}`,
     });
 
@@ -216,7 +216,7 @@ describe('runPaybackQuestionSweep', () => {
       props: {
         recipientName: 'Ada Obi',
         releaseTitle: 'Ohema',
-        spendUrl: `https://studio.urganize.co/dashboard?release=${R1}&scene=spend`,
+        spendUrl: `https://urganize.co/home?release=${R1}&scene=spend`,
       },
       recipientUserId: 'owner-1',
     });
@@ -300,6 +300,6 @@ describe('runPaybackQuestionSweep', () => {
   });
 
   it('links to the rollout\'s Spend section', () => {
-    expect(paybackUrl(R1)).toBe(`/dashboard?release=${R1}&scene=spend`);
+    expect(paybackUrl(R1)).toBe(`/home?release=${R1}&scene=spend`);
   });
 });

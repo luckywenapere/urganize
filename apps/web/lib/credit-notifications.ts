@@ -73,7 +73,7 @@ export function fillCreditPlaceholders(
 /** The in-app path the push opens. `scene=metadata` lands on the answers
  * rather than the catalog — it is a valid scene param (lib/scene-cache.ts). */
 export function creditSubmissionUrl(releaseId: string): string {
-  return `/dashboard?release=${encodeURIComponent(releaseId)}&scene=metadata`;
+  return `/home?release=${encodeURIComponent(releaseId)}&scene=metadata`;
 }
 
 /**

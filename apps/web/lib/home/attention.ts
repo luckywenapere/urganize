@@ -43,7 +43,7 @@ export function buildAttentionItems(input: AttentionInput): AttentionItem[] {
       count: placed,
       title: `${plural(placed, 'playlist added', 'playlists added')} your song`,
       detail: 'Good news. Tell the artist.',
-      href: '/dashboard/pitching',
+      href: '/push',
       action: 'See pitches',
     });
   }

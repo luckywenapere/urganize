@@ -15,10 +15,10 @@ describe('parseNoteText', () => {
   });
 
   it('turns [text](url) into a link and leaves the words around it', () => {
-    expect(parseNoteText('Please [open Urganize](https://studio.urganize.co) today.')).toEqual([
+    expect(parseNoteText('Please [open Urganize](https://urganize.co) today.')).toEqual([
       [
         { kind: 'text', text: 'Please ' },
-        { kind: 'link', text: 'open Urganize', href: 'https://studio.urganize.co' },
+        { kind: 'link', text: 'open Urganize', href: 'https://urganize.co' },
         { kind: 'text', text: ' today.' },
       ],
     ]);
@@ -72,6 +72,6 @@ describe('isSafeNoteHref', () => {
     expect(isSafeNoteHref('mailto:a@b.test')).toBe(true);
     expect(isSafeNoteHref('javascript:alert(1)')).toBe(false);
     expect(isSafeNoteHref('data:text/html,hi')).toBe(false);
-    expect(isSafeNoteHref('/dashboard')).toBe(false);
+    expect(isSafeNoteHref('/home')).toBe(false);
   });
 });

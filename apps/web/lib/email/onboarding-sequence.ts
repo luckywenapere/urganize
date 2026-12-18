@@ -88,7 +88,7 @@ When you’re ready, [open Urganize](${APP_URL}).`,
     preview: 'Bring your plan up to date, then bring your team in.',
     body: `Here are the two things that make the biggest difference in your first week.
 
-1. Bring your plan up to date. Open your rollout and tick off anything that’s already done, so it shows where you really are. [Open your rollout](${APP_URL}/dashboard)
+1. Bring your plan up to date. Open your rollout and tick off anything that’s already done, so it shows where you really are. [Open your rollout](${APP_URL}/home)
 
 2. Invite your artist or a teammate. Everyone sees the same plan and knows what’s theirs, so nobody has to chase anyone in a group chat. [Invite someone](${INVITE_URL})
 
@@ -96,7 +96,7 @@ That’s it for today. If anything is unclear, reply and tell me.`,
     still: {
       src: `${APP_URL}/images/email/onboarding-day2-plan.png`,
       alt: 'Your rollout in Urganize: two activities ticked off, the next one due Thursday, and your team on the plan.',
-      href: `${APP_URL}/dashboard`,
+      href: `${APP_URL}/home`,
       width: 936,
       height: 528,
       afterParagraph: 0,
@@ -131,11 +131,11 @@ You can ask it things like:
 
 It answers, and it can make changes for you. You stay in charge: before it does anything big, it checks with you first.
 
-[Try AI](${APP_URL}/dashboard/urgans)`,
+[Try AI](${APP_URL}/chappi)`,
     still: {
       src: `${APP_URL}/images/email/onboarding-day5-urgans.png`,
       alt: 'AI answering “What’s overdue this week?” with two late activities, then asking “Move both to Friday?” before it changes them.',
-      href: `${APP_URL}/dashboard/urgans`,
+      href: `${APP_URL}/chappi`,
       width: 936,
       height: 528,
       afterParagraph: 2,

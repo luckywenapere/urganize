@@ -39,7 +39,7 @@ import {
 } from '@/lib/onboarding-landing';
 import { Sheet, WhoForRows, primaryButtonClass, textLinkClass } from './OnboardingFrame';
 
-const RECORD_PATH = /^\/dashboard\/artists\/[^/]+\/records\/[^/]+$/;
+const RECORD_PATH = /^\/artistes\/[^/]+\/records\/[^/]+$/;
 const TICK_MS = 1000;
 /** The longest "See all plans" waits for an answer tapped a moment ago to save. */
 const SAVE_WAIT_MS = 1500;
@@ -101,7 +101,7 @@ export function OnboardingTrialSheetHost() {
       const releaseId = readReleaseParam();
       const place = {
         onHome: isHomeLocation(pathname, window.location.search),
-        releaseId: pathname === '/dashboard' ? releaseId : null,
+        releaseId: pathname === '/home' ? releaseId : null,
         onRecord: RECORD_PATH.test(pathname || ''),
       };
       const placeKey = `${pathname}|${place.releaseId ?? ''}`;

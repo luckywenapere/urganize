@@ -36,7 +36,7 @@ type PanelBody = SceneName | ReleaseMainView;
  * Workspace loading state, rendered inline by `WorkspaceView` (and the
  * legacy dashboard) while auth/the first command-center fetch are in
  * flight — see the callers for why this isn't a route-segment `loading.tsx`
- * fallback file (none exists for `/dashboard`; the skeleton swap happens
+ * fallback file (none exists for `/home`; the skeleton swap happens
  * inside the client component itself so SSR and hydration share one JSX
  * pass with no remount).
  *

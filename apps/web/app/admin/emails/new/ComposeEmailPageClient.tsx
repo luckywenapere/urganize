@@ -187,7 +187,7 @@ export default function ComposeEmailPageClient() {
   const loadOverview = useCallback(async () => {
     const result = await adminRequest<Overview>('/api/admin/emails/broadcasts');
     if (!result.ok) {
-      if (result.forbidden) router.replace('/dashboard');
+      if (result.forbidden) router.replace('/home');
       else setPageError(result.error);
       return false;
     }
@@ -226,7 +226,7 @@ export default function ComposeEmailPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!userId) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;

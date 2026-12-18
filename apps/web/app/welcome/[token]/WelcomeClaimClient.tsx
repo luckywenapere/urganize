@@ -104,7 +104,7 @@ export default function WelcomeClaimClient({ token, initial }: { token: string; 
       <Shell>
         <h1 className="mt-4 font-display text-3xl font-semibold">{message}</h1>
         {initial.state === 'used' ? (
-          <Link href="/auth" className={`${BUTTON} mt-6 bg-brand text-content-inverse hover:bg-brand-hover`}>
+          <Link href="/login" className={`${BUTTON} mt-6 bg-brand text-content-inverse hover:bg-brand-hover`}>
             Sign in
           </Link>
         ) : initial.state === 'missing' ? (
@@ -179,7 +179,7 @@ export default function WelcomeClaimClient({ token, initial }: { token: string; 
           ) : null}
           <button
             type="button"
-            onClick={() => router.replace('/dashboard?settings=directory')}
+            onClick={() => router.replace('/home?settings=directory')}
             className={`${BUTTON} border border-stroke-control text-content-primary hover:border-content-secondary`}
           >
             Edit it in Settings
@@ -215,7 +215,7 @@ export default function WelcomeClaimClient({ token, initial }: { token: string; 
               type="button"
               onClick={() => {
                 markWelcomeIntent(token);
-                router.push('/onboarding');
+                router.push('/signup');
               }}
               className={`${BUTTON} bg-brand text-content-inverse hover:bg-brand-hover`}
             >
@@ -225,7 +225,7 @@ export default function WelcomeClaimClient({ token, initial }: { token: string; 
               type="button"
               onClick={() => {
                 markWelcomeIntent(token);
-                router.push(`/auth?next=${encodeURIComponent(welcomePath(token))}`);
+                router.push(`/login?next=${encodeURIComponent(welcomePath(token))}`);
               }}
               className={`${BUTTON} border border-stroke-control text-content-primary hover:border-content-secondary`}
             >

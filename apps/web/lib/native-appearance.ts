@@ -46,7 +46,7 @@ export const BOOT_LOADER_EVENT = 'urganize:boot-loader';
  * ground, not the page's: inside the phone app that frame is painted the
  * launch screen's colour, which can differ from the theme's (older shells),
  * and bars in another shade would draw two bands across the loading screen.
- * A loader hidden by CSS (the /auth pre-hydration copy) does not count.
+ * A loader hidden by CSS (the /login pre-hydration copy) does not count.
  */
 function readBootGround(): string | null {
   const loaders = document.querySelectorAll<HTMLElement>('[data-boot-loader]');

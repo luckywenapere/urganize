@@ -87,7 +87,7 @@ export function RolloutCreateFlow({ open, onClose, onCreated }: RolloutCreateFlo
               releaseId,
               firstRelease: result?.firstRelease,
               then: () => {
-                router.push(`/dashboard?release=${releaseId}`);
+                router.push(`/home?release=${releaseId}`);
                 if (plannerPending) openIntake();
               },
             })();
@@ -98,13 +98,13 @@ export function RolloutCreateFlow({ open, onClose, onCreated }: RolloutCreateFlo
             if (FIRST_WIN_ENABLED && releaseCount === 0 && !plannerPending) {
               setWinReleaseId(releaseId);
             } else if (plannerPending) {
-              router.push(`/dashboard?release=${releaseId}`);
+              router.push(`/home?release=${releaseId}`);
               openIntake();
             } else {
               router.push(
                 plan === 'template'
-                  ? `/dashboard?release=${releaseId}&new=1`
-                  : `/dashboard?release=${releaseId}`
+                  ? `/home?release=${releaseId}&new=1`
+                  : `/home?release=${releaseId}`
               );
             }
           };
@@ -139,7 +139,7 @@ export function RolloutCreateFlow({ open, onClose, onCreated }: RolloutCreateFlo
           onDone={() => {
             const target = winReleaseId;
             setWinReleaseId(null);
-            router.push(`/dashboard?release=${target}`);
+            router.push(`/home?release=${target}`);
           }}
         />
       ) : null}

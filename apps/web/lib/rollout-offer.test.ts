@@ -80,9 +80,9 @@ describe('no lock, offers only (wiring)', () => {
   });
 
   it('Home carries the card, and pages that need a rollout carry their own offer', () => {
-    expect(read('app/dashboard/home/HomePageClient.tsx')).toContain('<RolloutOfferCard />');
-    expect(read('app/dashboard/distribute/DistributePageClient.tsx')).toContain('<NeedsRolloutEmpty');
-    expect(read('app/dashboard/pitching/PitchingPageClient.tsx')).toContain('<NeedsRolloutEmpty');
+    expect(read('app/(workspace)/home/HomePageClient.tsx')).toContain('<RolloutOfferCard />');
+    expect(read('app/(workspace)/distro/DistributePageClient.tsx')).toContain('<NeedsRolloutEmpty');
+    expect(read('app/(workspace)/push/PitchingPageClient.tsx')).toContain('<NeedsRolloutEmpty');
   });
 
   it('the release route stores the origin', () => {

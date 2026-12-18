@@ -33,7 +33,7 @@ import {
  * `useSearchParams` — the `MobileNavBar` pattern. This hook is used by chrome
  * that is mounted on every route (the topbar, the identity card), and reading
  * search params in a statically prerendered client component bails the whole
- * route out to its nearest Suspense boundary, which is how `/auth` once served a
+ * route out to its nearest Suspense boundary, which is how `/login` once served a
  * spinner as its HTML. A click handler needs one answer on demand, not a
  * subscription.
  *

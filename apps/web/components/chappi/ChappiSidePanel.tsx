@@ -34,7 +34,7 @@ type ChappiSidePanelProps = {
  * previously scoped to the catalog only, driven by a `?chat=1` URL param — a
  * param can't survive navigation, so open state moved to the store). It shares
  * the SAME global `useChappiStore` conversation as the dock and the full
- * `/dashboard/urgans` page — closing this card does NOT lose the conversation
+ * `/chappi` page — closing this card does NOT lose the conversation
  * (module-scope store, proven by the dock's existing expand-to-page behavior).
  *
  * Open state is `useChappiStore.railOpen`: persisted on write, hydrated once

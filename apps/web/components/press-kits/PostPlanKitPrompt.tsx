@@ -84,7 +84,7 @@ export function PostPlanKitPrompt({
           {artistName}&apos;s press kit does not know about this yet.
         </p>
         <Link
-          href={`/dashboard/press-kits/${artistId}`}
+          href={`/press-kits/${artistId}`}
           className="motion-focus mt-2 inline-flex items-center rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-content-inverse"
         >
           Open the press kit

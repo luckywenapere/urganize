@@ -148,7 +148,7 @@ export function HomeAskBar({
 
   // Fetch the chat page ahead of time so the glide never waits on a download.
   useEffect(() => {
-    router.prefetch('/dashboard/urgans');
+    router.prefetch('/chappi');
   }, [router]);
 
   const scopedRelease = scopedReleaseId
@@ -203,7 +203,7 @@ export function HomeAskBar({
       document.documentElement.classList.add(LEAVING_CLASS);
       markArrivingFromHome();
     }
-    router.push('/dashboard/urgans');
+    router.push('/chappi');
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -230,7 +230,7 @@ export function HomeAskBar({
     // message up and sends it. No keyboard hand-off: the chat's box is busy
     // while the reply comes, so a kept keyboard would only lose what is typed.
     if (box) openChat(box);
-    else router.push('/dashboard/urgans');
+    else router.push('/chappi');
   };
   useEffect(() => {
     sendRef.current = (text) => send(text, formRef.current);

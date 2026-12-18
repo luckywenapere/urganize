@@ -87,7 +87,7 @@ export async function startTopUp(priceNaira: number): Promise<{ ok: true; url: s
     const response = await fetch('/api/credits/checkout', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ priceNaira, returnTo: '/dashboard/pitching' }),
+      body: JSON.stringify({ priceNaira, returnTo: '/push' }),
     });
     const body = (await response.json().catch(() => ({}))) as { authorizationUrl?: string; error?: string };
     if (!response.ok || !body.authorizationUrl) {

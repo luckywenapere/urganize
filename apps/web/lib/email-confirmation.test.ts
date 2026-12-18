@@ -142,26 +142,26 @@ describe('metadata draft', () => {
 describe('redirect errors', () => {
   it('reads an expired confirmation link from the hash', () => {
     const error = readAuthRedirectError(
-      'https://studio.urganize.co/auth/callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'
+      'https://urganize.co/login/callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'
     );
     expect(error?.code).toBe('otp_expired');
     expect(isDeadLinkError(error)).toBe(true);
   });
 
   it('reads it from the query too', () => {
-    const error = readAuthRedirectError('https://studio.urganize.co/auth/callback?error=access_denied&error_code=otp_expired');
+    const error = readAuthRedirectError('https://urganize.co/login/callback?error=access_denied&error_code=otp_expired');
     expect(isDeadLinkError(error)).toBe(true);
   });
 
   it('does not treat a cancelled Google consent as an expired link', () => {
     const error = readAuthRedirectError(
-      'https://studio.urganize.co/auth/callback#error=access_denied&error_description=The+user+denied+access'
+      'https://urganize.co/login/callback#error=access_denied&error_description=The+user+denied+access'
     );
     expect(isDeadLinkError(error)).toBe(false);
   });
 
   it('a clean callback has no error', () => {
-    expect(readAuthRedirectError('https://studio.urganize.co/auth/callback#access_token=a&type=signup')).toBeNull();
+    expect(readAuthRedirectError('https://urganize.co/login/callback#access_token=a&type=signup')).toBeNull();
     expect(isDeadLinkError(null)).toBe(false);
   });
 });
@@ -187,7 +187,7 @@ import { isSafeNextPath } from './email-confirmation';
 
 describe('callback next path', () => {
   it('allows same-site paths only', () => {
-    expect(isSafeNextPath('/onboarding')).toBe(true);
+    expect(isSafeNextPath('/signup')).toBe(true);
     expect(isSafeNextPath('/invite/accept?token=abc')).toBe(true);
     expect(isSafeNextPath('//evil.example')).toBe(false);
     expect(isSafeNextPath('/\\evil.example')).toBe(false);

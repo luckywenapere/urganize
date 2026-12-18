@@ -34,7 +34,7 @@ export default async function BriefGuestInvitePage({ params }: PageProps) {
           It may have been used already, or it has expired. If you joined, open Urganize. Otherwise ask whoever sent it
           for a new link.
         </p>
-        <Link href="/auth" className="bg-button mt-6">
+        <Link href="/login" className="bg-button mt-6">
           Open Urganize
         </Link>
       </Shell>

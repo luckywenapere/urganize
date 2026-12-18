@@ -54,7 +54,7 @@ export default function DirectoryAdminPageClient() {
         } = await supabase.auth.getSession();
         const token = session?.access_token;
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const response = await fetch('/api/admin/directory', {
@@ -62,7 +62,7 @@ export default function DirectoryAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<DirectoryPayload> & {
@@ -91,7 +91,7 @@ export default function DirectoryAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

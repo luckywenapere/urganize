@@ -6,7 +6,7 @@
 // invite survives whatever sign-up the person picks, Google included, and with
 // any email. Signed in already: it redeems at once and opens the app. Signed
 // out: it says the link is good and sends them to sign up; the code is redeemed
-// after sign-in by /auth/callback, /auth or onboarding.
+// after sign-in by /login/callback, /login or onboarding.
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -111,15 +111,15 @@ export default function StartInviteClient({ code }: { code: string }) {
             <div className="mt-10 w-full space-y-3">
               {view === 'open' ? (
                 <>
-                  <Link href="/onboarding" className={primaryPillClass}>
+                  <Link href="/signup" className={primaryPillClass}>
                     Create my account
                   </Link>
-                  <Link href="/auth" className={outlinePillClass}>
+                  <Link href="/login" className={outlinePillClass}>
                     I already have an account
                   </Link>
                 </>
               ) : view === 'used' ? (
-                <Link href="/auth" className={primaryPillClass}>
+                <Link href="/login" className={primaryPillClass}>
                   Sign in
                 </Link>
               ) : null}

@@ -28,9 +28,9 @@ export type OnboardingProgress = {
 
 export function buildOnboardingProgress(releases: readonly HomeReleaseSummary[]): OnboardingProgress {
   const allSteps: OnboardingStep[] = [
-    { key: 'rollout', label: 'Start a rollout', done: releases.length > 0, href: '/dashboard' },
-    { key: 'date', label: 'Set a release date', done: releases.some((release) => release.releaseDate !== null), href: '/dashboard' },
-    { key: 'work', label: 'Finish your first activity', done: releases.some((release) => release.progress.done > 0), href: '/dashboard' },
+    { key: 'rollout', label: 'Start a rollout', done: releases.length > 0, href: '/home' },
+    { key: 'date', label: 'Set a release date', done: releases.some((release) => release.releaseDate !== null), href: '/home' },
+    { key: 'work', label: 'Finish your first activity', done: releases.some((release) => release.progress.done > 0), href: '/home' },
     { key: 'team', label: 'Bring in a teammate', done: releases.some((release) => release.teamSize > 1), href: settingsDeepLink({ segment: 'team' }) },
   ];
   const steps = allSteps.filter((step) => !(step.key === 'team' && step.done));

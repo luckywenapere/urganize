@@ -33,7 +33,7 @@ export function NativeShareBridge() {
         if (!shared) return;
         void (async () => {
           const id = await receiveNativeShare(shared);
-          router.push(id ? `/dashboard/notes?import=share&share=${encodeURIComponent(id)}` : '/dashboard/notes?import=1');
+          router.push(id ? `/notes?import=share&share=${encodeURIComponent(id)}` : '/notes?import=1');
         })();
       });
     });

@@ -50,7 +50,7 @@ describe('a rollout that was just created', () => {
     const [move] = movesForRollout(rollout({ tasks: [] }), { now: NOW, flags: FLAGS, surface: 'home' });
     expect(move.rule).toBe('plan');
     expect(move.title).toBe(NEXT_MOVE_COPY.plan.title);
-    expect(move.target).toEqual({ kind: 'link', href: `/dashboard?release=${RID}` });
+    expect(move.target).toEqual({ kind: 'link', href: `/home?release=${RID}` });
   });
 
   it('does not offer it on the rollout page, where the planner card already sits', () => {
@@ -92,7 +92,7 @@ describe('a release date getting close', () => {
       surface: 'rollout',
     }).find((m) => m.rule === 'distribute');
     expect(move?.detail).toBe('Out in 9 days. Catch gaps before your distributor does.');
-    expect(move?.target).toEqual({ kind: 'link', href: `/dashboard?release=${RID}&scene=distribute` });
+    expect(move?.target).toEqual({ kind: 'link', href: `/home?release=${RID}&scene=distribute` });
   });
 
   it('offers the open editorial pitch while the window is open, as a tap on that activity', () => {

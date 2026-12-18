@@ -10,7 +10,7 @@
 // request on a weak connection logged a user out durably, with a perfectly
 // valid token still sitting in `sb-<ref>-auth-token`. The login screen is
 // drawn from that flag — the pre-paint probe in app/layout.tsx and the render
-// gate in app/auth/AuthPageClient.tsx both read it — so "logged out" was
+// gate in app/login/AuthPageClient.tsx both read it — so "logged out" was
 // whatever the last failed network call happened to write.
 //
 // Pure by construction: no imports from the store, the Supabase client, or

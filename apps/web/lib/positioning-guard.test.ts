@@ -132,8 +132,8 @@ const SURFACES = [
   join(WEB, 'lib', 'help-copy.ts'),
   // Added 2026-11-15 (#1299): each of these described the product by hand and
   // was outside the list, which is how the sign-in page kept a retired line.
-  join(WEB, 'app', 'auth', 'AuthPageClient.tsx'),
-  join(WEB, 'app', 'onboarding', 'OnboardingPageClient.tsx'),
+  join(WEB, 'app', 'login', 'AuthPageClient.tsx'),
+  join(WEB, 'app', 'signup', 'OnboardingPageClient.tsx'),
   join(WEB, 'lib', 'waitlist-share.ts'),
   join(WEB, 'lib', 'urgans-voice-realtime-server.ts'),
   join(WEB, 'lib', 'release-review.ts'),

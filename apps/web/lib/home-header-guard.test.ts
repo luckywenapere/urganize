@@ -47,10 +47,10 @@ describe("Home's header", () => {
 
 describe('Manage team opens over the page you are on', () => {
   it('closes back onto Home', () => {
-    const opened = buildSettingsUrl('/dashboard/home', '', { segment: 'team', section: 'teammates' });
-    expect(opened).toBe('/dashboard/home?settings=team&section=teammates');
+    const opened = buildSettingsUrl('/home', '', { segment: 'team', section: 'teammates' });
+    expect(opened).toBe('/home?settings=team&section=teammates');
     const [path, query] = opened.split('?');
-    expect(closeSettingsUrl(path, `?${query}`)).toBe('/dashboard/home');
+    expect(closeSettingsUrl(path, `?${query}`)).toBe('/home');
   });
 });
 

@@ -6,7 +6,7 @@ import { create } from 'zustand';
  * The open rollout's id from the address (?release=), for the app's chrome.
  *
  * Since Oct 30, 2026 Home (the artist list) and a rollout share the path
- * /dashboard, so the chrome needs the query to tell them apart. The chrome
+ * /home, so the chrome needs the query to tell them apart. The chrome
  * renders on the server outside any Suspense boundary, where useSearchParams
  * would fail the static build, so it reads this store instead.
  * ReleaseParamSync is its one writer, mounted inside its own Suspense.

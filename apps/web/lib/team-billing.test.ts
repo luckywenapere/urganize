@@ -380,9 +380,9 @@ describe('computeExtendedTrialEnd', () => {
 
 describe('isHardPaywallGatedPath', () => {
   it('covers the chrome-bearing product surfaces', () => {
-    expect(isHardPaywallGatedPath('/dashboard')).toBe(true);
-    expect(isHardPaywallGatedPath('/dashboard/urgans')).toBe(true);
-    expect(isHardPaywallGatedPath('/dashboard/notes')).toBe(true);
+    expect(isHardPaywallGatedPath('/home')).toBe(true);
+    expect(isHardPaywallGatedPath('/chappi')).toBe(true);
+    expect(isHardPaywallGatedPath('/notes')).toBe(true);
     expect(isHardPaywallGatedPath('/settings')).toBe(true);
   });
 
@@ -394,8 +394,8 @@ describe('isHardPaywallGatedPath', () => {
   it('never covers the wall itself, the flow pages, the curator side or public links', () => {
     for (const path of [
       '/locked',
-      '/auth',
-      '/onboarding',
+      '/login',
+      '/signup',
       '/payment/callback',
       '/redeem',
       '/invite/accept',
@@ -425,7 +425,7 @@ describe('isHardPaywallGatedPath', () => {
 describe('shouldConsultHardPaywallGate', () => {
   const consult: HardPaywallGateInput = {
     enabled: true,
-    pathname: '/dashboard',
+    pathname: '/home',
     isAuthLoading: false,
     isAuthenticated: true,
     userId: 'user-1',

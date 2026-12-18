@@ -178,7 +178,7 @@ describe('the empty Opportunities page', () => {
     }
   });
 
-  const source = readFileSync(join(process.cwd(), 'app/dashboard/opportunities/OpportunitiesPageClient.tsx'), 'utf8');
+  const source = readFileSync(join(process.cwd(), 'app/(workspace)/opportunities/OpportunitiesPageClient.tsx'), 'utf8');
 
   it('uses the shared EmptyState with the copy above and the Add action', () => {
     expect(source).toContain("import { EmptyState } from '@/components/shared/EmptyState'");

@@ -1,4 +1,5 @@
 'use client';
+import { isWorkspacePath } from '@/lib/workspace-paths';
 
 import {
   createContext,
@@ -17,13 +18,13 @@ import type { TaskCreateSource } from '@/lib/tasks';
 import type { RolloutPhase } from '@/lib/rollout-phases';
 import { isTaskUiEngineRequested, subscribeTaskUiEngineRequest } from '@/lib/task-ui-demand';
 
-// TaskUIProvider is mounted by AppShell for every page, /auth included. Since
+// TaskUIProvider is mounted by AppShell for every page, /login included. Since
 // URG-314 batch 6 (2026-10-16) it is only the context: openTask,
 // openQuickCreate, closeTask and isTaskOpen. The engine behind them (task
 // detail pop-up, quick create, completion sheets, undo toast, the task store
 // and the offline queue they use) is components/tasks/TaskUIEngine.tsx, a
 // separate chunk loaded only where it can be needed:
-// - on /dashboard* and /settings, right after hydration (the C shortcut, the
+// - on /home* and /settings, right after hydration (the C shortcut, the
 //   undo toast and the warm-up of the task surfaces all live there);
 // - anywhere else, the first time something calls openTask/openQuickCreate,
 //   or the task store asks for a completion's undo toast or sheet
@@ -93,7 +94,7 @@ const getServerEngineRequested = () => false;
 
 export function TaskUIProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const shouldShowTaskShell = pathname?.startsWith('/dashboard') || pathname === '/settings';
+  const shouldShowTaskShell = isWorkspacePath(pathname) || pathname === '/settings';
   const engineRequested = useSyncExternalStore(
     subscribeTaskUiEngineRequest,
     isTaskUiEngineRequested,

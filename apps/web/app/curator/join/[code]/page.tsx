@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 //
 // force-dynamic because the answer depends on a database row that changes
 // (single-use, revocable, expiring) — there is no static version of this page to
-// preserve, unlike /auth, where force-dynamic was deliberately REJECTED to keep
+// preserve, unlike /login, where force-dynamic was deliberately REJECTED to keep
 // its CDN cache hit.
 export const dynamic = 'force-dynamic';
 

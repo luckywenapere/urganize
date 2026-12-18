@@ -236,18 +236,18 @@ describe('resolveCardTrialRequirement', () => {
 
 describe('isCardTrialGatedPath', () => {
   it('covers the three chrome-bearing app surfaces and their subpaths', () => {
-    expect(isCardTrialGatedPath('/dashboard')).toBe(true);
-    expect(isCardTrialGatedPath('/dashboard/urgans')).toBe(true);
-    expect(isCardTrialGatedPath('/dashboard/notes')).toBe(true);
+    expect(isCardTrialGatedPath('/home')).toBe(true);
+    expect(isCardTrialGatedPath('/chappi')).toBe(true);
+    expect(isCardTrialGatedPath('/notes')).toBe(true);
     expect(isCardTrialGatedPath('/settings')).toBe(true);
     expect(isCardTrialGatedPath('/admin')).toBe(true);
     expect(isCardTrialGatedPath('/admin/waitlist')).toBe(true);
   });
 
   it('never covers auth/billing surfaces — bouncing those would loop or eat a flow mid-step', () => {
-    expect(isCardTrialGatedPath('/auth')).toBe(false);
-    expect(isCardTrialGatedPath('/auth/callback')).toBe(false);
-    expect(isCardTrialGatedPath('/onboarding')).toBe(false);
+    expect(isCardTrialGatedPath('/login')).toBe(false);
+    expect(isCardTrialGatedPath('/login/callback')).toBe(false);
+    expect(isCardTrialGatedPath('/signup')).toBe(false);
     expect(isCardTrialGatedPath('/start-trial')).toBe(false);
     expect(isCardTrialGatedPath('/locked')).toBe(false);
     expect(isCardTrialGatedPath('/payment/callback')).toBe(false);
@@ -283,7 +283,7 @@ describe('shouldConsultCardTrialGate', () => {
   // "not required" answer for this user yet.
   const consult: CardTrialGateInput = {
     enabled: true,
-    pathname: '/dashboard',
+    pathname: '/home',
     isAuthLoading: false,
     isAuthenticated: true,
     userId: 'user-1',
@@ -304,9 +304,9 @@ describe('shouldConsultCardTrialGate', () => {
     expect(
       shouldConsultCardTrialGate({ ...consult, pathname: '/start-trial' })
     ).toBe(false);
-    expect(shouldConsultCardTrialGate({ ...consult, pathname: '/auth' })).toBe(false);
+    expect(shouldConsultCardTrialGate({ ...consult, pathname: '/login' })).toBe(false);
     expect(
-      shouldConsultCardTrialGate({ ...consult, pathname: '/onboarding' })
+      shouldConsultCardTrialGate({ ...consult, pathname: '/signup' })
     ).toBe(false);
     expect(shouldConsultCardTrialGate({ ...consult, pathname: null })).toBe(false);
   });
@@ -396,7 +396,7 @@ describe('shouldRunAuthedOnboardingSetup', () => {
     expect(shouldRunAuthedOnboardingSetup({ ...setup, enabled: false })).toBe(false);
   });
 
-  it('no marker param → never, so a normal /onboarding visit is untouched', () => {
+  it('no marker param → never, so a normal /signup visit is untouched', () => {
     expect(shouldRunAuthedOnboardingSetup({ ...setup, hasSetupParam: false })).toBe(false);
   });
 

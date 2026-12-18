@@ -72,7 +72,7 @@ import { UrgansSegment } from './segments/UrgansSegment';
  * mirrored into state — refresh, Back, a typed URL and every old `/settings…`
  * link (through the redirect stub) all resolve through the one read below, the
  * `useSceneOverlay` model. That read is inside its own Suspense boundary so it
- * cannot pull `/auth`, `/onboarding`, `/settings` or `/dashboard` out of static
+ * cannot pull `/login`, `/signup`, `/settings` or `/home` out of static
  * prerendering.
  *
  * Layout: at `sm` and up the list and the pane sit side by side; below it the
@@ -341,7 +341,7 @@ function SettingsDialog({
     try {
       await logout();
       resetDirty();
-      router.push('/auth');
+      router.push('/login');
     } finally {
       setIsLoggingOut(false);
     }

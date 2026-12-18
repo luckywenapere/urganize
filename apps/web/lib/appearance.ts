@@ -18,6 +18,8 @@
 // before React (app/layout.tsx); appearance.test.ts runs it against
 // resolveAppearance for every input so the two cannot drift.
 
+import { WORKSPACE_SEGMENTS } from './workspace-paths';
+
 export const THEME_CHOICES = ['light', 'dark', 'auto', 'system'] as const;
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 export type ShellTheme = 'light' | 'dark';
@@ -71,11 +73,13 @@ export function resolveAppearance(input: {
   return { wallpaper, theme: THEME_FOR[wallpaper] };
 }
 
-/** The signed-in app's own pages: the workspace frame (/dashboard, /settings),
+/** The signed-in app's own pages: the workspace frame (/home, /settings),
  *  the admin hub, and the playlist owner's pages inside CuratorShell (#1445).
  *  Only the shell pages: the invite, apply and front desk pages under /curator
  *  are not app chrome. */
-const APP_SHELL_PATH = /^\/(?:(?:dashboard|settings|admin)(?:\/|$)|curator(?:\/(?:playlists|profile|earnings))?\/?$)/;
+const APP_SHELL_PATH = new RegExp(
+  `^\\/(?:(?:${WORKSPACE_SEGMENTS.join("|")}|settings|admin)(?:\\/|$)|curator(?:\\/(?:playlists|profile|earnings))?\\/?$)`,
+);
 
 export function isAppShellPath(pathname: string): boolean {
   return APP_SHELL_PATH.test(pathname);
@@ -93,7 +97,7 @@ export function isMusicPath(pathname: string): boolean {
  *  the public feedback form (#1481, founder: "the same look as the app"), and
  *  sign-in and onboarding (#1512, founder: "maintain the same wallpapers"), so
  *  the first screens a new person sees are the app's own. */
-const WALLPAPER_FOR_EVERYONE_PATH = /^\/(?:music|feedback|song|auth|onboarding)(?:\/|$)/;
+const WALLPAPER_FOR_EVERYONE_PATH = /^\/(?:music|feedback|song|login|signup)(?:\/|$)/;
 
 /** Whether a page shows the wallpaper for a signed-out visitor too. */
 export function wallpaperForEveryone(pathname: string): boolean {

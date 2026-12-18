@@ -6,7 +6,7 @@
 // CockpitSlot.tsx lists where each went).
 //
 // The gate is GET /api/admin/me (verifyAdmin / ADMIN_EMAILS); anyone else
-// bounces to /dashboard, the same shape as the other admin page clients. The
+// bounces to /home, the same shape as the other admin page clients. The
 // numbers come from GET /api/admin/overview, read again every 60 seconds while
 // the tab is on screen (and at once on coming back to it if they are older),
 // with "Updated Xs ago" in the header. A failed refresh keeps the last numbers
@@ -46,7 +46,7 @@ export default function AdminHubClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -58,12 +58,12 @@ export default function AdminHubClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         setChecked(true);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

@@ -123,7 +123,7 @@ type ChappiConversationProps = {
   onNewRelease: () => void;
   /**
    * Layout variant.
-   * - 'page' (default): the full /dashboard/urgans surface — vertically
+   * - 'page' (default): the full /chappi surface — vertically
    *   centered empty state, header row with New conversation.
    * - 'panel': the floating ChappiDock — compact bottom-anchored empty state
    *   and NO internal header (the dock's own header owns title/reset/expand/
@@ -284,7 +284,7 @@ type Turn = { epoch: number; conversationId: string | null };
 
 /**
  * Chappi's full conversation surface — lives on its own page
- * (`/dashboard/urgans`), separate from the release/task workspace, so a long
+ * (`/chappi`), separate from the release/task workspace, so a long
  * conversation never pushes releases/tasks down the page.
  *
  * Two states, switched on `messages.length`:
@@ -730,8 +730,8 @@ export function ChappiConversation({
   const openBlankNote = () => {
     router.push(
       scopedRelease
-        ? `/dashboard/notes?release=${scopedRelease.id}&new=1`
-        : '/dashboard/notes?new=1'
+        ? `/notes?release=${scopedRelease.id}&new=1`
+        : '/notes?new=1'
     );
     appendAssistantReply(
       scopedRelease
@@ -870,7 +870,7 @@ export function ChappiConversation({
         if (scopedRelease && todaysDirective?.releaseId !== scopedRelease.id) {
           // Scoped to a release the global directive doesn't belong to —
           // open that release's activities instead of someone else's task.
-          router.push(`/dashboard?release=${scopedRelease.id}`);
+          router.push(`/home?release=${scopedRelease.id}`);
           appendAssistantReply(`Opening the activities for ${scopedRelease.title}.`);
         } else if (todaysDirective) {
           // openTask goes to the activity's own page (#1446).

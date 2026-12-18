@@ -73,11 +73,11 @@ describe('buildAppPages — always present', () => {
   it('points each of them at the route the nav uses', async () => {
     const { buildAppPages } = await loadPages();
     const byKey = new Map(buildAppPages({ hasCuratorProfile: false }).map((p) => [p.key, p.href]));
-    expect(byKey.get('catalog')).toBe('/dashboard');
-    expect(byKey.get('urgans')).toBe('/dashboard/urgans');
+    expect(byKey.get('catalog')).toBe('/home');
+    expect(byKey.get('urgans')).toBe('/chappi');
     // Settings is a pop-up over the dashboard now, so its entry is the URL that
     // opens it, not a page of its own.
-    expect(byKey.get('settings')).toBe('/dashboard?settings=menu');
+    expect(byKey.get('settings')).toBe('/home?settings=menu');
   });
 
   it('marks ONLY the catalog as leaving the release', async () => {
@@ -122,7 +122,7 @@ describe('buildAppPages — flag gates', () => {
     });
     const pages = buildAppPages({ hasCuratorProfile: true });
     expect(pages.some((p) => p.key === 'press-kits')).toBe(false);
-    expect(pages.map((p) => p.href)).not.toContain('/dashboard/press-kits');
+    expect(pages.map((p) => p.href)).not.toContain('/press-kits');
   });
 
   // Findability is preserved through Settings instead, which is where the row
@@ -159,7 +159,7 @@ describe('buildAppPages — flag gates', () => {
   it('keeps the two pitching destinations apart', async () => {
     const { buildAppPages } = await loadPages({ NEXT_PUBLIC_FEATURE_PITCHING: 'true' });
     const byKey = new Map(buildAppPages({ hasCuratorProfile: true }).map((p) => [p.key, p]));
-    expect(byKey.get('pitching')?.href).toBe('/dashboard/pitching');
+    expect(byKey.get('pitching')?.href).toBe('/push');
     expect(byKey.get('curator')?.href).toBe('/curator');
     expect(byKey.get('pitching')?.label).not.toBe(byKey.get('curator')?.label);
   });
@@ -263,7 +263,7 @@ describe('buildAppPages — the artist pages', () => {
       NEXT_PUBLIC_FEATURE_WORKSPACE: 'true',
     });
     const page = buildAppPages({ hasCuratorProfile: false }).find((p) => p.key === 'artists');
-    expect(page?.href).toBe('/dashboard');
+    expect(page?.href).toBe('/home');
     for (const query of ['roster', 'catalogue']) {
       expect(matchesSearchTerms(appPageHaystack(page!), parseSearchTerms(query))).toBe(true);
     }

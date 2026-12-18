@@ -95,7 +95,7 @@ export function clearPitchIntent(): void {
 
 /** Where the composer lives for one curator. */
 export function scopedPitchingPath(slug: string): string {
-  return `/dashboard/pitching?curator=${encodeURIComponent(slug)}`;
+  return `/push?curator=${encodeURIComponent(slug)}`;
 }
 
 /** Where her page lives, re-exported so callers need one import. */

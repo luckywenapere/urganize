@@ -12,7 +12,7 @@ const WEB = join(__dirname, '..');
 const read = (...parts: string[]) => readFileSync(join(WEB, ...parts), 'utf8');
 const css = read('app', 'globals.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const skeleton = read('components', 'loading', 'HomeSkeleton.tsx');
-const page = read('app', 'dashboard', 'home', 'HomePageClient.tsx');
+const page = read('app', '(workspace)', 'home', 'HomePageClient.tsx');
 const sessions = read('components', 'chappi', 'UrgansSessionsLayout.tsx');
 
 describe('Home layout', () => {

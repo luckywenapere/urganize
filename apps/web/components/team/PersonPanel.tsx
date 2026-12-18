@@ -115,7 +115,7 @@ function TaskGroup({ title, tasks, now, danger = false }: { title: string; tasks
         {tasks.map((task) => (
           <li key={task.id} className="border-t border-stroke-default first:border-t-0">
             <Link
-              href={task.releaseId ? `/dashboard?release=${encodeURIComponent(task.releaseId)}` : '/dashboard'}
+              href={task.releaseId ? `/home?release=${encodeURIComponent(task.releaseId)}` : '/home'}
               className="motion-focus flex gap-3 py-2.5"
             >
               <span className="mt-0.5 h-4 w-4 shrink-0 rounded-[5px] border-[1.5px] border-stroke-control" aria-hidden="true" />

@@ -68,7 +68,7 @@ export default function ArtistVerificationAdminPageClient() {
       try {
         const response = await authed('/api/admin/artist-verification');
         if (!response || response.status === 401 || response.status === 403) {
-          if (asGate) router.replace('/dashboard');
+          if (asGate) router.replace('/home');
           return;
         }
         if (!response.ok) {
@@ -87,7 +87,7 @@ export default function ArtistVerificationAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load(true);

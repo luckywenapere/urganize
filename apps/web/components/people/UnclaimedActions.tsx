@@ -9,7 +9,7 @@ import { currentShareOrigin } from '@/lib/app-hosts';
 // Invite <first name>.
 //
 // Claim hands off to the existing claim route. Signed out, it goes through
-// /auth and comes back here. Signed in, /api/claim-start makes a claim link
+// /login and comes back here. Signed in, /api/claim-start makes a claim link
 // only when the account's confirmed email is on this person's credits, then
 // opens /claim/{token}; anyone else is told to sign in with that email.
 //
@@ -36,7 +36,7 @@ export function UnclaimedActions({ slug, displayName }: { slug: string; displayN
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
-        window.location.assign(`/auth?next=${encodeURIComponent(`/p/${slug}`)}`);
+        window.location.assign(`/login?next=${encodeURIComponent(`/p/${slug}`)}`);
         return;
       }
       const response = await fetch('/api/claim-start', {

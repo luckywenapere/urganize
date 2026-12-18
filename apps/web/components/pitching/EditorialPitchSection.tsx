@@ -74,7 +74,7 @@ export function EditorialPitchSection({
   }, [load]);
 
   const open = (row: EditorialRow) => {
-    router.push(`/dashboard?release=${row.releaseId}`);
+    router.push(`/home?release=${row.releaseId}`);
     openTask(row.taskId);
   };
 

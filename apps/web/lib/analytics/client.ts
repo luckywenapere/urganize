@@ -29,15 +29,15 @@ let posthogClientPromise: Promise<PostHog | null> | null = null;
 let hasWarnedMissingBrowserConfig = false;
 
 const featureRouteMatchers: Array<{ pattern: RegExp; feature: string }> = [
-  { pattern: /^\/dashboard\/releases\/new$/, feature: 'release_creation' },
-  { pattern: /^\/dashboard\/releases\/[^/]+\/playbook$/, feature: 'playbook' },
+  { pattern: /^\/drops\/new$/, feature: 'release_creation' },
+  { pattern: /^\/drops\/[^/]+\/playbook$/, feature: 'playbook' },
   // The /metadata entry was removed 2026-08-04: that route is now a redirect
-  // stub (the metadata hub opens as an overlay window on /dashboard), so the
+  // stub (the metadata hub opens as an overlay window on /home), so the
   // browser's pathname can never equal it again. Discovery for that feature is
   // reported explicitly via captureFeatureDiscoveryByName from
   // ReleaseSceneOverlay instead.
-  { pattern: /^\/dashboard\/releases\/[^/]+$/, feature: 'release_workspace' },
-  { pattern: /^\/dashboard$/, feature: 'dashboard' },
+  { pattern: /^\/drops\/[^/]+$/, feature: 'release_workspace' },
+  { pattern: /^\/home$/, feature: 'dashboard' },
   { pattern: /^\/settings$/, feature: 'settings' },
 ];
 
@@ -295,7 +295,7 @@ export function captureFeatureDiscovery(pathname: string) {
 /**
  * Report feature discovery by name rather than by route. Needed since
  * 2026-08-04, when the release scenes (Metadata / Calendar / Files / Press kit)
- * stopped being routes and became overlay windows on /dashboard — the
+ * stopped being routes and became overlay windows on /home — the
  * route-matcher path below can never fire for them again, because there is no
  * longer a navigation to match.
  */

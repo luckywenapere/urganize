@@ -33,7 +33,7 @@ export function ArtistVerificationEmail({
       <Paragraph>{lead}</Paragraph>
       <Paragraph>{body}</Paragraph>
       <Paragraph>
-        <PrimaryButton href={`${APP_URL}/dashboard/${artistId}`}>Open {artistName}</PrimaryButton>
+        <PrimaryButton href={`${APP_URL}/artistes/${artistId}`}>Open {artistName}</PrimaryButton>
       </Paragraph>
       <FootnoteText>You are getting this because you work with {artistName} on Urganize.</FootnoteText>
     </EmailLayout>

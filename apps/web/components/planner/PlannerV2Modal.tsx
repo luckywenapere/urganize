@@ -361,7 +361,7 @@ export function PlannerV2Modal() {
           if (!response.ok) return;
           clearStored();
           void loadCommandCenter({ force: true });
-          if (new URLSearchParams(window.location.search).get('release') === abandoned) router.replace('/dashboard');
+          if (new URLSearchParams(window.location.search).get('release') === abandoned) router.replace('/home');
         } catch {
           // The rollout stays, as before.
         }
@@ -396,7 +396,7 @@ export function PlannerV2Modal() {
     clearStored();
     if (target) {
       void loadCommandCenter({ force: true });
-      router.push(`/dashboard?release=${target}`);
+      router.push(`/home?release=${target}`);
     }
   }, [busy, closeIntake, intakePayload, loadCommandCenter, position, router]);
 
@@ -468,7 +468,7 @@ export function PlannerV2Modal() {
         if (payload.code === 'plan_required') {
           closeIntake();
           setLockedRefusal({ releaseId: id, message: payload.error || '', actionType: 'release.draft_plan' });
-          router.push(`/dashboard?release=${id}`);
+          router.push(`/home?release=${id}`);
           return;
         }
         setView(back);
@@ -534,7 +534,7 @@ export function PlannerV2Modal() {
       );
       closeIntake();
       void loadCommandCenter({ force: true });
-      router.push(`/dashboard?release=${id}`);
+      router.push(`/home?release=${id}`);
     } catch (thrown) {
       setView('preview');
       setError({ message: thrown instanceof Error ? thrown.message : 'Could not save the plan. Try again.' });
@@ -1038,7 +1038,7 @@ export function PlannerV2Modal() {
                 {error.outOfCredits ? (
                   <>
                     {' '}
-                    <Link href="/dashboard/credits" className="font-semibold underline underline-offset-2">
+                    <Link href="/funds" className="font-semibold underline underline-offset-2">
                       Get credits
                     </Link>
                   </>

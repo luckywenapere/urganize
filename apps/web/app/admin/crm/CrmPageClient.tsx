@@ -37,7 +37,7 @@ function useCrmOverview() {
   const load = useCallback(async () => {
     const response = await crmRequest<Overview>('/api/admin/crm');
     if (!response.ok) {
-      if (response.forbidden) router.replace('/dashboard');
+      if (response.forbidden) router.replace('/home');
       else setError(response.error);
       return;
     }
@@ -48,7 +48,7 @@ function useCrmOverview() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load();

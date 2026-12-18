@@ -19,7 +19,7 @@ export const HOME_TEAM_COPY = {
 } as const;
 
 // The Team tab (#853, 2026-10-29); Settings → Team moved there.
-export const HOME_TEAM_HREF = '/dashboard/team';
+export const HOME_TEAM_HREF = '/team';
 
 export type TeamPresenceMember = {
   userId: string;

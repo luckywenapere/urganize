@@ -53,7 +53,7 @@ export function DistributionUsage({ limit }: { limit: DistributionLimitView }) {
   );
 }
 
-const ADDON_HREF = '/dashboard?settings=billing';
+const ADDON_HREF = '/home?settings=billing';
 
 /** In place of Send to TRM when this release is past the plan, or (Solo and
  *  Manager, #1112) when a single is paid for one at a time or an EP needs the

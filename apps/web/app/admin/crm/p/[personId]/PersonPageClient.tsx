@@ -534,7 +534,7 @@ export default function PersonPageClient({ personId }: { personId: string }) {
       crmRequest<OverviewLite & { ngnPerUsd: number | null }>('/api/admin/crm'),
     ]);
     if (!person.ok) {
-      if (person.forbidden) router.replace('/dashboard');
+      if (person.forbidden) router.replace('/home');
       else setError(person.error);
       return;
     }
@@ -548,7 +548,7 @@ export default function PersonPageClient({ personId }: { personId: string }) {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load();

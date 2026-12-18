@@ -3,8 +3,8 @@
 // route, the way back to the list, and the "7 / 63" stepper. No React, no
 // storage access outside the two small guarded functions at the bottom.
 
-/** The route every activity lives at: /dashboard/activities/<task id>. */
-export const ACTIVITY_PAGE_PREFIX = '/dashboard/activities/';
+/** The route every activity lives at: /activities/<task id>. */
+export const ACTIVITY_PAGE_PREFIX = '/activities/';
 
 /** Where the list remembers the page you came from, per tab. */
 export const ACTIVITY_RETURN_KEY = 'urganize.activity.return';
@@ -52,8 +52,8 @@ export function resolveActivityReturn(input: {
   ) {
     return remembered;
   }
-  if (input.releaseId) return `/dashboard?release=${encodeURIComponent(input.releaseId)}`;
-  return '/dashboard';
+  if (input.releaseId) return `/home?release=${encodeURIComponent(input.releaseId)}`;
+  return '/home';
 }
 
 type Steppable = {

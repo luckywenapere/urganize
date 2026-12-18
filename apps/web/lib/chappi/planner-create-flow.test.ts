@@ -149,7 +149,7 @@ describe('generate_release_plan without a releaseId', () => {
     // left to review.
     expect(result.clientAction).toEqual({
       type: 'navigate',
-      href: '/dashboard?release=rel-new',
+      href: '/home?release=rel-new',
     });
   });
 

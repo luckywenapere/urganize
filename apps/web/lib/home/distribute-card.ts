@@ -36,7 +36,7 @@ export const HOME_DISTRIBUTE_COPY = {
   distributeAction: 'Distribute',
 } as const;
 
-export const HOME_DISTRIBUTE_HREF = '/dashboard/distribute';
+export const HOME_DISTRIBUTE_HREF = '/distro';
 
 /** The tiers distribution comes with. Group is tier id `enterprise`. */
 const DISTRIBUTION_TIERS: ReadonlySet<PricingTierId> = new Set<PricingTierId>(['solo_plus', 'pro', 'label', 'enterprise']);

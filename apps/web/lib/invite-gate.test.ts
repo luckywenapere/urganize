@@ -60,26 +60,26 @@ describe('shouldRequireInvite', () => {
 
 describe('isPlanView', () => {
   it('is the scoped rollout view only', () => {
-    expect(isPlanView('/dashboard', 'abc')).toBe(true);
-    expect(isPlanView('/dashboard', null)).toBe(false);
-    expect(isPlanView('/dashboard/notes', 'abc')).toBe(false);
+    expect(isPlanView('/home', 'abc')).toBe(true);
+    expect(isPlanView('/home', null)).toBe(false);
+    expect(isPlanView('/notes', 'abc')).toBe(false);
   });
 });
 
 describe('inviteGateContinueUrl', () => {
   it('closes Settings and every other panel, keeping the plan', () => {
-    expect(inviteGateContinueUrl('/dashboard', '?release=r1&settings=team&section=invite')).toBe(
-      '/dashboard?release=r1'
+    expect(inviteGateContinueUrl('/home', '?release=r1&settings=team&section=invite')).toBe(
+      '/home?release=r1'
     );
-    expect(inviteGateContinueUrl('/dashboard', '?release=r1&scene=metadata&task=t1&new=1&month=2026-12')).toBe(
-      '/dashboard?release=r1'
+    expect(inviteGateContinueUrl('/home', '?release=r1&scene=metadata&task=t1&new=1&month=2026-12')).toBe(
+      '/home?release=r1'
     );
   });
 
   it('leaves a clean URL alone and keeps unrelated params', () => {
-    expect(inviteGateContinueUrl('/dashboard', '?release=r1')).toBe('/dashboard?release=r1');
-    expect(inviteGateContinueUrl('/dashboard', '')).toBe('/dashboard');
-    expect(inviteGateContinueUrl('/dashboard/home', 'settings=menu&ref=abc')).toBe('/dashboard/home?ref=abc');
+    expect(inviteGateContinueUrl('/home', '?release=r1')).toBe('/home?release=r1');
+    expect(inviteGateContinueUrl('/home', '')).toBe('/home');
+    expect(inviteGateContinueUrl('/home', 'settings=menu&ref=abc')).toBe('/home?ref=abc');
   });
 
   it('is what the gate’s Continue button uses', async () => {

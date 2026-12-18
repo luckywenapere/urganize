@@ -31,15 +31,15 @@ import { useSceneDataStore } from '@/stores/useSceneDataStore';
  * open, not a whole separate page").
  *
  * WHAT CHANGED IN THE PORT, and why each mattered:
- * 1. `releaseId` came from `useParams()`. Mounted on /dashboard there is no
+ * 1. `releaseId` came from `useParams()`. Mounted on /home there is no
  *    `[releaseId]` segment, so that returned undefined and every fetch would
  *    have silently become `/api/releases/undefined/...`. It is a prop now.
- * 2. Five router writes hardcoded `/dashboard/releases/${releaseId}/calendar`.
+ * 2. Five router writes hardcoded `/drops/${releaseId}/calendar`.
  *    They use `usePathname()` now, so they write back to wherever this is
  *    actually mounted.
  * 3. TWO of those five (`handleCalendarCreated`, `handleEmptyCreate`) built
  *    their query string from scratch rather than merging `searchParams` — as a
- *    page that only dropped `month`, but on /dashboard it would also have
+ *    page that only dropped `month`, but on /home it would also have
  *    dropped `release=` and `scene=`, throwing the user out of the window's own
  *    URL state the moment they created a calendar. Both merge now, like the
  *    other three already did.

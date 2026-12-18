@@ -19,10 +19,10 @@ import { settingsStubTarget } from '@/lib/settings-stub-target';
  * `legacySettingsTarget`, plus the pop-up's own `?settings=`), which is where
  * it is tested.
  *
- * Also rendered by `/dashboard/settings` (v1.92.6), the path people guess.
+ * Also rendered by `/settings` (v1.92.6), the path people guess.
  *
  * It reads `window.location` in an effect rather than `useSearchParams`, the
- * `/auth` rule: `useSearchParams` in a statically prerendered client page makes
+ * `/login` rule: `useSearchParams` in a statically prerendered client page makes
  * Next serve the nearest Suspense fallback as the page's HTML, and this route
  * must stay `○ Static`.
  *

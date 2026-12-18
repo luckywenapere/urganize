@@ -512,7 +512,7 @@ export async function runEditorialPitchReminderSweep(
         await sendPushToUsers(admin, [recipient], {
           title: 'Spotify pitch',
           body: pitchReminderCopy(days, release.title ?? ''),
-          url: `/dashboard?release=${release.id}`,
+          url: `/home?release=${release.id}`,
           tag: `pitch-reminder-${task.id}-${tier}`,
         });
       } catch (error) {

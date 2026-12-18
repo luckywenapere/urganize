@@ -19,7 +19,7 @@ import { CaptureLeadForm } from '@/components/capture/CaptureLeadForm';
 //
 // EVERYTHING A FAN NEEDS IS IN THIS SERVER HTML: the graphic, the headline,
 // the field and the button. This is a front door reached from a bio link on a
-// phone, which is the exact profile of the users the /auth and /curator/join
+// phone, which is the exact profile of the users the /login and /curator/join
 // dead ends cost us — a page that renders nothing until 1MB of JS lands is a
 // page that loses them. Submitting needs JS (the exchange is a POST), which is
 // why there is a <noscript> notice, but the page appears and reads without it.

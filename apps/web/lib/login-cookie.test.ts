@@ -47,7 +47,7 @@ describe('the login cookie', () => {
   });
 
   it('is only written on the real product hosts', () => {
-    expect(isLoginCookieHost('studio.urganize.co')).toBe(true);
+    expect(isLoginCookieHost('urganize.co')).toBe(true);
     expect(isLoginCookieHost('urganize.co')).toBe(true);
     expect(isLoginCookieHost('STUDIO.Urganize.co')).toBe(true);
     expect(isLoginCookieHost('localhost')).toBe(false);
@@ -102,7 +102,7 @@ describe('the marketing site redirect', () => {
     for (const [cookie, search] of cases) {
       expect(runScript(cookie, search) !== null).toBe(shouldRedirectToApp(cookie, search));
     }
-    expect(runScript(`${LOGIN_COOKIE_NAME}=1`, '')).toBe('https://studio.urganize.co/');
+    expect(runScript(`${LOGIN_COOKIE_NAME}=1`, '')).toBe('https://urganize.co/home');
   });
 
   it('fails open when the page cannot read cookies', () => {

@@ -98,10 +98,10 @@ describe('request and response encoding', () => {
       ok: false,
       error: 'nope',
     });
-    expect(decodeInbound(encodeEvent('pushTap', { url: '/dashboard' }))).toEqual({
+    expect(decodeInbound(encodeEvent('pushTap', { url: '/home' }))).toEqual({
       kind: 'event',
       event: 'pushTap',
-      data: { url: '/dashboard' },
+      data: { url: '/home' },
     });
   });
 
@@ -144,11 +144,11 @@ describe('buildDeliverScript', () => {
 
 describe('isFirstPartyUrl', () => {
   it('allows only https urganize.co and its subdomains', () => {
-    expect(isFirstPartyUrl('https://studio.urganize.co/dashboard')).toBe(true);
+    expect(isFirstPartyUrl('https://urganize.co/home')).toBe(true);
     expect(isFirstPartyUrl('https://urganize.co/')).toBe(true);
-    expect(isFirstPartyUrl('http://studio.urganize.co/')).toBe(false);
+    expect(isFirstPartyUrl('http://urganize.co/')).toBe(false);
     expect(isFirstPartyUrl('https://evilurganize.co/')).toBe(false);
-    expect(isFirstPartyUrl('https://studio.urganize.co.evil.test/')).toBe(false);
+    expect(isFirstPartyUrl('https://urganize.co.evil.test/')).toBe(false);
     expect(isFirstPartyUrl('https://checkout.paystack.com/x')).toBe(false);
     expect(isFirstPartyUrl('mailto:hi@urganize.app')).toBe(false);
     expect(isFirstPartyUrl('garbage')).toBe(false);
@@ -160,13 +160,13 @@ describe('oauthRedirectToPath', () => {
 
   it('rewrites the scheme redirect into the same-origin callback path', () => {
     expect(oauthRedirectToPath(`${PREFIX}auth/callback?next=%2Fx#access_token=a`, PREFIX)).toBe(
-      '/auth/callback?next=%2Fx#access_token=a'
+      '/login/callback?next=%2Fx#access_token=a'
     );
-    expect(oauthRedirectToPath(`${PREFIX}auth/callback?code=c`, PREFIX)).toBe('/auth/callback?code=c');
+    expect(oauthRedirectToPath(`${PREFIX}auth/callback?code=c`, PREFIX)).toBe('/login/callback?code=c');
   });
 
   it('refuses anything with a different prefix', () => {
-    expect(oauthRedirectToPath('https://evil.test/auth/callback', PREFIX)).toBeNull();
+    expect(oauthRedirectToPath('https://evil.test/login/callback', PREFIX)).toBeNull();
   });
 
   it('cannot be turned into a protocol-relative URL', () => {
@@ -456,7 +456,7 @@ describe('whenInShell', () => {
 });
 
 describe('createShellDispatcher (the shell side)', () => {
-  const PAGE = 'https://studio.urganize.co/dashboard';
+  const PAGE = 'https://urganize.co/home';
 
   function handlers(overrides: Partial<BridgeHandlers> = {}): BridgeHandlers {
     return {
@@ -501,7 +501,7 @@ describe('createShellDispatcher (the shell side)', () => {
     const { received, deliver } = page();
     const shell = createShellDispatcher({ deliver, handlers: handlers({ 'push.register': register }) });
     shell.onMessage(encodeRequest('a', 'push.register', {}), 'https://evil.test/');
-    shell.onMessage(encodeRequest('b', 'push.register', {}), 'http://studio.urganize.co/');
+    shell.onMessage(encodeRequest('b', 'push.register', {}), 'http://urganize.co/');
     await flush();
     expect(register).not.toHaveBeenCalled();
     expect(received).toEqual([]);
@@ -692,7 +692,7 @@ describe('page colour for the status bar', () => {
 
 describe('notificationPath (the shell side)', () => {
   it('follows a same-origin path', () => {
-    expect(notificationPath({ url: '/dashboard?release=abc' })).toBe('/dashboard?release=abc');
+    expect(notificationPath({ url: '/home?release=abc' })).toBe('/home?release=abc');
   });
 
   it('refuses anything that could leave the app', () => {

@@ -3,7 +3,7 @@
 // The profile growth funnel (2026-10-11): credits, claim, public page, sign-up.
 // Counts and rules come from GET /api/admin/profile-funnel
 // (lib/admin-profile-funnel.ts). Access is gated server-side by ADMIN_EMAILS:
-// the GET doubles as the check and anyone else is sent to /dashboard, the
+// the GET doubles as the check and anyone else is sent to /home, the
 // /admin/nps pattern.
 
 import { useEffect, useState } from 'react';
@@ -33,7 +33,7 @@ export default function ProfileFunnelAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -48,13 +48,13 @@ export default function ProfileFunnelAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as FunnelResponse | null;
         if (!cancelled && payload) setData(payload);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

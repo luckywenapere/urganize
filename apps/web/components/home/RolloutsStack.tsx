@@ -25,7 +25,7 @@ function RolloutCard({ rollout }: { rollout: HomeReleaseSummary }) {
             {rollout.artistName || 'Unassigned artist'}
           </p>
           <Link
-            href={`/dashboard?release=${rollout.id}`}
+            href={`/home?release=${rollout.id}`}
             className="motion-focus mt-1 block break-words font-display text-lg font-semibold text-content-primary after:absolute after:inset-0 after:rounded-2xl after:content-['']"
           >
             {rollout.title}

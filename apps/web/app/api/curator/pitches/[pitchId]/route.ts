@@ -270,7 +270,7 @@ async function notifyArtistOfCreditReply(admin: Db, curatorUserId: string, pitch
     await notifyUser(admin, row.created_by ? String(row.created_by) : null, {
       title: accepted ? 'A curator said yes' : 'A curator replied',
       body: accepted ? acceptedLine(curator, song) : passedLine(curator, song),
-      path: releaseId ? `/dashboard?release=${releaseId}&scene=pitch` : '/dashboard/pitching',
+      path: releaseId ? `/home?release=${releaseId}&scene=pitch` : '/push',
       tag: `pitch-reply-${pitchId}`,
       trigger: 'pitch_replied',
       ctaLabel: 'Read the reply',

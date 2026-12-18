@@ -9,7 +9,7 @@ import type { ChappiClientAction } from './types';
 
 const navigate = (releaseId: string, firstShare = false): ChappiClientAction => ({
   type: 'navigate',
-  href: `/dashboard?release=${releaseId}`,
+  href: `/home?release=${releaseId}`,
   ...(firstShare ? { offerFirstShareFor: releaseId } : {}),
 });
 
@@ -77,7 +77,7 @@ describe('firstShareOffersIn', () => {
 
   it('ignores an empty offer id', () => {
     expect(
-      firstShareOffersIn([{ type: 'navigate', href: '/dashboard', offerFirstShareFor: '' }])
+      firstShareOffersIn([{ type: 'navigate', href: '/home', offerFirstShareFor: '' }])
     ).toEqual([]);
   });
 

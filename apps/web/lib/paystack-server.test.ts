@@ -148,7 +148,7 @@ describe('initializePaystackTransaction', () => {
       email: 'artist@example.com',
       amountKobo: 1_500_000,
       reference: 'urgpitch-1',
-      callbackUrl: 'https://studio.urganize.co/dashboard/pitching/paid',
+      callbackUrl: 'https://urganize.co/push/paid',
       metadata: { source: 'pitch_checkout' },
       split: {
         type: 'flat',

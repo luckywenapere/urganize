@@ -16,7 +16,7 @@ import { isFirstReleaseRequired } from '@/lib/first-release-required';
  * imports out of the unit-tested pure module.
  *
  * Returns false on any surface that never loads the release store (/settings,
- * /auth): `isInitialLoading` defaults to true and stays that way, so the
+ * /login): `isInitialLoading` defaults to true and stays that way, so the
  * predicate fails open there by construction.
  */
 export function useFirstReleaseRequired(): boolean {

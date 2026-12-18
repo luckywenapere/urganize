@@ -71,7 +71,7 @@ export function shareCardPath(slug: string): string {
   return `/p/${encodeURIComponent(slug)}/card`;
 }
 
-/** "go.urganize.co/p/tobi" from a full url: what the card prints. The host
+/** "urganize.co/p/tobi" from a full url: what the card prints. The host
  *  stays whole, so the printed link is one that works when typed. */
 export function displayLink(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');

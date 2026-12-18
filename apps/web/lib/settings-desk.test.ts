@@ -66,14 +66,14 @@ describe('deskMenu', () => {
 
 describe('deskHref', () => {
   it('keeps Team, AI credits and Trash on their own addresses', () => {
-    expect(deskHref('team')).toBe('/dashboard/team');
-    expect(deskHref('credits')).toBe('/dashboard/credits');
-    expect(deskHref('trash')).toBe('/dashboard/trash');
+    expect(deskHref('team')).toBe('/team');
+    expect(deskHref('credits')).toBe('/funds');
+    expect(deskHref('trash')).toBe('/trash');
   });
 
   it('puts the rest on the Account address with a page param', () => {
-    expect(deskHref('billing')).toBe('/dashboard/account?page=billing');
-    expect(deskHref('appearance')).toBe('/dashboard/account?page=appearance');
+    expect(deskHref('billing')).toBe('/account?page=billing');
+    expect(deskHref('appearance')).toBe('/account?page=appearance');
   });
 });
 
@@ -107,11 +107,11 @@ describe('deskPageForSegment', () => {
 
 describe('deskActivePage', () => {
   it('lights the right row for each address', () => {
-    expect(deskActivePage('/dashboard/team', null)).toBe('team');
-    expect(deskActivePage('/dashboard/credits', null)).toBe('credits');
-    expect(deskActivePage('/dashboard/trash', null)).toBe('trash');
-    expect(deskActivePage('/dashboard/account', 'notifications')).toBe('notifications');
-    expect(deskActivePage('/dashboard', null)).toBeNull();
+    expect(deskActivePage('/team', null)).toBe('team');
+    expect(deskActivePage('/funds', null)).toBe('credits');
+    expect(deskActivePage('/trash', null)).toBe('trash');
+    expect(deskActivePage('/account', 'notifications')).toBe('notifications');
+    expect(deskActivePage('/home', null)).toBeNull();
   });
 });
 

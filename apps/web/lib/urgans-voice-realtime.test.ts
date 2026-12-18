@@ -196,7 +196,7 @@ describe('what AI says aloud', () => {
   });
 
   it('drops markdown', () => {
-    expect(spokenSummary('**Done.** See [the plan](/dashboard).')).toBe('Done. See the plan.');
+    expect(spokenSummary('**Done.** See [the plan](/home).')).toBe('Done. See the plan.');
   });
 });
 

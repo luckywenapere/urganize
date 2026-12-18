@@ -35,7 +35,7 @@ export function AttentionStack({ items }: { items: readonly AttentionItem[] }) {
             <span className="min-w-0 flex-1">
               <Link
                 href={item.href}
-                onClick={item.href === '/dashboard' ? leaveReleaseForCatalog : undefined}
+                onClick={item.href === '/home' ? leaveReleaseForCatalog : undefined}
                 className="motion-focus block text-sm font-semibold text-content-primary after:absolute after:inset-0 after:rounded-2xl after:content-['']"
               >
                 {item.title}

@@ -8,7 +8,7 @@ import {
 /**
  * "This person signed up because of a public profile or a claim link."
  *
- * The profile page's call to action lands on /onboarding?from=profile&slug=&cta=
+ * The profile page's call to action lands on /signup?from=profile&slug=&cta=
  * and the claim page's "Sign up to claim" marks `claim` directly. Sign-up is a
  * whole wizard with a Google round trip in the middle, so this is remembered
  * until the account exists and then handed to the server once

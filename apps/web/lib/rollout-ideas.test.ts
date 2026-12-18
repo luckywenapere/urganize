@@ -95,9 +95,9 @@ describe('ideasToExtraNotes', () => {
 
 describe('invite redirect validation', () => {
   it('accepts the rollout path and other dashboard paths', () => {
-    expect(safeInviteNextPath('/dashboard?release=abc')).toBe('/dashboard?release=abc');
-    expect(safeInviteNextPath('/dashboard')).toBe('/dashboard');
-    expect(safeInviteNextPath('/dashboard/home')).toBe('/dashboard/home');
+    expect(safeInviteNextPath('/home?release=abc')).toBe('/home?release=abc');
+    expect(safeInviteNextPath('/home')).toBe('/home');
+    expect(safeInviteNextPath('/home')).toBe('/home');
   });
 
   it('refuses anything that could leave the app or the dashboard', () => {
@@ -113,23 +113,23 @@ describe('invite redirect validation', () => {
       null,
       undefined,
       42,
-      `/dashboard?x=${'a'.repeat(400)}`,
+      `/home?x=${'a'.repeat(400)}`,
     ]) {
       expect(safeInviteNextPath(bad), String(bad)).toBeNull();
     }
   });
 
   it('the rollout path itself passes the check', () => {
-    expect(safeInviteNextPath(rolloutIdeasPath('r 1/2'))).toBe('/dashboard?release=r%201%2F2');
+    expect(safeInviteNextPath(rolloutIdeasPath('r 1/2'))).toBe('/home?release=r%201%2F2');
   });
 
   it('adds next to a join link and to the older token link', () => {
-    expect(withInviteNext('https://studio.urganize.co/join/ABCDEFGH1234', 'r1')).toBe(
-      'https://studio.urganize.co/join/ABCDEFGH1234?next=%2Fdashboard%3Frelease%3Dr1'
+    expect(withInviteNext('https://urganize.co/join/ABCDEFGH1234', 'r1')).toBe(
+      'https://urganize.co/join/ABCDEFGH1234?next=%2Fhome%3Frelease%3Dr1'
     );
-    const tokenLink = new URL(withInviteNext('https://studio.urganize.co/invite/accept?token=wl.x.y', 'r1'));
+    const tokenLink = new URL(withInviteNext('https://urganize.co/invite/accept?token=wl.x.y', 'r1'));
     expect(tokenLink.searchParams.get('token')).toBe('wl.x.y');
-    expect(safeInviteNextPath(tokenLink.searchParams.get('next'))).toBe('/dashboard?release=r1');
+    expect(safeInviteNextPath(tokenLink.searchParams.get('next'))).toBe('/home?release=r1');
   });
 
   it('leaves an unparseable link alone', () => {

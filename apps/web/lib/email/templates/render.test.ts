@@ -36,7 +36,7 @@ describe('WorkspaceInviteEmail', () => {
   const base = {
     workspaceName: 'Wavefront Records',
     inviterLabel: 'Oyin',
-    inviteUrl: 'https://studio.urganize.co/invite/accept?token=abc-123',
+    inviteUrl: 'https://urganize.co/invite/accept?token=abc-123',
     accessLabel: 'manager access',
   };
 
@@ -95,7 +95,7 @@ describe('WelcomeEmail', () => {
     const { html, text } = await render(WelcomeEmail({ recipientName: 'Oyin' }));
     for (const part of [html, text]) {
       expect(part).toContain('https://wa.me/2347067367057');
-      expect(part).toContain('https://studio.urganize.co');
+      expect(part).toContain('https://urganize.co');
     }
     expect(text).toContain('Founder, Urganize');
   });
@@ -115,7 +115,7 @@ describe('CreditSubmissionEmail', () => {
       { label: 'Writing share', value: '50%' },
       { label: 'Society ID (IPI)', value: '00123456789' },
     ],
-    metadataUrl: 'https://studio.urganize.co/dashboard?release=rel-1&scene=metadata',
+    metadataUrl: 'https://urganize.co/home?release=rel-1&scene=metadata',
   };
 
   it('names who sent it and which rollout in the subject, defaulting blanks', () => {
@@ -181,7 +181,7 @@ describe('TaskAssignedEmail', () => {
     dueDateLabel: 'Fri, Sep 4',
     priorityLabel: 'High priority',
     note: 'Brief for the designer is in the files.',
-    taskUrl: 'https://studio.urganize.co/dashboard?release=rel-1',
+    taskUrl: 'https://urganize.co/home?release=rel-1',
   };
 
   it('reads as a note from the assigner in the subject', () => {
@@ -200,8 +200,8 @@ describe('TaskAssignedEmail', () => {
     // react-email inserts <!-- --> markers between adjacent JSX nodes, so the
     // footer sentence is split in the HTML but intact in the plain-text part.
     expect(text).toContain('Oyin Wenapere assigned the activity to you');
-    expect(html).toContain('https://studio.urganize.co/dashboard?release=rel-1');
-    expect(text).toContain('https://studio.urganize.co/dashboard?release=rel-1');
+    expect(html).toContain('https://urganize.co/home?release=rel-1');
+    expect(text).toContain('https://urganize.co/home?release=rel-1');
     expect(/background-color:#0d120e/i.test(html)).toBe(false);
     expectMailSafe(html);
   });
@@ -240,7 +240,7 @@ describe('WorkRequestEmail', () => {
     senderName: 'Oyin',
     roleLabel: 'Graphic designer',
     note: 'Cover art for an EP dropping in October.',
-    settingsUrl: 'https://studio.urganize.co/settings#directory',
+    settingsUrl: 'https://urganize.co/settings#directory',
   };
 
   it('names the sender and role in the subject', () => {
@@ -299,7 +299,7 @@ describe('WorkRequestAnswerEmail', () => {
       WorkRequestAnswerEmail({
         ...answered,
         interested: true,
-        profileUrl: 'https://studio.urganize.co/p/dami-cole',
+        profileUrl: 'https://urganize.co/p/dami-cole',
       })
     );
     expect(withPage.html).toContain('/p/dami-cole');
@@ -312,7 +312,7 @@ describe('NotifyAdminEmail', () => {
   const input = {
     requesterLabel: 'Tolu',
     teamName: 'Midnight Records',
-    activateUrl: 'https://studio.urganize.co/locked',
+    activateUrl: 'https://urganize.co/locked',
   };
 
   it('names the person asking and links where they activate', async () => {
@@ -322,7 +322,7 @@ describe('NotifyAdminEmail', () => {
     expect(notifyAdminSubject('', null)).toBe('A teammate is waiting on your team in Urganize');
     const { html, text } = await render(NotifyAdminEmail(input));
     expect(text).toContain('Tolu');
-    expect(html).toContain('https://studio.urganize.co/locked');
+    expect(html).toContain('https://urganize.co/locked');
     // Reassures the admin nothing was lost.
     expect(text).toContain('still there');
     expect(html).toContain('still there');
@@ -375,7 +375,7 @@ describe('FounderBillingAlertEmail', () => {
 });
 
 describe('ReferralRewardEmail', () => {
-  const props = { recipientName: 'Ada Okafor', credits: 100, creditsUrl: 'https://studio.urganize.co/dashboard/credits' };
+  const props = { recipientName: 'Ada Okafor', credits: 100, creditsUrl: 'https://urganize.co/funds' };
 
   it('puts the amount in the subject', () => {
     expect(referralRewardSubject(100)).toBe('You earned 100 credits');
@@ -385,7 +385,7 @@ describe('ReferralRewardEmail', () => {
     const { html, text } = await render(ReferralRewardEmail(props));
     expect(text).toContain('Hey Ada,');
     expect(text).toContain('A team you invited just subscribed, so we added 100 credits to your balance.');
-    expect(html).toContain('https://studio.urganize.co/dashboard/credits');
+    expect(html).toContain('https://urganize.co/funds');
     expectMailSafe(html);
   });
 

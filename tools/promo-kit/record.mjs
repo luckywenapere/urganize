@@ -20,7 +20,7 @@ const PITCH_TO = `Pitch to ${NAME}`;
 const DIR = path.join(CUR.dir, 'takes', TAKE);
 fs.rmSync(DIR, { recursive: true, force: true });
 fs.mkdirSync(DIR, { recursive: true });
-const REL = `/dashboard?release=${DEMO_RELEASE}`;
+const REL = `/home?release=${DEMO_RELEASE}`;
 const W = 390;
 const H = 620;
 const DPR = 980 / 390;
@@ -48,7 +48,7 @@ await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `
   const swap = (root) => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n; while ((n = w.nextNode())) {
-      if (n.nodeValue.includes(${JSON.stringify(APP_URL)})) n.nodeValue = n.nodeValue.split(${JSON.stringify(APP_URL)}).join('https://studio.urganize.co');
+      if (n.nodeValue.includes(${JSON.stringify(APP_URL)})) n.nodeValue = n.nodeValue.split(${JSON.stringify(APP_URL)}).join('https://urganize.co');
       // Curator money lines stay out of videos (agreed in #908).
       const t = n.nodeValue.trim(), el = n.parentElement;
       if (el && (/^₦[0-9,]+ for your reply$/.test(t) || t === 'Paid on reply')) {
@@ -234,7 +234,7 @@ try {
   if (TAKE === 'ai') {
     // Pitch by asking: the assistant proposes the pitch, the artist approves the card.
     await signIn(page, 'owner@test.localhost');
-    await page.go('/dashboard/urgans');
+    await page.go('/chappi');
     await waitFor(`document.body.innerText.includes('What do you need?')`);
     await sleep(6000);
     await waitFor(`document.body.innerText.includes('What do you need?')`);

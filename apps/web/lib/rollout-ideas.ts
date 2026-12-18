@@ -1,3 +1,4 @@
+import { isWorkspacePath } from '@/lib/workspace-paths';
 // Rollout ideas, "Chime in" (2026-10-26, v1.176.0). Pure and client-safe: the
 // Ideas card, the ideas routes and the tests all read these, so the rules for
 // who sees which path, what the planner is handed and where an invite lands
@@ -245,7 +246,7 @@ export function ideasToExtraNotes(notes: IdeaNoteLike[], max: number = MAX_EXTRA
 
 /** Where a chime-in invite and every ideas notification land: the rollout. */
 export function rolloutIdeasPath(releaseId: string): string {
-  return `/dashboard?release=${encodeURIComponent(releaseId)}`;
+  return `/home?release=${encodeURIComponent(releaseId)}`;
 }
 
 /**
@@ -258,7 +259,7 @@ export function safeInviteNextPath(value: unknown): string | null {
   const path = value.trim();
   if (!path || path.length > 300) return null;
   if (!isSafeNextPath(path)) return null;
-  if (!(path === '/dashboard' || path.startsWith('/dashboard?') || path.startsWith('/dashboard/'))) return null;
+  if (!isWorkspacePath(path)) return null;
   return path;
 }
 

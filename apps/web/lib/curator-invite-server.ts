@@ -15,7 +15,7 @@ import type { CuratorInviteState } from '@/types/pitching';
 // 18 chunks had downloaded AND hydrated AND a further round trip completed. A
 // real invited curator on weak Nigerian mobile data sat on "Loading" forever
 // with no error and nothing to tap — the same dead end "The front door is
-// server-rendered" fixed for /auth and /onboarding, which never covered this
+// server-rendered" fixed for /login and /signup, which never covered this
 // page because pitching was flag-off at the time.
 //
 // Shaped after lib/epk-server.ts:loadPublicEpk: it NEVER throws, and every

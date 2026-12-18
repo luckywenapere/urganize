@@ -9,7 +9,7 @@ import { forgetSceneForCurrentRelease } from './scene-memory';
 // click. That convenience is guarded in WorkspaceView by a useRef, whose own
 // comment says what the bug is out loud: it means "the auto-scope has had its
 // one chance THIS MOUNT". WorkspaceView unmounts the moment you leave
-// /dashboard, so the chance came back every time you returned — and Home,
+// /home, so the chance came back every time you returned — and Home,
 // Catalog and the back arrow all return. Tapping Home from Settings on a
 // single-release account therefore navigated to the catalog and was dragged
 // straight back into the release, invisibly, because the skeleton gate covers

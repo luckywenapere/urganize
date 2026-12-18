@@ -112,7 +112,7 @@ export default function PlaybooksAdminPageClient() {
       try {
         const response = await call();
         if (!response || response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<AdminPlaybookPayload> & { error?: string };
@@ -138,7 +138,7 @@ export default function PlaybooksAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

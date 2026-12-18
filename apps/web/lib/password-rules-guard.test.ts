@@ -73,11 +73,11 @@ describe('creating or changing a password is held to the rule', () => {
   // These are the places that set a NEW password. Each must use the shared
   // module, so raising or lowering the minimum is one edit.
   const CREATE_OR_CHANGE = [
-    'app/onboarding/OnboardingPageClient.tsx',
+    'app/signup/OnboardingPageClient.tsx',
     'app/invite/accept/InviteAcceptPageClient.tsx',
     'app/curator/join/[code]/CuratorJoinPageClient.tsx',
     'app/checkout/CheckoutPageClient.tsx',
-    'app/auth/reset-password/page.tsx',
+    'app/login/reset-password/page.tsx',
     'components/settings/SecuritySection.tsx',
     'lib/onboarding-next-hint.ts',
   ];
@@ -107,13 +107,13 @@ describe('signing in is never held to the minimum', () => {
   it('the login password field has no minLength', () => {
     // Accounts made before the minimum moved up can have a 6-character
     // password. A minLength here would turn them away from their own login.
-    const source = read(join(WEB, 'app/auth/AuthPageClient.tsx'));
+    const source = read(join(WEB, 'app/login/AuthPageClient.tsx'));
     const passwords = openingTags(source, ['input', 'Input']).filter((tag) => attribute(tag, 'type') === 'password');
     expect(passwords.length).toBeGreaterThan(0);
     for (const tag of passwords) expect(attribute(tag, 'minLength')).toBeNull();
   });
 
   it('the login form does not import the password rule', () => {
-    expect(read(join(WEB, 'app/auth/AuthPageClient.tsx'))).not.toContain('password-rules');
+    expect(read(join(WEB, 'app/login/AuthPageClient.tsx'))).not.toContain('password-rules');
   });
 });

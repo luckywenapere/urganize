@@ -72,7 +72,7 @@ export default function ClaimsAdminPageClient() {
       try {
         const response = await authed('/api/admin/claims');
         if (!response || response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         if (!response.ok) {
@@ -91,7 +91,7 @@ export default function ClaimsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

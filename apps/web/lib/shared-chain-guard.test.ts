@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // URG-314 batch 6 (2026-10-16). The root layout's chain (AppShell,
-// TaskUIProvider, auth-store) ships to every route, /auth included. These
+// TaskUIProvider, auth-store) ships to every route, /login included. These
 // modules were taken off it; a static import of any of them puts it, and what
 // it imports, back into every route's first load. Use import() or
 // next/dynamic instead (see PERFORMANCE.md, "Root layout is the shared
@@ -61,7 +61,7 @@ describe('the shared first-load chain stays light', () => {
     }
   });
 
-  // URG-314 batch 7: the workspace chrome is mounted by the /dashboard and
+  // URG-314 batch 7: the workspace chrome is mounted by the /home and
   // /settings layouts (components/app/WorkspaceFrame.tsx), not by AppShell.
   it('AppShell carries none of the workspace chrome', () => {
     const imports = staticImports('components/app/AppShell.tsx');
@@ -86,7 +86,7 @@ describe('the shared first-load chain stays light', () => {
   });
 
   it('the workspace layouts mount the chrome', () => {
-    for (const layout of ['app/dashboard/layout.tsx', 'app/settings/layout.tsx']) {
+    for (const layout of ['app/(workspace)/layout.tsx', 'app/settings/layout.tsx']) {
       expect(staticImports(layout)).toContain('@/components/app/WorkspaceFrame');
       expect(code(layout)).toContain('<WorkspaceFrame>{children}</WorkspaceFrame>');
     }
@@ -99,7 +99,7 @@ describe('the shared first-load chain stays light', () => {
     expect(existsSync(join(APP_ROOT, 'app/loading.tsx'))).toBe(false);
     // A segment error.tsx here made pages wait on its code during the server
     // render and fall back to the brand mark; the frame has its own boundary.
-    expect(existsSync(join(APP_ROOT, 'app/dashboard/error.tsx'))).toBe(false);
+    expect(existsSync(join(APP_ROOT, 'app/(workspace)/error.tsx'))).toBe(false);
     expect(existsSync(join(APP_ROOT, 'app/settings/error.tsx'))).toBe(false);
     const frame = code('components/app/WorkspaceFrame.tsx');
     expect(frame).toContain('<WorkspacePageErrorBoundary>');
@@ -112,7 +112,7 @@ describe('the shared first-load chain stays light', () => {
   // starts in the workspace layout; AppShell only warms the two history
   // requests after sign-in, and reads the flag from lib/chappi/history-flag
   // (importing conversation-history for it put that whole module back on
-  // /auth, ~1.3 KB gzip, measured).
+  // /login, ~1.3 KB gzip, measured).
   it('AppShell warms chat history without the history store', () => {
     const imports = staticImports('components/app/AppShell.tsx');
     for (const heavy of [

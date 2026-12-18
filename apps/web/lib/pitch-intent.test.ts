@@ -93,7 +93,7 @@ describe('takePitchIntent', () => {
 
 describe('scopedPitchingPath', () => {
   it('points at the composer for one curator', () => {
-    expect(scopedPitchingPath('soundrise')).toBe('/dashboard/pitching?curator=soundrise');
+    expect(scopedPitchingPath('soundrise')).toBe('/push?curator=soundrise');
   });
 });
 
@@ -102,17 +102,17 @@ describe('resolvePostSignupDestination', () => {
     cardTrialEnabled: false,
     cardTrialPath: '/start-trial',
     pitchCuratorSlug: null as string | null,
-    homePath: '/dashboard/urgans',
+    homePath: '/chappi',
   };
 
   it('sends a new artist to the curator they came from', () => {
     expect(resolvePostSignupDestination({ ...base, pitchCuratorSlug: 'soundrise' })).toBe(
-      '/dashboard/pitching?curator=soundrise'
+      '/push?curator=soundrise'
     );
   });
 
   it('lands on the ordinary home when nobody sent them', () => {
-    expect(resolvePostSignupDestination(base)).toBe('/dashboard/urgans');
+    expect(resolvePostSignupDestination(base)).toBe('/chappi');
   });
 
   it('puts the card trial ahead of a pitch intent, because money outranks it', () => {
@@ -127,9 +127,9 @@ describe('resolvePostSignupDestination', () => {
 
   it('ignores a slug that could not have come from us', () => {
     expect(resolvePostSignupDestination({ ...base, pitchCuratorSlug: '../admin' })).toBe(
-      '/dashboard/urgans'
+      '/chappi'
     );
-    expect(resolvePostSignupDestination({ ...base, pitchCuratorSlug: '' })).toBe('/dashboard/urgans');
+    expect(resolvePostSignupDestination({ ...base, pitchCuratorSlug: '' })).toBe('/chappi');
   });
 
   it('sends somebody Wena invited back to the link they came from, ahead of a pitch', () => {
@@ -147,7 +147,7 @@ describe('resolvePostSignupDestination', () => {
   });
 
   it('ignores a seeding token that could not have come from us', () => {
-    expect(resolvePostSignupDestination({ ...base, welcomeToken: '../admin' })).toBe('/dashboard/urgans');
-    expect(resolvePostSignupDestination({ ...base, welcomeToken: null })).toBe('/dashboard/urgans');
+    expect(resolvePostSignupDestination({ ...base, welcomeToken: '../admin' })).toBe('/chappi');
+    expect(resolvePostSignupDestination({ ...base, welcomeToken: null })).toBe('/chappi');
   });
 });

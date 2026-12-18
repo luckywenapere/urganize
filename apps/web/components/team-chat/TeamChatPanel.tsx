@@ -112,7 +112,7 @@ export function TeamChatPanel() {
 
   // A rollout link with ?chat=1 opens its chat, once, and drops the param.
   useEffect(() => {
-    if (!isTeamChatOn() || pathname !== '/dashboard' || !releaseParam || chatParam !== '1') return;
+    if (!isTeamChatOn() || pathname !== '/home' || !releaseParam || chatParam !== '1') return;
     open({ kind: 'rollout', id: releaseParam, title: releaseTitle ? displayReleaseTitle(releaseTitle) : 'Rollout' });
     const next = new URLSearchParams(searchParams?.toString() ?? '');
     next.delete('chat');

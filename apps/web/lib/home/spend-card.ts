@@ -39,5 +39,5 @@ export function orderSpendCardRollouts<T extends SpendCardRollout>(rollouts: rea
 export function spendSceneHref(releaseId: string, options?: { add?: boolean }): string {
   const params = new URLSearchParams({ release: releaseId, scene: 'spend' });
   if (options?.add) params.set('field', SPEND_ADD_FIELD);
-  return `/dashboard?${params.toString()}`;
+  return `/home?${params.toString()}`;
 }

@@ -9,7 +9,7 @@
  *  - the New project form: stage first, what blocks Add it, what it promises,
  *    and whether it saves as a record in the making or a rollout.
  *
- * The screens are app/onboarding/OnboardingPageClient.tsx. The server side is
+ * The screens are app/signup/OnboardingPageClient.tsx. The server side is
  * app/api/onboarding/* plus POST /api/releases (which now takes the team).
  */
 

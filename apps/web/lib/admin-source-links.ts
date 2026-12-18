@@ -4,7 +4,7 @@ import type { TeamAccessState } from './team-billing';
 
 /**
  * The numbers for /admin/source-links (2026-11-27, #1409): for each short link
- * (go.urganize.co/tt, /ig, /x ...), how many people tapped it, how many signed
+ * (urganize.co/tt, /ig, /x ...), how many people tapped it, how many signed
  * up, and what those sign-ups went on to do.
  *
  * PURE: the route reads the counts and rows and hands them here, so the rules

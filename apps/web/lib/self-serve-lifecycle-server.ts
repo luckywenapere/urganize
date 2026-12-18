@@ -50,13 +50,13 @@ export function lifecycleClickUrl(sendId: string, to: string): string {
 export function nudgeDestination(variant: NudgeVariant, focusReleaseId: string | null): string {
   switch (variant) {
     case 'rollout':
-      return '/dashboard';
+      return '/home';
     case 'tasks':
-      return focusReleaseId ? `/dashboard?release=${focusReleaseId}` : '/dashboard';
+      return focusReleaseId ? `/home?release=${focusReleaseId}` : '/home';
     case 'invite':
       return settingsDeepLink({ segment: 'team' });
     case 'cover':
-      return focusReleaseId ? `/dashboard?release=${focusReleaseId}&scene=coverart` : '/dashboard';
+      return focusReleaseId ? `/home?release=${focusReleaseId}&scene=coverart` : '/home';
   }
 }
 

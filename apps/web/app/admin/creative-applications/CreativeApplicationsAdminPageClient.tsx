@@ -5,7 +5,7 @@
 // get; the link is shown with a Copy button so it can go out on WhatsApp.
 //
 // Gate: the page's own GET (verifyAdmin / ADMIN_EMAILS); a 401 or 403 bounces
-// to /dashboard, as on every admin page.
+// to /home, as on every admin page.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -55,7 +55,7 @@ export default function CreativeApplicationsAdminPageClient() {
         });
         if (!response.ok) {
           if (opts?.asGate && (response.status === 401 || response.status === 403)) {
-            router.replace('/dashboard');
+            router.replace('/home');
             return;
           }
           const payload = (await response.json().catch(() => ({}))) as { error?: string };
@@ -69,7 +69,7 @@ export default function CreativeApplicationsAdminPageClient() {
         setChecked(true);
       } catch {
         if (opts?.asGate) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         setError('Could not load the applications.');
@@ -82,7 +82,7 @@ export default function CreativeApplicationsAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

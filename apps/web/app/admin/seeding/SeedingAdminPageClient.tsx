@@ -6,7 +6,7 @@
 // Nothing here emails or lists anybody. A profile stays private and unlisted
 // until the manager opens the link and publishes it themselves. The page's own
 // GET is the admin gate (verifyAdmin / ADMIN_EMAILS): 401 or 403 bounces to
-// /dashboard, the same shape as every other admin page client.
+// /home, the same shape as every other admin page client.
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -172,7 +172,7 @@ export default function SeedingAdminPageClient() {
         });
         if (!response.ok) {
           if (opts?.asGate && (response.status === 401 || response.status === 403)) {
-            router.replace('/dashboard');
+            router.replace('/home');
             return;
           }
           const payload = (await response.json().catch(() => ({}))) as { error?: string };
@@ -192,7 +192,7 @@ export default function SeedingAdminPageClient() {
         setChecked(true);
       } catch (loadError) {
         if (opts?.asGate) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         setError(loadError instanceof Error ? loadError.message : 'Could not load the list.');
@@ -205,7 +205,7 @@ export default function SeedingAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

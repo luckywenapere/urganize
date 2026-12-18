@@ -45,7 +45,7 @@ export function KeyboardShortcuts() {
       const target = askUrgansTarget(latest.current.pathname, true);
       if (target === 'home-composer') requestComposerFocus();
       else if (target === 'drawer') useChappiStore.getState().setRailOpen(true);
-      else router.push('/dashboard/urgans');
+      else router.push('/chappi');
     };
 
     const onKeyDown = (event: KeyboardEvent) => {

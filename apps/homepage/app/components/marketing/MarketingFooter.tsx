@@ -42,7 +42,7 @@ const footerColumns = [
   {
     heading: "Company",
     links: [
-      { href: "/team", label: "Team" },
+      { href: "/about", label: "Team" },
       { href: "/guides", label: "Guides" },
       ...(ROADMAP_ENABLED ? [{ href: "/roadmap", label: "Roadmap" }] : []),
       { href: "/brand", label: "Brand" },

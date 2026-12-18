@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBackManager, type BackEnv } from './back-to-close';
 
-function makeEnv(initialHref = 'https://x.test/dashboard') {
+function makeEnv(initialHref = 'https://x.test/home') {
   let href = initialHref;
   let now = 0;
   let handler: (() => void) | null = null;

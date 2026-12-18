@@ -121,17 +121,17 @@ describe('isMobileMenuItemActive', () => {
       .find((item) => item.key === key)!;
 
   it('keeps My People lit on a person page', () => {
-    expect(isMobileMenuItemActive(find('relationships'), '/dashboard/relationships/abc')).toBe(true);
+    expect(isMobileMenuItemActive(find('relationships'), '/relationships/abc')).toBe(true);
   });
 
   it('lights Catalog only on the bare catalog', () => {
-    expect(isMobileMenuItemActive(find('catalog'), '/dashboard')).toBe(true);
-    expect(isMobileMenuItemActive(find('catalog'), '/dashboard/notes')).toBe(false);
+    expect(isMobileMenuItemActive(find('catalog'), '/home')).toBe(true);
+    expect(isMobileMenuItemActive(find('catalog'), '/notes')).toBe(false);
   });
 
   it('never lights a Settings tile, because Settings is a pop-up over the page', () => {
-    expect(isMobileMenuItemActive(find('settings'), '/dashboard')).toBe(false);
-    expect(isMobileMenuItemActive(find('billing'), '/dashboard')).toBe(false);
+    expect(isMobileMenuItemActive(find('settings'), '/home')).toBe(false);
+    expect(isMobileMenuItemActive(find('billing'), '/home')).toBe(false);
   });
 
   it('is never active without a pathname', () => {

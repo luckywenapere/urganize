@@ -4,7 +4,7 @@
 // One content width (1120), and blocks the person can reorder and remove:
 // the chat card with the Next drop (#1295), Out now (one line), My tasks,
 // Delegated, Team and Artists. Phones keep their own Home: this is
-// mounted only at lg and up by app/dashboard/artists/ArtistsPageClient.tsx.
+// mounted only at lg and up by app/(workspace)/artistes/ArtistsPageClient.tsx.
 //
 // Since #1305 (founder approved docs/mocks/home-wallpaper) nothing here sits
 // in a card: each block is a heading with one thin line under it and thin
@@ -16,7 +16,7 @@
 // Team page with your own panel open, which lists all your open tasks grouped
 // Late / This week / Later. Delegated opens the Team page, where each person's
 // card shows what they hold. There is no separate tasks page to send them to
-// (/dashboard/tasks redirects to Home).
+// (/moves redirects to Home).
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';

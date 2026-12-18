@@ -1,3 +1,5 @@
+import { WORKSPACE_SEGMENTS } from './workspace-paths';
+
 // Team trial + hard paywall (NEXT_PUBLIC_FEATURE_HARD_PAYWALL) — pure logic.
 //
 // A team gets 3 days of full access from the moment it is created, then the
@@ -614,7 +616,7 @@ export const READ_ONLY_REFUSAL_MESSAGE = {
  * by the paywall. Curator routes and the public token pages are absent for the
  * same reason they are absent from the card-trial gate: the curator side is
  * free, and public pages have no account. */
-const HARD_PAYWALL_GATED_PATH_PREFIXES = ['/dashboard', '/settings'] as const;
+const HARD_PAYWALL_GATED_PATH_PREFIXES: readonly string[] = [...WORKSPACE_SEGMENTS.map((name) => `/${name}`), '/settings'];
 
 export function isHardPaywallGatedPath(pathname: string | null | undefined): boolean {
   const path = String(pathname ?? '');

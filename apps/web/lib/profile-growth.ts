@@ -90,7 +90,7 @@ export function profileWhatsappHref(url: string): string {
   return `https://wa.me/?text=${encodeURIComponent(profileShareText(url))}`;
 }
 
-/** The public page's address, on go.urganize.co when made on a product host
+/** The public page's address, on urganize.co when made on a product host
  *  (lib/app-hosts.ts). Null for a bad slug. */
 export function publicProfileUrl(origin: string, slug: string): string | null {
   const clean = normalizeSlug(slug);
@@ -124,7 +124,7 @@ export function profileSignupPath(input: { slug: string | null; cta: ProfileCtaK
   const slug = normalizeSlug(input.slug);
   if (slug) params.set('slug', slug);
   if (input.cta && isProfileCtaKind(input.cta)) params.set('cta', input.cta);
-  return `/onboarding?${params.toString()}`;
+  return `/signup?${params.toString()}`;
 }
 
 // ---------------------------------------------------------------------------

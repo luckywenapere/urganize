@@ -9,7 +9,7 @@ import { APP_URL } from '../links';
 export type TeamAdminNoticeKind = 'comped' | 'trial_extended' | 'pause_ending' | 'pause_ended';
 
 /** Where a pause email's button goes: Settings > Billing, one tap to resume. */
-export const PAUSE_EMAIL_PATH = '/dashboard?settings=billing';
+export const PAUSE_EMAIL_PATH = '/home?settings=billing';
 
 export type TeamAdminNoticeEmailProps = {
   recipientName: string;
@@ -43,7 +43,7 @@ export function TeamAdminNoticeEmail({ recipientName, kind, when, trialEndsAt, r
         {isPause ? (
           <PrimaryButton href={`${APP_URL}${PAUSE_EMAIL_PATH}`}>Resume my plan</PrimaryButton>
         ) : (
-          <PrimaryButton href={`${APP_URL}/dashboard`}>Open Urganize</PrimaryButton>
+          <PrimaryButton href={`${APP_URL}/home`}>Open Urganize</PrimaryButton>
         )}
       </Paragraph>
       <FootnoteText>You are getting this because you own the team on Urganize.</FootnoteText>

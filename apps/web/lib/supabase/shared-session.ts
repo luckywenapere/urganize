@@ -1,5 +1,5 @@
 /**
- * One sign-in for music.urganize.co and studio.urganize.co (#1386).
+ * One sign-in for music.urganize.co and urganize.co (#1386).
  *
  * The browser keeps the Supabase session in localStorage, and localStorage is
  * per address, so someone signed in on team was a stranger on music. This keeps

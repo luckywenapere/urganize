@@ -7,7 +7,7 @@ const props = {
   recipientName: 'Tobi Ade',
   inviterName: 'Kemi',
   roleWithArticle: 'a mix engineer',
-  inviteUrl: 'https://studio.urganize.co/welcome/abc123',
+  inviteUrl: 'https://urganize.co/welcome/abc123',
 };
 
 describe('DirectoryInviteEmail', () => {
@@ -16,7 +16,7 @@ describe('DirectoryInviteEmail', () => {
     expect(text).toContain('Hey Tobi,');
     expect(text).toContain('Kemi added you to the Urganize Directory as a mix engineer');
     expect(text).toContain('Only you can see your profile until you publish it.');
-    expect(text).toContain('https://studio.urganize.co/welcome/abc123');
+    expect(text).toContain('https://urganize.co/welcome/abc123');
     expect(html.match(/welcome\/abc123/g)?.length).toBe(1);
     expect(html).not.toContain('var(--');
   });

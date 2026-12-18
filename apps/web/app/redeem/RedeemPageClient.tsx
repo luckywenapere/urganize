@@ -11,7 +11,7 @@ import { errorMessage } from '@/lib/errors';
 
 // /redeem — the single, linkable surface for partnership promo codes.
 // Reachable any time (active trial or expired), so a shareable link like
-// studio.urganize.co/redeem?code=SSS0709 works even though a fresh signup
+// urganize.co/redeem?code=SSS0709 works even though a fresh signup
 // already holds a 28-day trial and would otherwise never see /locked.
 //
 // Copy leads with what's LIVE today (templates, workspace, tasks, files,
@@ -184,14 +184,14 @@ export default function RedeemPageClient() {
                     <Button
                       variant="primary"
                       className="w-full"
-                      onClick={() => router.push('/onboarding')}
+                      onClick={() => router.push('/signup')}
                     >
                       Create your account
                     </Button>
                     <Button
                       variant="secondary"
                       className="w-full"
-                      onClick={() => router.push(`/auth?next=${nextWithCode}`)}
+                      onClick={() => router.push(`/login?next=${nextWithCode}`)}
                     >
                       Sign in
                     </Button>

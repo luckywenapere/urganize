@@ -4,7 +4,7 @@
 // team for this month: how they pay, the cash, Paystack's fee (estimated from
 // its published price), what we owe TRM, what their UrgAns credits cost us, and
 // what is left. Data from GET /api/admin/billing; ADMIN_EMAILS gates it server
-// side, and anyone else is sent to /dashboard (the /admin/nps pattern).
+// side, and anyone else is sent to /home (the /admin/nps pattern).
 //
 // Since 2026-11-12 (#1241, approved mock): numbers right aligned, whole naira
 // and whole percents, a total row, a thin margin (under THIN_MARGIN_SHARE) in
@@ -54,7 +54,7 @@ export default function BillingMarginAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     let cancelled = false;
@@ -69,13 +69,13 @@ export default function BillingMarginAdminPageClient() {
         });
         if (cancelled) return;
         if (!response.ok) {
-          router.replace('/dashboard');
+          router.replace('/home');
           return;
         }
         const payload = (await response.json().catch(() => null)) as BillingMarginView | null;
         if (!cancelled && payload) setData(payload);
       } catch {
-        if (!cancelled) router.replace('/dashboard');
+        if (!cancelled) router.replace('/home');
       }
     })();
     return () => {

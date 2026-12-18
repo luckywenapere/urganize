@@ -65,7 +65,7 @@ export default function UrgansAdminPageClient() {
         } = await supabase.auth.getSession();
         const token = session?.access_token;
         if (!token) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const response = await fetch('/api/admin/urgans', {
@@ -73,7 +73,7 @@ export default function UrgansAdminPageClient() {
           cache: 'no-store',
         });
         if (response.status === 401 || response.status === 403) {
-          if (options.asGate) router.replace('/dashboard');
+          if (options.asGate) router.replace('/home');
           return;
         }
         const body = (await response.json().catch(() => ({}))) as Partial<UrgansPayload> & {
@@ -100,7 +100,7 @@ export default function UrgansAdminPageClient() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.replace('/auth');
+      router.replace('/login');
       return;
     }
     void load({ asGate: true });

@@ -301,7 +301,7 @@ export async function runPaybackQuestionSweep(
 
 /** The deep link that opens the rollout on its Spend section. */
 export function paybackUrl(releaseId: string): string {
-  return `/dashboard?release=${encodeURIComponent(releaseId)}&scene=spend`;
+  return `/home?release=${encodeURIComponent(releaseId)}&scene=spend`;
 }
 
 async function notifyPaybackQuestion(

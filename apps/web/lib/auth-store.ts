@@ -60,8 +60,8 @@ if (typeof window !== 'undefined') {
 // card-before-trial page itself.
 const SAFE_AUTH_PATHS = [
   '/locked',
-  '/auth',
-  '/onboarding',
+  '/login',
+  '/signup',
   '/invite',
   '/redeem',
   '/payment',
@@ -204,7 +204,7 @@ const persistLastAuthEmail = (email: string | null | undefined) => {
   localStorage.setItem(LAST_AUTH_EMAIL_KEY, normalized);
 };
 
-// Explicit logout should forget the remembered email so /auth comes back
+// Explicit logout should forget the remembered email so /login comes back
 // to a clean slate — otherwise the next visitor sees the previous account's
 // address pre-filled (and the "this account uses Google sign-in" hint that
 // follows from it). The prefill still helps users who just leave and return
@@ -398,7 +398,7 @@ const RECENT_AUTH_FAILURE_MS = 120_000;
  * pretending otherwise would leave the app running as `anon`, which under RLS
  * returns empty results rather than errors — a blank dashboard with no way
  * out). But it is worth telling apart from a sign-out this app asked for, so
- * we can explain it on /auth and count it in telemetry.
+ * we can explain it on /login and count it in telemetry.
  *
  * 'deliberate' covers every signOut() WE call: the user clicking Log out, and
  * scheduled-deletion enforcement (which sets its own, far more specific
@@ -421,7 +421,7 @@ const runDeliberateSignOut = async (): Promise<void> => {
 /**
  * One-shot, deliberately in sessionStorage rather than the persisted store
  * slice: an explanation for the current visit must never become sticky.
- * Read and cleared by app/auth/AuthPageClient.tsx.
+ * Read and cleared by app/login/AuthPageClient.tsx.
  */
 export const SESSION_EXPIRED_NOTICE_KEY = 'urganize.auth.session-expired';
 
@@ -797,7 +797,7 @@ export const useAuthStore = create<AuthState>()(
               set({ isLoading: false });
               return;
             }
-            // Hand the redirect to the existing /auth/callback page, which
+            // Hand the redirect to the existing /login/callback page, which
             // already does the PKCE and hash-token exchange — the code verifier
             // it needs is in this webview's storage.
             const path = oauthRedirectToPath(result.redirectUrl, NATIVE_OAUTH_SCHEME);
@@ -806,7 +806,7 @@ export const useAuthStore = create<AuthState>()(
             return;
           }
 
-          const redirectUrl = `${window.location.origin}/auth/callback${nextQuery}`;
+          const redirectUrl = `${window.location.origin}/login/callback${nextQuery}`;
           const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
@@ -825,9 +825,9 @@ export const useAuthStore = create<AuthState>()(
       // Sign in with Apple (Apple rule 4.8). Inside the iPhone app only: the
       // shell shows Apple's own sheet and hands back an identity token, which
       // Supabase verifies against the raw nonce kept here. Then it joins the
-      // same path every other sign-in takes, /auth/callback, which creates the
+      // same path every other sign-in takes, /login/callback, which creates the
       // profile and decides where to land.
-      loginWithApple: async (nextPath = '/dashboard') => {
+      loginWithApple: async (nextPath = '/home') => {
         try {
           if (!isNativePlatform() || !canSignInWithApple()) {
             throw new Error('Sign in with Apple is only available in the iPhone app.');
@@ -854,7 +854,7 @@ export const useAuthStore = create<AuthState>()(
           if (error) throw error;
 
           // Apple gives the name only on the very first sign-in, so it is saved
-          // now; /auth/callback builds the profile from this. Best effort: a
+          // now; /login/callback builds the profile from this. Best effort: a
           // missing name falls back to the email, it never blocks sign-in.
           const fullName = formatAppleName(result);
           if (fullName) {
@@ -867,7 +867,7 @@ export const useAuthStore = create<AuthState>()(
           }
 
           const nextQuery = nextPath ? `?next=${encodeURIComponent(nextPath)}` : '';
-          window.location.href = `/auth/callback${nextQuery}`;
+          window.location.href = `/login/callback${nextQuery}`;
           return true;
         } catch (error) {
           const errorMessage = handleSupabaseError(error);
@@ -899,7 +899,7 @@ export const useAuthStore = create<AuthState>()(
               // Where the confirmation link lands when the project requires
               // one (URG-386). Ignored while autoconfirm is on.
               ...(typeof window !== 'undefined'
-                ? { emailRedirectTo: `${window.location.origin}/auth/callback` }
+                ? { emailRedirectTo: `${window.location.origin}/login/callback` }
                 : {}),
               data: {
                 ...(options?.metadata || {}),
@@ -1340,7 +1340,7 @@ if (typeof window !== 'undefined') {
       // again under the account signing out), the catalog, its tasks and
       // activity feed (and their recency clocks, so the next load is real),
       // and Home's role, state and brief. All are module-level stores that a
-      // client-side navigation to /auth never tears down (the UrgAns class of
+      // client-side navigation to /login never tears down (the UrgAns class of
       // bug, found 2026-09-25).
       runSignOutResets();
       // What lives in browser storage outlives the tab, so it is cleared by

@@ -1,7 +1,7 @@
 'use client';
 
 // The pieces the artists list shares between its layouts: the phone list and
-// the narrow list in app/dashboard/artists/ArtistsPageClient.tsx, and Home on
+// the narrow list in app/(workspace)/artistes/ArtistsPageClient.tsx, and Home on
 // a computer in components/home-desktop (#1182). Moved out of the page file
 // unchanged so both can draw the same cover and the same Next drop banner.
 

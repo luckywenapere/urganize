@@ -10,14 +10,14 @@ import {
 import { HEARD_FROM_LABELS, HEARD_FROM_METADATA_KEY } from '@/lib/heard-from';
 import { ONBOARDING_RELEASE_TYPES, ONBOARDING_STAGE_OPTIONS, ONBOARDING_WHERE_STUCK_OPTIONS } from '@/lib/onboarding-draft';
 
-// URG-195. Read-only view of what users actually pick during /onboarding —
+// URG-195. Read-only view of what users actually pick during /signup —
 // the questions have existed since the wizard shipped, but nothing ever
 // displayed the answers anywhere. Modeled on
 // apps/homepage/app/admin/waitlist (stat cards + aggregate pill rows +
 // recent-signups table + CSV) and apps/web/app/api/admin/pricing-validation
 // (the auth + in-app-join + CSV shape, which is directly reusable here).
 
-// Wizard A ("what are you working on" etc., the live /onboarding flow) only
+// Wizard A ("what are you working on" etc., the live /signup flow) only
 // writes profiles.role — a two-value 'artist' | 'artist-manager' from the
 // wizard's own account-details step (OnboardingPageClient.tsx). This is a
 // DIFFERENT column from the legacy onboarding_role (Wizard B, retired

@@ -160,18 +160,18 @@ describe('the nav filter, per view', () => {
 
   it('a deep link to a tucked page lights More, not the area it came from', () => {
     const list = view('solo_artist');
-    expect(activeShellArea(list, '/dashboard/directory')?.key).toBe('more');
-    expect(activeMobileTab(list, '/dashboard/directory')).toBe('more');
+    expect(activeShellArea(list, '/plug')?.key).toBe('more');
+    expect(activeMobileTab(list, '/plug')).toBe('more');
     // Home, the artist list, and an artist's page stay in Home.
-    expect(activeShellArea(list, '/dashboard')?.key).toBe('catalogue');
-    expect(activeShellArea(list, '/dashboard/abc')?.key).toBe('catalogue');
+    expect(activeShellArea(list, '/home')?.key).toBe('catalogue');
+    expect(activeShellArea(list, '/artistes/abc')?.key).toBe('catalogue');
   });
 
   it("hands the phone's More sheet the tucked pages after the areas it already lists", () => {
     const list = view('label');
     expect(buildMoreItems(list).map((i) => i.key)).toEqual(['relationships']);
     expect(tuckedMoreItems(list)).toEqual([
-      { key: 'opportunities', label: 'Opportunities', href: '/dashboard/opportunities', soon: false },
+      { key: 'opportunities', label: 'Opportunities', href: '/opportunities', soon: false },
     ]);
     expect(tuckedMoreItems(view('artist_manager'))).toEqual([]);
     expect(tuckedMoreItems(view('other'))).toEqual([]);
