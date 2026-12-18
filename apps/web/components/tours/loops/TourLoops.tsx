@@ -171,13 +171,13 @@ const MENU: { group: string; items: { key: string; label: string; target?: strin
     items: [
       { key: 'cover', label: 'Add cover art', target: 'm-cover', icon: 'image' },
       { key: 'details', label: 'Fill in details', target: 'm-details', icon: 'doc' },
-      { key: 'distribute', label: 'Distribute now', icon: 'globe' },
+      { key: 'distribute', label: 'Distribute', icon: 'globe' },
     ],
   },
   {
     group: 'Promote',
     items: [
-      { key: 'pitch', label: 'Pitch this!', icon: 'radio' },
+      { key: 'pitch', label: 'Pitch', icon: 'radio' },
       { key: 'share', label: 'Share to socials', icon: 'share' },
     ],
   },
@@ -250,7 +250,7 @@ function PaneBody({ pane }: { pane: Pane }) {
   return (
     <div className="tl-panes">
       <div className="tl-p" data-on={pane === 'plan' || undefined}>
-        <span className="tl-p__h">Work the plan</span>
+        <span className="tl-p__h">Plan</span>
         {[110, 84, 120, 96].map((w, i) => (
           <div key={i} className="tl-p__row">
             <Check on={i === 0} size={12} />
@@ -333,7 +333,7 @@ function MenuLoop({ still }: { still?: boolean }) {
               ))}
               <div className="tl-mi">
                 <Glyph name="radio" />
-                <span>Pitch this!</span>
+                <span>Pitch</span>
               </div>
             </div>
           </div>

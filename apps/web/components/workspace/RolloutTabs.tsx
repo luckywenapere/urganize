@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, MoreHorizontal, navIconProps } from '@/components/icons';
+import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, navIconProps } from '@/components/icons';
 import { haptic } from '@/lib/haptics';
 import { sceneRowTarget } from '@/lib/nav-stall';
 import { watchNavigationStall } from '@/lib/nav-stall-watch';
@@ -29,12 +29,19 @@ type RolloutTabsProps = {
   archive?: RolloutMenuDialogInput | null;
   /** Delete rollout (to Trash). Owner-only; WorkspaceView owns the dialog. */
   deleteRollout?: RolloutMenuDialogInput | null;
+  /** New activity behind the three dots, once the song is out and it is no
+   *  longer the page's filled button (#1552). Null while it is on the top line. */
+  newActivity?: (() => void) | null;
 };
 
 /** Where the plan's tools sit on a computer (#1179, Nov 10, 2026): the right
  *  end of the tab row, before the three dots. PlanListControls portals the
  *  List / Timeline switch, Filter, Hide done, Select and the rest into it, so
  *  they show only while the plan is what the panel is showing. */
+/** A row behind the three dots. Its key may be one the shared menu does not
+ *  have (New activity, #1552), since it is only a React key here. */
+type OverflowAction = Omit<RolloutMenuAction, 'key'> & { key: string };
+
 export const ROLLOUT_TABS_SLOT_TOOLS = 'rollout-tabs-slot-tools';
 
 /** The tab row's tools slot, once it is in the document; null when no rollout's
@@ -73,6 +80,7 @@ export function RolloutTabs({
   markTest,
   archive,
   deleteRollout,
+  newActivity = null,
 }: RolloutTabsProps) {
   const actions = useRolloutMenuActions({
     releaseId,
@@ -129,8 +137,16 @@ export function RolloutTabs({
   // The brief is not a tab on the computer (#902, 2026-10-30): its door is the
   // Brief button on the plan's title line, and it opens on the whole screen.
   // It stays reachable from the overflow menu.
-  const tabs = places.filter((action) => action.key !== 'brief');
-  const more = [...places.filter((action) => action.key === 'brief'), ...dialogs];
+  // Three tabs on a computer (#1552, founder approved mock): Plan, Distribute,
+  // Pitch. The brief and Hire a creative join the dialogs behind the three
+  // dots, with New activity first once the song is out.
+  const IN_MORE = ['brief', 'creatives'];
+  const tabs = places.filter((action) => !IN_MORE.includes(action.key));
+  const more: OverflowAction[] = [
+    ...(newActivity ? [{ key: 'new-activity', label: 'New activity', icon: Plus, onClick: newActivity }] : []),
+    ...places.filter((action) => IN_MORE.includes(action.key)),
+    ...dialogs,
+  ];
 
   return (
     <nav aria-label="Drop" data-tour="rollout-menu" className="flex items-center gap-[13px]">
@@ -320,7 +336,7 @@ function SideRow({ action }: { action: RolloutMenuAction }) {
   );
 }
 
-function OverflowMenu({ actions }: { actions: RolloutMenuAction[] }) {
+function OverflowMenu({ actions }: { actions: OverflowAction[] }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);

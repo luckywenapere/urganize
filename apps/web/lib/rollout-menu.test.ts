@@ -297,10 +297,11 @@ describe('what each row does', () => {
   it('labels the scene rows with an instruction', () => {
     const labels = Object.fromEntries(build().map((entry) => [entry.key, entry.label]));
     expect(labels).toMatchObject({
-      activities: 'Work the plan',
+      activities: 'Plan',
       chat: 'Talk to the team',
       calendar: 'Plan content',
-      pitch: 'Pitch this!',
+      pitch: 'Pitch',
+      distribute: 'Distribute',
       files: 'Add files',
       capture: 'Smart link',
     });

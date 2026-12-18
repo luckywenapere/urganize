@@ -309,8 +309,11 @@ function MobileFocusedSkeleton({ panelBody }: { panelBody: PanelBody }) {
         <SkeletonBlock className="h-6 w-6 shrink-0" />
         <div className="flex min-w-0 flex-1 items-center gap-2 pl-2">
           <SkeletonBlock className="h-6 w-40" />
-          <SkeletonBlock className="h-3 w-8" />
+          {/* "12/40" or "All done" in 13px DM Sans (#1552). */}
+          <SkeletonBlock className="h-3.5 w-10" />
         </div>
+        {/* Team chat (#1504), then the menu. */}
+        <SkeletonBlock className="mr-3 h-5 w-5 shrink-0" />
         <SkeletonBlock className="h-5 w-5 shrink-0" />
       </div>
       <div className="mb-[13px] flex h-[34px] items-center justify-between gap-3">
@@ -350,7 +353,8 @@ function DesktopFocusedSkeleton({ panelBody, pageBar = true }: { panelBody: Pane
   return (
     <div className="flex h-[calc(100dvh-9.25rem-1px)] min-h-[24rem] flex-col gap-4">
       {/* Line one: Home > the rollout's name, the artist and the status on the
-          left; the count, the Brief and New activity on the right. Widths round
+          left; the count, Team chat and New activity on the right (#1552:
+          the Brief moved behind the three dots). Widths round
           DOWN from the real ones, because a placeholder wider than what
           replaces it shifts its neighbours when the label arrives. */}
       {crumbSlot
@@ -368,7 +372,7 @@ function DesktopFocusedSkeleton({ panelBody, pageBar = true }: { panelBody: Pane
         ? createPortal(
             <div className="flex shrink-0 items-center gap-[13px]" aria-hidden="true">
               <SkeletonBlock className="h-3.5 w-20 shrink-0" />
-              <SkeletonBlock className="h-10 w-36 shrink-0 rounded-xl" />
+              <SkeletonBlock className="h-[34px] w-28 shrink-0 rounded-full" />
               {showNewActivity ? <SkeletonBlock className="h-[34px] w-28 shrink-0 rounded-full" /> : null}
             </div>,
             endSlot
@@ -381,15 +385,16 @@ function DesktopFocusedSkeleton({ panelBody, pageBar = true }: { panelBody: Pane
           it no fill and no line at rest (#1337). */}
       <div className="-mx-8 flex shrink-0 items-center gap-[13px] px-8 pb-2">
         <div className="flex min-w-0 flex-1 items-center gap-1">
-          <SkeletonBlock className="h-10 w-32 shrink-0 rounded-lg" />
-          <SkeletonBlock className="h-10 w-36 shrink-0 rounded-lg" />
+          {/* Three tabs since #1552: Plan, Distribute, Pitch. */}
+          <SkeletonBlock className="h-10 w-[72px] shrink-0 rounded-lg" />
           <SkeletonBlock className="h-10 w-28 shrink-0 rounded-lg" />
+          <SkeletonBlock className="h-10 w-20 shrink-0 rounded-lg" />
         </div>
         {showNewActivity ? (
           <div className="flex shrink-0 items-center gap-2">
             <SkeletonBlock className="h-[30px] w-[62px] shrink-0 rounded-lg" />
             <SkeletonBlock className="h-[34px] w-[34px] shrink-0 rounded-lg" />
-            <SkeletonBlock className="h-[34px] w-24 shrink-0 rounded-full" />
+            {/* No Hide done block: that button is gone (#1552). */}
             <SkeletonBlock className="h-[34px] w-14 shrink-0 rounded-full" />
           </div>
         ) : null}

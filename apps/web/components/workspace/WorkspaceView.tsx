@@ -97,6 +97,7 @@ import { MadeFromRecordCard } from '@/components/records/MadeFromRecordCard';
 import { SentRequestsList } from '@/components/directory/SentRequestsList';
 import { withFirstShareOffer } from '@/components/share/withFirstShareOffer';
 import { useShellStore } from '@/stores/useShellStore';
+import { isReleasedOn } from '@/lib/altlink/rules';
 
 const TASKS_PANEL_ID = 'workspace-tasks';
 
@@ -325,6 +326,9 @@ export function WorkspaceView() {
   // Task detail renders as a global pop-up mounted by TaskUIProvider
   // (2026-07-23) — this view no longer swaps its layout when a task opens.
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  // When the page opened, for "is the song out yet" (#1552), read once so the
+  // page does not change under someone at midnight.
+  const [openedAt] = useState(() => Date.now());
   // Set to the new release's id when a first-release "win" reveal should show.
   const [winReleaseId, setWinReleaseId] = useState<string | null>(null);
 
@@ -1904,8 +1908,10 @@ export function WorkspaceView() {
                       ) : null}
                       {/* The brief's door on a phone (#902): a card under the
                           title, always on since the slim header (Oct 31, 2026),
-                          planned or not. Its cover is the phone's cover editor. */}
-                      {bodyIsMainView ? (
+                          planned or not. Its cover is the phone's cover editor.
+                          Gone once the song is out (#1552): the smart link
+                          leads then, and the brief is in the menu. */}
+                      {bodyIsMainView && !isReleasedOn(scopedReleaseSlim.releaseDate, openedAt) ? (
                         <BriefEntryCard
                           releaseId={scopedReleaseSlim.id}
                           title={scopedReleaseSlim.title}

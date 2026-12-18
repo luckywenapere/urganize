@@ -36,7 +36,7 @@ const PAYMENTS_ON = isPitchPaymentsEnabled();
 
 const statusPillClass = (status: PitchState): string => {
   const base =
-    'inline-flex h-6 shrink-0 items-center rounded-full px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]';
+    'inline-flex h-6 shrink-0 items-center rounded-full px-2 text-[13px] font-medium';
   if (status === 'added') return `${base} bg-brand/15 text-brand`;
   if (status === 'passed') return `${base} bg-bg-elevated text-content-secondary`;
   if (status === 'listened') return `${base} bg-status-info/15 text-status-info`;
@@ -49,9 +49,12 @@ type SentPitchRowProps = {
   /** The row changed something the list should reload for: an unpaid pitch
    *  was removed. Absent where the list cannot act on it. */
   onChanged?: () => void;
+  /** Drawn under its curator's name (#1552): the row leads with the playlist
+   *  and leaves out the face and name the group line already shows. */
+  grouped?: boolean;
 };
 
-export function SentPitchRow({ pitch, onChanged }: SentPitchRowProps) {
+export function SentPitchRow({ pitch, onChanged, grouped = false }: SentPitchRowProps) {
   const [quote, setQuote] = useState<PitchQuote | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
@@ -95,11 +98,13 @@ export function SentPitchRow({ pitch, onChanged }: SentPitchRowProps) {
   return (
     <li className="rounded-2xl bg-bg-surface p-3">
       <div className="flex items-center gap-3">
-        <CuratorFace name={pitch.curatorName} photoUrl={pitch.curatorPhotoUrl} size={40} />
+        {grouped ? null : <CuratorFace name={pitch.curatorName} photoUrl={pitch.curatorPhotoUrl} size={40} />}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-content-primary">{pitch.curatorName}</p>
+          <p className="truncate text-sm font-semibold text-content-primary">
+            {grouped ? pitch.playlistName : pitch.curatorName}
+          </p>
           <p className="truncate text-xs text-content-secondary">
-            {pitch.playlistName} · {formatRelativeTime(pitch.createdAt)}
+            {grouped ? formatRelativeTime(pitch.createdAt) : `${pitch.playlistName} · ${formatRelativeTime(pitch.createdAt)}`}
           </p>
         </div>
         <span className={statusPillClass(pitch.status)}>
