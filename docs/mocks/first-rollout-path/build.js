@@ -56,15 +56,15 @@ function Node(n, i, { width = 343, bubble = 'Continue', late = false } = {}) {
     ? `<button class="relative mb-3 flex h-11 items-center gap-1.5 rounded-full bg-foreground px-5 text-[15px] font-semibold text-background shadow-lg">${bubble}${bubble === 'Continue' ? ic('arrow-right') : ''}<span class="absolute -bottom-[5px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-foreground"></span></button>`
     : '';
   const subTone = st === 'now' ? (late ? 'text-warn font-medium' : 'text-primary font-medium') : 'text-muted-foreground';
-  return `<div data-snap class="flex flex-col items-center ${st === 'now' ? 'py-2' : 'py-1.5'}" style="transform:translateX(${x}px)">
+  return `<div data-snap data-x="${x}" class="pn flex flex-col items-center ${st === 'now' ? 'py-2' : 'py-1.5'}" style="transform:translateX(${x}px)">
     ${bub}${circle}
     <div class="mt-2 max-w-[210px] text-center"><div class="text-[14px] font-semibold leading-snug ${st === 'later' || st === 'finish' ? 'text-muted-foreground' : ''}">${n.t}</div>${n.s ? `<div class="mt-0.5 font-mono text-[12px] ${subTone}">${n.s}</div>` : ''}</div>
-  </div>`;
+  </div><!--|-->`;
 }
 const Divider = (label, right = '') =>
-  `<div data-snap class="my-3 flex items-center gap-3"><span class="h-px flex-1 bg-foreground/15"></span><span class="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">${label}</span>${right ? `<span class="font-mono text-[12px] text-muted-foreground">${right}</span>` : ''}<span class="h-px flex-1 bg-foreground/15"></span></div>`;
+  `<div data-snap class="my-3 flex items-center gap-3"><span class="h-px flex-1 bg-foreground/15"></span><span class="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">${label}</span>${right ? `<span class="font-mono text-[12px] text-muted-foreground">${right}</span>` : ''}<span class="h-px flex-1 bg-foreground/15"></span></div><!--|-->`;
 const Folded = (label, right) =>
-  `<div data-snap class="mb-1 flex h-11 items-center gap-2.5 rounded-full border border-ctrl/40 glass px-3 text-[14px]"><span class="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">${ic('check', 'size-3.5')}</span><span class="font-semibold">${label}</span><span class="ml-auto font-mono text-[12px] text-muted-foreground">${right}</span></div>`;
+  `<div data-snap class="mb-1 flex h-11 items-center gap-2.5 rounded-full border border-ctrl/40 glass px-3 text-[14px]"><span class="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">${ic('check', 'size-3.5')}</span><span class="font-semibold">${label}</span><span class="ml-auto font-mono text-[12px] text-muted-foreground">${right}</span></div><!--|-->`;
 
 // The slim stat row: an icon and a number each.
 const Stats = (items, cls = '') =>
@@ -102,7 +102,11 @@ function Phone(content, { overlay = '' } = {}) {
 }
 const Head = (title, sub, stats) => `<div class="pt-2"><h2 class="font-display text-[24px] leading-tight">${title}</h2><div class="mt-0.5 text-[13px] text-muted-foreground">${sub}</div></div>${Stats(stats, 'mt-3')}`;
 // The path scrolls; a script puts the current step in view (as the app would on open).
-const PathWin = (inner, h = 548) => `<div class="pathwin relative mt-2 overflow-hidden fade-top" style="height:${h}px"><div class="pb-28">${inner}</div></div>`;
+// The road runs up the screen toward release day: written in order, drawn reversed,
+// so done steps sit below the current one and what is ahead goes off into the distance.
+const road = (inner) => inner.split('<!--|-->').filter((x) => x.trim()).reverse().join('');
+// A card (first visit done, week done, out) sits in front of the road, above the tab bar.
+const PathWin = (inner, h = 548, card = '') => `<div class="relative mt-2" style="height:${h}px"><div class="pathwin noscroll relative h-full overflow-y-auto fade-top fade-tab"${card ? ' data-card' : ''}><div class="flex min-h-full flex-col justify-end ${card ? 'pb-[300px]' : 'pb-24'} pt-4">${road(inner)}</div></div>${card ? `<div class="absolute inset-x-0 bottom-[84px] z-10">${card}</div>` : ''}</div>`;
 
 function Sheet(title, sub, body, foot) {
   return `<div class="absolute inset-0 z-30 flex flex-col justify-end bg-black/45">
@@ -152,7 +156,7 @@ const fvDoneCard = Card(`<div class="flex flex-col items-center px-5 py-6 text-c
   ${Button('See this week', { iconRight: 'arrow-right', cls: 'mt-4 w-full' })}
 </div>`, 'border-primary/40');
 const p3 = Phone(Head('Sunday Light', 'Single · out Fri 19 Mar', [['calendar-days', '74', 'days left'], ['footprints', '4/4', 'steps'], ['user-round', '2', 'people']]) +
-  PathWin(Folded('Your first visit', '4 of 4') + `<div class="mt-3" data-snap>${fvDoneCard}</div>` + Divider('This week', 'Mon 4 to Sun 10 Jan') + nodes(WEEK(['done', 'later', 'later', 'later'])), 548));
+  PathWin(Divider('Your first visit', '4 of 4') + nodes(FV(['done', 'done', 'done', 'done'])) + Divider('This week', 'Mon 4 to Sun 10 Jan') + nodes(WEEK(['done', 'later', 'later', 'later'])), 548, fvDoneCard));
 
 // ----- the weeks -----
 const wkStats = (days, done, tone) => [['calendar-days', days, 'days left'], ['list-todo', `${done}/4`, 'this week', tone], ['footprints', '1/11', 'weeks']];
@@ -180,7 +184,7 @@ const late = Phone(Head('Sunday Light', 'Single · out Fri 19 Mar', lateStats) +
 const wDoneCard = Card(`<div class="flex items-center gap-3 p-4"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">${ic('check', 'size-5')}</span><div class="min-w-0 flex-1"><div class="text-[15px] font-semibold">Week 1 done</div><div class="text-[13px] text-muted-foreground">Next week opens Mon 11 Jan. You can start early.</div></div></div>`, 'border-primary/40');
 const w1Done = Phone(Head('Sunday Light', 'Single · out Fri 19 Mar', wkStats('70', 4)) + PathWin(
   Folded('Your first visit', '4 of 4') + Divider('This week', '4 of 4') + nodes(WEEK(['done', 'done', 'done', 'done'])) +
-  `<div class="my-2" data-focus>${wDoneCard}</div>` + Divider('Next week') + Node({ t: '5 activities', state: 'later', s: 'From Mon 11 Jan' }, 0) + Node(finish('Fri 19 Mar'), 1)));
+  Divider('Next week') + Node({ t: '5 activities', state: 'later', s: 'From Mon 11 Jan' }, 0) + Node(finish('Fri 19 Mar'), 1), 548, wDoneCard));
 
 const relCard = Card(`<div class="flex flex-col items-center px-5 py-6 text-center">
   <span class="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground">${ic('flag', 'size-7')}</span>
@@ -190,21 +194,21 @@ const relCard = Card(`<div class="flex flex-col items-center px-5 py-6 text-cent
 </div>`, 'border-primary/40');
 const rel = Phone(Head('Sunday Light', 'Single · out today', [['flag', 'Out', 'today'], ['list-todo', '39/42', 'done'], ['footprints', '11/11', 'weeks']]) + PathWin(
   Folded('Your first visit', '4 of 4') + Folded('Weeks 1 to 10', '36 of 36') + Divider('Release week', '3 of 3') +
-  Node({ t: 'Release day', state: 'done', icon: 'flag', s: '' }, 0) + `<div class="mt-3" data-focus>${relCard}</div>`));
+  Node({ t: 'Release day', state: 'done', icon: 'flag', s: '' }, 0), 548, relCard));
 
 const f1 = [
-  Screen('1.1', 'Straight after adding the song', 'One job for this visit: a plan with a release day. Four short steps, nothing ticked yet. The weeks come after, and release day is the finish line.', p1),
+  Screen('1.1', 'Straight after adding the song', 'One job for this visit: a plan with a release day. The road runs up toward release day: the step in front of you is big, what is ahead gets smaller in the distance. Nothing ticked yet.', p1),
   Screen('1.2', 'Continue on Pick a release day', 'The sheet the app already has: three Fridays, the middle one picked. Make the plan goes on to the planner, so steps 1 and 2 are one move.', p1Sheet),
   Screen('1.3', 'Back from the planner', 'Two steps ticked. The stat row now counts down to release day. Next: invite one person.', p2),
   Screen('1.4', 'Continue on Invite one person', 'An email or a link, as invites work today. Not now moves on; the step comes back on the next visit.', p2Sheet),
   Screen('1.5', 'First visit done', 'The first activity was the plan\u2019s earliest one, so this week starts with a tick. Done in about 10 minutes.', p3),
 ];
 const f2 = [
-  Screen('2.1', 'Every visit after: this week', 'The plan\u2019s activities due this week, in order. One is big with Continue. Next week is one locked line; release day stays at the end.', w1),
+  Screen('2.1', 'Every visit after: this week', 'This week\u2019s activities lead up the road. Done ones pass below you; next week and release day sit far off. Swipe and the steps come toward you.', w1),
   Screen('2.2', 'Continue opens the activity', 'Do it here when it is small, like the budget. Open in the plan for the rest.', w1Sheet),
   Screen('2.3', 'Week done', 'All four ticked. Next week opens on Monday; a team that wants to can start early.', w1Done),
   Screen('2.4', 'Behind: a step from last week', 'A late activity stays the big step, in amber, until it is done. Nothing is hidden or skipped for the team.', late),
-  Screen('2.5', 'Release day', 'Earlier weeks fold to one line. The path ends on the song being out, and the next song.', rel),
+  Screen('2.5', 'Release day', 'The road reached the top. The card in front says the song is out, with the next song as the one action.', rel),
 ];
 
 // ---------- the computer ----------
@@ -226,13 +230,13 @@ const Panel = (kicker, title, sub, body, foot) => Card(`<div class="p-6">
 
 const d1 = Desktop(`${deskTop('Single · Tolu Brine', fvStats1)}
   <div class="mt-6 flex max-w-[960px] gap-10">
-    <div class="pathwin relative w-[400px] shrink-0 overflow-hidden fade-top" style="height:700px"><div class="pb-10">${Divider('Your first visit', '0 of 4') + nodes(FV(['now', 'later', 'later', 'later'], { 0: 'About 1 min' }), { width: 400, bubble: 'Now' }) + Divider('Then, week by week') + Node(finish('Your release day'), 0)}</div></div>
+    <div class="pathwin noscroll relative w-[400px] shrink-0 overflow-y-auto fade-top" style="height:700px"><div class="flex min-h-full flex-col justify-end pb-10 pt-4">${road(Divider('Your first visit', '0 of 4') + nodes(FV(['now', 'later', 'later', 'later'], { 0: 'About 1 min' }), { width: 400, bubble: 'Now' }) + Divider('Then, week by week') + Node(finish('Your release day'), 0))}</div></div>
     <div class="min-w-0 flex-1 pt-10">${Panel('Step 1 of 4', 'Pick a release day', 'Release day is always a Friday', Fridays(1) + `<div class="mt-3 text-[13px] text-muted-foreground">Or pick another day in the next step.</div>`, Button('Make the plan', { iconRight: 'arrow-right', cls: 'flex-1' }))}</div>
   </div>`);
 
 const d2 = Desktop(`${deskTop('Single · out Fri 19 Mar', wkStats('72', 1))}
   <div class="mt-6 flex max-w-[960px] gap-10">
-    <div class="pathwin relative w-[400px] shrink-0 overflow-hidden fade-top" style="height:700px"><div class="pb-10">${Folded('Your first visit', '4 of 4') + Divider('This week', 'Mon 4 to Sun 10 Jan') + nodes(WEEK(['done', 'now', 'later', 'later']), { bubble: 'Now' }) + Divider('Next week') + Node({ t: '5 activities', state: 'later', s: 'From Mon 11 Jan' }, 0) + Node(finish('Fri 19 Mar'), 1)}</div></div>
+    <div class="pathwin noscroll relative w-[400px] shrink-0 overflow-y-auto fade-top" style="height:700px"><div class="flex min-h-full flex-col justify-end pb-10 pt-4">${road(Folded('Your first visit', '4 of 4') + Divider('This week', 'Mon 4 to Sun 10 Jan') + nodes(WEEK(['done', 'now', 'later', 'later']), { bubble: 'Now' }) + Divider('Next week') + Node({ t: '5 activities', state: 'later', s: 'From Mon 11 Jan' }, 0) + Node(finish('Fri 19 Mar'), 1))}</div></div>
     <div class="min-w-0 flex-1 pt-24">${Panel('This week · 2 of 4', 'Set rollout budget', 'Due Thu 7 Jan · you', `<p class="text-[15px] leading-relaxed text-muted-foreground">How much you can spend on this rollout, in Naira. The plan uses it to pick what to pay for.</p><div class="mt-3">${Input('₦250,000', 'Amount', 'wallet')}</div>`, Button('Save and mark done', { icon: 'check', cls: 'flex-1' }) + Button('Open in the plan', { v: 'ghost' }))}</div>
   </div>`);
 
@@ -306,6 +310,8 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
 .node-now { box-shadow: inset 0 -5px 0 rgb(0 0 0 / .2), 0 8px 24px rgb(var(--primary) / .3); }
 .ring-now { box-shadow: 0 0 0 3px rgb(var(--primary) / .35); background: rgb(var(--primary) / .12); }
 .ring-warn { box-shadow: 0 0 0 3px rgb(var(--warn) / .45); background: rgb(var(--warn) / .14); }
+.noscroll { scrollbar-width: none; overscroll-behavior: contain; } .noscroll::-webkit-scrollbar { display: none; }
+.pn { transform-origin: 50% 50%; will-change: transform; }
 .fade-top { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px); mask-image: linear-gradient(to bottom, transparent 0, #000 14px); }
 </style>
 </head>
@@ -352,11 +358,29 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
 
 <script>
 document.querySelectorAll('.pathwin').forEach(function(w){
-  var f=w.querySelector('[data-focus]')||w.querySelector('.node-now');var inner=w.firstElementChild;
+  var f=w.querySelector('.node-now')||w.querySelector('.node-done');
   if(!f)return;
-  var top=f.getBoundingClientRect().top-w.getBoundingClientRect().top, bottom=top+f.getBoundingClientRect().height;
-  var seen=w.clientHeight-96;
-  if(bottom>seen){var need=bottom-seen+16;var wt=w.getBoundingClientRect().top;var c=[].map.call(inner.querySelectorAll('[data-snap]'),function(e){return e.getBoundingClientRect().top-wt-16}).filter(function(x){return x>=need});w.scrollTop=c.length?Math.min.apply(null,c):need;}
+  var card=w.parentElement.querySelector('[data-card] ~ div');
+  var floor=w.clientHeight-(card?card.offsetHeight+170:185);
+  if(w.classList.contains('fade-tab')){var end=w.clientHeight-(card?card.offsetHeight+84:74),m='linear-gradient(to bottom, transparent 0, #000 14px, #000 '+(end-28)+'px, transparent '+end+'px)';w.style.webkitMaskImage=m;w.style.maskImage=m;}
+  var wt=w.getBoundingClientRect().top, bottom=f.getBoundingClientRect().bottom-wt;
+  w.scrollTop=Math.max(0,bottom-floor);
+});
+// Depth: the path recedes toward the top of the screen, like stepping stones
+// going off toward the horizon. Higher on screen = further away: smaller,
+// closer to the middle, packed tighter and fainter. Swiping brings steps toward you.
+function depth(w){
+  var H=w.clientHeight-60, st=w.scrollTop;
+  [].forEach.call(w.querySelectorAll('[data-snap]'),function(e){
+    var y=e.offsetTop-st+e.offsetHeight/2, d=Math.max(0,Math.min(1,y/H));
+    var s=0.7+0.36*d, x=(+e.dataset.x||0)*(0.25+0.75*d), ty=(1-d)*(1-d)*56;
+    e.style.transform='translate('+x+'px,'+ty+'px) scale('+s+')';
+    e.style.opacity=(0.55+0.45*Math.min(1,d*1.3)).toFixed(3);
+  });
+}
+document.querySelectorAll('.pathwin').forEach(function(w){
+  depth(w);
+  w.addEventListener('scroll',function(){requestAnimationFrame(function(){depth(w)})},{passive:true});
 });
 (function(){
   var root=document.documentElement;
