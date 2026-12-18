@@ -1,0 +1,74 @@
+# Your path on Home: build plan (2026-12-18, #1614, plan only)
+
+Oyin said yes to the mock `docs/mocks/home-with-path/mock.html` on 18 Dec 2026: Home on a phone is the morning brief, then **your path**, then what your team did. The path shows only your activities, going up the screen toward release day. Every step can be done by tapping, typing to the assistant or talking. This is the plan. No code is written until he says yes to it.
+
+## What changes, in plain words
+
+- While you have a rollout before its release day, the "Your activities" card on Home becomes your path: one big step with Continue, ticks below, locked steps above, release day at the top.
+- A first visit has 4 steps: pick a release day, make the plan, invite one person, do your first activity. After that the path is your activities for this week.
+- Continue opens the step on Home (a sheet). The chat box at the bottom can do the same steps by typing or talking.
+- After release day, or with no rollout coming, the card goes back to the plain list.
+- Nothing new is saved. Every tick comes from what the app already stores.
+
+## The other builds this sits on (read 18 Dec)
+
+This plan does not stand alone. It slots into these, in this order:
+
+| Build | Where it is | What it means for the path |
+|---|---|---|
+| **Phone in three tabs** (#1621, #1613) | Plan `docs/notes/2026-12-18-phone-three-tabs-plan.md`, branch `claude/wonderful-bardeen-ihrfuh`, not built | Their step 3 builds Home with the plain "Your activities" card. The path replaces that card's insides later, behind its own switch. Their step 2 builds the chat box on every tab; the path needs the mic and Talk in it (see "Asks of the three-tab build"). |
+| **What your team did** (#1613) | Their step 4 | Sits under the path. No shared code. |
+| **Onboarding** (#854) | Live. `app/onboarding/OnboardingPageClient.tsx` | New project can already set a release date and build the plan (`planAuto`), landing as `rollout_dated`. Then steps 1 and 2 are already ticked when Home opens, because they really are done. A `rollout_nodate` landing starts at step 1. A record in the making gets no path (no release day to walk to). |
+| **Screen before the plan wall** (#1609, v1.319.0) and **plan wall v2** (#1612, flag off) | Live / branch `claude/cool-wozniak-fd361q` | Both come before Home for a team that has not paid. The path never shows on the wall. Nothing to change. |
+| **Trial sheet on landing** | Live. `lib/onboarding-landing.ts` | It opens over Home 1.5 seconds after "Skip for now". The path opens nothing on its own (sheets only on Continue), so the two never fight. |
+| **Getting-started bar on Home** | Live. `lib/home/onboarding.ts`, drawn in `components/home/HomeBlocks.tsx` | Same job as the path's first visit. Hidden when the path shows, so a team never sees two checklists. |
+| **"Your first steps" card on a rollout** | Live. `lib/rollout-first-steps.ts`, `components/workspace/RolloutFirstSteps.tsx` | Stays on the rollout page (a different place). Its steps tick from the same facts, so they agree. |
+| **Assistant tools** | Live. `lib/chappi/tool-families/` | `schedule_release` sets the release day and builds the activities. `complete_task` ticks an activity. Both run without asking first (`level: 'auto'`). So "say it" works today; see decision 2. |
+| **The computer** | Not changed by the three-tab plan | The path on a computer needs a desktop mock in the glass look first. Not in this plan. |
+
+## Steps, one pull request each
+
+1. **The rules, tested first.** `lib/home/rollout-path.ts`, pure, with `lib/home/rollout-path.test.ts` written before it. It answers:
+   - which rollout the path follows: the nearest release day today or later that you are on, or one with no date yet;
+   - the 4 first-visit steps and which are done: release day set, plan has activities, a second person on the team or an invite sent, any activity done;
+   - this week's activities that are yours (Monday to Sunday, by due date), with last week's late ones kept;
+   - the one current step: the oldest late one, otherwise the earliest due;
+   - when the card shows the path and when it goes back to the list (release day passed, or no rollout).
+   "Not now" on the invite step is remembered per person in the browser, the way dismissals already are, and the step comes back the next week.
+2. **The card and its skeleton, behind a switch.** `components/home/RolloutPathCard.tsx` plus `RolloutPathCardSkeleton` (the skeleton rule). Switch `NEXT_PUBLIC_FEATURE_ROLLOUT_PATH`, off by default, listed in `packages/config/feature-flags.json`, turned on for Oyin first the same way the three-tab plan does (`?path=on` sets it on the account). The depth (steps shrinking up the card) is CSS only, worked out on scroll; with reduced motion the steps stay flat.
+3. **The sheets.** Continue opens:
+   - Pick a release day: the three Fridays from `releaseDayOptions` in `lib/release-this-song.ts`, plus a month calendar for any day. It saves through the same route the rollout page uses, then hands off to the planner as today.
+   - Invite one person: the email and link invite that already exists.
+   - An activity: its title, due date and notes, "Mark done" through `TaskCompletionCheckbox` (the same path as every list), and "Open in the plan" for big ones.
+   Each sheet has one line: "Or tell your assistant: …", which focuses the chat box.
+4. **On Home.** Once the three-tab Home (their step 3) is live, the path replaces the insides of "Your activities" when the rules say so, and the getting-started bar hides. Both cards share one skeleton height so Home does not jump.
+5. **Counting.** Three events: `rollout_path_viewed`, `rollout_path_step_opened`, `rollout_path_step_done` (with `how`: tap, typed or voice when the assistant did it). The yardstick is the 27 Nov count (#1412): of 16 new accounts, none picked a release day and 2 had a plan.
+
+Each step goes live on its own, in order, after `pnpm check` passes and Oyin approves the pull request.
+
+## Asks of the three-tab build
+
+Sent to that session; nothing changes in their plan without Oyin.
+
+- The chat box: keep today's mic (hold to talk, `useHoldToTalk`) and Talk (`TalkButton`) from `HomeAskBar`, since Oyin asked for voice on every step. Their mock has only + and send.
+- Home's "Your activities" card: a fixed slot the path can fill, with the same outer card, so swapping it in is one component.
+
+## Checks
+
+- Unit tests: every rule in step 1 (which rollout, first-visit ticks, the week, the current step, late, after release day, two rollouts).
+- `pnpm verify home` on a phone, light and dark, for each pull request, with seeded teams at: no date, a plan just made, a week in, one late, release day passed.
+- Manual: tick a step on Home, then by typing, then by voice, and see the path tick each time.
+- Manual pass only (vitest cannot reach it): the voice path end to end, and the trial sheet over a brand new Home.
+
+## Decisions for Oyin
+
+1. **Unassigned activities.** A new plan's activities are often given to nobody. Recommended: they count as yours when you own the team, so the path is never empty. Otherwise only activities given to you by name.
+2. **Asking first.** The mock showed the assistant asking "Yes, do it?". Today it sets a release day and ticks an activity straight away and then says what it did. Recommended: ask first for a release day (it moves every activity), not for a tick.
+3. **"Set rollout budget".** No place in the app stores a budget amount today. Recommended: the sheet saves the amount in that activity's notes and ticks it. Otherwise a new budget field (a migration and more work).
+4. **Two rollouts before release day.** Recommended: the path follows the nearest release day, with a small "1 more rollout" switch at the top of the card. Not in the mock yet.
+
+## Not in this plan
+
+- The path on a computer (needs a desktop mock first).
+- New ways to tick (everything ticks from what is already stored).
+- Changes to onboarding, the plan wall or the trial sheet.

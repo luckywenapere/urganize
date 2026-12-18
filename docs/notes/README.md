@@ -335,3 +335,4 @@ Adding a note: create `docs/notes/YYYY-MM-DD-short-slug.md` (start it with a `# 
 - [Each activity opens its own page (2026-11-29, #1446)](2026-11-29-activity-page.md): moved from CLAUDE.md on 2026-12-16 (#1596)
 - [Curator promo kits (2026-12-04, #1503)](2026-12-04-curator-promo-kits.md): moved from CLAUDE.md on 2026-12-16 (#1596)
 - [Where the code disagreed with the strategy doc, and the fixes (2026-10-02)](2026-10-02-code-vs-strategy-doc.md): moved from CLAUDE.md on 2026-12-16 (#1596)
+- [Your path on Home: build plan (2026-12-18, #1614)](2026-12-18-first-rollout-path-plan.md): plan only, not built; slots into the three-tab Home plan (#1621)
