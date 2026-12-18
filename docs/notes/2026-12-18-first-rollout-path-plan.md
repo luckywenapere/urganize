@@ -31,7 +31,7 @@ This plan does not stand alone. It slots into these, in this order:
 1. **The rules, tested first.** `lib/home/rollout-path.ts`, pure, with `lib/home/rollout-path.test.ts` written before it. It answers:
    - which rollout the path follows: the nearest release day today or later that you are on, or one with no date yet;
    - the 4 first-visit steps and which are done: release day set, plan has activities, a second person on the team or an invite sent, any activity done;
-   - this week's activities that are yours (Monday to Sunday, by due date), with last week's late ones kept;
+   - this week's activities that are yours (given to you, or given to nobody when you own the team), Monday to Sunday by due date, with last week's late ones kept;
    - the one current step: the oldest late one, otherwise the earliest due;
    - when the card shows the path and when it goes back to the list (release day passed, or no rollout).
    "Not now" on the invite step is remembered per person in the browser, the way dismissals already are, and the step comes back the next week.
@@ -62,7 +62,7 @@ Sent to that session; nothing changes in their plan without Oyin.
 
 ## Decisions for Oyin
 
-1. **Unassigned activities.** A new plan's activities are often given to nobody. Recommended: they count as yours when you own the team, so the path is never empty. Otherwise only activities given to you by name.
+1. ~~**Unassigned activities.**~~ **Decided 18 Dec: activities given to nobody count as yours when you own the team.** Activities given to someone else never show on your path.
 2. **Asking first.** The mock showed the assistant asking "Yes, do it?". Today it sets a release day and ticks an activity straight away and then says what it did. Recommended: ask first for a release day (it moves every activity), not for a tick.
 3. **"Set rollout budget".** No place in the app stores a budget amount today. Recommended: the sheet saves the amount in that activity's notes and ticks it. Otherwise a new budget field (a migration and more work).
 4. **Two rollouts before release day.** Recommended: the path follows the nearest release day, with a small "1 more rollout" switch at the top of the card. Not in the mock yet.
