@@ -1061,7 +1061,7 @@ function TimelineRow({
           <span
             className={`block h-2.5 w-2.5 border ${
               item.isMilestone ? 'rotate-45' : 'rounded-full'
-            } ${dotClass(item)} ${item.tone === 'cancelled' ? 'opacity-55' : ''} ${isDragging || picked ? 'ring-2 ring-brand ring-offset-1 ring-offset-bg-surface' : ''}`}
+            } ${dotClass(item)} ${item.tone === 'cancelled' ? 'opacity-55' : ''} ${isDragging || picked ? 'ring-2 ring-brand ring-offset-1 ring-offset-bg-elevated' : ''}`}
           />
         )}
       </button>

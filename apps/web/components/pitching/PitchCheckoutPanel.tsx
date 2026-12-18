@@ -79,7 +79,7 @@ export function PitchCheckoutPanel({ quote: initialQuote, songTitle, onCancel, f
       <div className="flex items-center gap-3">
         <div className="flex -space-x-3">
           {quote.lines.slice(0, 4).map((line) => (
-            <span key={line.pitchId} className="rounded-full ring-2 ring-bg-surface">
+            <span key={line.pitchId} className="rounded-full ring-2 ring-bg-elevated">
               <CuratorFace name={line.curatorName} photoUrl={faces[line.curatorName]} size={44} />
             </span>
           ))}

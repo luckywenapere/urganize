@@ -73,7 +73,7 @@ function Plans() {
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-semibold text-content-primary">{plan.name}</span>
             {plan.on ? (
-              <span className="grid h-4 w-4 place-items-center rounded-full bg-brand text-bg-surface">
+              <span className="grid h-4 w-4 place-items-center rounded-full bg-brand text-content-inverse">
                 <Check className="h-2.5 w-2.5" />
               </span>
             ) : null}

@@ -426,7 +426,7 @@ export function PitchComposer({
           <div className="flex items-center gap-3">
             <div className="flex -space-x-2">
               {selectedPlaylists.slice(0, 3).map((playlist) => (
-                <span key={playlist.id} className="rounded-full ring-2 ring-bg-surface">
+                <span key={playlist.id} className="rounded-full ring-2 ring-bg-elevated">
                   <CuratorFace name={playlist.curatorName} photoUrl={playlist.curatorPhotoUrl} size={36} />
                 </span>
               ))}

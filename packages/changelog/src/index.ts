@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.318.0",
+    date: "December 18, 2026",
+    title: "White glass cards everywhere",
+    tag: "App",
+    highlights: [
+      "Every card, sheet and menu is now soft white glass with a gentle edge, in light and dark.",
+      "Buttons, ticks and progress bars are dark ink now, not green.",
+      "On a computer, each part of Home sits on its own card, so it is easy to read on the picture.",
+    ],
+  },
+  {
     version: "1.317.0",
     date: "December 8, 2026",
     highlights: [

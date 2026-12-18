@@ -19,8 +19,9 @@
   --color-bg-overlay: 21 26 22;
   --color-bg-hover: 28 33 29;
   --color-bg-active: 28 33 29;
-  --color-brand: 127 217 154;
-  --color-brand-hover: 140 221 164;
+  /* No green (#1562): the accent is near white on dark grounds. */
+  --color-brand: 242 242 240;
+  --color-brand-hover: 224 224 222;
   --color-text-primary: 245 240 230;
   /* Secondary and tertiary text both clear 4.5:1 on every ground (2026-09-30
      interface review; lib/text-contrast.test.ts holds it). Tertiary was 2.5:1
@@ -91,6 +92,21 @@
      preserved exactly; only the ink color + intensity become theme-aware. */
   --shadow-ink: 0 0 0;
   --shadow-alpha-scale: 1;
+  /* The white glass card (#1562, docs/mocks/glass-cards): 8% white over the
+     dark ground or picture, a bright rim, and the bowl (a shadow inside the top
+     edge, a bright lip inside the bottom one, a soft drop under it). Every value
+     lives here once; the Tailwind preset names them (bg-glass, shadow-glass,
+     backdrop-blur-glass) and .surface-glass applies all of them. */
+  --glass-fill: rgb(255 255 255 / 0.08);
+  --glass-strong: rgb(30 30 32 / 0.9);
+  --glass-rim: rgb(255 255 255 / 0.16);
+  --glass-bowl: rgb(0 0 0 / 0.35);
+  --glass-lip: rgb(255 255 255 / 0.12);
+  --glass-drop: rgb(0 0 0 / 0.3);
+  --glass-blur: 14px;
+  --shadow-glass: inset 0 3px 8px -2px var(--glass-bowl), inset 0 -1px 0 var(--glass-lip), 0 6px 16px var(--glass-drop);
+  --tile: rgb(255 255 255 / 0.08);
+  --field: rgb(255 255 255 / 0.06);
 
   --bg-base: #0d120e;
   --bg-sidebar: #121713;
@@ -101,10 +117,10 @@
   --bg-hover: #1c211d;
   --bg-active: #1c211d;
 
-  --brand-primary: #7fd99a;
-  --brand-primary-hover: #8cdda4;
-  --brand-primary-muted: rgba(127, 217, 154, 0.14);
-  --brand-primary-subtle: rgba(127, 217, 154, 0.08);
+  --brand-primary: #f2f2f0;
+  --brand-primary-hover: #e0e0de;
+  --brand-primary-muted: rgba(242, 242, 240, 0.14);
+  --brand-primary-subtle: rgba(242, 242, 240, 0.08);
 
   --text-primary: #f5f0e6;
   --text-secondary: rgb(var(--color-text-secondary));
@@ -116,7 +132,7 @@
   --border-default: rgba(245, 240, 230, 0.06);
   --border-strong: rgba(245, 240, 230, 0.1);
   --border-control: rgb(var(--color-stroke-control));
-  --border-focus: #7fd99a;
+  --border-focus: #f2f2f0;
 
   --status-success: #4a9f6a;
   --status-warning: #f0b95c;
@@ -275,14 +291,16 @@ html[data-theme='light'] {
   --color-bg-base: 245 240 230;
   --color-bg-sidebar: 240 235 225;
   --color-bg-sidebar-active: 230 225 214;
-  --color-bg-surface: 250 245 236;
-  --color-bg-elevated: 250 245 236;
+  /* White cards (#1562): the glass card is white, so the solid surface is too. */
+  --color-bg-surface: 255 255 255;
+  --color-bg-elevated: 255 255 255;
   --color-bg-overlay: 235 230 220;
   --color-bg-hover: 235 230 220;
   --color-bg-active: 228 223 212;
 
-  --color-brand: 20 100 58;
-  --color-brand-hover: 36 118 72;
+  /* No green (#1562): the accent is ink, with cream text on it. */
+  --color-brand: 26 22 17;
+  --color-brand-hover: 52 46 38;
 
   --color-text-primary: 26 22 17;
   /* Secondary and tertiary text both clear 4.5:1 on every ground (2026-09-30
@@ -338,16 +356,16 @@ html[data-theme='light'] {
   --bg-base: #f5f0e6;
   --bg-sidebar: #f0ebe1;
   --bg-sidebar-active: #e6e1d6;
-  --bg-surface: #faf5ec;
-  --bg-elevated: #faf5ec;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
   --bg-overlay: #ebe6dc;
   --bg-hover: #ebe6dc;
   --bg-active: #e4dfd4;
 
-  --brand-primary: #14643a;
-  --brand-primary-hover: #247648;
-  --brand-primary-muted: rgba(20, 100, 58, 0.14);
-  --brand-primary-subtle: rgba(20, 100, 58, 0.08);
+  --brand-primary: #1a1611;
+  --brand-primary-hover: #342e26;
+  --brand-primary-muted: rgba(26, 22, 17, 0.14);
+  --brand-primary-subtle: rgba(26, 22, 17, 0.08);
 
   --text-primary: #1a1611;
   --text-secondary: rgb(var(--color-text-secondary));
@@ -359,7 +377,7 @@ html[data-theme='light'] {
   --border-default: rgba(26, 22, 17, 0.09);
   --border-strong: rgba(26, 22, 17, 0.15);
   --border-control: rgb(var(--color-stroke-control));
-  --border-focus: #247648;
+  --border-focus: #1a1611;
 
   --status-success: #14643a;
   /* Mirrors --color-status-warning above (this hex scale has zero
@@ -380,6 +398,15 @@ html[data-theme='light'] {
 
   --shadow-ink: 26 22 17;
   --shadow-alpha-scale: 0.25;
+  /* The white glass card (#1562), paper mode: 60% white. See :root. */
+  --glass-fill: rgb(255 255 255 / 0.6);
+  --glass-strong: rgb(255 255 255 / 0.9);
+  --glass-rim: rgb(255 255 255 / 0.85);
+  --glass-bowl: rgb(26 22 17 / 0.07);
+  --glass-lip: rgb(255 255 255 / 0.95);
+  --glass-drop: rgb(26 22 17 / 0.08);
+  --tile: rgb(26 22 17 / 0.06);
+  --field: rgb(255 255 255 / 0.7);
 
   /* Textile ornament, paper mode. Deliberately NOT the same alphas as :root.
      --color-stroke flips from cream (245 240 230) to paper ink (26 22 17), and
@@ -429,8 +456,9 @@ html[data-theme='light'] {
   --color-bg-overlay: 20 20 22;
   --color-bg-hover: 32 32 35;
   --color-bg-active: 32 32 35;
-  --color-brand: 127 217 154;
-  --color-brand-hover: 146 224 170;
+  /* No green (#1562): the accent is near white, like the text. */
+  --color-brand: 242 242 240;
+  --color-brand-hover: 224 224 222;
   --color-text-primary: 242 242 240;
   --color-text-secondary: 146 146 145;
   --color-text-tertiary: 138 138 137;
@@ -450,10 +478,10 @@ html[data-theme='light'] {
   --bg-hover: #202023;
   --bg-active: #202023;
 
-  --brand-primary: #7fd99a;
-  --brand-primary-hover: #92e0aa;
-  --brand-primary-muted: rgba(127, 217, 154, 0.14);
-  --brand-primary-subtle: rgba(127, 217, 154, 0.08);
+  --brand-primary: #f2f2f0;
+  --brand-primary-hover: #e0e0de;
+  --brand-primary-muted: rgba(242, 242, 240, 0.14);
+  --brand-primary-subtle: rgba(242, 242, 240, 0.08);
 
   --text-primary: #f2f2f0;
   --text-secondary: rgb(var(--color-text-secondary));
@@ -465,7 +493,7 @@ html[data-theme='light'] {
   --border-default: rgba(242, 242, 240, 0.07);
   --border-strong: rgba(242, 242, 240, 0.11);
   --border-control: rgb(var(--color-stroke-control));
-  --border-focus: #7fd99a;
+  --border-focus: #f2f2f0;
 }
 
 /* Plain ground (design review 2026-10-13): no 36px grid, no textile weave,
@@ -919,8 +947,9 @@ html[data-theme='dark'] {
   --color-bg-overlay: 21 26 22;
   --color-bg-hover: 28 33 29;
   --color-bg-active: 28 33 29;
-  --color-brand: 127 217 154;
-  --color-brand-hover: 140 221 164;
+  /* No green (#1562): the accent is near white on dark grounds. */
+  --color-brand: 242 242 240;
+  --color-brand-hover: 224 224 222;
   --color-text-primary: 245 240 230;
   /* Secondary and tertiary text both clear 4.5:1 on every ground (2026-09-30
      interface review; lib/text-contrast.test.ts holds it). Tertiary was 2.5:1
@@ -947,10 +976,10 @@ html[data-theme='dark'] {
   --bg-hover: #1c211d;
   --bg-active: #1c211d;
 
-  --brand-primary: #7fd99a;
-  --brand-primary-hover: #8cdda4;
-  --brand-primary-muted: rgba(127, 217, 154, 0.14);
-  --brand-primary-subtle: rgba(127, 217, 154, 0.08);
+  --brand-primary: #f2f2f0;
+  --brand-primary-hover: #e0e0de;
+  --brand-primary-muted: rgba(242, 242, 240, 0.14);
+  --brand-primary-subtle: rgba(242, 242, 240, 0.08);
 
   --text-primary: #f5f0e6;
   --text-secondary: rgb(var(--color-text-secondary));
@@ -3888,7 +3917,7 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
 }
 
 /* The Home card landing in Main: hidden while its copy flies (~330ms), then a
-   120ms crossfade in and a green ring (35%) fading over 600ms. */
+   120ms crossfade in and a brand ring (35%) fading over 600ms. */
 .swipe-turn-in {
   animation:
     swipe-turn-fade 120ms ease-out 330ms both,
@@ -3899,8 +3928,8 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   to { opacity: 1; }
 }
 @keyframes swipe-turn-ring {
-  from { box-shadow: 0 0 0 3px rgb(127 217 154 / 0.35); }
-  to { box-shadow: 0 0 0 3px rgb(127 217 154 / 0); }
+  from { box-shadow: 0 0 0 3px rgb(var(--color-brand) / 0.35); }
+  to { box-shadow: 0 0 0 3px rgb(var(--color-brand) / 0); }
 }
 
 /* The ideas card easing in under a reply in a rollout's session (Nov 2, 2026). */
@@ -4256,48 +4285,83 @@ html[data-app-shell][data-wallpaper][data-theme='dark'] .shell-band-sub::before,
 html[data-app-shell][data-wallpaper][data-theme='dark'] .swipe-topbar {
   background-color: rgba(6, 9, 10, 0.34);
 }
-/* The chat box on Home: a see-through fill over the picture. */
-html[data-app-shell][data-wallpaper] [data-home-chat-box] {
-  background-color: rgb(var(--color-bg-surface) / 0.6);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+/* ── The white glass card (#1562, docs/mocks/glass-cards) ────────────────────
+   One card for the whole app: white glass (60% light, 8% dark), a bright rim,
+   and the bowl (shadow inside the top edge, bright lip inside the bottom one,
+   a soft drop). The values are the --glass-* tokens at the top of this file.
+
+   New code: put `surface-glass` on a card, sheet or panel (add
+   `surface-glass-strong` when it floats over other content).
+
+   Existing code: plain `bg-bg-surface` reads --surface-fill (see the Tailwind
+   preset), so every card that already used it follows without an edit:
+   - in the page flow it is the glass;
+   - anything that floats (fixed, a bottom sheet, a dialog, a menu) gets the
+     stronger glass, so page text never shows through words on top of it;
+   - form fields get their own fill and keep border-stroke-control.
+   A rounded surface also gets the rim and the bowl. Everything here is
+   (0,1,0) or lower, so hover, focus, selected and per-width utilities win. */
+@layer components {
+  .surface-glass {
+    background-color: var(--glass-fill);
+    border: 1px solid var(--glass-rim);
+    --tw-shadow: var(--shadow-glass);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+  .surface-glass-strong {
+    background-color: var(--glass-strong);
+  }
 }
-html[data-app-shell][data-wallpaper][data-theme='dark'] [data-home-chat-box] {
-  background-color: rgba(13, 18, 14, 0.5);
+html[data-app-shell] {
+  --surface-fill: var(--glass-fill);
 }
-/* The same see-through card for any card that should show the picture behind
-   it (the feedback form, #1481; the house look in .claude/skills/urganize-mocks).
-   Add the class next to shadcn's Card; with no wallpaper the card keeps its
-   solid fill. */
-html[data-app-shell][data-wallpaper] .app-glass {
-  background-color: rgb(var(--color-bg-surface) / 0.6);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+:where(html[data-app-shell]) :where(.fixed, [class*='rounded-t-'], [role='dialog'], [role='menu'], [role='listbox'], [aria-modal='true']) {
+  --surface-fill: var(--glass-strong);
 }
-html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass {
-  background-color: rgba(13, 18, 14, 0.5);
+:where(html[data-app-shell]) :where(input, textarea, select) {
+  --surface-fill: var(--field);
+}
+:where(html[data-app-shell]) .bg-bg-surface:where(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*='rounded-['], [class*='rounded-t-']):where(:not(input, textarea, select, [class*='bg-transparent'])) {
+  --tw-shadow: var(--shadow-glass);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+/* The rim replaces the card's hairline only; a brand or status edge (selected,
+   error) is left alone. */
+:where(html[data-app-shell]) .bg-bg-surface:where(.border-border, .border-stroke-subtle, .border-stroke-default, .border-stroke-strong, [class*='border-stroke/'], [class*='border-stroke-default/'], [class*='border-stroke-strong/']):where(:not(input, textarea, select)) {
+  border-color: var(--glass-rim);
+}
+/* The Home chat box and any card marked app-glass: the same glass. */
+html[data-app-shell] [data-home-chat-box],
+html[data-app-shell] .app-glass {
+  background-color: var(--glass-fill);
+  --tw-shadow: var(--shadow-glass);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
 }
 /* The same glass at some widths only (#1512, sign-in and onboarding). A card
    that turns into a bare column on a computer cannot use .app-glass: the rule
    above outranks its lg:bg-transparent. */
 @media (max-width: 1023.98px) {
-  html[data-app-shell][data-wallpaper] .app-glass-until-lg {
-    background-color: rgb(var(--color-bg-surface) / 0.6);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-  html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass-until-lg {
-    background-color: rgba(13, 18, 14, 0.5);
+  html[data-app-shell] .app-glass-until-lg {
+    background-color: var(--glass-fill);
+    --tw-shadow: var(--shadow-glass);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
   }
 }
 @media (min-width: 768px) {
-  html[data-app-shell][data-wallpaper] .app-glass-from-md {
-    background-color: rgb(var(--color-bg-surface) / 0.6);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-  html[data-app-shell][data-wallpaper][data-theme='dark'] .app-glass-from-md {
-    background-color: rgba(13, 18, 14, 0.5);
+  html[data-app-shell] .app-glass-from-md {
+    background-color: var(--glass-fill);
+    --tw-shadow: var(--shadow-glass);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
   }
 }
 

@@ -58,7 +58,7 @@ export function Chip({ label, tone }: { label: string; tone: 'live' | 'error' | 
     >
       <i
         aria-hidden="true"
-        className={`block h-[7px] w-[7px] rounded-full ${dot} ${tone === 'live' ? 'shadow-[0_0_0_4px_rgba(127,217,154,0.14)]' : ''}`}
+        className={`block h-[7px] w-[7px] rounded-full ${dot} ${tone === 'live' ? 'shadow-[0_0_0_4px_rgb(var(--color-brand)/0.14)]' : ''}`}
       />
       {label}
     </span>

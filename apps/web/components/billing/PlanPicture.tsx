@@ -63,7 +63,7 @@ export function PlanPicture({ tierId }: { tierId: PricingTierId }) {
       <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-stroke-strong bg-bg-surface py-1 pl-1 pr-2.5 shadow-sm">
         <span className="flex -space-x-1">
           {faces.map((name) => (
-            <Face key={name} initials={name[0]} className="size-[18px] text-[9px] ring-2 ring-bg-surface" />
+            <Face key={name} initials={name[0]} className="size-[18px] text-[9px] ring-2 ring-bg-elevated" />
           ))}
         </span>
         <span className="whitespace-nowrap text-[11.5px] font-semibold text-content-primary">{peopleLabel}</span>

@@ -1320,7 +1320,7 @@ export default function ProjectPageClient() {
                 {sessionPeople.slice(0, 3).map((person, index) => (
                   <span
                     key={`${person.name}-${index}`}
-                    className={`grid h-8 w-8 place-items-center rounded-full border-2 border-bg-surface bg-bg-elevated text-[11px] font-bold text-content-secondary ${index ? '-ml-2' : ''}`}
+                    className={`grid h-8 w-8 place-items-center rounded-full border-2 border-bg-elevated bg-bg-elevated text-[11px] font-bold text-content-secondary ${index ? '-ml-2' : ''}`}
                   >
                     {initials(person.name)}
                   </span>

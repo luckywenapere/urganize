@@ -125,7 +125,7 @@ export function Who({ userId, team, size = 'sm' }: { userId: string | null; team
       title={label}
       aria-label={label}
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-800 ring-2 ring-bg-surface dark:bg-emerald-950 dark:text-emerald-200',
+        'flex shrink-0 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-800 ring-2 ring-bg-elevated dark:bg-emerald-950 dark:text-emerald-200',
         size === 'xs' ? 'h-5 w-5 text-[9px]' : 'h-7 w-7 text-[10px]'
       )}
     >

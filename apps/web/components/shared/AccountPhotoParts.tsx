@@ -15,7 +15,7 @@ import { PhotoCircle, useMyPhotoUrl } from './AccountPhoto';
 export const ACCEPTED_PHOTO_TYPES = PROFILE_PHOTO_MIME_TYPES.join(',');
 
 /** The green camera badge on an empty face. `ring` is the page colour around it. */
-export function CameraBadge({ size, ring = 'border-bg-surface', borderWidth = 2 }: { size: number; ring?: string; borderWidth?: number }) {
+export function CameraBadge({ size, ring = 'border-bg-elevated', borderWidth = 2 }: { size: number; ring?: string; borderWidth?: number }) {
   return (
     <span
       aria-hidden="true"

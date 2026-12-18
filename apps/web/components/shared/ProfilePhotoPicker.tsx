@@ -108,7 +108,7 @@ export function ProfilePhotoPicker({
             className={
               quietBadge
                 ? 'absolute -bottom-1 -right-1 flex items-center justify-center rounded-full border border-stroke-strong bg-bg-surface text-content-secondary'
-                : 'absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full border-2 border-bg-surface bg-brand text-content-inverse'
+                : 'absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full border-2 border-bg-elevated bg-brand text-content-inverse'
             }
             style={{ width: badge, height: badge }}
           >

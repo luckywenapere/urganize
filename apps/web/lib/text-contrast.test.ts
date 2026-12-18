@@ -202,10 +202,10 @@ describe('field borders on the dark-locked pages and the calendar', () => {
   });
 });
 
-describe('green palette accent (URG-256)', () => {
+describe('dark palette accent (near white since #1562, green before)', () => {
   {
     const scope = block(":root:not([data-theme='light'])");
-    it('the green accent is 4.5:1 on every ground, and its button label is 4.5:1 on it', () => {
+    it('the accent is 4.5:1 on every ground, and its button label is 4.5:1 on it', () => {
       const brand = token(scope, 'color-brand');
       for (const ground of CONTROL_GROUNDS) {
         expect(contrast(brand, token(scope, ground)), ground).toBeGreaterThanOrEqual(4.5);
@@ -256,5 +256,50 @@ describe('the credits page palette', () => {
     expect(contrast(lightHex('ground'), lightHex('accent'))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(lightHex('field-border'), lightHex('ground'))).toBeGreaterThanOrEqual(3);
     expect(contrast(lightHex('field-border'), lightHex('surface'))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// The white glass card (#1562): text sits on glass over the page ground, so the
+// readable tiers must clear 4.5:1 on the blend too, and the accent (now ink in
+// light, near white in dark) must stay a real button colour in both themes.
+describe('the white glass card keeps text readable', () => {
+  const white: Rgb = [255, 255, 255];
+  function glassAlpha(selector: string): number {
+    let from = 0;
+    for (;;) {
+      const start = css.indexOf(`${selector} {`, from);
+      if (start === -1) throw new Error(`no --glass-fill in ${selector}`);
+      const body = css.slice(start, css.indexOf('\n}', start));
+      const match = body.match(/--glass-fill:\s*rgb\(255 255 255 \/ ([\d.]+)\);/);
+      if (match) return Number(match[1]);
+      from = start + 1;
+    }
+  }
+  const cases: Array<[string, string, string]> = [
+    ['light', "html[data-theme='light']", "html[data-theme='light']"],
+    ['dark green palette', ":root:not([data-theme='light'])", ':root'],
+  ];
+  for (const [label, textScope, glassScope] of cases) {
+    it(`secondary and tertiary text on the glass, ${label}`, () => {
+      const scope = block(textScope);
+      const card = blend(white, token(scope, 'color-bg-base'), glassAlpha(glassScope));
+      for (const tier of ['color-text-primary', 'color-text-secondary', 'color-text-tertiary']) {
+        expect(contrast(token(scope, tier), card), tier).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+    it(`the accent is a 4.5:1 button on the glass, ${label}`, () => {
+      const scope = block(textScope);
+      const card = blend(white, token(scope, 'color-bg-base'), glassAlpha(glassScope));
+      const brand = token(scope, 'color-brand');
+      expect(contrast(brand, card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token(scope, 'color-text-inverse'), brand)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+  it('there is no green accent left in the app themes', () => {
+    for (const [, selector] of THEMES) {
+      const [r, g, b] = token(block(selector), 'color-brand');
+      // A green reads as green when its green channel clearly leads.
+      expect(g - Math.max(r, b), selector).toBeLessThan(20);
+    }
   });
 });
