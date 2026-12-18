@@ -195,7 +195,7 @@ const kindTone = { Lead: 'sky', Investor: 'violet', Partner: 'amber', Press: 'ro
 const Kind = (k) => `<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${tone[kindTone[k] || 'zinc']}">${k}</span>`;
 
 // ---- desktop frame ----
-function Desktop(content, { url = 'studio.urganize.app/admin/crm', nav = 'CRM' } = {}) {
+function Desktop(content, { url = 'studio.urganize.co/admin/crm', nav = 'CRM' } = {}) {
   const groups = [['', [['layout-dashboard', 'Overview'], ['users', 'Teams'], ['contact-round', 'CRM'], ['mail', 'Emails']]], ['Numbers', [['trophy', 'Scoreboard'], ['chart-line', 'Metrics'], ['route', 'Onboarding']]], ['Operations', [['inbox', 'Waitlist'], ['bug', 'Reports'], ['ellipsis', 'More']]]];
   return `<div class="w-full overflow-x-auto"><div class="mx-auto w-[1320px] overflow-hidden rounded-xl border border-zinc-300 text-foreground shadow-2xl dark:border-zinc-800">
     <div class="flex h-10 items-center gap-3 border-b border-black/10 bg-zinc-200 px-4 dark:border-white/10 dark:bg-zinc-900"><span class="flex gap-1.5"><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span></span><div class="mx-auto flex h-6 w-[420px] items-center justify-center gap-1.5 rounded-md bg-white/70 text-[12px] text-zinc-500 dark:bg-zinc-800">${ic('lock', 'size-3')}${url}</div></div>
@@ -363,7 +363,7 @@ const states = `
   </div>`;
 
 const f2 = [
-  DScreen(7, 'This week, for the Monday review', 'New page, from a “This week” button on the CRM. Week by week with the arrows. Every number opens the people behind it.', Desktop(week, { url: 'studio.urganize.app/admin/crm/week' })),
+  DScreen(7, 'This week, for the Monday review', 'New page, from a “This week” button on the CRM. Week by week with the arrows. Every number opens the people behind it.', Desktop(week, { url: 'studio.urganize.co/admin/crm/week' })),
   DScreen(8, 'Paying teams, at a glance', 'A third view next to Board and List. Most at risk first, so the team knows who to call before they stop paying.', Desktop(health)),
   DScreen(9, 'Empty, error and picking a source', 'The week page before any moves are counted, a failed draft, and the source picker in Edit.', Desktop(states)),
 ];

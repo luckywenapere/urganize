@@ -76,7 +76,7 @@ describe('daysUntilExpiry', () => {
 });
 
 describe('buildLoginShareMessage', () => {
-  const url = 'https://app.urganize.app/join/AbCdEfGhJkLm';
+  const url = 'https://studio.urganize.co/join/AbCdEfGhJkLm';
 
   it('carries the link and says the recipient picks their own password', () => {
     const message = buildLoginShareMessage({ url, workspaceName: 'Oyin Records' });
@@ -117,7 +117,7 @@ describe('buildLoginShareMessage', () => {
 });
 
 describe('share URLs', () => {
-  const message = 'Open this link:\nhttps://app.urganize.app/join/AbCdEfGhJkLm';
+  const message = 'Open this link:\nhttps://studio.urganize.co/join/AbCdEfGhJkLm';
 
   it('builds a wa.me link with no phone number, so the manager picks the chat', () => {
     const url = buildWhatsAppShareUrl(message);

@@ -187,7 +187,7 @@ export function BriefBoardDesktop({ brief }: { brief: PublicBriefPayload }) {
   return (
     <main className="min-h-dvh" style={{ background: GROUND, color: TEXT }}>
       <header className="flex h-16 items-center justify-between border-b px-10" style={{ borderColor: DIVIDER }}>
-        <a href="https://urganize.app" className="font-display text-[20px]" style={{ color: ACCENT }}>
+        <a href="https://urganize.co" className="font-display text-[20px]" style={{ color: ACCENT }}>
           Urganize
         </a>
         <div className="flex items-center gap-3 text-[13px]" style={{ color: MUTED }}>
@@ -230,7 +230,7 @@ export function BriefBoardDesktop({ brief }: { brief: PublicBriefPayload }) {
 
       <footer className="border-t py-4 text-center text-[12px]" style={{ borderColor: DIVIDER, color: FAINT }}>
         Made with{' '}
-        <a href="https://urganize.app" className="font-display" style={{ color: ACCENT }}>
+        <a href="https://urganize.co" className="font-display" style={{ color: ACCENT }}>
           Urganize
         </a>
       </footer>

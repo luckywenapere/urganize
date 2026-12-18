@@ -74,7 +74,7 @@ describe('iOS purchase prompts', () => {
     for (const file of files) {
       const rel = relative(ROOT, file).split(sep).join('/');
       const code = stripComments(readFileSync(file, 'utf8'));
-      if (/openExternalUrl\(\s*['"`]https:\/\/(?:app|team)\.urganize\.app\/(locked|start-trial|checkout)/.test(code)) {
+      if (/openExternalUrl\(\s*['"`]https:\/\/(?:[a-z]+\.)?urganize\.co\/(locked|start-trial|checkout)/.test(code)) {
         offenders.push(rel);
       }
     }

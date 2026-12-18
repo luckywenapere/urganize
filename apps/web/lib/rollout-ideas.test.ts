@@ -124,10 +124,10 @@ describe('invite redirect validation', () => {
   });
 
   it('adds next to a join link and to the older token link', () => {
-    expect(withInviteNext('https://app.urganize.app/join/ABCDEFGH1234', 'r1')).toBe(
-      'https://app.urganize.app/join/ABCDEFGH1234?next=%2Fdashboard%3Frelease%3Dr1'
+    expect(withInviteNext('https://studio.urganize.co/join/ABCDEFGH1234', 'r1')).toBe(
+      'https://studio.urganize.co/join/ABCDEFGH1234?next=%2Fdashboard%3Frelease%3Dr1'
     );
-    const tokenLink = new URL(withInviteNext('https://app.urganize.app/invite/accept?token=wl.x.y', 'r1'));
+    const tokenLink = new URL(withInviteNext('https://studio.urganize.co/invite/accept?token=wl.x.y', 'r1'));
     expect(tokenLink.searchParams.get('token')).toBe('wl.x.y');
     expect(safeInviteNextPath(tokenLink.searchParams.get('next'))).toBe('/dashboard?release=r1');
   });

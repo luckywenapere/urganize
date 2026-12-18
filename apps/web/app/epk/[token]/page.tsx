@@ -217,7 +217,7 @@ export default async function PublicEpkPage({ params }: PageProps) {
             traffic — no change to the destination, just attribution. */}
         <footer className="mt-14 border-t pt-6" style={{ borderColor: STROKE }}>
           <a
-            href="https://urganize.app?utm_source=epk&utm_medium=press-kit"
+            href="https://urganize.co?utm_source=epk&utm_medium=press-kit"
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-[11px] uppercase tracking-[0.18em]"

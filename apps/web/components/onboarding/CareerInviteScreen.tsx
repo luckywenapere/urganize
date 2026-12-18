@@ -191,7 +191,7 @@ export function CareerInviteScreen({
         <figure className="ml-auto mt-4 w-[86%] rounded-2xl rounded-tr-md bg-[#d9fdd3] p-2 text-[#111b21] shadow-sm dark:bg-[#005c4b] dark:text-[#e9edef]">
           <figcaption className="sr-only">What {firstArtist.name} gets on WhatsApp</figcaption>
           <div className="overflow-hidden rounded-xl bg-white/70 px-3 py-2 dark:bg-black/20">
-            <div className="text-[11px] opacity-60">team.urganize.app</div>
+            <div className="text-[11px] opacity-60">studio.urganize.co</div>
             <div className="text-[13px] font-semibold">Join {firstArtist.name} on Urganize</div>
           </div>
           <p className="px-1.5 pt-1.5 text-[13px] leading-snug">{careerInviteMessage(firstArtist, '').replace(/: $/, '.')}</p>

@@ -144,7 +144,7 @@ export default function FeedbackAdminPageClient() {
         </Button>
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-content-secondary">
-        Answers from urganize.app/feedback. Question 1 is the test: {FEEDBACK_VERY_BAR}% or more &ldquo;very
+        Answers from urganize.co/feedback. Question 1 is the test: {FEEDBACK_VERY_BAR}% or more &ldquo;very
         disappointed&rdquo; means people really need Urganize.
       </p>
 
@@ -248,7 +248,7 @@ export default function FeedbackAdminPageClient() {
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-content-secondary">
-                  No answers yet. Share urganize.app/feedback to get the first one.
+                  No answers yet. Share urganize.co/feedback to get the first one.
                 </td>
               </tr>
             ) : null}

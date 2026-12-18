@@ -106,11 +106,11 @@ describe('describeConnection', () => {
 });
 
 describe('resolveRecoverTarget', () => {
-  const here = 'https://app.urganize.app/dashboard?release=1';
+  const here = 'https://studio.urganize.co/dashboard?release=1';
 
   it('keeps a same-origin path, query and hash', () => {
     expect(resolveRecoverTarget('/dashboard?x=1#a', here)).toBe('/dashboard?x=1#a');
-    expect(resolveRecoverTarget('https://app.urganize.app/settings', here)).toBe('/settings');
+    expect(resolveRecoverTarget('https://studio.urganize.co/settings', here)).toBe('/settings');
   });
 
   it('refuses another site', () => {

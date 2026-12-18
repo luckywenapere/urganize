@@ -116,7 +116,7 @@ Changing other prices, free-plan self-serve, a referral programme, a new onboard
 1. **6-month prepay, and the CHECK widening it needs.** Settled by the amendment (6-for-5). The open part: widening the two interval CHECK constraints to allow `semiannual`. Recommendation: yes, it changes no data. **Answered Oct 22: yes.** The migration goes in with the build and is applied to production only after the mocks are approved and a backup point is noted.
 2. **Solo price.** Answered Oct 22: Solo goes to ₦8,000 (see "Second amendment" below). Manager is ₦25,000 today, not ₦26,000; going to ₦30,000 per the amendment.
 3. **Paystack dashboard (before ship):** ask Paystack to enable Dedicated Virtual Accounts on the live business (they approve it per business; preferred bank Wema or Titan), and confirm the "Bank Transfer" channel is on for checkout. Set `PAYSTACK_DVA_ENABLED=true` and `PAYSTACK_DVA_BANK` (`wema-bank` or `titan-paystack`) only once approved. Until then transfer uses the one-time channel.
-4. **ONBOARDING_CALL_URL:** answered Oct 22: `https://call.urganize.app`. Set it in Vercel Production (project `urganize`) before the push.
+4. **ONBOARDING_CALL_URL:** answered Oct 22: `https://call.urganize.co`. Set it in Vercel Production (project `urganize`) before the push.
 
 ### Linear
 

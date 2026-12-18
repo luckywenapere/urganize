@@ -7,7 +7,7 @@
 //
 // The same invite link is ALSO duplicated (no shared package spans both
 // repos' runtimes) in apps/web/components/app/HelpMenu.tsx and the
-// community.urganize.app host redirect in next.config.ts — keep both in
+// community.urganize.co host redirect in next.config.ts — keep both in
 // sync if it ever changes.
 export const WHATSAPP_COMMUNITY_URL =
   "https://chat.whatsapp.com/DGUGyC2GK3d5v6KPGw5aft";

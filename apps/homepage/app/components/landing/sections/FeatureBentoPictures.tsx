@@ -36,7 +36,7 @@ export function PitchPicture() {
         <i />
         <i />
         <i />
-        <span className="fb-url">studio.urganize.app</span>
+        <span className="fb-url">studio.urganize.co</span>
       </div>
       <div className="fb-app">
         <div className="fb-side">

@@ -1,6 +1,6 @@
 # The Expo shell
 
-`apps/mobile` is an Expo app for iOS and Android (`com.urganize.app`). It shows the live, continuously deployed web app, `https://app.urganize.app`, in a `react-native-webview`, and does the few things a web page cannot do on its own. It replaced the Capacitor shell on 2026-09-25. The Capacitor app never reached a store, but its APK (version 0.41.2, signed with the Urganize key) has been on urganize.app/download since 2026-08-08, and the install card has offered it to Android visitors since 2026-09-02 (v1.18.0). So real phones have it, and moving them over is its own step: see "Switching people from the old app" below.
+`apps/mobile` is an Expo app for iOS and Android (`com.urganize.app`). It shows the live, continuously deployed web app, `https://studio.urganize.co`, in a `react-native-webview`, and does the few things a web page cannot do on its own. It replaced the Capacitor shell on 2026-09-25. The Capacitor app never reached a store, but its APK (version 0.41.2, signed with the Urganize key) has been on urganize.co/download since 2026-08-08, and the install card has offered it to Android visitors since 2026-09-02 (v1.18.0). So real phones have it, and moving them over is its own step: see "Switching people from the old app" below.
 
 ## Why a shell, not a rebuild
 
@@ -31,7 +31,7 @@ The protocol lives in `packages/native-bridge`, which both apps import so the tw
 
 **Capabilities, not versions.** The shell lists the request types it understands. If a page asks an older shell for something it cannot do, it gets `UnsupportedRequestError` immediately instead of waiting for a timeout. To add a request type: add it to `BRIDGE_REQUEST_TYPES` and `BridgeRequestMap` in the package, add the handler in `App.tsx` (the `BridgeHandlers` type makes a missing one a compile error), and check `shellSupports()` on the web side before asking.
 
-**Only our own pages can drive native code.** The shell ignores any message whose page URL is not `https://*.urganize.app` (`isFirstPartyUrl`). Any top-level navigation off those hosts (Paystack, Supabase Storage, wa.me, mailto:) goes to the system browser or the app that owns it, never into the webview. A notification or a pushed link may only move the page to a path on our own site (`isSameOriginPath`), and `//host` and `/\host` do not count as one.
+**Only our own pages can drive native code.** The shell ignores any message whose page URL is not `https://*.urganize.co` (`isFirstPartyUrl`). Any top-level navigation off those hosts (Paystack, Supabase Storage, wa.me, mailto:) goes to the system browser or the app that owns it, never into the webview. A notification or a pushed link may only move the page to a path on our own site (`isSameOriginPath`), and `//host` and `/\host` do not count as one.
 
 **Android injects late, sometimes.** iOS runs the shell info script at document start, before any page script, every time. Android runs it when the page starts loading, which is usually but not strictly before the page's first script. Two things cover the gap:
 
@@ -86,11 +86,11 @@ and, from `apps/mobile/android`, with `JAVA_HOME` pointing at Android Studio's `
 
 The memory setting matters on Windows: when Gradle cannot reach its Kotlin compiler daemon it compiles inside its own process instead, and the generated default (512 MB of class space) runs out with `OutOfMemoryError: Metaspace`. If the path limit bites even from a short folder (ninja reporting `build.ninja still dirty after 100 tries`), add `node-linker=hoisted` to that copy's `.npmrc` only and install again: the flat layout makes every package path about 80 characters shorter. EAS builds on Linux and needs none of this.
 
-The APK lands in `apps/mobile/android/app/build/outputs/apk/release/`. It is signed with React Native's public test key, not the Urganize key, so it is for your own phone only: remove the old Urganize app first (a different key cannot install over it), and never put it on urganize.app/download (`android-signing.md` says why).
+The APK lands in `apps/mobile/android/app/build/outputs/apk/release/`. It is signed with React Native's public test key, not the Urganize key, so it is for your own phone only: remove the old Urganize app first (a different key cannot install over it), and never put it on urganize.co/download (`android-signing.md` says why).
 
 ## Switching people from the old app
 
-The APK on urganize.app/download is the Capacitor app, and the new website half cannot talk to it. Once this change is live, the old app still opens and signs in with email, and it never offers to install itself (`isRetiredCapacitorApp` in `lib/platform.ts`), but "Continue with Google" finishes in the phone's browser instead of the app. (It never had notifications or a share sheet: that build predates both.) So swap the download in the same release:
+The APK on urganize.co/download is the Capacitor app, and the new website half cannot talk to it. Once this change is live, the old app still opens and signs in with email, and it never offers to install itself (`isRetiredCapacitorApp` in `lib/platform.ts`), but "Continue with Google" finishes in the phone's browser instead of the app. (It never had notifications or a share sheet: that build predates both.) So swap the download in the same release:
 
 1. Save the key's passwords and give the key to EAS (`android-signing.md`).
 2. Build a preview APK with EAS. It is signed with the same key, so it installs over the old app.

@@ -131,7 +131,7 @@ export default function AuthPage() {
   // too, not only on /auth/callback).
   const requestedNext = searchParams?.get('next');
   // A plain sign-in lands on the side it happened on (#1378): the workspace on
-  // studio.urganize.app, music on music.urganize.app. Read in the browser; the
+  // studio.urganize.co, music on music.urganize.co. Read in the browser; the
   // server's first render has no next yet either, so nothing is drawn from it.
   const nextPath = isSafeNextPath(requestedNext)
     ? requestedNext
@@ -523,7 +523,7 @@ export default function AuthPage() {
                 <p className="mt-6 w-full max-w-[418px] rounded-lg border border-status-warning/40 bg-bg-surface px-4 py-3 text-left text-sm leading-relaxed text-content-secondary">
                   Signing in needs JavaScript switched on. If you are using a content
                   blocker or private-browsing restrictions, turn them off for
-                  urganize.app and reload this page.
+                  urganize.co and reload this page.
                 </p>
               </noscript>
 

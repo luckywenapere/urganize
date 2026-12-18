@@ -64,6 +64,6 @@ Decided with Oyin on #1112 (comment 6712500705) and approved from the mock at
   Bachs offer it there in the sandbox.
 - `selfServeLimitMessage` (lib/entitlements.ts) still names the next plan's
   price in Naira.
-- The FAQ's single price on urganize.app is still Naira (static content).
+- The FAQ's single price on urganize.co is still Naira (static content).
 - Nothing has been paid in dollars for real yet: no sandbox key on this
   machine.

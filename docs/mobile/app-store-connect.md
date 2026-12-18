@@ -14,9 +14,9 @@ change this too, because Apple compares these answers with what reviewers see.
 | SKU | urganize-ios-1 (anything unique) |
 | Primary category | Business |
 | Secondary category | Productivity |
-| Privacy policy URL | https://urganize.app/privacy |
-| Support URL | https://urganize.app (or a page with contact@urganize.app) |
-| Marketing URL | https://urganize.app |
+| Privacy policy URL | https://urganize.co/privacy |
+| Support URL | https://urganize.co (or a page with contact@urganize.app) |
+| Marketing URL | https://urganize.co |
 | Age rating | 4+ (no mature content, no web browsing, no user-to-user public content in the app) |
 | Price | Free |
 | Export compliance | Already answered in the app config (no non-exempt encryption) |

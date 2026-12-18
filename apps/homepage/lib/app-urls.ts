@@ -11,11 +11,11 @@ import { MONEY_BACK_GUARANTEE_DAYS } from "@urganize/pricing";
 // on a form that has no way to create an account.
 
 // NEXT_PUBLIC_APP_ORIGIN overrides the address for a deployment that has to
-// run off the real domain (2026-12-17, #1600: urganize.app lapsed at the
+// run off the real domain (2026-12-17, #1600: urganize.co lapsed at the
 // registrar, so the app answered at a vercel.app address for a while). Unset,
 // which is the normal state, it is the real app address.
 export const APP_ORIGIN = (
-  process.env.NEXT_PUBLIC_APP_ORIGIN?.trim() || "https://studio.urganize.app"
+  process.env.NEXT_PUBLIC_APP_ORIGIN?.trim() || "https://studio.urganize.co"
 ).replace(/\/$/, "");
 
 /** Existing customers signing in. */
@@ -62,8 +62,8 @@ export const PRIMARY_CTA = SIGNUP_OPEN
       hint: "Private beta · Invites go out weekly",
     };
 
-/** Curator application form, the target of the urganize.app/curator short link. */
+/** Curator application form, the target of the urganize.co/curator short link. */
 export const APP_CURATOR_APPLY_URL = `${APP_ORIGIN}/curator/apply`;
 
-// The feedback form (#1481); urganize.app/feedback redirects here.
+// The feedback form (#1481); urganize.co/feedback redirects here.
 export const APP_FEEDBACK_URL = `${APP_ORIGIN}/feedback`;

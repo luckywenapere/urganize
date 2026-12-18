@@ -5,7 +5,7 @@ import { getEmailTemplateMeta } from '../registry';
 
 const props = {
   playlistName: 'Lagos Late Nights',
-  inviteUrl: 'https://app.urganize.app/curator/join/abcDEF234',
+  inviteUrl: 'https://studio.urganize.co/curator/join/abcDEF234',
   expiresInDays: 14,
 };
 
@@ -13,7 +13,7 @@ describe('CuratorApplicationApprovedEmail', () => {
   it('names the playlist, carries the one link once, and says how long it works', async () => {
     const { html, text } = await renderEmail(CuratorApplicationApprovedEmail(props));
     expect(text).toContain('Lagos Late Nights');
-    expect(text).toContain('https://app.urganize.app/curator/join/abcDEF234');
+    expect(text).toContain('https://studio.urganize.co/curator/join/abcDEF234');
     expect(text).toContain('14 days');
     expect(html.match(/curator\/join\/abcDEF234/g)?.length).toBe(1);
     expect(html).not.toContain('var(--');

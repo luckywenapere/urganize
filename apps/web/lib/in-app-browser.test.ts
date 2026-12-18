@@ -48,10 +48,10 @@ describe('detectInAppBrowser', () => {
 
 describe('buildChromeIntentUrl', () => {
   it('keeps path and query and falls back to the same page', () => {
-    const out = buildChromeIntentUrl('https://urganize.app/onboarding?ref=ig#top');
+    const out = buildChromeIntentUrl('https://urganize.co/onboarding?ref=ig#top');
     expect(out).toBe(
-      'intent://urganize.app/onboarding?ref=ig#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
-        encodeURIComponent('https://urganize.app/onboarding?ref=ig#top') +
+      'intent://urganize.co/onboarding?ref=ig#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+        encodeURIComponent('https://urganize.co/onboarding?ref=ig#top') +
         ';end',
     );
   });

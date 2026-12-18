@@ -21,7 +21,7 @@ export type AppTeam = {
   plan: string | null;
   state: TeamAccessState;
   reason: TeamAccessReason;
-  /** The short link they came through (go.urganize.app/<slug>), when one was recorded. */
+  /** The short link they came through (go.urganize.co/<slug>), when one was recorded. */
   sourceSlug?: string | null;
 };
 

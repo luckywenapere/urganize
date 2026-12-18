@@ -34,7 +34,7 @@ const Card = (inner, cls = '') => `<div class="rounded-xl border border-border b
 const Separator = (cls = '') => `<div class="h-px w-full shrink-0 bg-border ${cls}"></div>`;
 
 // ---------- app pieces ----------
-// A browser window at team.urganize.app, page centred like /auth.
+// A browser window at studio.urganize.co, page centred like /auth.
 function Browser(url, content) {
   return `<div class="flex w-full flex-col overflow-hidden rounded-xl border border-zinc-300 bg-background text-foreground shadow-xl dark:border-zinc-800">
     <div class="flex h-10 shrink-0 items-center gap-3 border-b border-border bg-muted/60 px-3">
@@ -70,20 +70,20 @@ const PRO = [
 ];
 
 const screens = [
-  Screen(1, 'Opened without a code', 'Someone opens the link directly, or Day Zero checks that the page is up. Answers 200.', 'team.urganize.app/dayzero/callback',
+  Screen(1, 'Opened without a code', 'Someone opens the link directly, or Day Zero checks that the page is up. Answers 200.', 'studio.urganize.co/dayzero/callback',
     Page(`${Tile('key-round', 'muted')}
       ${H('Activate from your Day Zero account')}
       ${P('Open your Day Zero account, find Urganize and click Activate. You come back here and Pro is added to your account.')}
       ${Actions(Button('Open Day Zero', { iconRight: 'arrow-up-right' }), Button('I already activated, open Urganize', { v: 'ghost', cls: 'text-muted-foreground' }))}`)),
 
-  Screen(2, 'Signed out, license is good', 'The license checked out as active. It waits in a cookie on this device for 1 hour while they make an account or sign in.', 'team.urganize.app/dayzero/callback?code=…',
+  Screen(2, 'Signed out, license is good', 'The license checked out as active. It waits in a cookie on this device for 1 hour while they make an account or sign in.', 'studio.urganize.co/dayzero/callback?code=…',
     Page(`<div class="flex items-center justify-between">${Tile('badge-check')}${Badge('Pro for life', 'infinity')}</div>
       ${H('Your Day Zero license is ready')}
       ${P('Create your Urganize account, or sign in to the one you have. Pro goes on it straight away.')}
       ${Actions(Button('Create your account'), Button('I already have an account', { v: 'outline' }))}
       ${Note('clock', 'This device holds your license for 1 hour. After that, click Activate in Day Zero again.')}`)),
 
-  Screen(3, 'License added', 'Shown once, after the license is attached (signed in already, or right after sign-in or the new account).', 'team.urganize.app/dayzero/callback',
+  Screen(3, 'License added', 'Shown once, after the license is attached (signed in already, or right after sign-in or the new account).', 'studio.urganize.co/dayzero/callback',
     Page(`${Tile('party-popper')}
       ${H('Pro is yours, for life')}
       ${P('No card and no renewals. Here is what your team gets:')}
@@ -91,14 +91,14 @@ const screens = [
       ${Separator('mt-6')}
       ${Actions(Button('Open your dashboard', { iconRight: 'arrow-right' }))}`)),
 
-  Screen(4, 'License is on another account', 'One license fits one account. The other account is never named, for privacy.', 'team.urganize.app/dayzero/callback?code=…',
+  Screen(4, 'License is on another account', 'One license fits one account. The other account is never named, for privacy.', 'studio.urganize.co/dayzero/callback?code=…',
     Page(`${Tile('user-x', 'warn')}
       ${H('This license is on another account')}
       ${P('Each Day Zero license works on one Urganize account. Sign in with the account you used the first time.')}
       ${Actions(Button('Switch account'), Button('Email us', { v: 'outline', icon: 'mail' }))}
       ${Note('info', 'Bought a second license? Activate it from Day Zero while signed in to the other account.')}`)),
 
-  Screen(5, 'Link expired or license not active', 'The code was used already, is older than 10 minutes, or Day Zero says the license is not active (refunded).', 'team.urganize.app/dayzero/callback?code=…',
+  Screen(5, 'Link expired or license not active', 'The code was used already, is older than 10 minutes, or Day Zero says the license is not active (refunded).', 'studio.urganize.co/dayzero/callback?code=…',
     Page(`${Tile('link-2-off', 'warn')}
       ${H('This activation link has expired')}
       ${P('Day Zero links work once, for 10 minutes. Go back to your Day Zero account and click Activate again.')}
@@ -162,7 +162,7 @@ body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -we
       </div>
     </div>
     <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">Day Zero: activate Pro for life</h1>
-    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">Someone buys Urganize on Day Zero and clicks Activate. Day Zero sends them to one page on team.urganize.app. That page has five states. Each one has a single main button.</p>
+    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">Someone buys Urganize on Day Zero and clicks Activate. Day Zero sends them to one page on studio.urganize.co. That page has five states. Each one has a single main button.</p>
 
     <div class="mt-8 flex flex-wrap items-center gap-2 text-sm">
       ${[['Buy on Day Zero', 'We store the license'], ['Click Activate', 'Day Zero sends them here'], ['We check the license', 'Server side, once'], ['Sign in or new account', 'Only if signed out'], ['Pro for life', 'On their team']].map(([t, s], i, a) => `<div class="rounded-lg border px-3 py-2 ${i === a.length - 1 ? 'border-emerald-600/40 bg-emerald-600/10' : 'border-zinc-300 bg-white dark:border-zinc-800 dark:bg-zinc-900'}"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="text-[12.5px] text-zinc-500">${s}</div></div>${i < a.length - 1 ? `<span class="text-zinc-400">${ic('arrow-right', 'size-4')}</span>` : ''}`).join('')}

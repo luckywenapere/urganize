@@ -556,7 +556,7 @@ export default async function PublicPressKitPage({ params, searchParams }: PageP
         className="kit-print-hide hidden h-16 items-center justify-between border-b px-10 lg:flex"
         style={{ borderColor: STROKE }}
       >
-        <a href="https://urganize.app" className="font-display text-[20px]" style={{ color: ACCENT }}>
+        <a href="https://urganize.co" className="font-display text-[20px]" style={{ color: ACCENT }}>
           Urganize
         </a>
         <span className="text-[13px]" style={{ color: MUTED }}>

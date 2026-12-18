@@ -150,7 +150,7 @@ describe('byo base urls', () => {
 });
 
 describe('twilio signature', () => {
-  const url = 'https://app.urganize.app/api/webhooks/whatsapp';
+  const url = 'https://studio.urganize.co/api/webhooks/whatsapp';
   const params = { From: 'whatsapp:+2348031234567', Body: 'done', MessageSid: 'SM1' };
   it('accepts its own signature and rejects tampering', () => {
     const sig = twilioSignatureFor(url, params, 'token');

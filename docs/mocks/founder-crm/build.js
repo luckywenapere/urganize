@@ -195,7 +195,7 @@ const kindTone = { Lead: 'sky', Investor: 'violet', Partner: 'amber', Press: 'ro
 const Kind = (k) => `<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${tone[kindTone[k] || 'zinc']}">${k}</span>`;
 
 // ---- desktop frame ----
-function Desktop(content, { url = 'studio.urganize.app/admin/crm', nav = 'CRM' } = {}) {
+function Desktop(content, { url = 'studio.urganize.co/admin/crm', nav = 'CRM' } = {}) {
   const groups = [['', [['layout-dashboard', 'Overview'], ['users', 'Teams'], ['contact-round', 'CRM'], ['mail', 'Emails']]], ['Numbers', [['trophy', 'Scoreboard'], ['chart-line', 'Metrics'], ['route', 'Onboarding']]], ['Operations', [['inbox', 'Waitlist'], ['bug', 'Reports'], ['ellipsis', 'More']]]];
   return `<div class="w-full overflow-x-auto"><div class="mx-auto w-[1320px] overflow-hidden rounded-xl border border-zinc-300 text-foreground shadow-2xl dark:border-zinc-800">
     <div class="flex h-10 items-center gap-3 border-b border-black/10 bg-zinc-200 px-4 dark:border-white/10 dark:bg-zinc-900"><span class="flex gap-1.5"><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span></span><div class="mx-auto flex h-6 w-[420px] items-center justify-center gap-1.5 rounded-md bg-white/70 text-[12px] text-zinc-500 dark:bg-zinc-800">${ic('lock', 'size-3')}${url}</div></div>
@@ -437,12 +437,12 @@ const settings = `
 
 const f2 = [
   DScreen(7, 'The CRM page', 'The same box at the top. The board shows where everyone is and who looks after them. Today and what the team just added sit on the right.', Desktop(crmHome)),
-  DScreen(8, 'A person', 'Everything about one person in one place, with who wrote each note. When they sign up, their team shows up here by itself.', Desktop(personPage, { url: 'studio.urganize.app/admin/crm/seyi-martins' })),
-  DScreen(9, 'To check', 'Where the unsure notes wait, for anyone on the team to sort.', Desktop(needsLook, { url: 'studio.urganize.app/admin/crm/check' })),
+  DScreen(8, 'A person', 'Everything about one person in one place, with who wrote each note. When they sign up, their team shows up here by itself.', Desktop(personPage, { url: 'studio.urganize.co/admin/crm/seyi-martins' })),
+  DScreen(9, 'To check', 'Where the unsure notes wait, for anyone on the team to sort.', Desktop(needsLook, { url: 'studio.urganize.co/admin/crm/check' })),
   DScreen(10, 'Investors and the round', 'Investors get their own stages and an amount. The top shows how much of the round is committed. Moving someone to Passed or Lost asks why, in one tap.', Desktop(investors)),
-  DScreen(11, 'A company', 'Several people at one label or fund, on one page. Who you’re talking to, who decides, and everything said by anyone there.', Desktop(company, { url: 'studio.urganize.app/admin/crm/company/bright-lane-records' })),
-  DScreen(12, 'Same person twice', 'When two people share an email or phone, it suggests merging. Nothing merges until someone presses Merge.', Desktop(sameTwice, { url: 'studio.urganize.app/admin/crm/check' })),
-  DScreen(13, 'Bring in, take out', 'Start from the lists you already have. Download everything any time. Remove someone for good when they ask.', Desktop(settings, { url: 'studio.urganize.app/admin/crm/settings' })),
+  DScreen(11, 'A company', 'Several people at one label or fund, on one page. Who you’re talking to, who decides, and everything said by anyone there.', Desktop(company, { url: 'studio.urganize.co/admin/crm/company/bright-lane-records' })),
+  DScreen(12, 'Same person twice', 'When two people share an email or phone, it suggests merging. Nothing merges until someone presses Merge.', Desktop(sameTwice, { url: 'studio.urganize.co/admin/crm/check' })),
+  DScreen(13, 'Bring in, take out', 'Start from the lists you already have. Download everything any time. Remove someone for good when they ask.', Desktop(settings, { url: 'studio.urganize.co/admin/crm/settings' })),
 ];
 
 // ================= PAGE =================

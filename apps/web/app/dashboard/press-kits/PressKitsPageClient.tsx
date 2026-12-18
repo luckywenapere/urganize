@@ -131,7 +131,7 @@ export default function PressKitsPageClient() {
                     {entry.artistName}
                   </h2>
                   <p className="mt-1 line-clamp-2 break-words text-xs text-content-secondary">
-                    {entry.kit ? `urganize.app/k/${entry.kit.slug}` : 'No kit yet'}
+                    {entry.kit ? `urganize.co/k/${entry.kit.slug}` : 'No kit yet'}
                   </p>
                   </div>
                 </div>

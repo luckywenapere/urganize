@@ -21,7 +21,7 @@ vi.mock('@/lib/trm/server', () => ({
 const SECRET = 'whsec_trm_test';
 const body = JSON.stringify({ id: 'dlv_9', type: 'release.status_changed', data: { release: { id: 'trm-1', status: 'validating' } } });
 const req = (headers: Record<string, string>, raw = body) =>
-  new NextRequest('https://app.urganize.app/api/webhooks/trm', { method: 'POST', headers, body: raw });
+  new NextRequest('https://studio.urganize.co/api/webhooks/trm', { method: 'POST', headers, body: raw });
 const signed = (ts = String(Math.floor(Date.now() / 1000)), raw = body) => ({
   'X-TRM-Webhook-Signature': createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('hex'),
   'X-TRM-Webhook-Timestamp': ts,

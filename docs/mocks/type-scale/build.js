@@ -37,7 +37,7 @@ function T(px, text, cls = '', mono = false, tag = 'span') {
 }
 
 // ---------- frames ----------
-function Window(inner, host = 'studio.urganize.app') {
+function Window(inner, host = 'studio.urganize.co') {
   return `<div class="wp w-full overflow-hidden rounded-xl border border-border text-foreground shadow-xl">
     <div class="glass-bar flex h-8 items-center gap-2 border-b border-border px-3"><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="h-2.5 w-2.5 rounded-full bg-zinc-400/60"></span><span class="mx-auto flex h-5 items-center gap-1.5 rounded-md bg-background/70 px-3 text-[11px] text-muted-foreground">${ic('lock', 'size-3')}${host}</span></div>
     ${inner}
@@ -136,7 +136,7 @@ function Settings(before) {
   </div>`);
 }
 
-// 4. Marketing hero (urganize.app)
+// 4. Marketing hero (urganize.co)
 function Hero(before) {
   const b = before;
   return Window(`<div class="glass-bar flex items-center gap-5 border-b border-border px-6 py-3">${Logo()}
@@ -149,7 +149,7 @@ function Hero(before) {
     <div class="mt-7 flex gap-3"><span class="inline-flex h-11 items-center rounded-full bg-primary px-5 text-primary-foreground">${T(b ? 16 : 15, 'Build my plan', 'font-semibold')}</span><span class="inline-flex h-11 items-center rounded-full border border-input/50 bg-card/50 px-5">${T(b ? 16 : 15, 'Watch the demo', 'font-medium')}</span></div>
     <div class="mt-4">${b ? T(11.52, 'PUBLIC BETA · CANCEL ANY TIME', 'tracking-[0.24em] text-muted-foreground', true) : T(13, 'Public beta. Cancel any time.', 'text-muted-foreground')}</div>
     <div class="mt-3">${T(b ? 14 : 13, '46 music teams have planned 56 releases in Urganize.', 'text-muted-foreground tabular-nums')}</div>
-  </div>`, 'urganize.app');
+  </div>`, 'urganize.co');
 }
 
 // ---------- the scale ----------
@@ -177,7 +177,7 @@ const pairs = [
   ['Home', '8 sizes: 10, 11, 13, 15, 17, 18, 22, 34px', '5 sizes: 11, 13, 15, 20, 36px', Home],
   ['Rollout header, a delivered release', '7 sizes: 9, 10, 11, 12, 13, 15, 16px, and DM Mono on "DELIVERED", "· 21", "23 done · 1 cancelled", "17 / 17"', '4 sizes: 11, 13, 15, 20px. No mono. The name gets a real title size instead of 15px.', Rollout],
   ['Settings: Artists and brand', '8 sizes: 10, 11, 12, 13, 15, 16, 18, 30px, and a DM Mono "TEAM NAME" over every "Team name"', '5 sizes: 11, 13, 15, 20, 36px. One label per field.', Settings],
-  ['Website hero (urganize.app)', '5 sizes in the hero (11.52, 14, 16, 20, 73.6px), 31 on the whole homepage, DM Mono on 83 pieces of text', '4 sizes: 13, 15, 20, 64px. No mono. Same shape and words.', Hero],
+  ['Website hero (urganize.co)', '5 sizes in the hero (11.52, 14, 16, 20, 73.6px), 31 on the whole homepage, DM Mono on 83 pieces of text', '4 sizes: 13, 15, 20, 64px. No mono. Same shape and words.', Hero],
 ];
 const Pair = ([name, before, after, fn], i) => `<section class="mx-auto mt-16 max-w-[1240px]">
   <h2 class="text-[20px] font-semibold text-zinc-900 dark:text-zinc-50">${i + 1}. ${name}</h2>
@@ -303,7 +303,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
     <ol class="mt-4 flex flex-col gap-2.5">${asks.map(([b, t], i) => `<li class="flex gap-3 ${box} text-[15px] leading-6 text-zinc-600 dark:text-zinc-400"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-zinc-900 text-[13px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">${i + 1}</span><span><b class="text-zinc-900 dark:text-zinc-100">${b}</b> ${t}</span></li>`).join('')}</ol>
     <h2 class="mt-10 text-[20px] font-semibold text-zinc-900 dark:text-zinc-50">Measured vs assumed</h2>
     <ul class="mt-3 flex flex-col gap-2 text-[15px] leading-6 text-zinc-600 dark:text-zinc-400">
-      <li><b class="text-zinc-900 dark:text-zinc-100">Measured:</b> every "Today" size, read from the live screens on 5 Dec 2026 at 1024px wide (Home, the Honest rollout, Artists and brand, urganize.app). DM Mono is in 442 places in the app code (207 files) and 46 on the website (28 files).</li>
+      <li><b class="text-zinc-900 dark:text-zinc-100">Measured:</b> every "Today" size, read from the live screens on 5 Dec 2026 at 1024px wide (Home, the Honest rollout, Artists and brand, urganize.co). DM Mono is in 442 places in the app code (207 files) and 46 on the website (28 files).</li>
       <li><b class="text-zinc-900 dark:text-zinc-100">Drawn, not live:</b> the "New" screens are drawn in this board to show the sizes. They keep each screen's layout and words; other fixes from the audit (Chappi copy, the rollout buttons, the settings card) are separate and not shown here.</li>
       <li><b class="text-zinc-900 dark:text-zinc-100">Assumed:</b> that the sweep can run screen by screen without anyone seeing a mixed look. Some screens will be on the new scale before others for a few days.</li>
     </ul>

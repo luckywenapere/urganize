@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decideAndroidBack } from '@urganize/native-bridge';
 
-const base = 'https://app.urganize.app';
+const base = 'https://studio.urganize.co';
 
 describe('decideAndroidBack with history', () => {
   it('a page below a tab goes back one level when history exists', () => {

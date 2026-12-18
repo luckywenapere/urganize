@@ -80,7 +80,7 @@ export default async function PublicCreditsPage({ params }: PageProps) {
       <div className="mx-auto max-w-[460px] px-5 pb-16 pt-8 sm:pt-12 lg:max-w-[1000px] lg:px-10">
         <CreditLinkBeacon closed={isClosed} />
         <div className="flex items-center justify-between">
-          <a href="https://urganize.app" target="_blank" rel="noopener noreferrer" aria-label="Urganize">
+          <a href="https://urganize.co" target="_blank" rel="noopener noreferrer" aria-label="Urganize">
             <Logo size="sm" priority />
           </a>
           <span className="text-xs" style={{ color: FAINT }}>

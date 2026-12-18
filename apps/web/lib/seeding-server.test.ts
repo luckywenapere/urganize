@@ -175,7 +175,7 @@ class Query implements PromiseLike<unknown> {
 }
 
 const NOW = new Date('2026-10-11T12:00:00Z');
-const ORIGIN = 'https://app.urganize.app';
+const ORIGIN = 'https://studio.urganize.co';
 const ADMIN = 'admin-1';
 
 let db: FakeDb;

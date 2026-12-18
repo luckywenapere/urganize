@@ -50,20 +50,20 @@ Oyin approved the mocks in `docs/mocks/music-v2/mock.html` ("Yes, build it"). Th
 
 ## Music gets its own address (2026-11-23, v1.293.0, #1378, no flag)
 
-Oyin: put the music side on music.urganize.app; team.urganize.app opens the workspace again, with a New-tagged way to music on Home. He chose **sign-in on both addresses** over a listen-only music address.
+Oyin: put the music side on music.urganize.co; team.urganize.app opens the workspace again, with a New-tagged way to music on Home. He chose **sign-in on both addresses** over a listen-only music address.
 
-- **Root by address** (`lib/music-host.ts`, `app/page.tsx`, server-side from the Host header): music.urganize.app → `/music`, every other address → `/dashboard` (signed-out people bounce on to `/auth`). The PWA `start_url` is `/` so it follows the same rule.
+- **Root by address** (`lib/music-host.ts`, `app/page.tsx`, server-side from the Host header): music.urganize.co → `/music`, every other address → `/dashboard` (signed-out people bounce on to `/auth`). The PWA `start_url` is `/` so it follows the same rule.
 - **A plain sign-in lands on the side it happened on** (`defaultSignInPath`, used by `/auth` and the Google callback): music on the music address, the workspace on team.
-- **Sign-in is per address.** Supabase keeps the session in each address's own storage, so someone signed in on team is signed out on music until they sign in there too; liked songs are per address as well. Supabase's redirect allow list gained `https://music.urganize.app/**` (2026-11-23, Management API; appended, nothing removed).
+- **Sign-in is per address.** Supabase keeps the session in each address's own storage, so someone signed in on team is signed out on music until they sign in there too; liked songs are per address as well. Supabase's redirect allow list gained `https://music.urganize.co/**` (2026-11-23, Management API; appended, nothing removed).
 - **Links across:** `musicHref` / `teamHref` give absolute links only on the live addresses and stay relative on previews and local copies (`useHost` reads the address after load, so nothing mismatches on hydration). Music's circle menu sends Artist dashboard, Playlist pitches and Create my account to team; its Sign in stays on music. The dashboard's headphones circle, avatar row and the new Home card go to music. The dashboard Home "Upload a song" tile stays on team (`/music?upload=1`), where the person is already signed in.
 - **New tag** (`lib/music-intro.ts`, `MusicHomeCard`): a card under the Chappi box with a New tag and a dot on the headphones circle until the person opens music once from the workspace; kept per account on the device. Both Home skeletons reserve its 56px.
-- **Vercel:** music.urganize.app added to the `urganize` project (verified). **DNS:** urganize.app is on Namecheap, so `music` needs a CNAME to `890bb18ab284a954.vercel-dns-017.com` (the same target as team).
+- **Vercel:** music.urganize.co added to the `urganize` project (verified). **DNS:** urganize.co is on Namecheap, so `music` needs a CNAME to `890bb18ab284a954.vercel-dns-017.com` (the same target as team).
 
 ## Closed for now (2026-11-29, v1.301.2, #1460)
 
-Oyin: music is moving under the app's own address (studio.urganize.app, being set up separately) and is being rethought as private sharing for feedback. Make the public side unreachable, keep everything.
+Oyin: music is moving under the app's own address (studio.urganize.co, being set up separately) and is being rethought as private sharing for feedback. Make the public side unreachable, keep everything.
 
-- `MUSIC_SIDE_OPEN = false` in `lib/music-host.ts` is the one switch. While false: music.urganize.app's root sends people to `https://studio.urganize.app/`, every `/music` page redirects (to team on the music address, `/dashboard` elsewhere), the three public `/api/music` routes answer 404, and sign-in never lands on `/music`.
+- `MUSIC_SIDE_OPEN = false` in `lib/music-host.ts` is the one switch. While false: music.urganize.co's root sends people to `https://studio.urganize.co/`, every `/music` page redirects (to team on the music address, `/dashboard` elsewhere), the three public `/api/music` routes answer 404, and sign-in never lands on `/music`.
 - Removed from the workspace: the Home card (`MusicHomeCard`, deleted with `lib/music-intro.ts`), the headphones circle in the team and playlist owner top bars, the avatar menu row, the phone's "Upload a song" Try card (two cards now, skeleton matched), and the rollout's "Urganize music" row. An old `?scene=music` link still opens the scene.
 - Nothing deleted from the database or storage. The artist-side `/api/releases/[id]/music` routes still work.
 - Next: private sharing (projects with tracks, link levels Private / Invite only / Anyone with the link, listener needs no account, who listened, comments), mocks first.

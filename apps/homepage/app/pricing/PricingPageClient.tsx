@@ -26,7 +26,7 @@ import { TrialButton } from "../components/landing/TrialButton";
 //
 // What made removing the gate the right trade rather than a shortcut: THIS PAGE
 // HAS NO RISK SURFACE. Every CTA is a mailto in both modes and nothing here
-// links to studio.urganize.app, so the rollback lever was never protecting money —
+// links to studio.urganize.co, so the rollback lever was never protecting money —
 // it was protecting a headline. Reverting it is a one-line code change either
 // way.
 //

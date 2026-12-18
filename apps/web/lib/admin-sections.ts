@@ -78,7 +78,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: 'Feedback',
     href: '/admin/feedback',
     group: 'numbers',
-    description: 'Answers to the 5 quick questions at urganize.app/feedback.',
+    description: 'Answers to the 5 quick questions at urganize.co/feedback.',
   },
   {
     key: 'profile-funnel',

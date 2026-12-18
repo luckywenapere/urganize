@@ -20,7 +20,7 @@
   "logo": {
     "light": "/logo/light.png",
     "dark": "/logo/dark.png",
-    "href": "https://urganize.app"
+    "href": "https://urganize.co"
   },
   "favicon": "/favicon.png",
   "navbar": {
@@ -37,7 +37,7 @@
     "primary": {
       "type": "button",
       "label": "Open Urganize",
-      "href": "https://studio.urganize.app"
+      "href": "https://studio.urganize.co"
     }
   },
   "navigation": {
@@ -144,7 +144,7 @@
   ],
   "footer": {
     "socials": {
-      "website": "https://urganize.app"
+      "website": "https://urganize.co"
     }
   }
 }

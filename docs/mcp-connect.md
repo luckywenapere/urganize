@@ -36,12 +36,12 @@ the app is its own authorization server.
 Two requests, and the pair is what makes the answer conclusive:
 
 ```bash
-curl -s https://app.urganize.app/.well-known/oauth-authorization-server
+curl -s https://studio.urganize.co/.well-known/oauth-authorization-server
 # ON  -> a JSON document naming authorization_endpoint, token_endpoint, registration_endpoint
 # OFF -> {"error":"Not found."}
 
-curl -si -X POST https://app.urganize.app/api/mcp | grep -i www-authenticate
-# ON  -> www-authenticate: Bearer resource_metadata="https://app.urganize.app/.well-known/oauth-protected-resource"
+curl -si -X POST https://studio.urganize.co/api/mcp | grep -i www-authenticate
+# ON  -> www-authenticate: Bearer resource_metadata="https://studio.urganize.co/.well-known/oauth-protected-resource"
 ```
 
 That `WWW-Authenticate` header is not decoration — it is how a client discovers
@@ -59,7 +59,7 @@ the string is present either way. CLAUDE.md records that false positive twice.
 Settings → Connectors → Add custom connector, and paste:
 
 ```
-https://app.urganize.app/api/mcp
+https://studio.urganize.co/api/mcp
 ```
 
 Claude registers itself, sends you to Urganize to sign in, and shows a screen
@@ -75,7 +75,7 @@ the same URL. Same consent screen.
 ### Claude Code
 
 ```bash
-claude mcp add --transport http urganize https://app.urganize.app/api/mcp
+claude mcp add --transport http urganize https://studio.urganize.co/api/mcp
 ```
 
 It opens the same consent screen in your browser. (Claude Code also accepts a

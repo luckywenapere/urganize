@@ -137,7 +137,7 @@ describe('every email carries the social links', () => {
       WorkspaceInviteEmail({
         workspaceName: 'Wavefront Records',
         inviterLabel: 'Oyin',
-        inviteUrl: 'https://app.urganize.app/invite/accept?token=abc',
+        inviteUrl: 'https://studio.urganize.co/invite/accept?token=abc',
         accessLabel: 'manager access',
       }),
     assigned: () =>
@@ -149,7 +149,7 @@ describe('every email carries the social links', () => {
         dueDateLabel: 'Fri, Sep 4',
         priorityLabel: 'High priority',
         note: 'Brief is in the files.',
-        taskUrl: 'https://app.urganize.app/dashboard?release=rel-1',
+        taskUrl: 'https://studio.urganize.co/dashboard?release=rel-1',
       }),
     onboarding: () => OnboardingStepEmail({ step: 'day2', recipientName: 'Ada' }),
     announcement: () =>
@@ -165,19 +165,19 @@ describe('every email carries the social links', () => {
         collaboratorLabel: 'Ada',
         releaseTitle: 'Midnight EP',
         rows: [{ label: 'Roles', value: 'Songwriter' }],
-        metadataUrl: 'https://app.urganize.app/dashboard?release=rel-1&scene=metadata',
+        metadataUrl: 'https://studio.urganize.co/dashboard?release=rel-1&scene=metadata',
       }),
     referral: () =>
       ReferralRewardEmail({
         recipientName: 'Ada',
         credits: 100,
-        creditsUrl: 'https://app.urganize.app/dashboard/credits',
+        creditsUrl: 'https://studio.urganize.co/dashboard/credits',
       }),
     notifyAdmin: () =>
       NotifyAdminEmail({
         requesterLabel: 'Tolu',
         teamName: 'Midnight Records',
-        activateUrl: 'https://app.urganize.app/locked',
+        activateUrl: 'https://studio.urganize.co/locked',
       }),
   };
 

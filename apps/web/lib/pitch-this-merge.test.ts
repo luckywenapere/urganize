@@ -33,7 +33,7 @@ describe('the one kit link', () => {
 });
 
 describe('the kit goes with a pitch', () => {
-  const url = `https://app.urganize.app/k/victory?r=${RELEASE}`;
+  const url = `https://studio.urganize.co/k/victory?r=${RELEASE}`;
 
   it('ends the note with the kit link on its own line', () => {
     expect(noteWithKit('Made in one night.', url, 300)).toBe(`Made in one night.\n\nKit: ${url}`);
@@ -46,7 +46,7 @@ describe('the kit goes with a pitch', () => {
   });
 
   it('leaves room for the link, even one not minted yet', () => {
-    const room = noteRoom(longestKitUrl('https://app.urganize.app'), 300);
+    const room = noteRoom(longestKitUrl('https://studio.urganize.co'), 300);
     const words = 'a'.repeat(room);
     expect(noteWithKit(words, url, 300).endsWith(url)).toBe(true);
     expect(noteRoom(null, 300)).toBe(300);

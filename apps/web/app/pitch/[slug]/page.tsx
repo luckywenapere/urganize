@@ -173,7 +173,7 @@ export default async function PublicCuratorPage({ params }: PageProps) {
 
         <footer className="mt-20 text-center">
           <a
-            href="https://urganize.app"
+            href="https://urganize.co"
             className="font-mono text-[11px] tracking-[0.12em] hover:underline"
             style={{ color: FAINT }}
           >
@@ -202,7 +202,7 @@ function CuratorDesktop({
   return (
     <div className="hidden lg:block">
       <div className="flex h-16 items-center justify-between border-b px-10" style={{ borderColor: STROKE }}>
-        <a href="https://urganize.app" className="font-display text-[20px]" style={{ color: ACCENT }}>
+        <a href="https://urganize.co" className="font-display text-[20px]" style={{ color: ACCENT }}>
           Urganize
         </a>
         <span className="text-[13px]" style={{ color: MUTED }}>
@@ -312,7 +312,7 @@ function CuratorDesktop({
         </section>
 
         <footer className="mt-12 text-center">
-          <a href="https://urganize.app" className="text-[12px] hover:underline" style={{ color: FAINT }}>
+          <a href="https://urganize.co" className="text-[12px] hover:underline" style={{ color: FAINT }}>
             Made with Urganize
           </a>
         </footer>

@@ -35,9 +35,9 @@ const song = (over: Partial<SongSummary> & { id: string }): SongSummary => ({
 
 describe('decidePitchSong', () => {
   it('sends the song page for a song that is not out', () => {
-    expect(decidePitchSong({ out: false, smartLinkUrl: null, file: file(), origin: 'https://studio.urganize.app/' })).toEqual({
+    expect(decidePitchSong({ out: false, smartLinkUrl: null, file: file(), origin: 'https://studio.urganize.co/' })).toEqual({
       ok: true,
-      songUrl: 'https://studio.urganize.app/song/tok123',
+      songUrl: 'https://studio.urganize.co/song/tok123',
       via: 'file',
     });
   });
@@ -95,7 +95,7 @@ describe('song lines', () => {
   });
 
   it('builds the listen link without a double slash', () => {
-    expect(songListenUrl('https://studio.urganize.app//', 'abc')).toBe('https://studio.urganize.app/song/abc');
+    expect(songListenUrl('https://studio.urganize.co//', 'abc')).toBe('https://studio.urganize.co/song/abc');
   });
 });
 

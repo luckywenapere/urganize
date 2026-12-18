@@ -49,8 +49,8 @@ describe('verify only reaches this machine', () => {
   });
 
   it('refuses production and anything unreadable', () => {
-    expect(isLocalBase('https://studio.urganize.app')).toBe(false);
-    expect(isLocalBase('http://localhost.urganize.app')).toBe(false);
+    expect(isLocalBase('https://studio.urganize.co')).toBe(false);
+    expect(isLocalBase('http://localhost.urganize.co')).toBe(false);
     expect(isLocalBase('not a url')).toBe(false);
   });
 });

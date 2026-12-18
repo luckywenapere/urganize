@@ -367,9 +367,9 @@ describe('isPlainLeftClick', () => {
 });
 
 describe('settingsLeaveHref', () => {
-  const base = 'https://app.urganize.app/dashboard?settings=menu';
+  const base = 'https://studio.urganize.co/dashboard?settings=menu';
   it('returns the path for a plain in-app link', () => {
-    expect(settingsLeaveHref({ href: 'https://app.urganize.app/dashboard/press-kits' }, base)).toBe(
+    expect(settingsLeaveHref({ href: 'https://studio.urganize.co/dashboard/press-kits' }, base)).toBe(
       '/dashboard/press-kits'
     );
     expect(settingsLeaveHref({ href: '/dashboard/home?x=1#a' }, base)).toBe('/dashboard/home?x=1#a');

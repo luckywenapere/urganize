@@ -19,8 +19,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // urganize.app/login is the one login link (#1057, founder 2026-11-03),
-      // like claude.ai/login. Sign-in itself stays on studio.urganize.app,
+      // urganize.co/login is the one login link (#1057, founder 2026-11-03),
+      // like claude.ai/login. Sign-in itself stays on studio.urganize.co,
       // where the session lives; /auth there already sends someone who is
       // signed in straight into the app. Replaces the indexable /login page
       // kept for Google sitelinks since 2026-08-09. Temporary, so a later
@@ -31,25 +31,25 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       // Short pitch link (#1497). Curators read their link out in videos and
-      // post it on their status, so urganize.app/pitch/<slug> opens the
+      // post it on their status, so urganize.co/pitch/<slug> opens the
       // curator's pitch page in the app. Temporary, like /login.
       {
         source: "/pitch/:slug",
         destination: `${APP_ORIGIN}/pitch/:slug`,
         permanent: false,
       },
-      // Old short login link. Needs go.urganize.app added as a domain on this
+      // Old short login link. Needs go.urganize.co added as a domain on this
       // Vercel project to take effect.
       {
         source: "/:path*",
-        has: [{ type: "host", value: "go.urganize.app" }],
-        destination: "https://urganize.app/login",
+        has: [{ type: "host", value: "go.urganize.co" }],
+        destination: "https://urganize.co/login",
         permanent: false,
       },
       {
         source: "/:path*",
-        has: [{ type: "host", value: "community.urganize.app" }],
-        destination: "https://urganize.app/community",
+        has: [{ type: "host", value: "community.urganize.co" }],
+        destination: "https://urganize.co/community",
         permanent: false,
       },
       // The /for-labels persona page was removed on 2026-09-11 (founder call:
@@ -78,7 +78,7 @@ const nextConfig: NextConfig = {
         destination: WAITLIST_URL,
         permanent: false,
       },
-      // urganize.app/feedback (#1481): our own feedback form in the app. It
+      // urganize.co/feedback (#1481): our own feedback form in the app. It
       // pointed at a Google form for a day before this. Temporary, so the
       // destination can move later.
       {

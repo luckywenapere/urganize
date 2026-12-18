@@ -600,7 +600,7 @@
         <span class="lbl" style="margin-top:16px">Your email</span>
         <div class="copyrow"><span>${esc(S.email)}</span><button data-act="copyEmail">Copy</button></div>
         ${S.s3.linkOpen
-          ? `<label class="field"><span class="lbl">Paste the link here</span><div style="display:flex;gap:8px"><input class="inp" data-f="link" value="${esc(S.s3.link)}" placeholder="my.urganize.app/invite/…" autocapitalize="none"><button class="btn out sm" data-act="linkJoin">Join</button></div>${S.s3.linkErr ? `<span class="err">${esc(S.s3.linkErr)}</span>` : ''}</label>`
+          ? `<label class="field"><span class="lbl">Paste the link here</span><div style="display:flex;gap:8px"><input class="inp" data-f="link" value="${esc(S.s3.link)}" placeholder="studio.urganize.co/invite/…" autocapitalize="none"><button class="btn out sm" data-act="linkJoin">Join</button></div>${S.s3.linkErr ? `<span class="err">${esc(S.s3.linkErr)}</span>` : ''}</label>`
           : `<p style="margin-top:16px;text-align:center"><button class="tlink" data-act="linkOpen" style="font-size:14px">Got an invite link?</button></p>`}
       </div>
       ${S.s3.long
@@ -834,7 +834,7 @@
       case 'home': return Home();
     }
   }
-  const URLS = { s1:'my.urganize.app/onboarding', s2load:'my.urganize.app/onboarding', s2a:'my.urganize.app/onboarding', s2b:'my.urganize.app/onboarding', s3:'my.urganize.app/onboarding', s4:'my.urganize.app/onboarding', land:'my.urganize.app/dashboard', home:'my.urganize.app/dashboard/home' };
+  const URLS = { s1:'studio.urganize.co/onboarding', s2load:'studio.urganize.co/onboarding', s2a:'studio.urganize.co/onboarding', s2b:'studio.urganize.co/onboarding', s3:'studio.urganize.co/onboarding', s4:'studio.urganize.co/onboarding', land:'studio.urganize.co/dashboard', home:'studio.urganize.co/dashboard/home' };
   const NAMES = { s1:'S1 · Create your account', s2load:'S2 · Checking for invites', s2a:"S2A · You're invited", s2b:'S2B · Set up your team', s3:'S3 · Ask to be invited', s4:'S4 · Nothing here yet', land:'S5 · Landing', home:'Home' };
   let toastMsg = '';
   function render(keepScroll) {
@@ -965,7 +965,7 @@
       case 'linkOpen': S.s3.linkOpen = true; render(true); document.querySelector('[data-f="link"]')?.focus(); break;
       case 'linkJoin': {
         const l = S.s3.link.trim();
-        if (!/urganize\.app\/invite/i.test(l)) { S.s3.linkErr = "That isn't an invite link. Ask for a new one."; render(true); }
+        if (!/urganize\.co\/invite/i.test(l)) { S.s3.linkErr = "That isn't an invite link. Ask for a new one."; render(true); }
         else if (/expired|old/i.test(l)) { S.s3.linkErr = 'That link has run out. Ask the owner for a new one.'; render(true); }
         else { S.homeKind = 'joined'; S.path = 'invited'; go('home'); }
         break;

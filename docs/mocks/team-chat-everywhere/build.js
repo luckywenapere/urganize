@@ -201,20 +201,20 @@ const dRollout = Browser(`${TopNav()}<div class="flex gap-4 p-5" style="height:7
     ${Card(`<div class="flex items-center justify-between p-3.5"><span class="text-[15px] font-semibold">Release day</span><span class="font-mono text-[12px] text-muted-foreground">Sat 2 Jan</span></div>`)}
   </div>
   ${Panel('Team chat', 'First Light · 4 people', THREAD(false))}
-</div>`, 'studio.urganize.app/dashboard?release=first-light');
+</div>`, 'studio.urganize.co/dashboard?release=first-light');
 
 // D2: project page, panel closed, the button in the header
 const dProject = Browser(`${TopNav()}<div class="flex flex-col gap-4 p-6" style="height:360px">
   <div class="flex items-start gap-5"><div class="h-[120px] w-[120px] shrink-0 rounded-xl bg-gradient-to-br from-violet-700 to-rose-600"></div><div class="flex-1"><div class="text-[13px] text-muted-foreground">Tobi · EP</div><div class="font-display text-[34px] leading-tight">Night Market</div><div class="mt-2 text-[13px] font-medium text-primary">● In the making</div></div><div class="flex items-center gap-2">${ChatButton(2)}<button aria-label="More" class="grid h-9 w-9 place-items-center rounded-full border border-input/60 bg-card/50">${ic('ellipsis')}</button>${Button('Set a release day', { s: 'sm', cls: 'h-9 rounded-full' })}</div></div>
   <div class="grid grid-cols-2 gap-4">${Card(`<div class="p-4"><div class="text-[15px] font-semibold">The idea</div><div class="mt-1 text-[14px] text-muted-foreground">Five songs about Lagos after dark.</div></div>`)}${Card(`<div class="p-4"><div class="text-[15px] font-semibold">Making the songs</div><div class="mt-1 text-[14px] text-muted-foreground">2 of 6 steps done</div></div>`)}</div>
-</div>`, 'studio.urganize.app/dashboard/tobi/records/night-market');
+</div>`, 'studio.urganize.co/dashboard/tobi/records/night-market');
 
 // D3: artist page, the button opens this artist's chats
 const dArtist = Browser(`${TopNav()}<div class="relative flex flex-col gap-4 p-6" style="height:420px">
   <div class="flex items-center gap-4">${Avatar('TB', 'h-16 w-16 text-[20px]')}<div class="flex-1"><div class="font-display text-[32px] leading-tight">Tobi</div><div class="text-[13px] text-muted-foreground">Afrobeats · Lagos</div></div>${ChatButton(5, { active: true })}</div>
   <div class="grid grid-cols-3 gap-4">${['In the making', 'Rolling out', 'Out now'].map((t) => Card(`<div class="h-[120px] p-4 text-[15px] font-semibold">${t}</div>`)).join('')}</div>
   <div class="glass-card absolute right-6 top-[100px] w-[360px] rounded-xl p-3" style="background:rgb(var(--card)/.94)"><div class="px-1 pb-1 text-[13px] font-semibold text-muted-foreground">Tobi’s team chats</div>${ARTIST_CHATS.map((r) => sheetRow(...r)).join('')}</div>
-</div>`, 'studio.urganize.app/dashboard/tobi');
+</div>`, 'studio.urganize.co/dashboard/tobi');
 
 const Screen = (label, note, body, cls = '') => `<figure class="flex min-w-0 flex-col gap-3 ${cls}"><figcaption class="${cls.includes('phone') ? 'min-h-[60px] max-w-[375px]' : ''}"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">${label}</div><div class="text-[12.5px] leading-relaxed text-zinc-500">${note}</div></figcaption>${body}</figure>`;
 

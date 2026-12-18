@@ -195,7 +195,7 @@ const kindTone = { Lead: 'sky', Investor: 'violet', Partner: 'amber', Press: 'ro
 const Kind = (k) => `<span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${tone[kindTone[k] || 'zinc']}">${k}</span>`;
 
 // ---- desktop frame ----
-function Desktop(content, { url = 'studio.urganize.app/admin/crm', nav = 'CRM' } = {}) {
+function Desktop(content, { url = 'studio.urganize.co/admin/crm', nav = 'CRM' } = {}) {
   const groups = [['', [['layout-dashboard', 'Overview'], ['users', 'Teams'], ['contact-round', 'CRM'], ['mail', 'Emails']]], ['Numbers', [['trophy', 'Scoreboard'], ['chart-line', 'Metrics'], ['route', 'Onboarding']]], ['Operations', [['inbox', 'Waitlist'], ['bug', 'Reports'], ['ellipsis', 'More']]]];
   return `<div class="w-full overflow-x-auto"><div class="mx-auto w-[1320px] overflow-hidden rounded-xl border border-zinc-300 text-foreground shadow-2xl dark:border-zinc-800">
     <div class="flex h-10 items-center gap-3 border-b border-black/10 bg-zinc-200 px-4 dark:border-white/10 dark:bg-zinc-900"><span class="flex gap-1.5"><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span></span><div class="mx-auto flex h-6 w-[420px] items-center justify-center gap-1.5 rounded-md bg-white/70 text-[12px] text-zinc-500 dark:bg-zinc-800">${ic('lock', 'size-3')}${url}</div></div>
@@ -318,7 +318,7 @@ const f1 = [
   Screen(3, 'Empty and error', 'No curator in 2 weeks says so plainly. If the numbers fail, the rest of the Overview still shows.', Phone(`${phoneHead}<div class="mt-3">${EmptyCurators()}</div><div class="mt-3">${ErrorCard()}</div>`)),
 ];
 
-const f2 = [DScreen(4, 'On a computer', 'The same three parts under the Overview you have today (faded here). Chart full width, then Came back beside the curator list.', Desktop(desktopMain, { url: 'studio.urganize.app/admin', nav: 'Overview' }))];
+const f2 = [DScreen(4, 'On a computer', 'The same three parts under the Overview you have today (faded here). Chart full width, then Came back beside the curator list.', Desktop(desktopMain, { url: 'studio.urganize.co/admin', nav: 'Overview' }))];
 
 const decisions = [
   ['Where it lives', 'The admin Overview, below This week. Phone and computer. Admin only, no customer sees it.'],
@@ -392,7 +392,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
   </header>
 
   ${Flow('Part 1 of 2', 'On a phone', 'Admin, Overview, scroll past This week.', f1)}
-  ${Flow('Part 2 of 2', 'On a computer', 'The admin Overview at studio.urganize.app/admin.', f2)}
+  ${Flow('Part 2 of 2', 'On a computer', 'The admin Overview at studio.urganize.co/admin.', f2)}
 
   <section class="mx-auto mt-24 max-w-[880px]">
     <h2 class="text-[24px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">What I need from you</h2>

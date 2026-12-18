@@ -192,10 +192,10 @@ function WaitlistShare({ share, signingOut, onSignOut }: { share: ShareView; sig
           </a>
         </div>
         <div className="flex items-center gap-5">
-          <a href="https://urganize.app/terms" target="_blank" rel="noopener noreferrer" className="hover:text-content-primary">
+          <a href="https://urganize.co/terms" target="_blank" rel="noopener noreferrer" className="hover:text-content-primary">
             Terms
           </a>
-          <a href="https://urganize.app/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-content-primary">
+          <a href="https://urganize.co/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-content-primary">
             Privacy
           </a>
         </div>

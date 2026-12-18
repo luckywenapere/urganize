@@ -501,18 +501,18 @@ describe('lifetimes', () => {
 });
 
 describe('metadata documents', () => {
-  const baseUrl = 'https://app.urganize.app';
+  const baseUrl = 'https://studio.urganize.co';
 
   it('points a client at the MCP endpoint and at itself as the issuer', () => {
     expect(buildProtectedResourceMetadata(baseUrl)).toMatchObject({
-      resource: 'https://app.urganize.app/api/mcp',
-      authorization_servers: ['https://app.urganize.app'],
+      resource: 'https://studio.urganize.co/api/mcp',
+      authorization_servers: ['https://studio.urganize.co'],
     });
     expect(buildAuthorizationServerMetadata(baseUrl)).toMatchObject({
       issuer: baseUrl,
-      authorization_endpoint: 'https://app.urganize.app/oauth/authorize',
-      token_endpoint: 'https://app.urganize.app/api/oauth/token',
-      registration_endpoint: 'https://app.urganize.app/api/oauth/register',
+      authorization_endpoint: 'https://studio.urganize.co/oauth/authorize',
+      token_endpoint: 'https://studio.urganize.co/api/oauth/token',
+      registration_endpoint: 'https://studio.urganize.co/api/oauth/register',
     });
   });
 

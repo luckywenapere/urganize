@@ -53,7 +53,7 @@ describe('isEdgeStart', () => {
 });
 
 describe('decideAndroidBack', () => {
-  const base = 'https://app.urganize.app';
+  const base = 'https://studio.urganize.co';
   it('closes settings first, then goes Home, then exits', () => {
     expect(decideAndroidBack(`${base}/dashboard/artists?settings=menu`)).toBe('go-back');
     expect(decideAndroidBack(`${base}/dashboard/urgans`)).toBe('go-home');

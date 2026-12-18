@@ -49,7 +49,7 @@ export type EmailTemplateMeta = {
 };
 
 /** Per-template senders (founder-approved mapping, 2026-10-16). Every address is
- *  on the ROOT domain urganize.app, which is verified in Resend (production had
+ *  on the ROOT domain urganize.co, which is verified in Resend (production had
  *  been sending from lucky@urganize.app). A template without its own sender
  *  goes out from notifications@ with replies to support@. */
 export const DEFAULT_TEMPLATE_SENDER = {

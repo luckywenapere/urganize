@@ -1,8 +1,8 @@
-# Two front doors: team.urganize.app and go.urganize.app (2026-10-28, v1.203.0; team since v1.206.3)
+# Two front doors: team.urganize.app and go.urganize.co (2026-10-28, v1.203.0; team since v1.206.3)
 
-**29 Oct, founder call: the main address is team.urganize.app, not my.urganize.app.** my.urganize.app was the main address for one day (v1.203.0 to v1.206.2). It is now an old address like app.urganize.app: it keeps serving the app and hands signed-in people across, because their sessions were saved under my that day. Read every "my.urganize.app" below as team.urganize.app, except where it is named as an old host. `LEGACY_APP_HOSTS` in `lib/app-hosts.ts` lists both old hosts; go.urganize.app now 308s to team. Supabase Site URL, `NEXT_PUBLIC_APP_URL`, the Google origin and the email logo moved to team the same day; the my.urganize.app entries stay.
+**29 Oct, founder call: the main address is team.urganize.app, not my.urganize.app.** my.urganize.app was the main address for one day (v1.203.0 to v1.206.2). It is now an old address like app.urganize.app: it keeps serving the app and hands signed-in people across, because their sessions were saved under my that day. Read every "my.urganize.app" below as team.urganize.app, except where it is named as an old host. `LEGACY_APP_HOSTS` in `lib/app-hosts.ts` lists both old hosts; go.urganize.co now 308s to team. Supabase Site URL, `NEXT_PUBLIC_APP_URL`, the Google origin and the email logo moved to team the same day; the my.urganize.app entries stay.
 
-Founder call, 28 Oct 2026. The product app moves from app.urganize.app to **my.urganize.app**. **go.urganize.app** is a second name for links we hand to other people; Vercel answers it with a 308 to the same path on my.urganize.app. The marketing site stays on urganize.app.
+Founder call, 28 Oct 2026. The product app moves from app.urganize.app to **my.urganize.app**. **go.urganize.co** is a second name for links we hand to other people; Vercel answers it with a 308 to the same path on my.urganize.app. The marketing site stays on urganize.co.
 
 (An earlier session built this as v1.203.0 but it never reached the repo. This is the rebuild, 29 Oct.)
 
@@ -10,8 +10,8 @@ Founder call, 28 Oct 2026. The product app moves from app.urganize.app to **my.u
 
 - `apps/web/lib/app-hosts.ts` is the one source: `APP_ORIGIN` (my), `SHARE_ORIGIN` (go), `LEGACY_APP_HOST` (app), `shareOrigin()`, `currentShareOrigin()`.
 - Server links follow `NEXT_PUBLIC_APP_URL`, set to `https://my.urganize.app` for Production in Vercel (28 Oct). The canonical fallback in `resolveAppBaseUrl`, the root layout metadata base, `pitch-payments-server` and email `APP_URL` are `APP_ORIGIN`.
-- Share links go through `shareOrigin()`, so they print go.urganize.app on a product host and stay as they are on localhost or a preview: team join and curator join links (`buildJoinUrl`, `buildCuratorJoinUrl`), referral links, waitlist `/r/` links, public profiles `/p/`, press kits `/k/`, capture pages, credit links, briefs, curator pages and the pitch kit link. Email invite accept links (`buildInviteUrl`) and links inside our own emails stay on my.
-- Phone app: `apps/mobile/App.tsx` loads my.urganize.app from the next shell build. Shells already installed load app.urganize.app and are moved by the handoff below. Any `*.urganize.app` is first party in the shell, so the move stays inside the app.
+- Share links go through `shareOrigin()`, so they print go.urganize.co on a product host and stay as they are on localhost or a preview: team join and curator join links (`buildJoinUrl`, `buildCuratorJoinUrl`), referral links, waitlist `/r/` links, public profiles `/p/`, press kits `/k/`, capture pages, credit links, briefs, curator pages and the pitch kit link. Email invite accept links (`buildInviteUrl`) and links inside our own emails stay on my.
+- Phone app: `apps/mobile/App.tsx` loads my.urganize.app from the next shell build. Shells already installed load app.urganize.app and are moved by the handoff below. Any `*.urganize.co` is first party in the shell, so the move stays inside the app.
 - Marketing site `APP_ORIGIN` (Login, Start links) is my.urganize.app.
 
 ## Why app.urganize.app still serves the app (do not just 308 it)
@@ -33,7 +33,7 @@ Webhooks and API callers (Paystack, Resend, TRM, MCP clients) that were register
 
 ## Outside the code (done 28 to 29 Oct)
 
-- Vercel project `urganize`: my.urganize.app (Production), go.urganize.app (308 to my), app.urganize.app (Production, no redirect, see above).
+- Vercel project `urganize`: my.urganize.app (Production), go.urganize.co (308 to my), app.urganize.app (Production, no redirect, see above).
 - Namecheap DNS: CNAME `my` and `go` to `890bb18ab284a954.vercel-dns-017.com.`
 - Supabase: Site URL `https://my.urganize.app`, `https://my.urganize.app/**` added to Redirect URLs (the app.urganize.app entries stay). Auth email templates reinstalled; the logo loads from my.urganize.app.
 - Google Cloud OAuth client: add `https://my.urganize.app` to Authorized JavaScript origins. Needs the theurganization@gmail.com account. Google sign-in does not depend on it (Supabase's redirect flow), so it is tidy-up, not a blocker.

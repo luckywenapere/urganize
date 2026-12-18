@@ -100,7 +100,7 @@ and verify both themes visually.
 **Priority:** P2
 A third Vercel project (`urganize-website`) is still connected to this GitHub
 repo and fails its deployment check on every commit (verified pre-existing on
-main). It serves neither app.urganize.app nor www.urganize.app. Dashboard
+main). It serves neither app.urganize.app nor urganize.co. Dashboard
 action for the owner: Vercel → urganize-website → Settings → Git → Disconnect
 (or delete the project). Removes the permanent red ✗ from every PR.
 

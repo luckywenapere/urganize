@@ -83,7 +83,7 @@ export function AiConsentSheet() {
           <p>
             {AI_CONSENT_COPY.choice}{' '}
             <a
-              href="https://urganize.app/privacy"
+              href="https://urganize.co/privacy"
               target="_blank"
               rel="noreferrer"
               className="underline text-content-primary"

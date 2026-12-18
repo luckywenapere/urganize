@@ -5,7 +5,7 @@ import { LEGACY_APP_HOSTS, SHARE_ORIGIN, APP_ORIGIN } from './app-hosts';
 import { LOGIN_COOKIE_NAME } from './login-cookie';
 import { SOURCE_LINKS } from './source-links';
 
-// One hop from go.urganize.app and the old app hosts (#1380). next.config.js is
+// One hop from go.urganize.co and the old app hosts (#1380). next.config.js is
 // CommonJS and cannot import lib/, so it repeats the host names and the hint
 // cookie name; these tests keep the copies equal and pin the rules' shape.
 // The live behaviour (a real 307 for a slug, a 308 for the rest) is checked
@@ -29,7 +29,7 @@ async function rules(): Promise<Rule[]> {
 const hostOf = (rule: Rule) => rule.has?.find((c) => c.type === 'host')?.value;
 const matches = (rule: Rule, path: string) => Boolean(match(rule.source)(path));
 
-describe('go.urganize.app rules', () => {
+describe('go.urganize.co rules', () => {
   it('uses the share host and the app origin from lib/app-hosts', async () => {
     const goRules = (await rules()).filter((r) => hostOf(r) === new URL(SHARE_ORIGIN).hostname);
     expect(goRules.length).toBe(3);
@@ -37,7 +37,7 @@ describe('go.urganize.app rules', () => {
   });
 
   it('lets every source link slug through to the counting rewrite', async () => {
-    const pass = (await rules()).find((r) => hostOf(r) === 'go.urganize.app' && r.source !== '/');
+    const pass = (await rules()).find((r) => hostOf(r) === 'go.urganize.co' && r.source !== '/');
     expect(pass).toBeDefined();
     for (const link of SOURCE_LINKS) {
       expect(matches(pass!, `/${link.slug}`), link.slug).toBe(false);
@@ -45,7 +45,7 @@ describe('go.urganize.app rules', () => {
   });
 
   it('sends any other go path to the same path on the app origin, permanently', async () => {
-    const pass = (await rules()).find((r) => hostOf(r) === 'go.urganize.app' && r.source !== '/')!;
+    const pass = (await rules()).find((r) => hostOf(r) === 'go.urganize.co' && r.source !== '/')!;
     for (const path of ['/join/abc123', '/p/some-artist', '/k/token', '/xx', '/x/extra']) {
       expect(matches(pass, path), path).toBe(true);
     }
@@ -54,7 +54,7 @@ describe('go.urganize.app rules', () => {
   });
 
   it('splits the bare root on the sign-in hint cookie', async () => {
-    const roots = (await rules()).filter((r) => hostOf(r) === 'go.urganize.app' && r.source === '/');
+    const roots = (await rules()).filter((r) => hostOf(r) === 'go.urganize.co' && r.source === '/');
     expect(roots.map((r) => r.destination)).toEqual([`${APP_ORIGIN}/dashboard`, `${APP_ORIGIN}/auth`]);
     expect(roots[0].has?.some((c) => c.type === 'cookie' && c.key === LOGIN_COOKIE_NAME)).toBe(true);
     expect(roots[1].has?.some((c) => c.type === 'cookie')).toBe(false);

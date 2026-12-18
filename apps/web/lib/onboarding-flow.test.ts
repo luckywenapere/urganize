@@ -204,12 +204,12 @@ describe('ask to be invited', () => {
   });
 
   it('reads the token out of a pasted invite link, and refuses anything else', () => {
-    expect(parseInviteLink('https://my.urganize.app/invite/accept?token=abc-123')).toEqual({ token: 'abc-123' });
-    expect(parseInviteLink('my.urganize.app/join/AbCd1234')).toEqual({ token: 'AbCd1234' });
-    expect(parseInviteLink('  go.urganize.app/join/AbCd1234/  ')).toEqual({ token: 'AbCd1234' });
+    expect(parseInviteLink('https://studio.urganize.co/invite/accept?token=abc-123')).toEqual({ token: 'abc-123' });
+    expect(parseInviteLink('studio.urganize.co/join/AbCd1234')).toEqual({ token: 'AbCd1234' });
+    expect(parseInviteLink('  go.urganize.co/join/AbCd1234/  ')).toEqual({ token: 'AbCd1234' });
     expect(parseInviteLink('https://example.com/hello')).toBeNull();
     expect(parseInviteLink('')).toBeNull();
-    expect(parseInviteLink('https://my.urganize.app/invite/accept')).toBeNull();
+    expect(parseInviteLink('https://studio.urganize.co/invite/accept')).toBeNull();
   });
 });
 

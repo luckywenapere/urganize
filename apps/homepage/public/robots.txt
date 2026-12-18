@@ -6,4 +6,4 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://urganize.app/sitemap.xml
+Sitemap: https://urganize.co/sitemap.xml

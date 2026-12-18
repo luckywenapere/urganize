@@ -294,7 +294,7 @@ export function ListenerClient(props: Props) {
         </div>
         <p className="mt-10 text-[13px] text-content-tertiary">
           Make music too?{' '}
-          <a href="https://urganize.app" className="underline underline-offset-2">
+          <a href="https://urganize.co" className="underline underline-offset-2">
             Get honest feedback on yours
           </a>
         </p>

@@ -1,7 +1,7 @@
 'use client';
 
 // Short links (2026-11-27, #1409): taps and sign-ups from each
-// go.urganize.app link (TikTok, Instagram, X ...), this week against last
+// go.urganize.co link (TikTok, Instagram, X ...), this week against last
 // week, and what the sign-ups went on to do. Counts and rules come from
 // GET /api/admin/source-links (lib/admin-source-links.ts). Access is gated
 // server-side by ADMIN_EMAILS: the GET doubles as the check and anyone else is

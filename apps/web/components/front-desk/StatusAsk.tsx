@@ -215,7 +215,7 @@ export function StatusAsk() {
           <div className={cx(s.meta, s.dockCap)}>Replies also work from your email</div>
         </div>
 
-        <a className={s.promo} href="https://urganize.app">
+        <a className={s.promo} href="https://urganize.co">
           <div className={s.grow}>
             <div className={s.t} style={{ fontSize: 14 }}>
               Plan your whole release on Urganize

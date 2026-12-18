@@ -38,7 +38,7 @@ describe('the call to action link', () => {
 
   it('round-trips through the route parser', () => {
     const href = profileCtaHref('mix-by-kemi', 'manager');
-    const params = new URL(href, 'https://app.urganize.app').searchParams;
+    const params = new URL(href, 'https://studio.urganize.co').searchParams;
     expect(parseProfileCtaQuery(params)).toEqual({ slug: 'mix-by-kemi', cta: 'manager' });
   });
 
@@ -205,14 +205,14 @@ describe('event payloads carry no names, contacts or titles', () => {
 
 describe('sharing your own page', () => {
   it('builds the page address and refuses a bad slug', () => {
-    expect(publicProfileUrl('https://app.urganize.app/', 'tobi-ade')).toBe('https://go.urganize.app/p/tobi-ade');
-    expect(publicProfileUrl('https://app.urganize.app', '../x')).toBeNull();
+    expect(publicProfileUrl('https://studio.urganize.co/', 'tobi-ade')).toBe('https://go.urganize.co/p/tobi-ade');
+    expect(publicProfileUrl('https://studio.urganize.co', '../x')).toBeNull();
   });
 
   it('the WhatsApp link carries the text and the page address', () => {
-    const href = profileWhatsappHref('https://app.urganize.app/p/tobi-ade');
+    const href = profileWhatsappHref('https://studio.urganize.co/p/tobi-ade');
     expect(href.startsWith('https://wa.me/?text=')).toBe(true);
-    expect(decodeURIComponent(href.split('text=')[1])).toBe(profileShareText('https://app.urganize.app/p/tobi-ade'));
+    expect(decodeURIComponent(href.split('text=')[1])).toBe(profileShareText('https://studio.urganize.co/p/tobi-ade'));
   });
 
   it('accepts the database slug shape only', () => {

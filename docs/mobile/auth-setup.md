@@ -19,7 +19,7 @@ com.urganize.app://auth/callback
 com.urganize.app://auth/callback?next=*
 ```
 
-A single `com.urganize.app://**` also works. Do not remove `https://app.urganize.app/auth/callback`, which the website needs.
+A single `com.urganize.app://**` also works. Do not remove `https://studio.urganize.co/auth/callback`, which the website needs.
 
 **If Google sign-in in the app finishes inside the browser sheet instead of returning to the app, this allowlist entry is the first thing to check.** When the redirect is not allowed, Supabase quietly falls back to the Site URL.
 

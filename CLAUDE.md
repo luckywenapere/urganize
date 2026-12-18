@@ -125,9 +125,9 @@ These are the principles that govern v1 build decisions. When in doubt, return t
 ```
 urganize/
 ├── apps/
-│   ├── homepage/      # Marketing + waitlist + admin growth (urganize.app)
-│   ├── web/           # Authenticated product app (studio.urganize.app)
-│   └── mobile/        # Expo native shell (iOS + Android): a webview on studio.urganize.app
+│   ├── homepage/      # Marketing + waitlist + admin growth (urganize.co)
+│   ├── web/           # Authenticated product app (studio.urganize.co)
+│   └── mobile/        # Expo native shell (iOS + Android): a webview on studio.urganize.co
 ├── packages/
 │   ├── ui/            # Shared React primitives (Button, Card, Input, etc.)
 │   ├── config/        # Shared tsconfig, ESLint, Tailwind preset
@@ -351,25 +351,27 @@ The hand-crafted templates are the heart of v1. Template infrastructure (types, 
 ---
 
 ## Deploy Configuration (configured by /setup-deploy)
+
+**The domain is urganize.co since 2026-12-18 (#1611).** urganize.app lapsed at the registrar on 17 Dec 2026 and was not renewed, so nothing may depend on it. The site is `urganize.co` and the app is `studio.urganize.co`; share links use `go.urganize.co`. Email addresses still say `@urganize.app` until the mail domain is moved. Dated notes in this file and in `docs/notes/` that name urganize.app, or the old app., my. and team. addresses, are history.
 - Platform: Vercel — monorepo, TWO projects from this one repo:
-  - `Web` → https://studio.urganize.app (since 29 Nov 2026, #1458; team.urganize.app, app.urganize.app and my.urganize.app are old addresses that hand off or redirect here, music.urganize.app serves the music side) (builds `apps/web`)
-  - `the-urganization` → https://www.urganize.app (builds `apps/homepage`; **`www.urganize.app` 308s to the bare `urganize.app` apex** — this line said the reverse until 2026-08-13, when a post-deploy health check measured the real chain: `www` → 308 → apex → 200. The "reconcile that doc" note under the URG-118 section is now discharged.)
+  - `Web` → https://studio.urganize.co (since 18 Dec 2026, #1611; it was studio.urganize.app from 29 Nov 2026, and team., app. and my.urganize.app before that, all on the lapsed domain) (builds `apps/web`)
+  - `the-urganization` → https://urganize.co (builds `apps/homepage`; since 18 Dec 2026, #1611, and `www.urganize.co` is not set up. History: **`www.urganize.app` 308s to the bare `urganize.app` apex** — this line said the reverse until 2026-08-13, when a post-deploy health check measured the real chain: `www` → 308 → apex → 200. The "reconcile that doc" note under the URG-118 section is now discharged.)
   - **`the-urganization` HAS an Ignored Build Step and `urganize` does NOT (measured 2026-09-11 from the commit statuses on #579 and #582).** So a push rebuilds the product app always, and the marketing app only when the change reaches it. This bullet said both use `npx turbo-ignore @urganize/<app>`, then said the field was empty on both (founder, 2026-09-08); the first was never true and the second was true until something was installed on the marketing project two days later. The evidence, what it cannot tell you about WHICH command is installed, and the value still to install on `urganize` are all under Hosting above and in *"A docs-only merge no longer costs four deployments"*.
-- **The marketing site deploys itself again since 2026-10-31 (founder call, #947), but only for marketing changes.** `the-urganization` has Root Directory `apps/homepage` (since 2026-10-19), so it reads `apps/homepage/vercel.json`, not the root file: `"main": true` there, and its `ignoreCommand` is `scripts/vercel-ignore-homepage.sh`, which builds only when the commit has `[deploy]` AND something under `apps/homepage/`, `packages/{pricing,ui,config}` or `pnpm-lock.yaml` changed since its last deploy. Version-only `package.json` bumps and `packages/changelog` do not count, so a product release does not rebuild urganize.app (its `/changelog` page catches up at the next marketing deploy). From 2026-10-19 to 2026-10-31 the site did not deploy from `main` at all.
+- **The marketing site deploys itself again since 2026-10-31 (founder call, #947), but only for marketing changes.** `the-urganization` has Root Directory `apps/homepage` (since 2026-10-19), so it reads `apps/homepage/vercel.json`, not the root file: `"main": true` there, and its `ignoreCommand` is `scripts/vercel-ignore-homepage.sh`, which builds only when the commit has `[deploy]` AND something under `apps/homepage/`, `packages/{pricing,ui,config}` or `pnpm-lock.yaml` changed since its last deploy. Version-only `package.json` bumps and `packages/changelog` do not count, so a product release does not rebuild urganize.co (its `/changelog` page catches up at the next marketing deploy). From 2026-10-19 to 2026-10-31 the site did not deploy from `main` at all.
 - **DEPLOYS ARE OPT-IN SINCE 2026-10-27 (founder call, to save Vercel deploys and Active CPU): a push to `main` only builds when its commit message contains `[deploy]`.** Root `vercel.json` has `"ignoreCommand": "git log -1 --pretty=%B | grep -qF '[deploy]' && exit 1 || exit 0"` (exit 0 = skip, exit 1 = build). Both Vercel projects read the root file, so this gate applies to the product app AND the marketing site, and it overrides the dashboard Ignored Build Step. Batch work in plain commits, then put `[deploy]` in the message of the commit that should go live; that build ships everything since the last deploy.
-- Production URL: https://studio.urganize.app (product) / https://www.urganize.app (marketing)
+- Production URL: https://studio.urganize.co (product) / https://urganize.co (marketing)
 - Deploy workflow: auto-deploy on push to `main` (production); PR branches do not build (no `[deploy]` in their commits); the reviewed PR's one commit, rebase-merged with `[deploy]` in its message, is what goes live (the merge method line below; squash was the method until 2026-10-29). **An empty `[deploy]` commit merged with rebase-merge is dropped by GitHub, so nothing deploys (2026-12-01, #1470): put `[deploy]` on a commit that changes something.**
-- Deploy status command: the Vercel REST API with `$VERCEL_TOKEN` (set in cloud sessions). Team `team_Q8ifaV1Kre3IPoxveXwUTLcW`; the product app (studio.urganize.app) is project `urganize` (`prj_4CymLx7edCv8X8NIoy4oapTgfFp5`), the marketing site is `the-urganization`. `GET /v6/deployments?projectId=...&teamId=...&target=production&limit=3` shows the latest builds and their state.
+- Deploy status command: the Vercel REST API with `$VERCEL_TOKEN` (set in cloud sessions). Team `team_Q8ifaV1Kre3IPoxveXwUTLcW`; the product app (studio.urganize.co) is project `urganize` (`prj_4CymLx7edCv8X8NIoy4oapTgfFp5`), the marketing site is `the-urganization`. `GET /v6/deployments?projectId=...&teamId=...&target=production&limit=3` shows the latest builds and their state.
 - **Check Vercel yourself, never ask the founder (founder, 2026-11-03).** Whether a flag or env var is on in production, whether a deploy has finished: read it from the API with `$VERCEL_TOKEN` (`GET /v10/projects/{id}/env?teamId=...` lists keys; `GET /v1/projects/{id}/env/{envId}?teamId=...` reads one value) and report what you found. Never write "if it's switched on" or ask him to look. Reading is fine; changing a production env var or triggering a deploy still needs his yes, as before. Never print secret values in the reply; a `NEXT_PUBLIC_*` flag value is fine to state.
 - Merge method: rebase, one commit per PR (since 2026-10-29: squash would author bot-opened PRs as the bot)
 - Project type: web app (SaaS product + marketing site, Next.js App Router)
-- Post-deploy health check: `https://studio.urganize.app/auth` must return 200 (public page that exercises the web app end to end); `https://www.urganize.app/` must return 200
+- Post-deploy health check: `https://studio.urganize.co/auth` must return 200 (public page that exercises the web app end to end); `https://urganize.co/` must return 200
 
 ### Custom deploy hooks
 - Pre-merge: `pnpm check` (the pre-push hook runs it; the Vercel build reruns the tests)
 - Deploy trigger: automatic on push to main
 - Deploy status: poll production URLs until the new deployment serves (script asset hashes change)
-- Health check: `curl -sf https://studio.urganize.app/auth` and `curl -sf https://www.urganize.app/`
+- Health check: `curl -sf https://studio.urganize.co/auth` and `curl -sf https://urganize.co/`
 
 ### Versioning (reversed 2026-07-13 — the repo now tracks a version)
 
@@ -393,7 +395,7 @@ When shipping a **user-facing app change** (a new feature, visible behavior chan
    - **A fifth grader has to understand it.** Short everyday words. If a sentence needs a second read, rewrite it.
    - **Straight to the point.** One or two short sentences per highlight, and few highlights. Do not explain the mechanism, the trade-off, or the reasoning — say what the user can now do. The pre-2026-08-24 entries are the wordy house style this rule replaces; leave them as the historical record and do not copy their tone.
    - **Say "you", not "users" or "your team can now".** No jargon, no file names, no flag names, no feature-branding.
-   - **NEVER put a marketing-site (`apps/homepage`) change in here.** This is the in-app announcement, and it covers the product app only. The app-only scope rule under Versioning already said so and it was broken anyway on v0.61.0 (a pricing-page bullet), so treat this as the second, louder statement of the same rule: if the change is on urganize.app rather than app.urganize.app, it does not go in the ledger at all.
+   - **NEVER put a marketing-site (`apps/homepage`) change in here.** This is the in-app announcement, and it covers the product app only. The app-only scope rule under Versioning already said so and it was broken anyway on v0.61.0 (a pricing-page bullet), so treat this as the second, louder statement of the same rule: if the change is on urganize.co rather than studio.urganize.co, it does not go in the ledger at all.
 2. Set every `package.json` `version` (root + all workspaces) to the new number.
 3. No separate CHANGELOG.md. Since 2026-10-14 the tag and GitHub Release are made by hand after the push (see "Releases, tags and Linear" under Conventions); this step said "no git tag" until 2026-12-16. Production still deploys continuously from `main`; the ledger renders publicly at `/changelog` with a "current version" badge.
 
