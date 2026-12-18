@@ -46,7 +46,7 @@ export function TeamAvatar({
       )}
       {online ? (
         <span
-          className={`absolute bottom-0 right-0 rounded-full border-2 border-bg-surface bg-status-success ${dot}`}
+          className={`absolute bottom-0 right-0 rounded-full border-2 border-bg-elevated bg-status-success ${dot}`}
           aria-label="Online now"
         />
       ) : null}

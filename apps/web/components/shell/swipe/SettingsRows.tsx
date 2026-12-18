@@ -27,7 +27,7 @@ import { SwipeSheet } from './SwipeSheet';
 // The pop-up on a computer keeps its forms.
 
 export function RowGroup({ children }: { children: ReactNode }) {
-  return <div className="mb-3 rounded-[20px] bg-content-primary/[0.04] px-4">{children}</div>;
+  return <div className="surface-glass mb-3 rounded-[20px] px-4">{children}</div>;
 }
 
 export function Row({

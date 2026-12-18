@@ -177,7 +177,7 @@ function CallStep({
         <ol className="mt-6 space-y-3">
           {steps.map((line, index) => (
             <li key={line} className="flex gap-3 text-content-primary">
-              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand text-sm font-semibold text-black">
+              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand text-sm font-semibold text-content-inverse">
                 {index + 1}
               </span>
               <span>{line}</span>

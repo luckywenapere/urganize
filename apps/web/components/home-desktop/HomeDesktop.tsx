@@ -60,11 +60,15 @@ import { HomeChatCard, HomeChatCardSkeleton } from './HomeChatCard';
 import { HomeCustomise } from './HomeCustomise';
 import { DelegatedCard, MyTasksCard, type HomeTaskPerson, type HomeTaskPlace } from './HomeTaskCards';
 import { HomeTeamRow, HomeTeamRowSkeleton, TEAM_INVITE_HREF, teamPersonHref } from './HomeTeamRow';
-import { HOME_GHOST, HOME_ROW_RULE, HOME_RULE } from './home-style';
+import { HOME_CARD, HOME_GHOST, HOME_ROW_RULE, HOME_RULE } from './home-style';
 
 const ASK_ENABLED = isChappiEnabled();
 /** One content width for Home on a computer. */
 export const HOME_DESKTOP_WIDTH = 'mx-auto w-full max-w-[1120px]';
+
+/** The blocks drawn on a glass card (#1562). The chat card has its own glass,
+ *  and Out now keeps its line. */
+const CARDED_BLOCKS = new Set<HomeBlockId>(['my_tasks', 'delegated', 'team', 'artists']);
 
 // Who, next rollout, when it drops, tasks, arrow. The Drops column is wide
 // enough for "57 days · Wed 18 Nov" on one line.
@@ -188,18 +192,24 @@ export function HomeDesktop({
         return <ArtistsBlock rows={rows} setArtistPhoto={setArtistPhoto} />;
     }
   };
+  // The task lists, the team and the artists each sit on a glass card (#1562).
+  const framed = (id: HomeBlockId): ReactNode => {
+    const node = block(id);
+    if (!node || !CARDED_BLOCKS.has(id)) return node;
+    return <div className={HOME_CARD}>{node}</div>;
+  };
 
   return (
     <div className={`${HOME_DESKTOP_WIDTH} section-list-enter flex flex-col gap-7 pb-12`} data-home-layout="desktop">
       {layoutRows(layout.order).map((row) => (
         <ErrorBoundary key={row.join('+')} name={`home-desktop-${row.join('-')}`} onError={reportBoundaryError}>
           {row.length === 2 ? (
-            <div className="grid grid-cols-2 gap-10 xl:gap-14">
-              {block(row[0])}
-              {block(row[1])}
+            <div className="grid grid-cols-2 gap-6">
+              {framed(row[0])}
+              {framed(row[1])}
             </div>
           ) : (
-            block(row[0])
+            framed(row[0])
           )}
         </ErrorBoundary>
       ))}
@@ -213,7 +223,7 @@ export function HomeDesktop({
 }
 
 /** Every artist and their next rollout, soonest drop first (mock notes 2 to 6).
- *  No card: a heading, a thin line, the column names, then the rows. Each
+ *  On its glass card (#1562): a heading, a thin line, the column names, then the rows. Each
  *  column's content starts on its heading's left edge (#1305, note 1). */
 function ArtistsBlock({
   rows,
@@ -336,7 +346,7 @@ function ArtistRow({
 
 /**
  * Home's loading shape on a computer: the default blocks with the live line
- * boxes (#1297), and no cards (#1305), so nothing jumps when Home lands. The
+ * boxes (#1297), on the same glass cards (#1562), so nothing jumps when Home lands. The
  * chat block, then the two task lists at their full five rows
  * (HOME_TASK_LIMIT), the team row, and the artists list with its heading,
  * column names and "Add an artist" row.
@@ -352,9 +362,9 @@ export function HomeDesktopSkeleton() {
   return (
     <div className={`${HOME_DESKTOP_WIDTH} flex flex-col gap-7 pb-12`} aria-busy="true" data-home-layout="desktop">
       {ASK_ENABLED ? <HomeChatCardSkeleton /> : <div className="h-[184px] animate-pulse rounded-2xl bg-bg-hover" />}
-      <div className="grid grid-cols-2 gap-10 xl:gap-14">
+      <div className="grid grid-cols-2 gap-6">
         {(['mine', 'delegated'] as const).map((card) => (
-          <div key={card} className="min-w-0">
+          <div key={card} className={HOME_CARD}>
             {/* Head: the count, the title over its small line, and See all. */}
             <div className={`flex min-h-[54px] items-center justify-between gap-3 border-b ${HOME_RULE} pb-2.5`}>
               <span className="flex items-center gap-3">
@@ -383,8 +393,10 @@ export function HomeDesktopSkeleton() {
           </div>
         ))}
       </div>
-      <HomeTeamRowSkeleton />
-      <div>
+      <div className={HOME_CARD}>
+        <HomeTeamRowSkeleton />
+      </div>
+      <div className={HOME_CARD}>
         {/* Head: "Artists n" (leading-7) and the Add artist pill (h-10). */}
         <div className={`flex items-center justify-between gap-4 border-b ${HOME_RULE} pb-2.5`}>
           {line('h-7', 'w-36', 'h-5')}

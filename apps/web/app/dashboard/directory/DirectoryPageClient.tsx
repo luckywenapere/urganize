@@ -563,7 +563,7 @@ function Tick() {
   return (
     <span
       aria-label="Verified"
-      className="ml-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[9px] font-black text-black"
+      className="ml-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[9px] font-black text-content-inverse"
     >
       ✓
     </span>

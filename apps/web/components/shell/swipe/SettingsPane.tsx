@@ -164,7 +164,7 @@ export function SettingsPane({ showHelp, onClose }: { showHelp: boolean; onClose
           results.length === 0 ? (
             <p className="px-1 py-6 text-sm text-content-secondary">Nothing matches that.</p>
           ) : (
-            <ul className="rounded-[20px] border border-content-primary/[0.07] bg-content-primary/[0.03] px-4">
+            <ul className="rounded-[20px] surface-glass px-4">
               {results.map((result) => (
                 <li key={`${result.segment}:${result.section ?? ''}:${result.label}`}>
                   <button

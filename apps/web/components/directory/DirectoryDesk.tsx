@@ -181,7 +181,7 @@ function Tick({ size = 16 }: { size?: number }) {
     <span
       role="img"
       aria-label="Verified"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-bold text-white"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-bold text-content-inverse"
       style={{ width: size, height: size, fontSize: size * 0.6 }}
     >
       ✓

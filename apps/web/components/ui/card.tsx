@@ -8,11 +8,11 @@ const Card = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    // border-border: this app has no `* { @apply border-border }` base rule
-    // (that would recolour every bare `border` in it), so the card names its
-    // own edge. The only local change from the registry file.
+    // The white glass card (#1562): surface-glass sets the fill, rim, bowl
+    // shadow and blur from the --glass-* tokens in globals.css. The only local
+    // change from the registry file.
     className={cn(
-      "rounded-xl border border-border bg-card text-card-foreground shadow",
+      "surface-glass rounded-xl text-card-foreground",
       className
     )}
     {...props}

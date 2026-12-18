@@ -305,7 +305,7 @@ export function MenuBody({
       </div>
 
       {plan ? (
-        <div className="mb-3 rounded-[20px] border border-content-primary/[0.07] bg-content-primary/[0.03] p-4">
+        <div className="mb-3 rounded-[20px] surface-glass p-4">
           <p className="text-xs text-content-primary/55">{plan.eyebrow}</p>
           <p className="mt-0.5 font-display text-xl text-content-primary">{plan.title}</p>
           <button
@@ -321,7 +321,7 @@ export function MenuBody({
       {artistPicker && artistOptions.length > 0 ? (
         <>
           <p className="mb-1.5 mt-1 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-content-tertiary">Showing</p>
-          <ul role="group" aria-label="Showing" className="mb-3 rounded-[20px] border border-content-primary/[0.07] bg-content-primary/[0.03] px-4">
+          <ul role="group" aria-label="Showing" className="mb-3 rounded-[20px] surface-glass px-4">
             {artistOptions.map((artist) => (
               <li key={artist.id ?? 'all'}>
                 <button
@@ -440,7 +440,7 @@ function LogOutRow() {
             setBusy(false);
           }
         }}
-        className="motion-focus motion-press flex min-h-[52px] w-full items-center gap-3 rounded-[20px] border border-content-primary/[0.07] bg-content-primary/[0.03] px-4 text-left text-[17px] text-content-primary disabled:opacity-60"
+        className="motion-focus motion-press flex min-h-[52px] w-full items-center gap-3 rounded-[20px] surface-glass px-4 text-left text-[17px] text-content-primary disabled:opacity-60"
       >
         <LogOut className="h-[20px] w-[20px] text-content-primary/75" aria-hidden="true" />
         Sign out
@@ -480,7 +480,7 @@ export function usePlanCard(canBill: boolean): { eyebrow: string; title: string;
 /** A card of rows, like the account page's three groups. */
 function MenuGroup({ children }: { children: ReactNode }) {
   return (
-    <ul className="mb-3 rounded-[20px] border border-content-primary/[0.07] bg-content-primary/[0.03] px-4">{children}</ul>
+    <ul className="mb-3 rounded-[20px] surface-glass px-4">{children}</ul>
   );
 }
 

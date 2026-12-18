@@ -1,5 +1,16 @@
 const withOpacity = (cssVarName) => `rgb(var(${cssVarName}) / <alpha-value>)`;
 
+// The card fill (#1562). Plain `bg-bg-surface` reads --surface-fill, which the
+// app shell sets to the white glass (and to a stronger glass on anything that
+// floats: sheets, dialogs, menus, fixed bars), so the 700-odd cards that
+// already use the class turn into glass without being edited. Outside the app
+// shell the fallback is the old solid surface. An explicit alpha
+// (`bg-bg-surface/95`) still means that alpha of the solid surface.
+const surfaceFill = ({ opacityValue }) =>
+  opacityValue === undefined || String(opacityValue).startsWith("var(")
+    ? "var(--surface-fill, rgb(var(--color-bg-surface)))"
+    : `rgb(var(--color-bg-surface) / ${opacityValue})`;
+
 /** @type {import('tailwindcss').Config} */
 const preset = {
   theme: {
@@ -9,7 +20,7 @@ const preset = {
           base: withOpacity("--color-bg-base"),
           sidebar: withOpacity("--color-bg-sidebar"),
           "sidebar-active": withOpacity("--color-bg-sidebar-active"),
-          surface: withOpacity("--color-bg-surface"),
+          surface: surfaceFill,
           elevated: withOpacity("--color-bg-elevated"),
           overlay: withOpacity("--color-bg-overlay"),
           hover: withOpacity("--color-bg-hover"),
@@ -66,7 +77,18 @@ const preset = {
         // the focus ring.
         border: "var(--border)",
         input: withOpacity("--input"),
-        ring: withOpacity("--ring")
+        ring: withOpacity("--ring"),
+        // The white glass card (#1562, docs/mocks/glass-cards). Values live
+        // once, per theme, in apps/web/app/globals.css. For a whole card use
+        // the `surface-glass` class, which sets fill, rim, bowl and blur.
+        glass: { DEFAULT: "var(--glass-fill)", strong: "var(--glass-strong)", rim: "var(--glass-rim)" },
+        // Icon tiles, chips and empty covers: a neutral grey, never green.
+        tile: "var(--tile)",
+        // The fill behind a form field. Its edge stays border-stroke-control.
+        field: "var(--field)"
+      },
+      backdropBlur: {
+        glass: "var(--glass-blur)"
       },
       fontFamily: {
         // sans/display must resolve through the semantic CSS variables, not
@@ -130,7 +152,10 @@ const preset = {
       boxShadow: {
         sm: "var(--shadow-sm)",
         md: "var(--shadow-md)",
-        lg: "var(--shadow-lg)"
+        lg: "var(--shadow-lg)",
+        // The bowl: a soft shadow inside the top edge, a bright lip inside the
+        // bottom edge, and a soft drop under the card (#1562).
+        glass: "var(--shadow-glass)"
       },
       animation: {
         "fade-in": "fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards",

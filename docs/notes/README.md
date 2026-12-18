@@ -335,3 +335,4 @@ Adding a note: create `docs/notes/YYYY-MM-DD-short-slug.md` (start it with a `# 
 - [Each activity opens its own page (2026-11-29, #1446)](2026-11-29-activity-page.md): moved from CLAUDE.md on 2026-12-16 (#1596)
 - [Curator promo kits (2026-12-04, #1503)](2026-12-04-curator-promo-kits.md): moved from CLAUDE.md on 2026-12-16 (#1596)
 - [Where the code disagreed with the strategy doc, and the fixes (2026-10-02)](2026-10-02-code-vs-strategy-doc.md): moved from CLAUDE.md on 2026-12-16 (#1596)
+- [White glass cards across the app (2026-12-05, v1.318.0, #1562, no flag)](2026-12-05-glass-cards.md): --glass-* tokens in globals.css, surface-glass class, bg-bg-surface reads --surface-fill (glass in the page, strong glass on anything that floats, field fill on inputs), rounded surfaces get the bowl and rim, --color-brand is ink in light and near white in dark (no green), Home on a computer puts each section on a glass card with a matching skeleton

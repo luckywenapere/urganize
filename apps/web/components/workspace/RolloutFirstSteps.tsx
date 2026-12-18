@@ -292,7 +292,7 @@ export function RolloutFirstSteps({
           <button
             type="button"
             onClick={() => go(next)}
-            className="motion-focus motion-press inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="motion-focus motion-press inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-content-inverse transition-opacity hover:opacity-90"
           >
             {next.action}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -315,7 +315,7 @@ export function RolloutFirstSteps({
                 aria-hidden="true"
                 className={
                   step.done
-                    ? 'grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-white'
+                    ? 'grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-content-inverse'
                     : 'grid h-5 w-5 shrink-0 place-items-center rounded-full border border-stroke-default text-[11px] text-content-tertiary'
                 }
               >

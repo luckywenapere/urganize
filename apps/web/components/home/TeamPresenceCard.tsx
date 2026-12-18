@@ -87,7 +87,7 @@ export function TeamPresenceCard() {
                   {online ? (
                     <span
                       aria-hidden="true"
-                      className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-bg-surface bg-status-success"
+                      className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-bg-elevated bg-status-success"
                     />
                   ) : null}
                 </span>

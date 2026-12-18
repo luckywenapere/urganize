@@ -2,9 +2,9 @@
 
 // The first block of Home on a computer (#1295, part of #1175; founder
 // approved docs/mocks/home-chat-desktop): a box to ask AI on the left and the
-// Next drop on the right. Since #1305 (docs/mocks/home-wallpaper) it has no
-// card: the greeting, the box, the suggestions and the Next drop sit on the
-// page, with one thin line between the chat and the Next drop.
+// Next drop on the right. Since #1305 (docs/mocks/home-wallpaper) the greeting,
+// the box and the suggestions sit on the page. Since #1562 (docs/mocks/glass-cards)
+// the box and the Next drop are white glass cards.
 //
 // Sending hands the message to the Assistant the way the phone's box and the
 // rollout pages' box do (HomeAskBar, PageComposer in SwipeFrame): the chat it
@@ -59,7 +59,6 @@ import { isTeamChatOn } from '@/lib/team-chat';
 import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useShellStore } from '@/stores/useShellStore';
 import { displayReleaseTitle } from '@/types/releases';
-import { HOME_RULE } from './home-style';
 
 /** How many messages this person has sent from a phone's Home box, so the
  *  Try one cards can step aside once they use it (lib: showTryCards). */
@@ -580,11 +579,14 @@ function AboutPicker({
   );
 }
 
-/** The Next drop, to the right of the chat, past one thin line. No late count
+/** The Next drop, to the right of the chat, on a glass card (#1562). No late count
  *  here: a late task says so on its own row (#1305). */
+/** The Next drop card, shared by the live panel and its skeleton. */
+const NEXT_DROP_CARD = 'surface-glass flex min-w-0 flex-col self-start rounded-2xl px-6 py-5';
+
 function NextDropPanel({ row }: { row: ListRow | null }) {
   const release = row?.next ?? null;
-  const panel = `flex min-w-0 flex-col border-l ${HOME_RULE} pl-8 xl:pl-10`;
+  const panel = NEXT_DROP_CARD;
   const eyebrow = 'text-[13px] font-medium leading-5 text-content-secondary';
 
   if (!row || !release || row.daysToGo === null) {
@@ -664,7 +666,7 @@ export function HomeChatCardSkeleton() {
           <span className={`h-8 w-72 ${bar}`} />
           <span className={`h-8 w-56 ${bar}`} />
         </span>
-        <span className="mt-[22px] block h-[128px] rounded-[24px] shadow-[0_0_0_1.5px_var(--home-line-strong)]" />
+        <span className="surface-glass mt-[22px] block h-[128px] rounded-[24px]" />
         <span className="mt-[18px] flex flex-col gap-2">
           <span className="flex gap-2">
             {['w-48', 'w-44', 'w-52'].map((width) => (
@@ -675,7 +677,7 @@ export function HomeChatCardSkeleton() {
         </span>
         <span className="mt-4 block h-[56px] animate-pulse rounded-2xl bg-bg-hover" />
       </div>
-      <div className={`flex min-w-0 flex-col border-l ${HOME_RULE} pl-8 xl:pl-10`}>
+      <div className={NEXT_DROP_CARD}>
         <span className="flex h-5 items-center">
           <span className={`h-3 w-16 ${bar}`} />
         </span>
