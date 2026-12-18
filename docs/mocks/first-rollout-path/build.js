@@ -23,10 +23,10 @@ const Logo = (cls = 'h-[18px]') => `<img src="${LOGO}" alt="Urganize" class="app
 const btnBase = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 const btnV = {
   default: 'bg-primary text-primary-foreground shadow hover:bg-primary/90',
-  outline: 'border border-input bg-background/40 shadow-sm hover:bg-accent',
+  outline: 'border border-foreground/50 bg-transparent hover:bg-accent',
   ghost: 'hover:bg-accent hover:text-accent-foreground',
 };
-const btnS = { default: 'h-9 px-4 py-2', lg: 'h-11 px-6 text-[15px]' };
+const btnS = { default: 'h-10 px-5', lg: 'h-12 px-6 text-[15px]' };
 const Button = (label, { v = 'default', s = 'lg', icon, iconRight, cls = '' } = {}) =>
   `<button class="${btnBase} ${btnV[v]} ${btnS[s]} rounded-full ${cls}">${icon ? ic(icon) : ''}${label}${iconRight ? ic(iconRight) : ''}</button>`;
 const IconBtn = (name, label) => `<button aria-label="${label}" class="${btnBase} ${btnV.ghost} h-10 w-10 text-muted-foreground">${ic(name, 'size-[18px]')}</button>`;
@@ -89,14 +89,20 @@ const WEEK = (states, subs) => [
 const finish = (s) => ({ t: 'Release day', icon: 'flag', state: 'finish', s });
 
 // ---------- the phone ----------
-function Phone(content, { overlay = '' } = {}) {
+const Avatar = (sz = 'h-9 w-9 text-[12px]') => `<span class="grid ${sz} shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground">TO</span>`;
+// The bar every screen has at the bottom: type to Chappi, hold the mic, or tap Talk.
+const AskBar = (text = '', ph = 'Ask Chappi, just you') => `<div class="glass95 absolute bottom-3 left-3 right-3 z-10 flex items-center gap-1 rounded-full border border-ctrl/50 p-1.5 shadow-lg">
+  <span class="min-w-0 flex-1 truncate px-3 text-[16px] ${text ? '' : 'text-muted-foreground'}">${text || ph}</span>
+  <span aria-label="Hold to talk" class="grid h-10 w-10 place-items-center rounded-full text-muted-foreground">${ic('mic')}</span>
+  <span aria-label="${text ? 'Send' : 'Talk to Chappi'}" class="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground">${ic(text ? 'arrow-up' : 'audio-waveform')}</span></div>`;
+function Phone(content, { overlay = '', tab = 'home', bar = AskBar() } = {}) {
   return `<div class="wall relative flex h-[780px] w-[375px] max-w-full flex-col overflow-hidden rounded-[44px] border-[10px] border-zinc-900 text-foreground shadow-2xl ring-1 ring-black/10">
     <div class="band z-20 shrink-0">
       <div class="flex h-11 items-center justify-between px-7 pt-1 text-[13px] font-semibold"><span>9:41</span><span class="flex items-center gap-1.5">${ic('signal', 'size-3.5')}${ic('wifi', 'size-3.5')}${ic('battery-full', 'size-4')}</span></div>
-      <div class="flex h-12 items-center justify-between px-4">${Logo()}<div class="flex items-center">${IconBtn('bell', 'Notifications')}<span class="ml-1 grid h-8 w-8 place-items-center rounded-full bg-amber-500/20 text-[12px] font-semibold text-amber-800 dark:text-amber-200">TO</span></div></div>
+      <div class="flex h-12 items-center justify-between px-5"><div class="flex items-center gap-6 text-[18px] font-semibold">${[['home', 'Home'], ['chat', 'Ask Chappi']].map(([k, l]) => `<span class="relative ${k === tab ? 'text-foreground' : 'text-muted-foreground/70'}">${l}${k === tab ? '<span class="absolute -bottom-2 left-0 right-0 h-0.5 rounded-full bg-primary"></span>' : ''}</span>`).join('')}</div>${Avatar()}</div>
     </div>
     <div class="relative flex-1 overflow-hidden px-4">${content}</div>
-    <div class="glass70 absolute bottom-3 left-3 right-3 z-10 flex h-14 items-stretch gap-0.5 rounded-full border border-ctrl/40 px-1.5 py-1 shadow-lg">${[['house', 'Home'], ['message-circle', 'Ask Chappi']].map(([i, l]) => `<span class="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium ${l === 'Home' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}">${ic(i, 'size-[18px]')}${l}</span>`).join('')}</div>
+    ${bar}
     ${overlay}
   </div>`;
 }
@@ -117,6 +123,18 @@ function Sheet(title, sub, body, foot) {
       <div class="mt-5 flex flex-col gap-2">${foot}</div>
     </div></div>`;
 }
+const SayIt = (text) => `<div class="mt-4 flex items-center gap-3 rounded-2xl border border-ctrl/40 glass px-3 py-2.5"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">${ic('audio-waveform')}</span><div class="min-w-0 text-[13.5px] leading-snug"><div class="font-medium">Or say it, or type it to Chappi</div><div class="text-muted-foreground">“${text}”</div></div></div>`;
+// March 2027 starts on a Monday. The three Fridays the app suggests get a dot; any day can be tapped.
+const Cal = (pick = 19) => {
+  const head = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<div class="pb-1 text-center text-[11px] font-medium text-muted-foreground">${d}</div>`).join('');
+  const days = Array.from({ length: 35 }, (_, k) => k + 1).map((d) => {
+    if (d > 31) return '<div></div>';
+    const sug = [12, 19, 26].includes(d), on = d === pick;
+    return `<div class="flex h-9 flex-col items-center justify-center"><span class="grid h-8 w-8 place-items-center rounded-full text-[14px] tabular-nums ${on ? 'bg-primary font-semibold text-primary-foreground' : sug ? 'font-semibold text-primary' : ''}">${d}</span>${sug && !on ? '<span class="-mt-1 h-1 w-1 rounded-full bg-primary"></span>' : ''}</div>`;
+  }).join('');
+  return `<div class="rounded-2xl border border-ctrl/40 glass p-3"><div class="mb-2 flex items-center justify-between"><span class="grid h-8 w-8 place-items-center rounded-full text-muted-foreground">${ic('chevron-left')}</span><span class="text-[14px] font-semibold">March 2027</span><span class="grid h-8 w-8 place-items-center rounded-full text-muted-foreground">${ic('chevron-right')}</span></div><div class="grid grid-cols-7">${head}${days}</div></div>`;
+};
+const Quick = (on = 1) => `<div class="flex gap-2">${['12 Mar', '19 Mar', '26 Mar'].map((d, k) => `<span class="flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-full border text-[13.5px] ${k === on ? 'border-primary bg-primary/15 font-semibold text-primary' : 'border-ctrl/50'}">Fri ${d}</span>`).join('')}</div>`;
 const Fridays = (on = 1) => `<div class="grid grid-cols-3 gap-2">${[['Fri', '12 Mar', '9 weeks'], ['Fri', '19 Mar', '10 weeks'], ['Fri', '26 Mar', '11 weeks']].map(([a, b, c], k) =>
   `<div class="rounded-xl border px-2 py-3 text-center ${k === on ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-ctrl/40 glass'}"><div class="text-[12px] ${k === on ? 'text-primary' : 'text-muted-foreground'}">${a}</div><div class="text-[17px] font-semibold leading-tight">${b}</div><div class="mt-0.5 font-mono text-[11px] text-muted-foreground">${c}</div></div>`).join('')}</div>`;
 
@@ -133,9 +151,24 @@ const fv1Path = Divider('Your first visit', '0 of 4') + nodes(FV(['now', 'later'
 const p1 = Phone(Head('Sunday Light', 'Single · Tolu Brine', fvStats1) + PathWin(fv1Path));
 
 const p1Sheet = Phone(Head('Sunday Light', 'Single · Tolu Brine', fvStats1) + PathWin(fv1Path), {
-  overlay: Sheet('Pick a release day', 'Release day is always a Friday',
-    Fridays(1) + `<div class="mt-3 text-[13px] text-muted-foreground">Or pick another day in the next step.</div>`,
-    Button('Make the plan', { iconRight: 'arrow-right', cls: 'w-full' })),
+  overlay: Sheet('Pick a release day', 'New music goes out on Fridays. Any day works.',
+    Quick(1) + `<div class="mt-3">${Cal(19)}</div>` + SayIt('Put it out on Friday 19 March'),
+    Button('Fri 19 Mar: make the plan', { iconRight: 'arrow-right', cls: 'w-full' })),
+});
+
+const Confirm = (title, detail) => `<div class="rounded-2xl border border-primary/40 glass p-4"><div class="text-[16px] font-semibold leading-snug">${title}</div><div class="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">${detail}</div><div class="mt-1.5 text-[12px] text-muted-foreground">Say yes or no, or tap.</div><div class="mt-3 grid grid-cols-2 gap-2">${Button('Cancel', { v: 'outline' })}${Button('Yes, do it')}</div></div>`;
+const Said = (who, text) => who === 'you'
+  ? `<div class="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary/15 px-3.5 py-2.5 text-[15px] leading-snug">${text}</div>`
+  : `<div class="flex max-w-[92%] gap-2"><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">${ic('sparkles', 'size-3.5')}</span><div class="text-[15px] leading-relaxed">${text}</div></div>`;
+const voice = Phone(Head('Sunday Light', 'Single · Tolu Brine', fvStats1) + PathWin(fv1Path), {
+  overlay: `<div class="voice absolute inset-0 z-30 flex flex-col px-5 pb-8 pt-14">
+    <div class="flex items-center justify-between"><span class="grid h-10 w-10 place-items-center rounded-full border border-ctrl/50 text-muted-foreground">${ic('x')}</span><span class="text-[15px] font-semibold">Talk to Chappi</span><span class="w-10"></span></div>
+    <div class="mt-8 flex flex-col items-center"><span class="orb h-28 w-28 rounded-full"></span><span class="mt-3 text-[13px] font-medium text-primary">Listening</span></div>
+    <div class="mt-auto flex flex-col gap-3">
+      ${Said('you', 'Put Sunday Light out on Friday the 19th of March.')}
+      ${Said('chappi', 'Friday 19 March is 10 weeks away, enough time for a single.')}
+      ${Confirm('Set release day to Fri 19 Mar?', 'Sunday Light, single. Then I make the plan.')}
+    </div></div>`,
 });
 
 const fvStats2 = [['calendar-days', '74', 'days left'], ['footprints', '2/4', 'steps'], ['clock', '5', 'min']];
@@ -167,9 +200,16 @@ const w1 = Phone(Head('Sunday Light', 'Single · out Fri 19 Mar', wkStats('72', 
 const w1Sheet = Phone(Head('Sunday Light', 'Single · out Fri 19 Mar', wkStats('72', 1)) + PathWin(w1Path), {
   overlay: Sheet('Set rollout budget', 'Due Thu 7 Jan · you',
     `<p class="text-[15px] leading-relaxed text-muted-foreground">How much you can spend on this rollout, in Naira. The plan uses it to pick what to pay for.</p>
-     <div class="mt-3">${Input('₦250,000', 'Amount', 'wallet')}</div>`,
+     <div class="mt-3">${Input('₦250,000', 'Amount', 'wallet')}</div>` + SayIt('Our budget is 250k'),
     Button('Save and mark done', { icon: 'check', cls: 'w-full' }) + Button('Open in the plan', { v: 'ghost', cls: 'w-full' })),
 });
+
+const chat = Phone(`<div class="flex h-full flex-col gap-4 pb-24 pt-6">
+  <div class="text-center font-mono text-[12px] text-muted-foreground">Wed 6 Jan</div>
+  ${Said('you', 'Our budget for Sunday Light is 250k')}
+  ${Said('chappi', 'Got it. That is the activity due tomorrow, so I can save it and tick it.')}
+  ${Confirm('Set the rollout budget to ₦250,000?', 'Sunday Light. Ticks “Set rollout budget”, due Thu 7 Jan.')}
+</div>`, { tab: 'chat' });
 
 const lateStats = [['calendar-days', '67', 'days left'], ['list-todo', '1', 'late', 'text-warn'], ['footprints', '2/11', 'weeks']];
 const lateNodes = WEEK(['done', 'done', 'done', 'now'], { 3: '1 day late' });
@@ -194,49 +234,55 @@ const relCard = Card(`<div class="flex flex-col items-center px-5 py-6 text-cent
 </div>`, 'border-primary/40');
 const rel = Phone(Head('Sunday Light', 'Single · out today', [['flag', 'Out', 'today'], ['list-todo', '39/42', 'done'], ['footprints', '11/11', 'weeks']]) + PathWin(
   Folded('Your first visit', '4 of 4') + Folded('Weeks 1 to 10', '36 of 36') + Divider('Release week', '3 of 3') +
-  Node({ t: 'Release day', state: 'done', icon: 'flag', s: '' }, 0), 548, relCard));
+  nodes([{ t: 'Check the song is live everywhere', state: 'done' }, { t: 'Release day posts', state: 'done' }]) +
+  Node({ t: 'Release day', state: 'done', icon: 'flag', s: 'Fri 19 Mar' }, 2) + Divider('Follow-up', '3 weeks') +
+  Node({ t: '6 activities', state: 'later', s: 'From Mon 22 Mar' }, 3), 548, relCard));
 
 const f1 = [
   Screen('1.1', 'Straight after adding the song', 'One job for this visit: a plan with a release day. The road runs up toward release day: the step in front of you is big, what is ahead gets smaller in the distance. Nothing ticked yet.', p1),
-  Screen('1.2', 'Continue on Pick a release day', 'The sheet the app already has: three Fridays, the middle one picked. Make the plan goes on to the planner, so steps 1 and 2 are one move.', p1Sheet),
-  Screen('1.3', 'Back from the planner', 'Two steps ticked. The stat row now counts down to release day. Next: invite one person.', p2),
-  Screen('1.4', 'Continue on Invite one person', 'An email or a link, as invites work today. Not now moves on; the step comes back on the next visit.', p2Sheet),
-  Screen('1.5', 'First visit done', 'The first activity was the plan\u2019s earliest one, so this week starts with a tick. Done in about 10 minutes.', p3),
+  Screen('1.2', 'Continue: pick a release day', 'The team picks the day. The three Fridays the app suggests sit on top and are marked in the calendar, and any other day can be tapped. The button goes on to the planner, so steps 1 and 2 are one move.', p1Sheet),
+  Screen('1.3', 'Or say it', 'Tap Talk on the bar (or hold the mic) and say the date. Chappi asks before it changes anything, as it does today. Every step on the path works this way, by voice or typed.', voice),
+  Screen('1.4', 'Back from the planner', 'Two steps ticked. The stat row now counts down to release day. Next: invite one person.', p2),
+  Screen('1.5', 'Continue: invite one person', 'An email or a link, as invites work today. Not now moves on; the step comes back on the next visit.', p2Sheet),
+  Screen('1.6', 'First visit done', 'The first activity was the plan\u2019s earliest one, so this week starts with a tick. Done in about 10 minutes.', p3),
 ];
 const f2 = [
   Screen('2.1', 'Every visit after: this week', 'This week\u2019s activities lead up the road. Done ones pass below you; next week and release day sit far off. Swipe and the steps come toward you.', w1),
   Screen('2.2', 'Continue opens the activity', 'Do it here when it is small, like the budget. Open in the plan for the rest.', w1Sheet),
-  Screen('2.3', 'Week done', 'All four ticked. Next week opens on Monday; a team that wants to can start early.', w1Done),
-  Screen('2.4', 'Behind: a step from last week', 'A late activity stays the big step, in amber, until it is done. Nothing is hidden or skipped for the team.', late),
-  Screen('2.5', 'Release day', 'The road reached the top. The card in front says the song is out, with the next song as the one action.', rel),
+  Screen('2.3', 'Or type it to Chappi', 'The same activity from the Ask Chappi tab. Chappi finds the step it matches, asks, then saves and ticks it. The path shows the tick next time Home opens.', chat),
+  Screen('2.4', 'Week done', 'All four ticked. Next week opens on Monday; a team that wants to can start early.', w1Done),
+  Screen('2.5', 'Behind: a step from last week', 'A late activity stays the big step, in amber, until it is done. Nothing is hidden or skipped for the team.', late),
+  Screen('2.6', 'Release day', 'The road reached release day. The card says the song is out; the follow-up weeks stay on the road above it.', rel),
 ];
 
 // ---------- the computer ----------
 function Desktop(content) {
-  const nav = [['house', 'Home'], ['message-circle', 'Ask Chappi'], ['disc-3', 'Rollouts'], ['notebook-pen', 'Notes'], ['search', 'Directory']];
-  return `<div class="w-full overflow-x-auto"><div class="mx-auto w-[1320px] overflow-hidden rounded-xl border border-zinc-300 text-foreground shadow-2xl dark:border-zinc-800">
+  return `<div class="fit w-full"><div class="w-[1320px] overflow-hidden rounded-xl border border-zinc-300 text-foreground shadow-2xl dark:border-zinc-800">
     <div class="flex h-10 items-center gap-3 border-b border-black/10 bg-zinc-200 px-4 dark:border-white/10 dark:bg-zinc-900"><span class="flex gap-1.5"><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span><span class="h-3 w-3 rounded-full bg-zinc-400/60"></span></span><div class="mx-auto flex h-6 w-[420px] items-center justify-center gap-1.5 rounded-md bg-white/70 text-[12px] text-zinc-500 dark:bg-zinc-800">${ic('lock', 'size-3')}studio.urganize.app</div></div>
-    <div class="wall relative flex h-[820px] gap-10 overflow-hidden px-6 pt-6">
-      <aside class="w-52 shrink-0"><div class="mb-6 px-3 pt-1">${Logo('h-[20px]')}</div><div class="flex flex-col gap-0.5">${nav.map(([i, l]) => `<span class="flex h-10 items-center gap-2.5 rounded-lg px-3 text-[14px] ${l === 'Home' ? 'glass font-medium text-foreground' : 'text-muted-foreground'}">${ic(i, 'size-4')}${l}</span>`).join('')}</div></aside>
-      <div class="min-w-0 flex-1">${content}</div></div></div></div>`;
+    <div class="wall relative h-[860px] overflow-hidden">
+      <div class="band grid h-[72px] grid-cols-[1fr_auto_1fr] items-center px-8"><div class="flex items-center gap-2">${Logo('h-[20px]')}<span class="rounded-full bg-primary/15 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-primary">Beta</span></div>
+        <nav class="flex items-center gap-1">${['Home', 'Ask Chappi', 'Opportunities'].map((l) => `<span class="inline-flex h-11 items-center rounded-full px-3.5 text-sm font-medium ${l === 'Home' ? 'bg-foreground/10 text-foreground' : 'text-muted-foreground'}">${l}</span>`).join('')}</nav>
+        <div class="flex items-center justify-end gap-2"><span class="grid h-10 w-10 place-items-center rounded-full border border-ctrl/40 glass text-muted-foreground">${ic('search', 'size-[18px]')}</span>${Avatar('h-8 w-8 text-[11px]')}</div></div>
+      <div class="mx-auto max-w-[1100px] px-8 pt-8">${content}</div></div></div></div>`;
 }
 const DScreen = (n, title, why, frame) =>
   `<figure class="flex w-full flex-col gap-3"><figcaption class="mx-auto w-full max-w-[1320px]"><div class="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100"><span class="mr-1.5 inline-grid h-5 w-5 place-items-center rounded-full bg-zinc-900 text-[11px] text-white dark:bg-zinc-100 dark:text-zinc-900">${n}</span>${title}</div><div class="mt-1 max-w-[80ch] text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">${why}</div></figcaption>${frame}</figure>`;
-const deskTop = (sub, stats) => `<div class="flex max-w-[960px] items-end justify-between gap-6"><div><h2 class="font-display text-[30px] leading-tight">Sunday Light</h2><div class="mt-0.5 text-[14px] text-muted-foreground">${sub}</div></div>${Stats(stats, 'w-[440px]')}</div>`;
+const deskTop = (sub, stats) => `<div class="flex items-end justify-between gap-6"><div><h2 class="font-display text-[30px] leading-tight">Sunday Light</h2><div class="mt-0.5 text-[14px] text-muted-foreground">${sub}</div></div>${Stats(stats, 'w-[440px]')}</div>`;
 const Panel = (kicker, title, sub, body, foot) => Card(`<div class="p-6">
   <div class="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-primary">${ic('footprints', 'size-3.5')}${kicker}</div>
   <div class="mt-1.5 text-[24px] font-semibold leading-tight">${title}</div>${sub ? `<div class="mt-1 font-mono text-[12px] text-muted-foreground">${sub}</div>` : ''}
-  <div class="mt-4">${body}</div><div class="mt-5 flex gap-2">${foot}</div></div>`, 'border-primary/40');
+  <div class="mt-4">${body}</div><div class="mt-5 flex gap-2">${foot}</div>
+  <div class="mt-5 flex items-center gap-1 rounded-full border border-ctrl/50 p-1.5"><span class="min-w-0 flex-1 truncate px-3 text-[15px] text-muted-foreground">Or ask Chappi, or talk</span><span class="grid h-9 w-9 place-items-center rounded-full text-muted-foreground">${ic('mic')}</span><span class="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground">${ic('audio-waveform')}</span></div></div>`, 'border-primary/40');
 
 const d1 = Desktop(`${deskTop('Single · Tolu Brine', fvStats1)}
-  <div class="mt-6 flex max-w-[960px] gap-10">
-    <div class="pathwin noscroll relative w-[400px] shrink-0 overflow-y-auto fade-top" style="height:700px"><div class="flex min-h-full flex-col justify-end pb-10 pt-4">${road(Divider('Your first visit', '0 of 4') + nodes(FV(['now', 'later', 'later', 'later'], { 0: 'About 1 min' }), { width: 400, bubble: 'Now' }) + Divider('Then, week by week') + Node(finish('Your release day'), 0))}</div></div>
-    <div class="min-w-0 flex-1 pt-10">${Panel('Step 1 of 4', 'Pick a release day', 'Release day is always a Friday', Fridays(1) + `<div class="mt-3 text-[13px] text-muted-foreground">Or pick another day in the next step.</div>`, Button('Make the plan', { iconRight: 'arrow-right', cls: 'flex-1' }))}</div>
+  <div class="mt-6 flex gap-12">
+    <div class="pathwin noscroll relative w-[400px] shrink-0 overflow-y-auto fade-top" style="height:660px"><div class="flex min-h-full flex-col justify-end pb-10 pt-4">${road(Divider('Your first visit', '0 of 4') + nodes(FV(['now', 'later', 'later', 'later'], { 0: 'About 1 min' }), { width: 400, bubble: 'Now' }) + Divider('Then, week by week') + Node(finish('Your release day'), 0))}</div></div>
+    <div class="min-w-0 flex-1">${Panel('Step 1 of 4', 'Pick a release day', 'New music goes out on Fridays. Any day works.', Quick(1) + `<div class="mt-3">${Cal(19)}</div>`, Button('Fri 19 Mar: make the plan', { iconRight: 'arrow-right', cls: 'flex-1' }))}</div>
   </div>`);
 
 const d2 = Desktop(`${deskTop('Single · out Fri 19 Mar', wkStats('72', 1))}
-  <div class="mt-6 flex max-w-[960px] gap-10">
-    <div class="pathwin noscroll relative w-[400px] shrink-0 overflow-y-auto fade-top" style="height:700px"><div class="flex min-h-full flex-col justify-end pb-10 pt-4">${road(Folded('Your first visit', '4 of 4') + Divider('This week', 'Mon 4 to Sun 10 Jan') + nodes(WEEK(['done', 'now', 'later', 'later']), { bubble: 'Now' }) + Divider('Next week') + Node({ t: '5 activities', state: 'later', s: 'From Mon 11 Jan' }, 0) + Node(finish('Fri 19 Mar'), 1))}</div></div>
+  <div class="mt-6 flex gap-12">
+    <div class="pathwin noscroll relative w-[400px] shrink-0 overflow-y-auto fade-top" style="height:660px"><div class="flex min-h-full flex-col justify-end pb-10 pt-4">${road(Folded('Your first visit', '4 of 4') + Divider('This week', 'Mon 4 to Sun 10 Jan') + nodes(WEEK(['done', 'now', 'later', 'later']), { bubble: 'Now' }) + Divider('Next week') + Node({ t: '5 activities', state: 'later', s: 'From Mon 11 Jan' }, 0) + Node(finish('Fri 19 Mar'), 1))}</div></div>
     <div class="min-w-0 flex-1 pt-24">${Panel('This week · 2 of 4', 'Set rollout budget', 'Due Thu 7 Jan · you', `<p class="text-[15px] leading-relaxed text-muted-foreground">How much you can spend on this rollout, in Naira. The plan uses it to pick what to pay for.</p><div class="mt-3">${Input('₦250,000', 'Amount', 'wallet')}</div>`, Button('Save and mark done', { icon: 'check', cls: 'flex-1' }) + Button('Open in the plan', { v: 'ghost' }))}</div>
   </div>`);
 
@@ -250,9 +296,14 @@ const principles = [
   ['The job', 'First visit: a plan with a release day. On 27 Nov, of 16 new accounts, none had picked a day and only 2 had a plan. After that: bring the team back each week until release day.'],
   ['What a step is', 'Something you can finish today in one sitting. Recording or mixing is not a step. Nothing starts ticked; every tick is earned.'],
   ['Where it lives', 'At the top of Home, phone and computer, while the team has a rollout before its release day. It takes the place of the getting-started bar on Home and the "Your first steps" card on the rollout.'],
+  ['Three ways to do a step', 'Tap it, type it to Chappi, or say it. Chappi asks before it changes anything, and the path ticks the same way whichever you use.'],
   ['Where the ticks come from', 'Nothing new is saved. Release date set; plan saved; an invite sent or a second person on the team; a plan activity done. The weeks are the plan\u2019s own dated activities.'],
 ];
 const changed = [
+  ['v3: the app’s own menu', 'Home and Ask Chappi on top with your picture, the Ask Chappi bar at the bottom, and the app’s round buttons. On a computer, the top bar with the pills.'],
+  ['v3: choose any release day', 'The three suggested Fridays plus a calendar. Any day can be picked.'],
+  ['v3: by voice or chat', 'Every step can be said or typed to Chappi (screens 1.3 and 2.3).'],
+  ['v3: depth', 'The road runs up toward release day and steps grow as they come near.'],
   ['4 steps, then the weeks', 'v1 had 13 steps mixing sign-up, the song and the rollout. v2 has 4 short first-visit steps, then each week\u2019s activities.'],
   ['No free ticks', 'v1 opened with 5 of 13 done. v2 opens at 0 of 4.'],
   ['Off the path', 'The song checklist stays on the project page and "Who is this team for" stays on the trial sheet. Steps that tick on their own (a date passing) are gone.'],
@@ -270,7 +321,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First rollout path mocks v2</title>
+<title>First rollout path mocks v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -305,6 +356,9 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
 .glass { background: rgb(var(--card) / .6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 16px rgba(26,22,17,.06); }
 [data-theme="dark"] .glass { background: rgba(13,18,14,.5); }
 .glass70 { background: rgb(var(--card) / .7); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+.glass95 { background: rgb(var(--card) / .92); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+.voice { background: rgb(var(--background) / .94); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.orb { background: radial-gradient(circle at 35% 30%, rgb(var(--primary) / .95), rgb(var(--primary) / .45) 60%, rgb(var(--primary) / .1)); box-shadow: 0 0 0 10px rgb(var(--primary) / .12), 0 0 0 22px rgb(var(--primary) / .06), 0 12px 40px rgb(var(--primary) / .35); }
 .sheet { background: rgb(var(--card) / .94); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .node-done { box-shadow: inset 0 -4px 0 rgb(0 0 0 / .18); }
 .node-now { box-shadow: inset 0 -5px 0 rgb(0 0 0 / .2), 0 8px 24px rgb(var(--primary) / .3); }
@@ -318,7 +372,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
 <body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
   <header class="mx-auto max-w-[880px]">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Mock v2 · 18 Dec 2026 · issue #1614</div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Mock v3 · 18 Dec 2026 · issue #1614</div>
       <div class="inline-flex h-9 items-center rounded-lg bg-zinc-300/70 p-1 text-sm dark:bg-zinc-800">
         <button data-set="dark" class="theme-btn rounded-md px-3 py-1 font-medium">Dark</button>
         <button data-set="light" class="theme-btn rounded-md px-3 py-1 font-medium">Light</button>
@@ -335,7 +389,7 @@ body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-fon
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       ${principles.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
     </div>
-    <div class="mt-10 text-xs font-semibold uppercase tracking-wider text-zinc-500">What changed from v1</div>
+    <div class="mt-10 text-xs font-semibold uppercase tracking-wider text-zinc-500">What changed</div>
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       ${changed.map(([t, d]) => `<div class="rounded-xl border border-zinc-300 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"><div class="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}
     </div>
@@ -382,6 +436,8 @@ document.querySelectorAll('.pathwin').forEach(function(w){
   depth(w);
   w.addEventListener('scroll',function(){requestAnimationFrame(function(){depth(w)})},{passive:true});
 });
+function fit(){document.querySelectorAll('.fit').forEach(function(f){var inner=f.firstElementChild,s=Math.min(1,f.clientWidth/1320);inner.style.transformOrigin='top left';inner.style.transform='scale('+s+')';inner.style.marginLeft=Math.max(0,(f.clientWidth-1320*s)/2)+'px';f.style.height=Math.ceil(inner.offsetHeight*s)+'px';});}
+fit(); addEventListener('resize',fit);
 (function(){
   var root=document.documentElement;
   function set(t){root.setAttribute('data-theme',t);document.querySelectorAll('.theme-btn').forEach(function(b){var on=b.getAttribute('data-set')===t;b.style.background=on?(t==='dark'?'#27272a':'#fff'):'transparent';b.style.color=on?(t==='dark'?'#fafafa':'#18181b'):'#71717a';});try{localStorage.setItem('mock-theme',t)}catch(e){}}
