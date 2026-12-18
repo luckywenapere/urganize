@@ -183,8 +183,15 @@ export function salesSentence(sold: number, earnedKobo: number): { title: string
 export function priceBreakdown(priceKobo: number, feeKobo: number, artistName: string): string {
   const who = artistName.trim() || 'the artist';
   return feeKobo > 0
-    ? `${formatNaira(priceKobo)} to ${who}, ${formatNaira(feeKobo)} card fee`
-    : `${formatNaira(priceKobo)} to ${who}`;
+    ? `${formatNaira(priceKobo)} goes to ${who}, ${formatNaira(feeKobo)} is the card fee`
+    : `${formatNaira(priceKobo)} goes to ${who}`;
+}
+
+/** "0:12 of 0:30" under a playing preview. Whole seconds, never past the end. */
+export function previewTimeLabel(seconds: number, length: number = SONG_PREVIEW_SECONDS): string {
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const at = Math.min(length, Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0)));
+  return `${clock(at)} of ${clock(length)}`;
 }
 
 /** A public buy-page token: unguessable, URL-safe. */

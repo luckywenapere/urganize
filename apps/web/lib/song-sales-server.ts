@@ -39,6 +39,8 @@ import {
 } from './paystack-server';
 import { buildPaystackSplit } from './pitch-payments';
 import { SONG_BUCKET, SONG_FILES_TABLE, loadSongRow, songArtistName } from './songs/server';
+import { signPhotoPath } from './profile-photo-server';
+import { recordCoverColor } from './next-records';
 import { sendEmail } from './email';
 
 export const SONG_SALES_TABLE = 'song_sales';
@@ -199,13 +201,18 @@ export async function setSaleStatus(admin: Db, songId: string, status: 'on' | 'o
 
 // ─── the fan's side ──────────────────────────────────────────────────────────
 
+/** The song's art: the cover picture when there is one, and always a colour
+ *  (the project's own cover colour, the one the artist sees in the app). */
+export type BuyCover = { url: string | null; color: string };
+
 export type BuyPage =
   | { state: 'missing' }
-  | { state: 'off'; title: string; artistName: string }
+  | { state: 'off'; title: string; artistName: string; cover: BuyCover }
   | {
       state: 'on';
       title: string;
       artistName: string;
+      cover: BuyCover;
       priceKobo: number;
       feeKobo: number;
       totalKobo: number;
@@ -217,7 +224,37 @@ type LoadedSale = {
   title: string;
   artistName: string;
   file: Row | null;
+  cover: BuyCover;
 };
+
+/** Used when a song has no project, so there is no colour to borrow. */
+export const BUY_COVER_FALLBACK_COLOR = '#1c1c1e';
+
+/**
+ * The cover of the project a song belongs to. Never fails the page: a missing
+ * project, a read error or a picture that will not sign all fall back to the
+ * colour alone. `sign` is a seam so tests never touch storage.
+ */
+export async function songCover(
+  admin: Db,
+  song: { recordId: string | null },
+  sign: (admin: Db, path: unknown) => Promise<string | null> = signPhotoPath
+): Promise<BuyCover> {
+  if (!song.recordId) return { url: null, color: BUY_COVER_FALLBACK_COLOR };
+  const { data, error } = await admin
+    .from('projects')
+    .select('artist_id,cover_path,cover_color')
+    .eq('id', song.recordId)
+    .maybeSingle();
+  const row = (error ? null : data) as Row | null;
+  if (!row) return { url: null, color: BUY_COVER_FALLBACK_COLOR };
+  const color = recordCoverColor({
+    artistId: text(row.artist_id),
+    coverColor: row.cover_color ? text(row.cover_color) : null,
+  });
+  const url = row.cover_path ? await sign(admin, row.cover_path).catch(() => null) : null;
+  return { url, color };
+}
 
 async function loadSaleByToken(admin: Db, token: string): Promise<LoadedSale | null> {
   if (!isBuyToken(token)) return null;
@@ -237,20 +274,22 @@ async function loadSaleByToken(admin: Db, token: string): Promise<LoadedSale | n
     .order('version_number', { ascending: false })
     .limit(1);
   const file = ((files || []) as Row[])[0] ?? null;
-  return { sale, title: song.title, artistName: await songArtistName(admin, song), file };
+  const [artistName, cover] = await Promise.all([songArtistName(admin, song), songCover(admin, song)]);
+  return { sale, title: song.title, artistName, file, cover };
 }
 
 export async function loadBuyPage(admin: Db, token: string): Promise<BuyPage> {
   const loaded = await loadSaleByToken(admin, token);
   if (!loaded) return { state: 'missing' };
-  const { sale, title, artistName, file } = loaded;
-  if (sale.status !== 'on' || !file || !text(sale.subaccount_code)) return { state: 'off', title, artistName };
+  const { sale, title, artistName, file, cover } = loaded;
+  if (sale.status !== 'on' || !file || !text(sale.subaccount_code)) return { state: 'off', title, artistName, cover };
   const priceKobo = Number(sale.price_kobo) || 0;
   const { totalKobo, feeKobo } = chargeForPrice(priceKobo);
   return {
     state: 'on',
     title,
     artistName,
+    cover,
     priceKobo,
     feeKobo,
     totalKobo,
