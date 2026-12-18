@@ -44,6 +44,33 @@ Check these against the code when in doubt: `apps/web/app/layout.tsx` (fonts),
    obvious action per screen, tap targets at least 44px, phone first (375px
    frame, 16px gutters, no sideways scroll).
 
+## Reference apps: borrow the pattern, never the brand
+
+Two apps to look at when laying out a screen (added 2026-12-18, Oyin, from
+@jaimintf's "give Claude the design system of top apps" boards). Take their
+layout and rhythm only. Colours, fonts, logo and copy stay Urganize's, and
+their "Join for free" / "Get started" buttons are banned words here.
+
+**Strava** (the closest fit: a feed of real work done by a team)
+- Activity feed: one card per event, who did it and when on top, then two or
+  three big facts in a row (label small and grey over the number), then
+  reactions and actions in one quiet row at the bottom. Use it for Home, team
+  activity and the rollout timeline.
+- Paywall: one headline, a short line, two plan rows with the chosen one solid
+  and dark and the other outlined, one full-width button, and the exact date
+  the card is charged written under it. Use it for the plan wall.
+- Welcome: one picture of the product in use, one sentence, one main button
+  and one text link. Nothing else.
+
+**Duolingo** (the closest fit: onboarding and "what do I do next")
+- A path: one current step, big and highlighted with a "Continue" label over
+  it, the done steps behind it and the locked ones greyed out. Use it for the
+  first-rollout steps and any checklist where order matters.
+- A slim stat row at the top (streak, counts) with an icon and a number each,
+  no labels. Use it for the release countdown and tasks left.
+- Paywall: a "Recommended" band on the best plan card, three ticked benefits
+  per plan, one outlined button each.
+
 ## Copy in mocks
 
 Plain words a fifth grader understands. No em dashes. Urganize is a waitlist
