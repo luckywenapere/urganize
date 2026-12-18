@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.319.0",
+    date: "December 18, 2026",
+    title: "See what is ready before you pick a plan",
+    tag: "Account",
+    highlights: [
+      "When you finish getting started, a short screen shows what is ready for your music before you see the plans.",
+    ],
+  },
+  {
     version: "1.318.1",
     date: "December 18, 2026",
     tag: "App",

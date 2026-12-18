@@ -125,6 +125,9 @@ import { CareerInviteScreen, type SavedCareerArtist } from '@/components/onboard
 import { CareerPlanScreen } from '@/components/onboarding/CareerPlanScreen';
 import { BuildingScreen, SHELL_CLASS, StepHeading, StepTop } from '@/components/onboarding/ProjectSteps';
 import { usePurchasePromptsAllowed } from '@/lib/use-purchase-prompts';
+import { PaywallIntroScreen } from '@/components/onboarding/PaywallIntroScreen';
+import { paywallIntro } from '@/lib/paywall-intro';
+import { isIOSApp } from '@/lib/platform';
 import { personaForWhoFor } from '@/lib/team-who-for';
 import {
   CAREER_TOTAL_PAGES,
@@ -154,7 +157,9 @@ type Screen =
   // #1516: the roster being saved, then Bring them in, then the plan.
   | 'career_saving'
   | 'career_invite'
-  | 'career_plan';
+  | 'career_plan'
+  // #1609: what is ready for them, then the plan wall.
+  | 'paywall_intro';
 
 const REFERRAL_FIELD_ENABLED = isReferralsEnabled();
 /** "I'm joining someone's team" is remembered, so closing the app brings them back to the ask. */
@@ -369,6 +374,12 @@ export default function OnboardingPage() {
     if (!id) return false;
     const access = await getTeamAccessClient(id, { force: true }).catch(() => null);
     if (!access || access.hasAccess) return false;
+    // #1609: a short screen of what is ready first, then the wall. Not in the
+    // iPhone app, which shows no prices.
+    if (!isIOSApp()) {
+      setScreen('paywall_intro');
+      return true;
+    }
     setScreen('leaving');
     router.replace('/locked');
     return true;
@@ -780,7 +791,7 @@ export default function OnboardingPage() {
   // back). New project used to go back to the team screen; since #1412 there
   // is no team step behind it, so it holds too.
   useEffect(() => {
-    if (!['setup', 'invites', 'ask', 'music'].includes(screen)) return;
+    if (!['setup', 'invites', 'ask', 'music', 'paywall_intro'].includes(screen)) return;
     window.history.pushState({ urganizeOnboarding: screen }, '');
     const onPop = () => {
       window.history.pushState({ urganizeOnboarding: screenRef.current }, '');
@@ -930,6 +941,7 @@ export default function OnboardingPage() {
     // Joined someone else's team: the roster answers were about their own.
     clearCareerDraft();
     careerRef.current = null;
+    setCareer(emptyCareerDraft());
     const token = await getToken().catch(() => '');
     if (token) await reportNewTeam(token);
     if (decideAfterJoin(result.role) === 'music') {
@@ -1455,6 +1467,22 @@ export default function OnboardingPage() {
             // saved, so there is no plan left to pick.
             if (purchasePromptsAllowed && TEAM_TRIAL_DAYS > 0) setScreen('career_plan');
             else void goHome();
+          }}
+        />
+      </OnboardingFrame>
+    );
+  }
+
+  if (screen === 'paywall_intro') {
+    const draft = career.artists.length ? career : null;
+    return (
+      <OnboardingFrame name={frameName} narrow>
+        <PaywallIntroScreen
+          intro={paywallIntro(draft, user?.name || name)}
+          artists={draft?.artists.filter((artist) => artist.name.trim()).length ?? 0}
+          onContinue={() => {
+            setScreen('leaving');
+            router.replace('/locked');
           }}
         />
       </OnboardingFrame>

@@ -128,6 +128,9 @@ export interface AnalyticsEventPropertiesMap {
   onboarding_import_opened: { seconds_since_start?: number };
   onboarding_invite_opened: { seconds_since_start?: number };
   onboarding_trial_sheet_viewed: { tier_shown: string; ios: boolean };
+  // #1609: the short screen between onboarding and the plan wall, and its one button.
+  onboarding_paywall_intro_viewed: { artists: number };
+  onboarding_paywall_intro_continued: { seconds_on_screen: number };
   // #1424: the one tap on the sheet, "Who is this team for?". `saved` is false
   // when the answer could not be written (they still see the plan for it).
   onboarding_trial_sheet_answered: { who_for: 'artist' | 'manager' | 'label'; tier_shown: string; saved: boolean };
