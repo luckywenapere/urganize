@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.323.0",
+    date: "December 20, 2026",
+    title: "Shows are back, with Chappi as your coach",
+    tag: "App",
+    highlights: [
+      "Add a show as a project. Pick the day and Chappi plans your prep back from it: your set, a full run, what to send the DJ, soundcheck.",
+      "Answer a few quick questions about the room and the crowd, and Chappi tailors the steps and gives you one tip a week.",
+      "Your next show sits on Home with this week's step, so you can tick it off in one tap.",
+    ],
+  },
+  {
     version: "1.322.0",
     date: "December 20, 2026",
     title: "One link for your fans: buy it or play it",

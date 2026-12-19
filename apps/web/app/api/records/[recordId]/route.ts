@@ -21,6 +21,6 @@ export async function PATCH(request: NextRequest, context: Params) {
   if ('error' in resolved) return resolved.error;
   const parsed = parseRecordPatch(await readJson(request));
   if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
-  const { adminClient, workspaceId } = resolved.context;
-  return respond(await updateRecord(adminClient, workspaceId, recordId, parsed.value), 'record');
+  const { adminClient, workspaceId, userId } = resolved.context;
+  return respond(await updateRecord(adminClient, workspaceId, recordId, parsed.value, userId), 'record');
 }

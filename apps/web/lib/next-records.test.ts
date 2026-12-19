@@ -262,6 +262,7 @@ describe('project types on create and patch (#1389)', () => {
     const r = parseRecordPatch({ type: 'deal' });
     expect('value' in r && r.value.type).toBe('deal');
     expect('error' in parseRecordPatch({ type: 'idea' })).toBe(true);
-    expect('error' in parseRecordPatch({ type: 'show' })).toBe(true);
+    const show = parseRecordPatch({ type: 'show' });
+    expect('value' in show && show.value.type).toBe('show');
   });
 });

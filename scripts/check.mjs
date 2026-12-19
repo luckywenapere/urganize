@@ -2,7 +2,10 @@
 // pnpm check: every gate main must pass, in one command (#1587).
 //
 // Runs the product app's tests, lint and types, plus the marketing site's lint
-// and types, side by side, and prints only what failed. Exit 0 means main may
+// and types, and prints only what failed. Lint and types run side by side; the
+// tests run after them, on their own (#1623): run alongside four other
+// processes on a laptop, the guard tests that read every source file went past
+// even a 30 second limit, so pushes failed on time, never on an assertion. Exit 0 means main may
 // receive this code. The pre-push hook (.githooks/pre-push) runs it before
 // every push, and the product's Vercel build runs the same tests again
 // (apps/web/turbo.json), so a red main cannot go live either way.
@@ -17,7 +20,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CHECKS = [
-  { name: 'web-test', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'vitest', 'run', '--reporter=dot'] },
+  // `alone`: waits for the other checks, then runs with the machine to itself.
+  { name: 'web-test', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'vitest', 'run', '--reporter=dot'], alone: true },
   { name: 'web-lint', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'] },
   { name: 'web-types', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'tsc', '--noEmit'] },
   { name: 'homepage-lint', cwd: 'apps/homepage', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'] },
@@ -56,7 +60,10 @@ if (only && selected.length !== only.length) {
 }
 
 console.log(`Checking: ${selected.map((check) => check.name).join(', ')}`);
-const results = await Promise.all(selected.map(run));
+const together = await Promise.all(selected.filter((check) => !check.alone).map(run));
+const alone = [];
+for (const check of selected.filter((item) => item.alone)) alone.push(await run(check));
+const results = [...alone, ...together];
 const failed = results.filter((result) => !result.ok);
 
 for (const result of failed) {

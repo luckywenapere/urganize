@@ -24,7 +24,14 @@ function closed(task: Task): boolean {
   return task.status === 'done' || task.status === 'cancelled';
 }
 
-export function ProjectTasksCard({ recordId }: { recordId: string }) {
+export function ProjectTasksCard({
+  recordId,
+  variant = 'song',
+}: {
+  recordId: string;
+  /** A show's prep plan (#1623): its own heading, and no song checklist offer. */
+  variant?: 'song' | 'show';
+}) {
   const { openTask, isTaskOpen } = useTaskUI();
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [error, setError] = useState('');
@@ -61,7 +68,7 @@ export function ProjectTasksCard({ recordId }: { recordId: string }) {
   }, [isTaskOpen, load]);
 
   const grouped = useMemo(() => groupProjectTasks(tasks ?? []), [tasks]);
-  const missingChecklist = tasks !== null && !hasSongChecklist(tasks);
+  const missingChecklist = variant === 'song' && tasks !== null && !hasSongChecklist(tasks);
 
   const add = async (title: string) => {
     setBusyKey('manual');
@@ -195,7 +202,7 @@ export function ProjectTasksCard({ recordId }: { recordId: string }) {
       <div className="px-4 pt-3.5 lg:px-5 lg:pt-[18px]">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-sans text-[15px] font-semibold text-content-primary lg:text-lg lg:leading-6">
-            Making the song
+            {variant === 'show' ? 'Your prep' : 'Making the song'}
             {tasks !== null ? (
               <span className="hidden text-[13px] font-medium text-content-secondary lg:inline">
                 {' '}
@@ -268,7 +275,7 @@ export function ProjectTasksCard({ recordId }: { recordId: string }) {
         {grouped.other.length
           ? groupBlock(
               'other',
-              'Other tasks',
+              variant === 'show' ? 'Before the show' : 'Other tasks',
               grouped.other,
               grouped.other.filter(closed).length,
               grouped.other.length
