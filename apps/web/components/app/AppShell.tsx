@@ -288,6 +288,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname?.startsWith('/song/') ||
     // A song's buy page (#1544), opened by fans with no account.
     pathname?.startsWith('/buy/') ||
+    // A rollout's release page (#1626), shared as the one link for fans.
+    pathname?.startsWith('/m/') ||
     // The music side (2026-11-21): the front door for anyone, signed in or not.
     // It carries its own frame (tabs, player), so the workspace chrome around it
     // would be a second app inside the first.

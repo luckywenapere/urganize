@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.322.0",
+    date: "December 20, 2026",
+    title: "One link for your fans: buy it or play it",
+    tag: "App",
+    highlights: [
+      "Your rollout now has its own page, like urganize.co/dorian/lagos-nights. Fans can buy the song or play it on Spotify, Apple Music and the other stores, all from one link.",
+      "Share link on a rollout now gives you this page. Before release day it offers pre-save, and buying opens on the day.",
+      "On an EP or album, fans can play and buy each song on its own.",
+    ],
+  },
+  {
     version: "1.321.3",
     date: "December 20, 2026",
     tag: "Team",

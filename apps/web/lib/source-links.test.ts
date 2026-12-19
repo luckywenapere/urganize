@@ -11,6 +11,15 @@ import {
   sourceLinkProperties,
 } from './source-links';
 
+type Rewrite = { source: string; destination: string };
+/** next.config.js returns the phases object; flatten it to one list. */
+function flattenRewrites(value: unknown): Rewrite[] {
+  if (Array.isArray(value)) return value as Rewrite[];
+  const phases = value as { beforeFiles?: Rewrite[]; afterFiles?: Rewrite[]; fallback?: Rewrite[] };
+  return [...(phases.beforeFiles ?? []), ...(phases.afterFiles ?? []), ...(phases.fallback ?? [])];
+}
+
+
 const require_ = createRequire(import.meta.url);
 const config = require_(join(process.cwd(), 'next.config.js'));
 
@@ -88,7 +97,7 @@ describe('source links', () => {
 
 describe('source link routing', () => {
   it('rewrites every slug to the counting route', async () => {
-    const rewrites = (await config.rewrites()) as Array<{ source: string; destination: string }>;
+    const rewrites = flattenRewrites(await config.rewrites());
     for (const link of SOURCE_LINKS) {
       expect(rewrites).toContainEqual({ source: `/${link.slug}`, destination: `/api/go/${link.slug}` });
     }

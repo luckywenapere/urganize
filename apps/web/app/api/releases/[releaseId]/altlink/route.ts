@@ -7,6 +7,7 @@ import { getTeamAccessForUser } from '@/lib/team-billing-server';
 import { loadSmartLinkView, syncSmartLink } from '@/lib/altlink/server';
 import { emailTeamOutNowQuietly } from '@/lib/release-out-now/server';
 import { afterResponse } from '@/lib/after-response';
+import { ensureReleasePageUrl, readReleasePageUrl } from '@/lib/release-page-server';
 import { isOutNowEmailDay } from '@/lib/code-finder/rules';
 
 // The rollout's Altlink pre-save / smart link (Oct 2026 pilot).
@@ -59,7 +60,16 @@ export async function GET(request: NextRequest, context: { params: Promise<{ rel
     // Release day (#1090): the link exists, so the team hears the song is out.
     // Once only, and only on release day or the day after; checked server-side.
     if (view.link?.url && isOutNowEmailDay(view.facts.releaseDate, Date.now())) afterResponse('out now email', () => emailTeamOutNowQuietly(admin, releaseId));
-    return NextResponse.json({ view, canWrite });
+    // Our own release page (#1626) is the link the team shares: buy plus every
+    // store. Claimed the first time a writer opens a rollout that has a link;
+    // a read-only guest only sees one that already exists. Never fails the view.
+    let pageUrl: string | null = null;
+    if (view.link?.url) {
+      pageUrl = await (canWrite ? ensureReleasePageUrl(admin, releaseId) : readReleasePageUrl(admin, releaseId)).catch(
+        () => null
+      );
+    }
+    return NextResponse.json({ view, canWrite, pageUrl });
   } catch (error) {
     console.error('[altlink] view failed', { releaseId, message: error instanceof Error ? error.message : 'error' });
     return NextResponse.json({ error: 'Could not load the link.' }, { status: 500 });

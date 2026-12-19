@@ -135,6 +135,8 @@ export function SmartLinkSection({ releaseId, onToast, part = 'all', onOpenLink 
   const { openScene } = useSceneOverlay();
   const [view, setView] = useState<SmartLinkView | null>(null);
   const [canWrite, setCanWrite] = useState(false);
+  // Our own release page (#1626): buy plus every store. Shared in place of Altlink's page.
+  const [pageUrl, setPageUrl] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -151,10 +153,11 @@ export function SmartLinkSection({ releaseId, onToast, part = 'all', onOpenLink 
         return;
       }
       if (!response.ok) throw new Error('load');
-      const body = (await response.json()) as { view: SmartLinkView; canWrite: boolean };
+      const body = (await response.json()) as { view: SmartLinkView; canWrite: boolean; pageUrl?: string | null };
       setNow(Date.now());
       setView(body.view);
       setCanWrite(Boolean(body.canWrite));
+      setPageUrl(typeof body.pageUrl === 'string' ? body.pageUrl : null);
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -219,7 +222,7 @@ export function SmartLinkSection({ releaseId, onToast, part = 'all', onOpenLink 
     }
   };
 
-  const url = view?.link?.url ?? null;
+  const url = view?.link?.url ? (pageUrl ?? view.link.url) : null;
 
   const copy = async () => {
     if (!url) return;
@@ -333,6 +336,7 @@ export function SmartLinkSection({ releaseId, onToast, part = 'all', onOpenLink 
       {hidden ? null : phase === 'presave' || phase === 'released' ? (
         <LinkCard
           view={view}
+          shareUrl={url ?? view.link!.url!}
           phase={phase}
           releaseDate={releaseDate}
           copied={copied}
@@ -440,6 +444,7 @@ function Facts({ facts }: { facts: SmartLinkView['facts'] }) {
 
 function LinkCard({
   view,
+  shareUrl,
   phase,
   releaseDate,
   copied,
@@ -449,6 +454,8 @@ function LinkCard({
   showNumbers,
 }: {
   view: SmartLinkView;
+  /** The address to hand out: our release page once claimed, else Altlink's. */
+  shareUrl: string;
   phase: 'presave' | 'released';
   releaseDate: string | null;
   copied: boolean;
@@ -458,7 +465,7 @@ function LinkCard({
   showNumbers: boolean;
 }) {
   const link = view.link!;
-  const url = link.url!;
+  const url = shareUrl;
   const shortUrl = url.replace(/^https?:\/\//, '');
   const day = dayLabel(releaseDate);
   const released = phase === 'released';
