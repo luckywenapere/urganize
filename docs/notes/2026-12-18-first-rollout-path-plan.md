@@ -35,7 +35,7 @@ This plan does not stand alone. It slots into these, in this order:
    - the one current step: the oldest late one, otherwise the earliest due;
    - when the card shows the path and when it goes back to the list (release day passed, or no rollout).
    "Not now" on the invite step is remembered per person in the browser, the way dismissals already are, and the step comes back the next week.
-2. **The card and its skeleton, behind a switch.** `components/home/RolloutPathCard.tsx` plus `RolloutPathCardSkeleton` (the skeleton rule). Switch `NEXT_PUBLIC_FEATURE_ROLLOUT_PATH`, off by default, listed in `packages/config/feature-flags.json`, turned on for Oyin first the same way the three-tab plan does (`?path=on` sets it on the account). The depth (steps shrinking up the card) is CSS only, worked out on scroll; with reduced motion the steps stay flat.
+2. **The card and its skeleton, behind a switch.** `components/home/RolloutPathCard.tsx` plus `RolloutPathCardSkeleton` (the skeleton rule), built to fill the three-tab Home's "Your activities" slot. One kill switch, `NEXT_PUBLIC_FEATURE_ROLLOUT_PATH` (off by default, listed in `packages/config/feature-flags.json`). No second opt-in: the path shows only on the three-tab Home, so whoever has `?tabs=three` on (Oyin first) sees it once the switch is on. The depth (steps shrinking up the card) is CSS only, worked out on scroll; with reduced motion the steps stay flat.
 3. **The sheets.** Continue opens:
    - Pick a release day: the three Fridays from `releaseDayOptions` in `lib/release-this-song.ts`, plus a month calendar for any day. It saves through the same route the rollout page uses, then hands off to the planner as today.
    - Invite one person: the email and link invite that already exists.
@@ -45,6 +45,20 @@ This plan does not stand alone. It slots into these, in this order:
 5. **Counting.** Three events: `rollout_path_viewed`, `rollout_path_step_opened`, `rollout_path_step_done` (with `how`: tap, typed or voice when the assistant did it). The yardstick is the 27 Nov count (#1412): of 16 new accounts, none picked a release day and 2 had a plan.
 
 Each step goes live on its own, in order, after `pnpm check` passes and Oyin approves the pull request.
+
+## How the two Home builds fit together (checked 19 Dec against branch `claude/wonderful-bardeen-ihrfuh`)
+
+Both exist; neither replaces the other. The three-tab build owns the Home page and its cards; this build owns what goes inside one of them.
+
+- **One Home page.** The three-tab Home is `/dashboard/home` (`HOME_TAB_HREF`), drawn by `components/shell/swipe/HomeTabPane.tsx`, step 1 pushed with a stand-in card. The path is a component that page puts in its "Your activities" slot. This build does not add a page, a route or a tab.
+- **One switch to see it.** Theirs: `phone_tabs: 'three'` in `user_metadata`, set by `?tabs=three`. The path adds only a kill switch, no opt-in of its own.
+- **Where it does not show.** Today's two-tab phone (Home and Ask Chappi) and the computer stay as they are. With three tabs off, nobody sees the path.
+- **One chat box.** Theirs (`HomeAskBar` on every tab, with the mic and Talk). The path's sheets only point at it.
+- **One checklist on screen.** When the path shows, the getting-started bar (`lib/home/onboarding.ts`) does not show on Home or on the Artists tab.
+- **Shared, so done once.** The morning brief card and "What your team did" are theirs. The rules for "your activities" (`focusMyTasks` in `lib/home-desktop/tasks.ts`) feed both the plain list and the path, so the two agree on what is yours, including the owner and nobody rule (decision 1).
+- **Order of work.** Their steps 1 to 3 first (tabs, box, Home cards with the slot). This build's step 1 (rules) and the "ask before a release day" change can go in at any time, because neither touches Home. Steps 2 and 3 build against their slot; step 4 swaps in once their step 3 is live.
+- **Files both touch.** `HomeTabPane.tsx`, `lib/analytics/shared.ts`, `packages/config/feature-flags.json`, the changelog and the version numbers. Whoever merges second rebases on the first. No two pull requests open on the same file at once.
+- **Beyond Home.** Asking before a release day changes the assistant everywhere (chat, voice, rollout chats), not only on Home.
 
 ## Asks of the three-tab build
 
@@ -64,7 +78,7 @@ Sent to that session; nothing changes in their plan without Oyin.
 
 1. ~~**Unassigned activities.**~~ **Decided 18 Dec: activities given to nobody count as yours when you own the team.** Activities given to someone else never show on your path.
 2. ~~**Asking first.**~~ **Decided 18 Dec: the assistant asks "Yes, do it?" before it sets or moves a release day, and ticks an activity straight away.** In code: `schedule_release` goes from `level: 'auto'` to `level: 'confirm'` (the gate 15 tools already use, with a confirm builder and a test in the registry pattern); `complete_task` stays `auto`. This is its own small pull request, before step 3.
-3. **"Set rollout budget".** No place in the app stores a budget amount today. Recommended: the sheet saves the amount in that activity's notes and ticks it. Otherwise a new budget field (a migration and more work).
+3. ~~**"Set rollout budget".**~~ **Decided 18 Dec: the sheet saves the amount in that activity's notes, then ticks it.** No new field, no migration.
 4. **Two rollouts before release day.** Recommended: the path follows the nearest release day, with a small "1 more rollout" switch at the top of the card. Not in the mock yet.
 
 ## Not in this plan
