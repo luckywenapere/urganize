@@ -26,5 +26,10 @@ export default defineConfig({
     // the tests are written for a machine that has none (#1602).
     setupFiles: ['./vitest.setup.ts'],
     include: ['lib/**/*.test.ts', 'app/**/*.test.ts'],
+    // Guard tests that read many source files take more than vitest's 5s
+    // default when the pre-push check runs tests, lint and types at once on
+    // a laptop, so pushes failed on time, not on a broken assertion. 30s
+    // still catches a test that hangs.
+    testTimeout: 30_000,
   },
 });
