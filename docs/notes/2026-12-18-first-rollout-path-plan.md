@@ -41,7 +41,7 @@ This plan does not stand alone. It slots into these, in this order:
    - Invite one person: the email and link invite that already exists.
    - An activity: its title, due date and notes, "Mark done" through `TaskCompletionCheckbox` (the same path as every list), and "Open in the plan" for big ones.
    Each sheet has one line: "Or tell your assistant: …", which focuses the chat box.
-4. **On Home.** Once the three-tab Home (their step 3) is live, the path replaces the insides of "Your activities" when the rules say so, and the getting-started bar hides. Both cards share one skeleton height so Home does not jump.
+4. **On Home.** Once the three-tab Home (their step 3) is live, the path replaces the insides of "Your activities" when the rules say so. Both cards share one skeleton height so Home does not jump.
 5. **Counting.** Three events: `rollout_path_viewed`, `rollout_path_step_opened`, `rollout_path_step_done` (with `how`: tap, typed or voice when the assistant did it). The yardstick is the 27 Nov count (#1412): of 16 new accounts, none picked a release day and 2 had a plan.
 
 Each step goes live on its own, in order, after `pnpm check` passes and Oyin approves the pull request.
@@ -50,12 +50,12 @@ Each step goes live on its own, in order, after `pnpm check` passes and Oyin app
 
 Both exist; neither replaces the other. The three-tab build owns the Home page and its cards; this build owns what goes inside one of them.
 
-- **One Home page.** The three-tab Home is `/dashboard/home` (`HOME_TAB_HREF`), drawn by `components/shell/swipe/HomeTabPane.tsx`, step 1 pushed with a stand-in card. The path is a component that page puts in its "Your activities" slot. This build does not add a page, a route or a tab.
+- **One Home page.** The three-tab Home is `/dashboard/home` (`HOME_TAB_HREF`), drawn by `components/shell/swipe/HomeTabPane.tsx`, step 1 in luckywenapere/urganize#1629 (open), with a stand-in card. The path is a component that page puts in its "Your activities" slot. This build does not add a page, a route or a tab.
 - **One switch to see it.** Theirs: `phone_tabs: 'three'` in `user_metadata`, set by `?tabs=three`. The path adds only a kill switch, no opt-in of its own.
 - **Where it does not show.** Today's two-tab phone (Home and Ask Chappi) and the computer stay as they are. With three tabs off, nobody sees the path.
 - **One chat box.** Theirs (`HomeAskBar` on every tab, with the mic and Talk). The path's sheets only point at it.
-- **One checklist on screen.** When the path shows, the getting-started bar (`lib/home/onboarding.ts`) does not show on Home or on the Artists tab.
-- **Shared, so done once.** The morning brief card and "What your team did" are theirs. The rules for "your activities" (`focusMyTasks` in `lib/home-desktop/tasks.ts`) feed both the plain list and the path, so the two agree on what is yours, including the owner and nobody rule (decision 1).
+- **One checklist on screen.** Nothing to hide: the getting-started bar (`components/home/OnboardingBar.tsx`) is drawn only from `app/dashboard/home/HomePageClient.tsx`, which no route renders once their step 1 lands (checked with that session, 19 Dec). Their new Home does not draw it.
+- **Shared, so done once.** The morning brief card and "What your team did" are theirs. The rules for "your activities" (`focusMyTasks` in `lib/home-desktop/tasks.ts`) feed both the plain list and the path. **This build owns the change to `focusMyTasks` for decision 1 (given to nobody counts as the owner's), with its test, in step 1;** their list uses it as it is then (agreed 19 Dec).
 - **Order of work.** Their steps 1 to 3 first (tabs, box, Home cards with the slot). This build's step 1 (rules) and the "ask before a release day" change can go in at any time, because neither touches Home. Steps 2 and 3 build against their slot; step 4 swaps in once their step 3 is live.
 - **Files both touch.** `HomeTabPane.tsx`, `lib/analytics/shared.ts`, `packages/config/feature-flags.json`, the changelog and the version numbers. Whoever merges second rebases on the first. No two pull requests open on the same file at once.
 - **Beyond Home.** Asking before a release day changes the assistant everywhere (chat, voice, rollout chats), not only on Home.
