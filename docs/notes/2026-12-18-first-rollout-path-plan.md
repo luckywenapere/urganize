@@ -79,7 +79,7 @@ Sent to that session; nothing changes in their plan without Oyin.
 1. ~~**Unassigned activities.**~~ **Decided 18 Dec: activities given to nobody count as yours when you own the team.** Activities given to someone else never show on your path.
 2. ~~**Asking first.**~~ **Decided 18 Dec: the assistant asks "Yes, do it?" before it sets or moves a release day, and ticks an activity straight away.** In code: `schedule_release` goes from `level: 'auto'` to `level: 'confirm'` (the gate 15 tools already use, with a confirm builder and a test in the registry pattern); `complete_task` stays `auto`. This is its own small pull request, before step 3.
 3. ~~**"Set rollout budget".**~~ **Decided 18 Dec: the sheet saves the amount in that activity's notes, then ticks it.** No new field, no migration.
-4. **Two rollouts before release day.** Recommended: the path follows the nearest release day, with a small "1 more rollout" switch at the top of the card. Not in the mock yet.
+4. ~~**Two rollouts before release day.**~~ **Decided 19 Dec: the path follows the rollout with the nearest release day, with a small "1 more rollout" switch at the top of the card to see the other.** The switch is remembered per person in the browser; no new field.
 
 ## Not in this plan
 
