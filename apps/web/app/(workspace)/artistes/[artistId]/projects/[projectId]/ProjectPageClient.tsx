@@ -13,6 +13,7 @@ import { ProjectTasksCard } from '@/components/records/ProjectTasksCard';
 import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
 import { FactTile, FeedbackCard, SongStageTrack } from '@/components/projects/SongParts';
+import { ShowTop } from '@/components/projects/ShowParts';
 import { feedbackApi } from '@/lib/feedback/client';
 import { countNewSince } from '@/lib/feedback/share';
 import { readSeen } from '@/lib/feedback/seen';
@@ -874,6 +875,12 @@ export default function ProjectPageClient() {
   // feedback sits on songs and ideas that are still open.
   const open = isOpenRecord(record.status);
   const songTop = record.type === 'song' && open;
+  // A show (#1623): its day, Chappi's questions and this week's tip replace
+  // the song's parts, and its prep plan is the tasks card. No release day.
+  const isShow = record.type === 'show';
+  const showTop = isShow && open;
+  const saveShow = (details: Record<string, string | number | null>) =>
+    run(() => patchRecord(record.id, { details }), { record_id: record.id, action: 'show_facts' });
   const showFeedback = (record.type === 'song' || record.type === 'idea') && open;
   const leadSong = record.songs.find((song) => song.file) ?? null;
   // Read on the client after the project loaded, so no server copy to match.
@@ -1013,7 +1020,7 @@ export default function ProjectPageClient() {
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="truncate text-sm font-medium text-content-secondary">{eyebrow}</p> : null}
           <h1 className="mb-3 mt-0.5 line-clamp-2 font-display text-4xl font-normal leading-[44px] text-content-primary">{record.title}</h1>
-          {record.status !== 'dropped' && !songTop ? <StageSteps status={record.status} /> : null}
+          {record.status !== 'dropped' && !songTop && !isShow ? <StageSteps status={record.status} /> : null}
           {/* The song count sits on the tracklist here, so only the next session is said. */}
           {status.next ? <p className="mt-2 text-[13px] text-status-warning first-letter:uppercase">{status.next}</p> : null}
         </div>
@@ -1029,7 +1036,7 @@ export default function ProjectPageClient() {
               <Link href={`/home?release=${record.releaseId}`} className={desktopFilled}>
                 Open the rollout
               </Link>
-            ) : record.status === 'dropped' ? null : (
+            ) : record.status === 'dropped' || isShow ? null : (
               <button type="button" onClick={openPlanSheet} disabled={busy} className={desktopFilled}>
                 {RELEASE_DAY_BUTTON}
               </button>
@@ -1037,7 +1044,7 @@ export default function ProjectPageClient() {
           </div>
           {planned ? (
             <p className="mt-1.5 text-xs text-content-secondary">This project is now its rollout</p>
-          ) : record.status === 'dropped' ? null : (
+          ) : record.status === 'dropped' || isShow ? null : (
             <p className="mt-1.5 text-xs text-content-secondary">{planHint(record.songs)}</p>
           )}
         </div>
@@ -1075,11 +1082,18 @@ export default function ProjectPageClient() {
         ) : null}
       </p>
 
-      {record.status !== 'dropped' && !songTop ? <StageLine status={record.status} /> : null}
+      {record.status !== 'dropped' && !songTop && !isShow ? <StageLine status={record.status} /> : null}
 
       {/* The song's top half and Get feedback (#1389, mock screens 3, 6 and 7).
           Same two columns as the cards below, so the edges line up on a
           computer: the song on the left, feedback on the right. */}
+      {showTop ? (
+        <div className="space-y-3 lg:max-w-[696px] lg:space-y-4">
+          <SongStageTrack type="show" stage={record.stage} disabled={busy} onPick={moveProjectStage} />
+          <ShowTop details={record.details} busy={busy} onSave={saveShow} />
+        </div>
+      ) : null}
+
       {songTop || showFeedback ? (
         <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-x-6 lg:space-y-0">
           {songTop ? (
@@ -1181,7 +1195,7 @@ export default function ProjectPageClient() {
           </Link>
           <p className="mt-1.5 text-center text-xs text-content-secondary">This project is now its rollout</p>
         </div>
-      ) : (
+      ) : isShow ? null : (
         <div className="lg:hidden">
           <button type="button" onClick={openPlanSheet} disabled={busy} className={greenButton}>
             {RELEASE_DAY_BUTTON}
@@ -1197,7 +1211,7 @@ export default function ProjectPageClient() {
       ) : null}
 
       {/* Songs: a numbered tracklist with four stage bars (mock screen 3) */}
-      {record.songs.length ? (
+      {isShow ? null : record.songs.length ? (
         <Card title="Tracklist" count={status.main} aside="Idea · Rec · Mix · Done" asideClassName="lg:hidden" className="lg:col-start-1">
           {/* lg (mock note 5): each bar sits under its name. The names are the
               app's own stage names; the bars say them to a screen reader. */}
@@ -1305,12 +1319,12 @@ export default function ProjectPageClient() {
           under the songs because the songs are why the tasks exist. */}
       {hasTasks ? (
         <div className="min-w-0 lg:col-start-2 lg:row-span-5 lg:row-start-1">
-          <ProjectTasksCard recordId={record.id} />
+          <ProjectTasksCard recordId={record.id} variant={isShow ? 'show' : 'song'} />
         </div>
       ) : null}
 
       {/* Sessions with a little date block (mock screen 3) */}
-      {record.sessions.length || (draft && draft.id === null) ? (
+      {!isShow && (record.sessions.length || (draft && draft.id === null)) ? (
         <Card
           title="Sessions"
           className="lg:col-start-1"

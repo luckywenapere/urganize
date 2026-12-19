@@ -12,10 +12,10 @@ import {
 } from './types';
 
 describe('project types', () => {
-  it('has the four types the brief decided, Release and Show excluded', () => {
-    expect([...PROJECT_TYPES]).toEqual(['idea', 'song', 'video', 'deal']);
+  it('has the five types, Release excluded (Show joined on 18 Dec 2026, #1623)', () => {
+    expect([...PROJECT_TYPES]).toEqual(['idea', 'song', 'video', 'deal', 'show']);
     expect(isProjectType('release')).toBe(false);
-    expect(isProjectType('show')).toBe(false);
+    expect(isProjectType('show')).toBe(true);
     expect(isProjectType('song')).toBe(true);
   });
 
@@ -23,6 +23,7 @@ describe('project types', () => {
     expect(STAGES_BY_TYPE.idea).toEqual([]);
     expect(STAGES_BY_TYPE.song).toEqual(['idea', 'writing', 'recording', 'mixing', 'mastered']);
     expect(STAGES_BY_TYPE.video).toEqual(['treatment', 'prep', 'shoot', 'edit', 'final']);
+    expect(STAGES_BY_TYPE.show).toEqual(['booked', 'prep', 'show_day', 'debrief']);
     expect(STAGES_BY_TYPE.deal).toEqual(['talks', 'signed', 'approval', 'live', 'paid']);
   });
 

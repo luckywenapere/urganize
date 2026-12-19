@@ -9,20 +9,23 @@ import { DialogPanel } from '@/components/shared/DialogPanel';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { projectHref } from '@/lib/artist-page';
-import { fetchArtistRecords, startRecord } from '@/lib/next-records-client';
+import { fetchArtistRecords, patchRecord, startRecord } from '@/lib/next-records-client';
+import { lagosToday } from '@/lib/next-records';
 import type { RecordSummary } from '@/lib/next-records';
 import { isUntitledRecord } from '@/components/artists/ArtistRecordsCard';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 
 /** What a new project can be (#1389, mock screen 2). "release" is not a
  *  project row: it hands over to the rollout create form. */
-type Choice = 'idea' | 'song' | 'release' | 'video' | 'deal';
+type Choice = 'idea' | 'song' | 'release' | 'video' | 'deal' | 'show';
 // Music video and Brand deal join this list when their pages are built (#1389
 // build steps 4 and 5); until then they would open a song's page.
 const CHOICES: ReadonlyArray<readonly [Choice, string]> = [
   ['idea', 'Just an idea'],
   ['song', 'Song'],
   ['release', 'Release'],
+  // A show (#1623): Chappi plans the prep for it from its day.
+  ['show', 'Show'],
 ];
 
 /**
@@ -52,6 +55,7 @@ export function StartNextSheet({
   const [choice, setChoice] = useState<Choice>('idea');
   const [songs, setSongs] = useState<RecordSummary[]>([]);
   const [forSong, setForSong] = useState<string>('');
+  const [showDate, setShowDate] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -87,6 +91,10 @@ export function StartNextSheet({
       onRelease?.(artistId);
       return;
     }
+    if (choice === 'show' && !showDate) {
+      setError('Pick the day of the show.');
+      return;
+    }
     setBusy(true);
     setError('');
     const result = await startRecord(artistId, {
@@ -99,6 +107,9 @@ export function StartNextSheet({
       setBusy(false);
       return;
     }
+    // The day goes in as a detail, which builds the prep plan. If it fails the
+    // show still exists and its page asks for the day again.
+    if (choice === 'show') await patchRecord(result.record.id, { details: { show_date: showDate } });
     captureAnalyticsEvent({ name: 'project_started', properties: { source, stage: choice } });
     onClose();
     router.push(projectHref(artistId, result.record.id));
@@ -134,7 +145,7 @@ export function StartNextSheet({
             type="text"
             value={title}
             maxLength={140}
-            placeholder="A name, or leave it for later"
+            placeholder={choice === 'show' ? 'Where is the show? For example Hard Rock, Lagos' : 'A name, or leave it for later'}
             data-autofocus
             onChange={(event) => setTitle(event.target.value)}
             className="motion-focus h-11 w-full rounded-[10px] border border-stroke-control bg-bg-base px-3 text-sm text-content-primary placeholder:text-content-tertiary focus:border-stroke-strong focus:outline-none"
@@ -185,6 +196,19 @@ export function StartNextSheet({
             ))}
           </div>
         </fieldset>
+
+        {choice === 'show' ? (
+          <label className="mt-4 block">
+            <span className="mb-1.5 block text-[13px] text-content-secondary">Day of the show</span>
+            <input
+              type="date"
+              value={showDate}
+              min={lagosToday()}
+              onChange={(event) => setShowDate(event.target.value)}
+              className="motion-focus h-11 w-full rounded-[10px] border border-stroke-control bg-bg-base px-3 text-sm text-content-primary focus:border-stroke-strong focus:outline-none"
+            />
+          </label>
+        ) : null}
 
         {wantsSong && songs.length > 0 ? (
           <label className="mt-4 block">

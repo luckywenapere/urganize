@@ -1,12 +1,13 @@
 // Projects as their own objects (#1389, docs/notes/2026-12-04-projects-architecture.md).
 //
-// The four types stored in `projects.type`. Release and Show are projects on
-// screen but stay their own tables (`releases`, `events`), so they are not here.
+// The types stored in `projects.type`. Release is a project on screen but
+// stays its own table (`releases`). Show joined the projects table on
+// 18 Dec 2026 (#1623); the old `events` table is no longer read.
 // STAGES_BY_TYPE must match `projects_stage_check` in
 // supabase/migrations/20261204120000_projects_table.sql: the database refuses
 // any pair not listed here.
 
-export const PROJECT_TYPES = ['idea', 'song', 'video', 'deal'] as const;
+export const PROJECT_TYPES = ['idea', 'song', 'video', 'deal', 'show'] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 export const STAGES_BY_TYPE = {
@@ -14,6 +15,8 @@ export const STAGES_BY_TYPE = {
   song: ['idea', 'writing', 'recording', 'mixing', 'mastered'],
   video: ['treatment', 'prep', 'shoot', 'edit', 'final'],
   deal: ['talks', 'signed', 'approval', 'live', 'paid'],
+  // A show (#1623): Chappi coaches the artist from the performance playbook.
+  show: ['booked', 'prep', 'show_day', 'debrief'],
 } as const satisfies Record<ProjectType, readonly string[]>;
 
 export type ProjectStage = (typeof STAGES_BY_TYPE)[ProjectType][number];

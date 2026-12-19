@@ -7,6 +7,14 @@
 // team: nothing here charges or sends money (decision 4, 4 Dec 2026).
 
 import type { ProjectType } from './types';
+import {
+  SHOW_CAREER_STAGES,
+  SHOW_CROWDS,
+  SHOW_ROOMS,
+  SHOW_SETUPS,
+  SHOW_SLOTS,
+  SHOW_STYLES,
+} from '../shows/playbook';
 
 type FieldKind =
   | { kind: 'int'; min: number; max: number }
@@ -14,7 +22,8 @@ type FieldKind =
   | { kind: 'text'; max: number }
   | { kind: 'date' }
   | { kind: 'time' }
-  | { kind: 'uuid' };
+  | { kind: 'uuid' }
+  | { kind: 'choice'; options: readonly string[] };
 
 const MAX_KOBO = 1_000_000_000_000_000; // ₦10 trillion: a typo guard, not a limit anyone meets.
 
@@ -47,6 +56,20 @@ const FIELDS: Record<ProjectType, Record<string, FieldKind>> = {
     exclusive_until: { kind: 'date' },
     exclusive_note: { kind: 'text', max: 200 },
   },
+  // The show facts Chappi tailors its prep plan to (#1623). Each choice is
+  // one of the playbook's own tags, so a stored value always matches a tip.
+  show: {
+    show_date: { kind: 'date' },
+    show_time: { kind: 'time' },
+    venue: { kind: 'text', max: 120 },
+    set_minutes: { kind: 'int', min: 5, max: 240 },
+    room: { kind: 'choice', options: SHOW_ROOMS },
+    crowd: { kind: 'choice', options: SHOW_CROWDS },
+    slot: { kind: 'choice', options: SHOW_SLOTS },
+    setup: { kind: 'choice', options: SHOW_SETUPS },
+    career_stage: { kind: 'choice', options: SHOW_CAREER_STAGES },
+    style: { kind: 'choice', options: SHOW_STYLES },
+  },
 };
 
 /** What each field is called in an error a person reads. */
@@ -72,6 +95,16 @@ const LABEL: Record<string, string> = {
   invoice_note: 'Invoice note',
   exclusive_until: 'Exclusive until',
   exclusive_note: 'Exclusivity note',
+  show_date: 'Show day',
+  show_time: 'Set time',
+  venue: 'Venue',
+  set_minutes: 'Set length',
+  room: 'Room',
+  crowd: 'Crowd',
+  slot: 'Slot',
+  setup: 'How you perform',
+  career_stage: 'Where you are',
+  style: 'Your style',
 };
 
 export type ProjectDetails = Record<string, string | number>;
@@ -119,6 +152,9 @@ function checkField(spec: FieldKind, value: unknown): { value?: string | number;
     case 'uuid':
       if (typeof value !== 'string' || !UUID_RE.test(value)) return { error: 'must be an id' };
       return { value: value.toLowerCase() };
+    case 'choice':
+      if (typeof value !== 'string' || !spec.options.includes(value)) return { error: 'is not one of the choices' };
+      return { value };
   }
 }
 

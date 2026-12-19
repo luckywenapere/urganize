@@ -2,6 +2,7 @@ import { type Db, type TableInsert } from '@/lib/supabase/database';
 import { isProjectType, isStageForType, startingTypeAndStage, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
 import { mergeProjectDetails, parseProjectDetails, readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
+import { syncShowPlan } from '@/lib/shows/plan-server';
 import { removePhotoObject, signPhotoPath } from '@/lib/profile-photo-server';
 import {
   isOpenRecord,
@@ -210,6 +211,8 @@ export async function createRecord(
     .single();
   if (error || !data) return fail(500, 'Could not start the record.');
   const recordId = text((data as Row).id);
+  // A show gets its prep plan once it has a day (#1623), never the song list.
+  if (input.type === 'show') return readRecord(admin, input.workspaceId, recordId);
   // Best effort: the project exists either way, and its page offers the
   // checklist again when none of it is there.
   const seeded = await seedSongChecklist(admin, {
@@ -407,7 +410,9 @@ export async function updateRecord(
   admin: Db,
   workspaceId: string,
   recordId: string,
-  patch: RecordPatch
+  patch: RecordPatch,
+  /** Who made the change: a show's new prep steps are theirs (#1623). */
+  userId: string | null = null
 ): Promise<RecordsResult<NextRecord>> {
   // Turning an idea into another type (#1389): only from an idea, conditional
   // on the stored type so two taps cannot both land. Tasks, files, chat and
@@ -430,6 +435,7 @@ export async function updateRecord(
   // stored type, so they are checked against it here, never trusted as sent.
   const { stage, details, ...columns } = patch;
   const fields: Row = { ...columns };
+  let showDetails: Record<string, unknown> | null = null;
   if (stage !== undefined || details !== undefined) {
     const current = await admin
       .from(RECORDS_TABLE)
@@ -454,6 +460,7 @@ export async function updateRecord(
         return fail(400, 'More people cannot sign than are on the split.');
       }
       fields.details = merged;
+      if (type === 'show') showDetails = merged;
     }
   }
   // A project that became a rollout stays planned: a status change never
@@ -474,6 +481,9 @@ export async function updateRecord(
       .not('status', 'in', '(done,cancelled)');
     if (closed.error) console.error('[next-records] closing the tasks of a dropped project failed:', closed.error.message);
   }
+  // A show's day or facts changed: its prep plan follows (#1623). Best effort,
+  // the details are saved either way and the next save tries again.
+  if (showDetails && userId) await syncShowPlan(admin, { workspaceId, recordId, userId, details: showDetails });
   return readRecord(admin, workspaceId, recordId);
 }
 

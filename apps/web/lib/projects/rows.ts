@@ -10,6 +10,7 @@ const TYPE_LABEL: Record<ProjectType, string> = {
   song: 'Song',
   video: 'Music video',
   deal: 'Brand deal',
+  show: 'Show',
 };
 
 export function projectTypeLabel(type: ProjectType): string {
@@ -32,6 +33,9 @@ const STAGE_LABEL: Record<string, string> = {
   approval: 'Approval',
   live: 'Live',
   paid: 'Paid',
+  booked: 'Booked',
+  show_day: 'Show day',
+  debrief: 'Debrief',
 };
 
 export function projectStageLabel(stage: string | null): string | null {
@@ -105,6 +109,12 @@ export function projectRowLine(p: ProjectRowInput): string {
         return [stage, `${formatNaira(num(p.details, 'paid_kobo') ?? 0)} of ${formatNaira(fee)} paid`].filter(Boolean).join(' · ');
       }
       return stage ?? 'Brand deal';
+    }
+    case 'show': {
+      const day = str(p.details, 'show_date');
+      const venue = str(p.details, 'venue');
+      const parts = [day ? shortDate(day) : null, venue].filter(Boolean);
+      return parts.length ? parts.join(' · ') : (stage ?? 'Show');
     }
   }
 }

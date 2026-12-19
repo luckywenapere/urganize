@@ -556,6 +556,7 @@ export interface AnalyticsEventPropertiesMap {
       /** A song project's own step, tempo and key, or splits (#1389). */
       | 'project_stage'
       | 'song_facts'
+      | 'show_facts'
       /** Share opened the project's feedback link (#1389). */
       | 'shared';
     stage?: 'idea' | 'recording' | 'mixing' | 'done';
@@ -722,7 +723,7 @@ export interface AnalyticsEventPropertiesMap {
    *  stage is what it started as; 'release' hands over to the rollout form. */
   project_started: {
     source: 'review' | 'home' | 'artist_page';
-    stage: 'idea' | 'making' | 'song' | 'release' | 'video' | 'deal';
+    stage: 'idea' | 'making' | 'song' | 'release' | 'video' | 'deal' | 'show';
   };
   /**
    * Self-serve checkout (2026-10-22, lib/self-serve.ts). One shape for the

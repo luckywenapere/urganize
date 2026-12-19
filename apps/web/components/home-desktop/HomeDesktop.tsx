@@ -44,6 +44,7 @@ import { useShellStore } from '@/stores/useShellStore';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { displayReleaseTitle } from '@/types/releases';
 import { OutNowCards } from '@/components/home/OutNowCards';
+import { NextShowCard } from '@/components/home/NextShowCard';
 import { ProfilePhotoPicker } from '@/components/shared/ProfilePhotoPicker';
 import { useTeamPage } from '@/components/team/useTeamPage';
 import {
@@ -201,6 +202,8 @@ export function HomeDesktop({
 
   return (
     <div className={`${HOME_DESKTOP_WIDTH} section-list-enter flex flex-col gap-7 pb-12`} data-home-layout="desktop">
+      {/* The next show (#1623): above the blocks, and nothing at all when there is none. */}
+      <NextShowCard />
       {layoutRows(layout.order).map((row) => (
         <ErrorBoundary key={row.join('+')} name={`home-desktop-${row.join('-')}`} onError={reportBoundaryError}>
           {row.length === 2 ? (
