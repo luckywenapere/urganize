@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import ArtistsPageClient from '@/app/(workspace)/artistes/ArtistsPageClient';
+import TeamPageClient from '@/app/(workspace)/team/TeamPageClient';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { PageBar } from '@/components/shell/PageBar';
 import { MainMorph } from '@/components/motion/MainMorph';
@@ -40,6 +41,7 @@ import { UrgAnsPane, showMain } from './UrgAnsPane';
 import { SessionsPane } from './SessionsPane';
 import { SettingsPane } from './SettingsPane';
 import { BackPill } from './BackPill';
+import { HomeTabPane } from './HomeTabPane';
 
 const TeamChatPanel = dynamic(() => import('@/components/team-chat/TeamChatPanel').then((m) => m.TeamChatPanel));
 const CommandBar = dynamic(() => import('@/components/shell/CommandBar').then((m) => m.CommandBar));
@@ -75,7 +77,9 @@ export function SwipeFrame({
   // /home is the Artists tab; /home?release=<id> is a rollout, a
   // pushed page drawn over it (Oct 30, 2026: the artist list moved to /home).
   const searchParams = useSearchParams();
-  const tab = swipeTabForPath(pathname, searchParams);
+  // Two tabs, or Home · Artists · Team for an account that asked (#1621).
+  const layout = useSwipeNavStore((state) => state.phoneTabs);
+  const tab = swipeTabForPath(pathname, searchParams, layout);
   const onTab = tab !== null;
   const loadNeedsYou = useNeedsYouStore((state) => state.load);
   const sessionOpen = useSessionsViewStore((state) => state.releaseId !== null);
@@ -91,12 +95,12 @@ export function SwipeFrame({
     const place: TabMemoryPlace = {
       path: `${pathname}${searchString ? `?${searchString}` : ''}`,
       onTab,
-      area: swipeAreaForPath(pathname, searchString),
+      area: swipeAreaForPath(pathname, searchString, layout),
     };
     const store = useTabMemoryStore.getState();
     store.setHomePath(nextHomeMemory(store.homePath, lastPlace.current, place));
     lastPlace.current = place;
-  }, [pathname, searchString, onTab]);
+  }, [pathname, searchString, onTab, layout]);
 
   useEffect(() => {
     void loadNeedsYou();
@@ -142,7 +146,19 @@ export function SwipeFrame({
           <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col focus:outline-none">
             <WorkspacePageErrorBoundary>
               <SwipePager
+                key={layout}
+                layout={layout}
                 panes={{
+                  ...(layout === 'three'
+                    ? {
+                        home: <HomeTabPane />,
+                        team: (
+                          <div className="swipe-page mx-auto w-full max-w-[40rem] px-5">
+                            <TeamPageClient />
+                          </div>
+                        ),
+                      }
+                    : {}),
                   artists: (
                     <div className="swipe-page mx-auto w-full max-w-[40rem] px-5">
                       <ArtistsPageClient swipe active={tab === 'artists'} />

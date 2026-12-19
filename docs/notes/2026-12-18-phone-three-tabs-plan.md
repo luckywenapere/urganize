@@ -1,0 +1,49 @@
+# Phone in three tabs: build plan (2026-12-18, #1621, #1613, plan only)
+
+Oyin said yes to the mock `docs/mocks/phone-three-tabs/mock.html` on 18 Dec 2026: three tabs on a phone, Home, Artists, Team. This is the plan. No code is written until he says yes to it.
+
+## What changes, in plain words
+
+- The phone's top tabs go from **Home · Ask Chappi** to **Home · Artists · Team**.
+- The assistant leaves the tab row. A chat box sits at the bottom of every tab and opens the full chat.
+- Home becomes a "what needs me today" page: the morning brief, your activities to tick, what your team did.
+- Artists gets today's artist list (what phone Home shows now).
+- Team gets the Team page, plus the team chats and what you delegated.
+- The computer is not changed by this plan.
+
+## Where things are today (read on main, 18 Dec)
+
+- Phone tabs: `SWIPE_TABS` in `apps/web/lib/swipe-nav.ts` (Home = `/dashboard`, Ask Chappi = `/dashboard/urgans`), drawn by `components/shell/swipe/SwipeTopBar.tsx` and paged by `SwipePager.tsx`. The rollout chats are a page inside Ask Chappi (`SessionsPane.tsx`), Settings is the page after them.
+- Phone Home today is the artist list (`HOME_PATH = '/dashboard'`).
+- Team page: `/dashboard/team` (`TEAM_HREF`), reached today from the photo menu.
+- Reusable rules: `focusMyTasks`, `selectDelegated` in `lib/home-desktop/tasks.ts` (tested); the morning brief in `lib/chappi/morning-brief.ts` and `ChappiBriefCard.tsx`; the main chat in `swipe/main-thread.ts` and `UrgAnsPane.tsx`.
+
+## Steps, one pull request each
+
+1. **The tab row.** `SWIPE_TABS` becomes Home, Artists, Team. Home gets its own address (`/dashboard/home`, which redirects today); Artists keeps `/dashboard`; Team is `/dashboard/team`. Update `swipeLitTab`, `swipeUnderline` and their tests. The rollout chats page moves out of the swipe row (step 2 opens it). Settings stays the last page, from your photo.
+2. **The chat box on every tab.** One pinned box at the bottom of the swipe frame ("Ask your assistant"). Tapping it opens the main chat as a sheet (`SwipeSheet`), with the brief and history. A "Rollout chats" row at the top of that sheet keeps the per-rollout chats reachable. Lists get bottom padding so the box never covers the last row.
+3. **Home.** Three cards, each with its own skeleton (the skeleton rule):
+   - Morning brief: today's brief, shortened to two lines, "Read the brief" opens the chat sheet. If there is no brief today, a plain greeting.
+   - Your activities: `focusMyTasks`, top 3 for today, ticked through `TaskCompletionCheckbox` (same path as every list). The path from #1614 takes this card's place while a rollout is before its release day (decided 18 Dec).
+   - What your team did: the #1613 feed, one line per event.
+4. **What your team did, the data.** A pure builder in `lib/home/team-feed.ts` (tested first) that takes task activity, comments, how-it-went reviews, pitches marked added and release dates, groups one person's ticks on one rollout per day into one line, and keeps only rollouts the viewer can open. A small change to the task update log adds the new status to its metadata, so "finished" is exact. No new table, no migration.
+5. **Artists tab.** Today's phone artist list, with Next drop on top and "Plan a rollout" as the one main button.
+6. **Team tab.** The Team page on a phone, plus a "Team chats" card (the rollout and project team chats, newest first, unread count) and a "You delegated" card (`selectDelegated`, top 3).
+
+Each step goes live on its own, in order, after `pnpm check` passes and Oyin approves the pull request.
+
+## Checks
+
+- Unit tests: tab row rules, team feed builder, Home card picks.
+- `pnpm verify` screenshots of all three tabs on a phone, light and dark, before each pull request.
+- Manual: swipe between the three tabs, open the chat box from each, tick an activity on Home.
+
+## Decisions for Oyin
+
+1. ~~The assistant: only the box, or also a tab?~~ **Decided 18 Dec: only the box at the bottom of every tab. No assistant tab on a phone.**
+2. ~~A switch to turn it off?~~ **Decided 18 Dec: one switch, on for Oyin first, then everyone.** Build it the way the swipe menu was rolled out (`lib/swipe-nav.ts`): a build flag `NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS` as the kill switch (listed in `packages/config/feature-flags.json`), plus a per-account setting in `user_metadata` that a `?tabs=three` link turns on. Oyin opens that link first; when he is happy, the default flips to on for everyone.
+3. ~~Home with the path (#1614)?~~ **Decided 18 Dec: Home's order is the morning brief, then the path while a rollout is before its release day, then What your team did. After release day, or with no rollout coming, Your activities comes back in the path's place.** Build Home with Your activities first; the path slots into that card when its own plan is approved.
+
+## Progress
+
+- **Step 1 built (18 Dec 2026, v1.321.1 after the short-address move).** `swipeTabsFor`, `swipePagesFor`, `fingerReach` and `resolvePhoneTabs` in `lib/swipe-nav.ts` take a layout ('two' default, so nothing changes for anyone else); tests in `lib/phone-tabs.test.ts`. `?tabs=three` on any app page writes `user_metadata.phone_tabs` ('three'), `?tabs=two` turns it back; cached with the swipe switch in `urganize.swipe-nav.v1`. Kill switch `NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS=false`. The pager remounts per layout (`key={layout}`). The Home tab is a plain card until step 3. After pages moved to short addresses (v1.321.0), the three-tab Home tab is `/home`, Artists is `/artistes` (the list's second address) and Team is `/team`; a rollout still opens over `/home?release=` and lights Artists. In the two-tab row `/home` is still the artist list. Links elsewhere in the app that point at `/home` for the artist list land on the Home tab for a three-tab account. The assistant page is reached only by the box; a finger never swipes from Team into it.

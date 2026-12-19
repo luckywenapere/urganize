@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from '@urganize/ui';
-import { SWIPE_TABS, lerpIndicator, swipeAreaForPath, swipeBackAction, swipeBackFor, swipeLitTab, swipeTabIndex, swipeUnderline, type SwipeTabKey } from '@/lib/swipe-nav';
+import { swipeTabsFor, lerpIndicator, swipeAreaForPath, swipeBackAction, swipeBackFor, swipeLitTab, swipeTabIndex, swipeUnderline, type SwipeTabKey } from '@/lib/swipe-nav';
 import { readPreviousLocation } from '@/lib/nav-history';
 import { ArrowLeft } from '@/components/icons';
 import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
@@ -24,9 +24,12 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
  */
 export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; pagerActive: boolean }) {
   const pathname = usePathname();
-  const area = swipeAreaForPath(pathname);
+  // Two tabs (Home, Ask Chappi) or three (Home, Artists, Team; #1621).
+  const layout = useSwipeNavStore((state) => state.phoneTabs);
+  const tabs = swipeTabsFor(layout);
+  const area = swipeAreaForPath(pathname, undefined, layout);
   const router = useRouter();
-  const back = pagerActive ? null : swipeBackFor(pathname);
+  const back = pagerActive ? null : swipeBackFor(pathname, layout);
   const go = useSwipeNavStore((state) => state.go);
   const unread = useNeedsYouStore((state) => state.items.reduce((count, item) => (item.read ? count : count + 1), 0));
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -52,7 +55,7 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
       // The rollout chats sit inside Ask Chappi, so the underline holds there;
       // on the way to Settings it fades, and the ring on your photo says where
       // you are instead (#1320).
-      const underline = swipeUnderline(progress);
+      const underline = swipeUnderline(progress, layout);
       const { left, width } = lerpIndicator(rects, underline.tab);
       indicator.style.transform = `translateX(${left}px)`;
       indicator.style.width = `${width}px`;
@@ -72,7 +75,7 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
         return;
       }
       indicator.style.opacity = '1';
-      paint(swipeTabIndex(area));
+      paint(swipeTabIndex(area, layout));
       return;
     }
     indicator.style.opacity = '1';
@@ -88,7 +91,7 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
       unsubscribe();
       window.removeEventListener('resize', onResize);
     };
-  }, [pagerActive, area]);
+  }, [pagerActive, area, layout]);
 
   const onTab = (key: SwipeTabKey) => (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!pagerActive || !go) return;
@@ -106,13 +109,13 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
       data-swipe-topbar
     >
       <div className="relative flex h-[50px] items-center px-5 md:h-[72px] md:px-8">
-        <Link href={SWIPE_TABS[0].href} className="motion-focus hidden items-center md:flex" aria-label="Urganize, Artists">
+        <Link href={tabs[0].href} className="motion-focus hidden items-center md:flex" aria-label="Urganize, Artists">
           <Logo size="sm" priority />
         </Link>
         <nav aria-label="Primary" className="flex h-full items-center md:absolute md:inset-y-0 md:left-1/2 md:-translate-x-1/2">
           <div ref={rowRef} className="relative flex h-full items-center gap-6 md:gap-14">
-            {SWIPE_TABS.map((tab, i) => {
-              const active = area !== null && swipeLitTab(area) === tab.key;
+            {tabs.map((tab, i) => {
+              const active = area !== null && swipeLitTab(area, layout) === tab.key;
               return (
                 <Link
                   key={tab.key}
@@ -133,7 +136,7 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
                   >
                     {tab.label}
                   </span>
-                  {tab.key === 'urgans' && unread > 0 && (area === null || swipeLitTab(area) !== 'urgans') ? (
+                  {tab.key === 'urgans' && unread > 0 && (area === null || swipeLitTab(area, layout) !== 'urgans') ? (
                     <>
                       <span aria-hidden="true" className="absolute -right-2 top-[13px] h-1.5 w-1.5 rounded-full bg-brand md:top-[23px]" />
                       <span className="sr-only">, something needs you</span>

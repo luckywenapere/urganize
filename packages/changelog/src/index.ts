@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.321.1",
+    date: "December 19, 2026",
+    tag: "App",
+    listed: false,
+    highlights: [
+      "On a phone, a new tab row is being tried: Home, Artists and Team, with your assistant in the box at the bottom.",
+    ],
+  },
+  {
     version: "1.321.0",
     date: "December 18, 2026",
     title: "One address: urganize.co",

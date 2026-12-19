@@ -16,7 +16,19 @@ import { isWorkspacePath } from '@/lib/workspace-paths';
 import { URGANS_HREF, ARTISTS_HREF, TEAM_HREF, CATALOGUE_LABEL, CHAT_NAV_LABEL } from './shell-nav';
 import { artistIdFromPath } from './artist-page';
 
-export type SwipeTabKey = 'artists' | 'urgans' | 'sessions' | 'settings';
+export type SwipeTabKey = 'home' | 'artists' | 'team' | 'urgans' | 'sessions' | 'settings';
+
+/** Which phone tab row a person sees (#1621): 'two' is today's Home and Ask
+ *  Chappi; 'three' is Home, Artists and Team with the assistant only as the box
+ *  at the bottom. Off ('two') unless the account asks for three. */
+export type PhoneTabs = 'two' | 'three';
+
+/** The Home tab's address in the three-tab row. /home is the artist list in
+ *  the two-tab row; with three tabs it is Home and the list is /artistes. */
+export const HOME_TAB_HREF = '/home';
+
+/** The Artists tab's address in the three-tab row (the list's other address). */
+export const ARTISTS_TAB_HREF = '/artistes';
 
 /** The Settings page (Nov 2, 2026): the fourth page of the swipe row, after
  *  Rollouts, opened from your photo. It has no label in the tab row. */
@@ -48,19 +60,61 @@ export const SWIPE_PAGES: readonly SwipeTab[] = [
   { key: 'settings', label: 'Settings', href: SETTINGS_PAGE_HREF },
 ];
 
+/** The three-tab row (#1621, Oyin approved 18 Dec 2026): Home, Artists, Team.
+ *  The assistant has no tab; the box at the bottom of every tab opens it. */
+export const THREE_TABS: readonly SwipeTab[] = [
+  { key: 'home', label: 'Home', href: HOME_TAB_HREF },
+  { key: 'artists', label: 'Artists', href: ARTISTS_TAB_HREF },
+  { key: 'team', label: 'Team', href: TEAM_HREF },
+];
+
+/** Every page of the three-tab row: the tabs, then the assistant, the rollout
+ *  chats and Settings, which no finger reaches from the tabs. */
+export const THREE_PAGES: readonly SwipeTab[] = [
+  ...THREE_TABS,
+  { key: 'urgans', label: 'Assistant', href: URGANS_HREF },
+  { key: 'sessions', label: 'Rollouts', href: SESSIONS_HREF },
+  { key: 'settings', label: 'Settings', href: SETTINGS_PAGE_HREF },
+];
+
+export function swipeTabsFor(layout: PhoneTabs = 'two'): readonly SwipeTab[] {
+  return layout === 'three' ? THREE_TABS : SWIPE_TABS;
+}
+
+export function swipePagesFor(layout: PhoneTabs = 'two'): readonly SwipeTab[] {
+  return layout === 'three' ? THREE_PAGES : SWIPE_PAGES;
+}
+
 /** The tab lit for a page: the rollout chats belong to Ask Chappi, Settings to
- *  no tab (the ring on your photo says where you are). */
-export function swipeLitTab(key: SwipeTabKey): SwipeTabKey | null {
-  if (key === 'sessions') return 'urgans';
-  return SWIPE_TABS.some((tab) => tab.key === key) ? key : null;
+ *  no tab (the ring on your photo says where you are). In three tabs the
+ *  assistant pages light nothing. */
+export function swipeLitTab(key: SwipeTabKey, layout: PhoneTabs = 'two'): SwipeTabKey | null {
+  if (layout === 'two' && key === 'sessions') return 'urgans';
+  return swipeTabsFor(layout).some((tab) => tab.key === key) ? key : null;
+}
+
+/**
+ * How many pages a finger can reach from `index`. Two tabs: Settings is entered
+ * only by tapping your photo, never by swiping on from Rollouts; from Settings a
+ * swipe slides out to Rollouts (founder, Nov 2, 2026). Three tabs: a finger
+ * moves across the tabs only; from a page after them it can swipe back, never on.
+ */
+export function fingerReach(index: number, layout: PhoneTabs = 'two'): number {
+  const count = swipePagesFor(layout).length;
+  if (layout === 'three') {
+    const tabs = THREE_TABS.length;
+    return index < tabs ? tabs : Math.min(count, index + 1);
+  }
+  return index === count - 1 ? count : count - 1;
 }
 
 /** Where the underline sits for the pager's progress (in pages): it follows
  *  the swipe across the tabs, holds under Ask Chappi on the rollout chats, and
  *  fades out on the way to Settings. */
-export function swipeUnderline(progress: number): { tab: number; opacity: number } {
-  const last = SWIPE_TABS.length - 1;
-  const settings = SWIPE_PAGES.findIndex((page) => page.key === 'settings');
+export function swipeUnderline(progress: number, layout: PhoneTabs = 'two'): { tab: number; opacity: number } {
+  const last = swipeTabsFor(layout).length - 1;
+  // Three tabs: it fades on the way past Team, since no page after it has a tab.
+  const settings = layout === 'three' ? last + 1 : SWIPE_PAGES.findIndex((page) => page.key === 'settings');
   return {
     tab: Math.max(0, Math.min(last, progress)),
     opacity: Math.max(0, Math.min(1, settings - progress)),
@@ -83,6 +137,26 @@ export function resolveSwipeNav(input: { allOff?: boolean; metadata: Record<stri
   if (input.allOff) return false;
   const value = input.metadata?.[SWIPE_NAV_METADATA_KEY];
   return !(value === false || value === 'false');
+}
+
+/** The user_metadata key for the phone tab row ('three' turns on three tabs). */
+export const PHONE_TABS_METADATA_KEY = 'phone_tabs';
+
+/** ?tabs=three turns three tabs on for the signed-in person, ?tabs=two off. */
+export const PHONE_TABS_QUERY_KEY = 'tabs';
+
+/**
+ * Three tabs only for an account that asked (Oyin first, then everyone). The
+ * build flag NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS='false' is the kill switch.
+ */
+export function resolvePhoneTabs(input: { allOff?: boolean; metadata: Record<string, unknown> | null | undefined }): PhoneTabs {
+  if (input.allOff) return 'two';
+  return input.metadata?.[PHONE_TABS_METADATA_KEY] === 'three' ? 'three' : 'two';
+}
+
+/** What a ?tabs= value asks for. */
+export function readPhoneTabsQuery(value: string | null | undefined): PhoneTabs | null {
+  return value === 'three' || value === 'two' ? value : null;
 }
 
 /**
@@ -126,9 +200,16 @@ export function opensRollout(search: SearchLike): boolean {
 /** Which tab a path is, or null for a pushed screen (a rollout, settings…).
  *  Pass the query too: /home is the Artists tab, but /home?release=
  *  is a rollout pushed over it. */
-export function swipeTabForPath(pathname: string | null | undefined, search?: SearchLike): SwipeTabKey | null {
+export function swipeTabForPath(
+  pathname: string | null | undefined,
+  search?: SearchLike,
+  layout: PhoneTabs = 'two'
+): SwipeTabKey | null {
   if (!pathname) return null;
   const path = pathname.replace(/\/+$/, '') || '/';
+  // A rollout still opens over /home (?release=), as a pushed page.
+  if (layout === 'three' && path === HOME_TAB_HREF) return opensRollout(search) ? null : 'home';
+  if (layout === 'three' && path === TEAM_HREF) return 'team';
   if (path === ARTISTS_HREF) return opensRollout(search) ? null : 'artists';
   // The old address still shows the list (for Android apps built before the move).
   if (path === '/artistes') return 'artists';
@@ -143,8 +224,12 @@ export function swipeTabForPath(pathname: string | null | undefined, search?: Se
  * Artists covers the catalogue (rollouts, an artist's page); everything else
  * (settings, relationships, opportunities) lights nothing.
  */
-export function swipeAreaForPath(pathname: string | null | undefined, search?: SearchLike): SwipeTabKey | null {
-  const tab = swipeTabForPath(pathname, search);
+export function swipeAreaForPath(
+  pathname: string | null | undefined,
+  search?: SearchLike,
+  layout: PhoneTabs = 'two'
+): SwipeTabKey | null {
+  const tab = swipeTabForPath(pathname, search, layout);
   if (tab) return tab;
   if (!pathname) return null;
   if (
@@ -176,9 +261,11 @@ export const SWIPE_BACK_PATHS: readonly string[] = [
 ];
 
 /** Where the back arrow goes when there is no earlier in-app page, or null for no arrow. */
-export function swipeBackFor(pathname: string | null | undefined): { href: string } | null {
+export function swipeBackFor(pathname: string | null | undefined, layout: PhoneTabs = 'two'): { href: string } | null {
   if (!pathname) return null;
   const path = pathname.replace(/\/+$/, '') || '/';
+  // Team is a tab in the three-tab row, so it needs no back arrow there.
+  if (layout === 'three' && path === TEAM_HREF) return null;
   return SWIPE_BACK_PATHS.includes(path) ? { href: ARTISTS_HREF } : null;
 }
 
@@ -207,15 +294,15 @@ export function swipeBackAction(
 }
 
 /** The browser tab title for a swipe tab, in the same shape the pages' own metadata gives. */
-export function swipeDocumentTitle(key: SwipeTabKey): string {
+export function swipeDocumentTitle(key: SwipeTabKey, layout: PhoneTabs = 'two'): string {
   // The Artists page keeps its own name in the browser tab; the menu word is Home.
   if (key === 'artists') return 'Artists | Urganize';
-  const tab = SWIPE_PAGES.find((entry) => entry.key === key);
+  const tab = swipePagesFor(layout).find((entry) => entry.key === key);
   return `${tab ? tab.label : 'Artists'} | Urganize`;
 }
 
-export function swipeTabIndex(key: SwipeTabKey): number {
-  return SWIPE_PAGES.findIndex((tab) => tab.key === key);
+export function swipeTabIndex(key: SwipeTabKey, layout: PhoneTabs = 'two'): number {
+  return swipePagesFor(layout).findIndex((tab) => tab.key === key);
 }
 
 // ── Gestures ────────────────────────────────────────────────────────────────

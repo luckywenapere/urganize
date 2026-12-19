@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
-  SWIPE_PAGES,
   clampDrag,
+  fingerReach,
   lockDirection,
   settleIndex,
   springAtRest,
   springStep,
   swipeDocumentTitle,
+  swipePagesFor,
   swipeTabForPath,
   swipeTabIndex,
   type GestureAxis,
+  type PhoneTabs,
   type SwipeTabKey,
 } from '@/lib/swipe-nav';
 import { isEdgeStart } from '@/lib/swipe-edge';
@@ -22,8 +24,6 @@ import { useTabMemoryStore } from '@/stores/useTabMemoryStore';
 import { useSettingsPageStore } from '@/stores/useSettingsPageStore';
 import { setSwipeProgress } from './progress';
 
-// Every page of the row; Settings, the last, is reachable only while open.
-const COUNT = SWIPE_PAGES.length;
 /** Long-press before moving: a text selection or a held message, never a page turn. */
 const LONG_PRESS_MS = 450;
 
@@ -56,37 +56,38 @@ function pagingFrozen(target: EventTarget | null): boolean {
  * walk tab history. Back and Forward from a deep link still move the pager.
  */
 /**
- * How many pages a finger can reach from `index`. Settings is entered only by
- * tapping your photo, never by swiping on from Rollouts; from Settings itself a
- * swipe slides out to Rollouts (founder, Nov 2, 2026).
+ * The row is laid out once per tab layout (two or three tabs, #1621): the
+ * frame remounts the pager with a new key when the layout changes, so these
+ * stay constant for its life. How far a finger reaches is fingerReach().
  */
-const reach = (index: number) => (index === COUNT - 1 ? COUNT : COUNT - 1);
-
-export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> }) {
+export function SwipePager({ panes, layout = 'two' }: { panes: Partial<Record<SwipeTabKey, ReactNode>>; layout?: PhoneTabs }) {
+  // Every page of the row; Settings, the last, is reachable only while open.
+  const PAGES = swipePagesFor(layout);
+  const COUNT = PAGES.length;
   const pathname = usePathname();
   // The query too: /home is Artists, /home?release= a rollout over it.
   const searchParams = useSearchParams();
-  const routeTab = swipeTabForPath(pathname, searchParams) ?? 'artists';
+  const routeTab = swipeTabForPath(pathname, searchParams, layout) ?? 'artists';
   // Landing on the Settings address (a reload, a link) puts Settings in the row.
   useEffect(() => {
     if (routeTab === 'settings') useSettingsPageStore.getState().setOpen(true);
   }, [routeTab]);
   // Paging is for the three tab pages only; an artist or rollout page opened from
   // a tab is a detail screen and a sideways drag there must not switch tabs.
-  const onTabPage = swipeTabForPath(pathname, searchParams) !== null;
+  const onTabPage = swipeTabForPath(pathname, searchParams, layout) !== null;
   const onTabPageRef = useRef(onTabPage);
   useEffect(() => {
     onTabPageRef.current = onTabPage;
   }, [onTabPage]);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const position = useRef(swipeTabIndex(routeTab));
-  const committed = useRef(swipeTabIndex(routeTab));
+  const position = useRef(swipeTabIndex(routeTab, layout));
+  const committed = useRef(swipeTabIndex(routeTab, layout));
   const frame = useRef<number | null>(null);
-  const [active, setActive] = useState(swipeTabIndex(routeTab));
+  const [active, setActive] = useState(swipeTabIndex(routeTab, layout));
   // Pages mount on first need: the one on screen at once, the others when idle
   // or the moment a finger starts to move.
-  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set([swipeTabIndex(routeTab)]));
+  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set([swipeTabIndex(routeTab, layout)]));
   const setGo = useSwipeNavStore((state) => state.setGo);
   const router = useRouter();
   // Set when a swipe or a tab tap brings Home back while it remembers a rollout
@@ -99,21 +100,21 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
     const target = restoreHome.current;
     restoreHome.current = null;
     if (target) router.push(target, { scroll: false });
-  }, [router]);
+  }, [router, COUNT]);
   // Written once: after the first render only the pager's own paint() moves the
   // track, so a re-render can never snap it to the end of a glide in progress.
-  const [initialTransform] = useState(() => `translate3d(${(-swipeTabIndex(routeTab) * 100) / COUNT}%, 0, 0)`);
+  const [initialTransform] = useState(() => `translate3d(${(-swipeTabIndex(routeTab, layout) * 100) / COUNT}%, 0, 0)`);
 
   const mountAll = useCallback(() => {
-    setMounted((current) => (current.size === COUNT ? current : new Set(SWIPE_PAGES.map((_, i) => i))));
-  }, []);
+    setMounted((current) => (current.size === COUNT ? current : new Set(PAGES.map((_, i) => i))));
+  }, [COUNT, PAGES]);
 
   const paint = useCallback((pos: number) => {
     position.current = pos;
     const track = trackRef.current;
     if (track) track.style.transform = `translate3d(${(-pos * 100) / COUNT}%, 0, 0)`;
     setSwipeProgress(pos);
-  }, []);
+  }, [COUNT]);
 
   const commit = useCallback((index: number, push: boolean) => {
     const previous = committed.current;
@@ -121,14 +122,14 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
     setActive(index);
     if (push && index !== previous) {
       restoreHome.current =
-        SWIPE_PAGES[index].key === 'artists' ? useTabMemoryStore.getState().homePath : null;
-      const href = SWIPE_PAGES[index].href;
+        PAGES[index].key === 'artists' ? useTabMemoryStore.getState().homePath : null;
+      const href = PAGES[index].href;
       if (window.location.pathname !== href) window.history.replaceState(null, '', href);
     }
     // The URL is written without a route change, so Next never re-reads the
     // page's metadata: set the tab title here to follow the page on screen.
-    if (index !== previous) document.title = swipeDocumentTitle(SWIPE_PAGES[index].key);
-  }, []);
+    if (index !== previous) document.title = swipeDocumentTitle(PAGES[index].key, layout);
+  }, [PAGES, layout]);
 
   const animateTo = useCallback(
     (index: number, options: { velocity?: number; push?: boolean; instant?: boolean } = {}) => {
@@ -178,19 +179,19 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
   useEffect(() => {
     const go = (key: SwipeTabKey, options?: { instant?: boolean }) => {
       mountAll();
-      animateTo(swipeTabIndex(key), { instant: options?.instant });
+      animateTo(swipeTabIndex(key, layout), { instant: options?.instant });
     };
     setGo(go);
     return () => setGo(null);
-  }, [animateTo, mountAll, setGo]);
+  }, [animateTo, mountAll, setGo, layout]);
 
   // Back, Forward, a link or a keyboard shortcut changed the route: follow it.
   useEffect(() => {
-    const index = swipeTabIndex(routeTab);
+    const index = swipeTabIndex(routeTab, layout);
     if (index === committed.current) return;
     setMounted((current) => (current.has(index) ? current : new Set([...current, index])));
     animateTo(index, { push: false });
-  }, [routeTab, animateTo]);
+  }, [routeTab, animateTo, layout]);
 
   // First paint at the right page, then the other pages when the browser is idle.
   useEffect(() => {
@@ -288,7 +289,7 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
       }
       event.preventDefault();
       const width = viewport.clientWidth || 1;
-      const drag = clampDrag(dx, committed.current, reach(committed.current));
+      const drag = clampDrag(dx, committed.current, fingerReach(committed.current, layout));
       paint(committed.current - drag / width);
       const now = performance.now();
       samples.push({ x: touch.clientX, t: now });
@@ -305,7 +306,7 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
       const first = samples[0];
       const now = performance.now();
       const velocity = first && now - first.t > 0 ? ((touch.clientX - first.x) / (now - first.t)) * 1000 : 0;
-      const target = settleIndex({ index: committed.current, count: reach(committed.current), dx, width, velocity });
+      const target = settleIndex({ index: committed.current, count: fingerReach(committed.current, layout), dx, width, velocity });
       // The spring starts from the finger's speed, in pages per second.
       animateTo(target, { velocity: -velocity / width });
     };
@@ -320,7 +321,7 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
       viewport.removeEventListener('touchend', onEnd);
       viewport.removeEventListener('touchcancel', onEnd);
     };
-  }, [animateTo, mountAll, paint]);
+  }, [animateTo, mountAll, paint, layout]);
 
   return (
     <div
@@ -334,7 +335,7 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
         className="flex h-full flex-nowrap will-change-transform"
         style={{ width: `${COUNT * 100}%`, transform: initialTransform }}
       >
-        {SWIPE_PAGES.map((tab, i) => (
+        {PAGES.map((tab, i) => (
           <section
             key={tab.key}
             aria-label={tab.label}
@@ -345,7 +346,7 @@ export function SwipePager({ panes }: { panes: Record<SwipeTabKey, ReactNode> })
             // Exactly one viewport wide: never grows for a wide child (the composer).
             style={{ flex: `0 0 ${100 / COUNT}%`, width: `${100 / COUNT}%`, maxWidth: `${100 / COUNT}%` }}
           >
-            {mounted.has(i) ? panes[tab.key] : null}
+            {mounted.has(i) ? panes[tab.key] ?? null : null}
           </section>
         ))}
       </div>
