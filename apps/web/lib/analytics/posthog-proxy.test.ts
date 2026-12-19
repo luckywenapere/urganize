@@ -8,6 +8,15 @@ import {
   resolvePostHogUiHost,
 } from './posthog-proxy';
 
+type Rewrite = { source: string; destination: string };
+/** next.config.js returns the phases object; flatten it to one list. */
+function flattenRewrites(value: unknown): Rewrite[] {
+  if (Array.isArray(value)) return value as Rewrite[];
+  const phases = value as { beforeFiles?: Rewrite[]; afterFiles?: Rewrite[]; fallback?: Rewrite[] };
+  return [...(phases.beforeFiles ?? []), ...(phases.afterFiles ?? []), ...(phases.fallback ?? [])];
+}
+
+
 // Why this module exists (2026-09-04): Firefox's tracking protection was
 // blocking us-assets.i.posthog.com outright — status code (null), the request
 // never left the browser — so the SDK could not even load. PostHog's own
@@ -93,7 +102,7 @@ describe('next.config.js agrees with this module', () => {
 
   async function loadRewrites() {
     const config = require_(join(process.cwd(), 'next.config.js'));
-    return (await config.rewrites()) as Array<{ source: string; destination: string }>;
+    return flattenRewrites(await config.rewrites());
   }
 
   it('proxies static assets to the assets host', async () => {

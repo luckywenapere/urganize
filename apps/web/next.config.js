@@ -80,6 +80,18 @@ const LEGACY_APP_HOSTS = ['studio.urganize.co'];
 // app answers every address on its own, as it did on studio.urganize.co.
 const MARKETING_ORIGIN = (process.env.MARKETING_ORIGIN || '').trim().replace(/\/+$/, '');
 
+// A rollout's release page (#1626): urganize.co/<artist>/<release>. A fallback
+// rewrite, so it is only tried when no page, route or file of this app answers,
+// and before the site's catch-all. Any first part either app uses is left alone
+// (lib/release-page-reserved.json, the same list lib/release-page.ts builds
+// addresses around).
+const RELEASE_PAGE_RESERVED = require('./lib/release-page-reserved.json');
+const SLUG_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const RELEASE_PAGE_REWRITE = {
+  source: `/:artist((?!(?:${RELEASE_PAGE_RESERVED.join('|')})(?![a-z0-9-]))${SLUG_PATTERN})/:release(${SLUG_PATTERN})`,
+  destination: '/m/:artist/:release',
+};
+
 // Every page left /dashboard on 18 Dec 2026 (#1615). Old addresses in emails,
 // push notifications, bookmarks and installed apps forward here. Temporary
 // (307) until the names are confirmed; Next keeps the query string, so
@@ -278,7 +290,7 @@ const nextConfig = {
       },
       ...SOURCE_LINK_SLUGS.map((slug) => ({ source: `/${slug}`, destination: `/api/go/${slug}` })),
     ];
-    if (!MARKETING_ORIGIN) return afterFiles;
+    if (!MARKETING_ORIGIN) return { beforeFiles: [], afterFiles, fallback: [RELEASE_PAGE_REWRITE] };
     return {
       beforeFiles: [
         // The bare root is the marketing home for a visitor (no sign-in hint
@@ -292,7 +304,7 @@ const nextConfig = {
       ],
       afterFiles,
       // Whatever this app has no page, route or file for is the site's.
-      fallback: [{ source: '/:path*', destination: `${MARKETING_ORIGIN}/:path*` }],
+      fallback: [RELEASE_PAGE_REWRITE, { source: '/:path*', destination: `${MARKETING_ORIGIN}/:path*` }],
     };
   },
   images: {
