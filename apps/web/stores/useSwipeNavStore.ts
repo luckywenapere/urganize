@@ -8,9 +8,14 @@ import {
   SWIPE_NAV_MEDIA_QUERY,
   SWIPE_NAV_METADATA_KEY,
   SWIPE_NAV_QUERY_KEY,
+  PHONE_TABS_METADATA_KEY,
+  PHONE_TABS_QUERY_KEY,
+  readPhoneTabsQuery,
+  resolvePhoneTabs,
   shouldShowSwipeNav,
   readSwipeNavQuery,
   resolveSwipeNav,
+  type PhoneTabs,
   type SwipeTabKey,
 } from '@/lib/swipe-nav';
 
@@ -30,6 +35,9 @@ import {
 
 const ALL_OFF = process.env.NEXT_PUBLIC_FEATURE_SWIPE_NAV === 'false';
 const CACHE_KEY = 'urganize.swipe-nav.v1';
+// The three-tab phone row (#1621): on only for an account that asked for it
+// (?tabs=three writes user_metadata.phone_tabs). 'false' here is the kill switch.
+const THREE_TABS_OFF = process.env.NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS === 'false';
 
 type Handoff = {
   /** The Home card this came from; a repeat tap does not add it twice. */
@@ -57,6 +65,11 @@ type SwipeNavState = {
    *  aside on that tab. Set by the box itself while it is mounted, so the two
    *  can never disagree (an artist's own Home draws none). */
   homeAsk: boolean;
+  /** Which phone tab row: 'two' (today) or 'three' (Home, Artists, Team). */
+  phoneTabs: PhoneTabs;
+  /** True once the account's answer is read (cache or session). */
+  phoneTabsKnown: boolean;
+  setPhoneTabs: (value: PhoneTabs) => void;
   setHomeAsk: (value: boolean) => void;
   setEnabled: (value: boolean) => void;
   lock: () => () => void;
@@ -70,6 +83,9 @@ export const useSwipeNavStore = create<SwipeNavState>((set, get) => ({
   go: null,
   handoff: null,
   homeAsk: false,
+  phoneTabs: 'two',
+  phoneTabsKnown: false,
+  setPhoneTabs: (value) => set({ phoneTabs: THREE_TABS_OFF ? 'two' : value, phoneTabsKnown: true }),
   setHomeAsk: (value) => set({ homeAsk: value }),
   setEnabled: (value) => set({ enabled: ALL_OFF ? false : value }),
   lock: () => {
@@ -86,23 +102,24 @@ export const useSwipeNavStore = create<SwipeNavState>((set, get) => ({
 }));
 
 registerSignOutReset('swipe-nav', () => {
-  useSwipeNavStore.setState({ enabled: !ALL_OFF, handoff: null });
+  useSwipeNavStore.setState({ enabled: !ALL_OFF, handoff: null, phoneTabs: 'two', phoneTabsKnown: false });
 });
 
-function readCache(userId: string): boolean | null {
+function readCache(userId: string): { on: boolean; tabs: PhoneTabs } | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { u?: string; on?: boolean };
-    return parsed.u === userId && typeof parsed.on === 'boolean' ? parsed.on : null;
+    const parsed = JSON.parse(raw) as { u?: string; on?: boolean; t?: string };
+    if (parsed.u !== userId || typeof parsed.on !== 'boolean') return null;
+    return { on: parsed.on, tabs: parsed.t === 'three' ? 'three' : 'two' };
   } catch {
     return null;
   }
 }
 
-function writeCache(userId: string, on: boolean) {
+function writeCache(userId: string, on: boolean, tabs: PhoneTabs) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ u: userId, on }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ u: userId, on, t: tabs }));
   } catch {
     // Storage full or blocked: the session read still decides.
   }
@@ -119,6 +136,7 @@ export function startSwipeNav(): void {
   started = true;
   if (ALL_OFF) {
     useSwipeNavStore.getState().setEnabled(false);
+    useSwipeNavStore.getState().setPhoneTabs('two');
     return;
   }
   void (async () => {
@@ -126,11 +144,16 @@ export function startSwipeNav(): void {
     const user = data.session?.user ?? null;
     if (!user) {
       useSwipeNavStore.getState().setEnabled(false);
+      useSwipeNavStore.getState().setPhoneTabs('two');
       return;
     }
     const cached = readCache(user.id);
-    if (cached !== null) useSwipeNavStore.getState().setEnabled(cached);
+    if (cached !== null) {
+      useSwipeNavStore.getState().setEnabled(cached.on);
+      useSwipeNavStore.getState().setPhoneTabs(cached.tabs);
+    }
     let on = resolveSwipeNav({ allOff: ALL_OFF, metadata: user.user_metadata });
+    let tabs = resolvePhoneTabs({ allOff: THREE_TABS_OFF, metadata: user.user_metadata });
 
     const params = new URLSearchParams(window.location.search);
     const asked = readSwipeNavQuery(params.get(SWIPE_NAV_QUERY_KEY));
@@ -138,21 +161,30 @@ export function startSwipeNav(): void {
       const { error } = await supabase.auth.updateUser({ data: { [SWIPE_NAV_METADATA_KEY]: asked } });
       if (!error) on = asked;
     }
-    if (asked !== null) {
+    const askedTabs = THREE_TABS_OFF ? null : readPhoneTabsQuery(params.get(PHONE_TABS_QUERY_KEY));
+    if (askedTabs !== null && askedTabs !== tabs) {
+      const { error } = await supabase.auth.updateUser({ data: { [PHONE_TABS_METADATA_KEY]: askedTabs } });
+      if (!error) tabs = askedTabs;
+    }
+    if (asked !== null || params.has(PHONE_TABS_QUERY_KEY)) {
       params.delete(SWIPE_NAV_QUERY_KEY);
+      params.delete(PHONE_TABS_QUERY_KEY);
       const query = params.toString();
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
     }
-    writeCache(user.id, on);
+    writeCache(user.id, on, tabs);
     useSwipeNavStore.getState().setEnabled(on);
+    useSwipeNavStore.getState().setPhoneTabs(tabs);
   })();
 
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT' || !session?.user) return;
     if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
       const on = resolveSwipeNav({ allOff: ALL_OFF, metadata: session.user.user_metadata });
-      writeCache(session.user.id, on);
+      const tabs = resolvePhoneTabs({ allOff: THREE_TABS_OFF, metadata: session.user.user_metadata });
+      writeCache(session.user.id, on, tabs);
       useSwipeNavStore.getState().setEnabled(on);
+      useSwipeNavStore.getState().setPhoneTabs(tabs);
     }
   });
 }

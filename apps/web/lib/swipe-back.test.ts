@@ -23,7 +23,8 @@ describe('swipe back arrow', () => {
 
   it('the top bar draws it on pushed pages only', () => {
     const src = readFileSync('components/shell/swipe/SwipeTopBar.tsx', 'utf8');
-    expect(src).toContain('pagerActive ? null : swipeBackFor(pathname)');
+    // The rule: no arrow while the pager is up. The tab layout may follow the path (#1621).
+    expect(src).toMatch(/pagerActive \? null : swipeBackFor\(pathname[,)]/);
     expect(src).toContain('h-11');
   });
 });

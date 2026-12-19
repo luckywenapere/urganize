@@ -36,6 +36,7 @@
   "NEXT_PUBLIC_FEATURE_NOTES": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/app-pages.ts", "cut": true },
   "NEXT_PUBLIC_FEATURE_OFFLINE": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/offline/register.ts" },
   "NEXT_PUBLIC_FEATURE_OPPORTUNITIES": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/paused-features.ts" },
+  "NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS": { "default": "on", "apps": ["apps/web"], "home": "apps/web/stores/useSwipeNavStore.ts" },
   "NEXT_PUBLIC_FEATURE_PITCHING": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/app-pages.ts" },
   "NEXT_PUBLIC_FEATURE_PITCH_CREDITS": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/pitch-credits.ts" },
   "NEXT_PUBLIC_FEATURE_PITCH_KIT": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/release-epk-server.ts" },
