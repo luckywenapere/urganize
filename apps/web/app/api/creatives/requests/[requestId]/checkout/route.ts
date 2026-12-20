@@ -6,7 +6,7 @@ import {
   isPaystackConfigured,
   paystackSplitMode,
 } from '@/lib/paystack-server';
-import { generateCreativeReference, isPayWindowOver } from '@/lib/creative-portal';
+import { creativeJobPath, generateCreativeReference, isPayWindowOver } from '@/lib/creative-portal';
 import { CREATIVE_REQUESTS_TABLE, planCreativeSplit } from '@/lib/creative-portal-server';
 import { flagOffResponse, isCreativeJobsEnabled, loadTeamRequest, requireTeamUser } from '../../../_shared';
 
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
 
   const base = appBase(request);
   const releaseId = row.release_id ? String(row.release_id) : '';
-  const back = releaseId ? `${base}/artistes/creatives?release=${releaseId}` : `${base}/artistes/creatives`;
+  const back = `${base}${creativeJobPath(releaseId)}`;
   const initialized = await initializePaystackTransaction({
     email,
     amountKobo: budgetKobo,
