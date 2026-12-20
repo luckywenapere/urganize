@@ -407,6 +407,29 @@ async function freshStats(
   }
 }
 
+/**
+ * Ask Altlink for the link's current stores and save them when it has any
+ * (#1645: links made before reading `destinations` were saved with none, and
+ * stores keep resolving for weeks after release). Never throws: an Altlink
+ * failure keeps the stores we already have. Returns the stores to show.
+ */
+export async function refreshLinkPlatforms(admin: Db, row: SmartLinkRow, client: AltlinkClient): Promise<SmartLinkPlatform[]> {
+  const known = readPlatformRows(row.platforms);
+  if (!row.altlink_link_id) return known;
+  try {
+    const link = await client.getLink(row.altlink_link_id);
+    const found = link?.platforms ?? [];
+    if (!found.length) return known;
+    if (JSON.stringify(found) !== JSON.stringify(known)) {
+      await admin.from(SMART_LINKS_TABLE).update({ platforms: found }).eq('id', row.id);
+    }
+    return found;
+  } catch (error) {
+    console.error('[altlink] stores refresh failed', { releaseId: row.release_id, code: error instanceof AltlinkError ? error.code : 'error' });
+    return known;
+  }
+}
+
 export async function loadSmartLinkView(
   admin: Db,
   releaseId: string,
@@ -427,8 +450,13 @@ export async function loadSmartLinkView(
   const [facts, row] = await Promise.all([loadSmartLinkFacts(admin, releaseId), loadSmartLinkRow(admin, releaseId)]);
   let stats: SmartLinkStats | null = null;
   let statsFetchedAt: string | null = null;
+  let platforms = row ? readPlatformRows(row.platforms) : [];
   if (row && row.url && configured) {
-    const fresh = await freshStats(admin, options.client ?? createAltlinkClient(), row, now);
+    const client = options.client ?? createAltlinkClient();
+    // Stores on the same 10-minute rhythm as the numbers (read before
+    // freshStats stamps stats_fetched_at).
+    if (!statsAreFresh(row.stats_fetched_at, now)) platforms = await refreshLinkPlatforms(admin, row, client);
+    const fresh = await freshStats(admin, client, row, now);
     stats = fresh.stats;
     statsFetchedAt = fresh.fetchedAt;
   }
@@ -449,7 +477,7 @@ export async function loadSmartLinkView(
           type: row.type,
           status: row.status,
           releaseDate: row.release_date,
-          platforms: readPlatformRows(row.platforms),
+          platforms,
           lastError: row.last_error,
           presaveSignups: row.presave_signups,
         }

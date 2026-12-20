@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/lib/supabase/database';
-import { ensureReleasePageUrl, readReleasePageUrl } from './release-page-server';
+import { ensureReleasePageUrl, readReleasePageUrl, shouldAskAltlink } from './release-page-server';
 
 type Release = { id: string; title: string; artist_name: string; page_slug: string | null };
 
@@ -83,5 +83,15 @@ describe('readReleasePageUrl', () => {
     const rows = [{ id: 'r1', title: 'Lagos Nights', artist_name: 'Dorian', page_slug: null }];
     expect(await readReleasePageUrl(fakeAdmin(rows), 'r1')).toBeNull();
     expect(rows[0].page_slug).toBeNull();
+  });
+});
+
+describe('shouldAskAltlink', () => {
+  it('asks once per link per 10 minutes', () => {
+    const t0 = Date.parse('2026-12-20T10:00:00Z');
+    expect(shouldAskAltlink('lnk_x', t0)).toBe(true);
+    expect(shouldAskAltlink('lnk_x', t0 + 60_000)).toBe(false);
+    expect(shouldAskAltlink('lnk_y', t0 + 60_000)).toBe(true);
+    expect(shouldAskAltlink('lnk_x', t0 + 10 * 60_000)).toBe(true);
   });
 });

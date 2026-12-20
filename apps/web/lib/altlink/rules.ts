@@ -129,6 +129,36 @@ export type AltlinkLink = {
 const text = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value.trim() : null;
 
+/** Altlink's store keys (docs.altlink.co, The Destination object) as fans read them. */
+const PLATFORM_NAMES: Record<string, string> = {
+  spotify: 'Spotify',
+  apple: 'Apple Music',
+  youtube: 'YouTube',
+  youtube_music: 'YouTube Music',
+  audiomack: 'Audiomack',
+  boomplay: 'Boomplay',
+  deezer: 'Deezer',
+  tidal: 'TIDAL',
+  amazon_music: 'Amazon Music',
+  soundcloud: 'SoundCloud',
+  bandcamp: 'Bandcamp',
+  anghami: 'Anghami',
+  napster: 'Napster',
+  pandora: 'Pandora',
+  shazam: 'Shazam',
+  audius: 'Audius',
+};
+
+/** "apple" -> "Apple Music"; an unknown key reads as words ("new_store" -> "New Store"). */
+export function platformName(key: string): string {
+  return PLATFORM_NAMES[key] ?? key.split(/[_\s-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+}
+
+/**
+ * A link's stores. Altlink's API sends them as `destinations` ({ platform, url });
+ * older payloads used `platforms` ({ id, name, url, is_active }). Read both:
+ * reading only `platforms` lost every store we were ever sent (#1645).
+ */
 export function readPlatforms(value: unknown): SmartLinkPlatform[] {
   if (!Array.isArray(value)) return [];
   const out: SmartLinkPlatform[] = [];
@@ -137,12 +167,14 @@ export function readPlatforms(value: unknown): SmartLinkPlatform[] {
     const row = item as Record<string, unknown>;
     const id = text(row.id) ?? text(row.platform);
     if (!id) continue;
-    const url = text(row.url);
+    const raw = text(row.url);
+    // Only https links reach a fan; a dropped link is never an active store.
+    const url = raw && /^https:\/\//i.test(raw) ? raw : null;
     out.push({
       id,
-      name: text(row.name) ?? id,
-      url: url && /^https:\/\//i.test(url) ? url : null,
-      isActive: row.is_active === undefined ? Boolean(url) : row.is_active === true,
+      name: text(row.name) ?? platformName(id),
+      url,
+      isActive: Boolean(url) && (row.is_active === undefined || row.is_active === true),
     });
   }
   return out;
@@ -162,7 +194,7 @@ export function readLink(value: unknown): AltlinkLink | null {
     releaseDate: text(row.release_date),
     status: text(row.status),
     claimUrl: text(row.claim_url),
-    platforms: readPlatforms(row.platforms),
+    platforms: readPlatforms(Array.isArray(row.destinations) ? row.destinations : row.platforms),
   };
 }
 
@@ -181,7 +213,13 @@ export function readAltlinkEvent(body: unknown): AltlinkEvent | null {
     type,
     linkId,
     externalReleaseId: text(data.external_release_id) ?? link?.externalReleaseId ?? null,
-    platforms: Array.isArray(data.platforms) ? readPlatforms(data.platforms) : link?.platforms.length ? link.platforms : null,
+    platforms: Array.isArray(data.destinations)
+      ? readPlatforms(data.destinations)
+      : Array.isArray(data.platforms)
+        ? readPlatforms(data.platforms)
+        : link?.platforms.length
+          ? link.platforms
+          : null,
     link,
   };
 }

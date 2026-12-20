@@ -6,7 +6,8 @@
 
 import type { Db } from '@/lib/supabase/database';
 import { loadCoverArtUrlMap } from '@/lib/cover-art';
-import { loadSmartLinkRow } from '@/lib/altlink/server';
+import { loadSmartLinkRow, refreshLinkPlatforms } from '@/lib/altlink/server';
+import { createAltlinkClient, isAltlinkConfigured, type AltlinkClient } from '@/lib/altlink/client';
 import { listReleaseSongs } from '@/lib/songs/server';
 import { BUY_COVER_FALLBACK_COLOR, songCover, SONG_SALES_TABLE } from '@/lib/song-sales-server';
 import { chargeForPrice } from '@/lib/song-sales';
@@ -40,12 +41,23 @@ export type ReleasePageData = {
 
 const RELEASE_COLUMNS = 'id,title,artist_name,release_date,artwork_asset_id,page_slug';
 
+const ASK_ALTLINK_EVERY_MS = 10 * 60 * 1000;
+const lastAsked = new Map<string, number>();
+/** True at most once per link per 10 minutes on this server. */
+export function shouldAskAltlink(linkId: string, now: number): boolean {
+  const last = lastAsked.get(linkId);
+  if (last !== undefined && now - last < ASK_ALTLINK_EVERY_MS) return false;
+  lastAsked.set(linkId, now);
+  return true;
+}
+
 /** The page for urganize.co/<artist>/<release>, or null when there is none. */
 export async function loadReleasePage(
   admin: Db,
   artist: string,
   release: string,
-  now = Date.now()
+  now = Date.now(),
+  options: { client?: AltlinkClient } = {}
 ): Promise<ReleasePageData | null> {
   if (!isPageSlugParts(artist, release)) return null;
   const { data, error } = await admin
@@ -95,7 +107,13 @@ export async function loadReleasePage(
 
   const live = smartLink && smartLink.url && smartLink.status !== 'failed' && smartLink.status !== 'pending';
   const smartLinkUrl = live && /^https:\/\//.test(smartLink!.url as string) ? (smartLink!.url as string) : null;
-  const stores = storeRows(Array.isArray(smartLink?.platforms) ? (smartLink!.platforms as SmartLinkPlatform[]) : null);
+  let stores = storeRows(Array.isArray(smartLink?.platforms) ? (smartLink!.platforms as SmartLinkPlatform[]) : null);
+  // A live link with no stores saved yet (#1645): ask Altlink once, at most
+  // every 10 minutes per link on this server, so fans never trigger a burst.
+  if (smartLinkUrl && !stores.length && smartLink?.altlink_link_id && shouldAskAltlink(smartLink.altlink_link_id, now)) {
+    const client = options.client ?? (isAltlinkConfigured() ? createAltlinkClient() : null);
+    if (client) stores = storeRows(await refreshLinkPlatforms(admin, smartLink, client));
+  }
   if (!hasReleasePageContent({ songs: pageSongs, stores, smartLinkUrl })) return null;
 
   // The rollout's own cover first; else the colour of its first song's project.
