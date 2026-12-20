@@ -117,7 +117,19 @@ function RowText({ row, under }: { row: HomeTaskRow<ExecutionTask>; under: strin
 }
 
 /** Open tasks assigned to the viewer. Each can be ticked off here. */
-export function MyTasksCard({ pick, today, places, seeAllHref, rollouts }: CardProps & { /** Rollouts the open tasks sit on. */ rollouts: number }) {
+export function MyTasksCard({
+  pick,
+  today,
+  places,
+  seeAllHref,
+  rollouts,
+  title = 'My tasks',
+}: CardProps & {
+  /** Rollouts the open tasks sit on. */
+  rollouts: number;
+  /** The phone Home calls it "Your activities" (#1621). */
+  title?: string;
+}) {
   // A refusal ("finish X first") belongs to the list it was shown against:
   // once the rows change it is stale, so it is kept with the rows it was for.
   const shownFor = pick.rows.map((row) => row.id).join();
@@ -125,7 +137,7 @@ export function MyTasksCard({ pick, today, places, seeAllHref, rollouts }: CardP
   const blocker = refusal && refusal.rows === shownFor ? refusal.text : null;
   const setBlocker = (text: string) => setRefusal({ text, rows: shownFor });
   return (
-    <TaskCard title="My tasks" open={pick.open} sub={homeTaskSubline('mine', rollouts)} seeAllHref={seeAllHref} block="my-tasks">
+    <TaskCard title={title} open={pick.open} sub={homeTaskSubline('mine', rollouts)} seeAllHref={seeAllHref} block="my-tasks">
       {pick.rows.length === 0 ? (
         <EmptyLine>Nothing is assigned to you right now.</EmptyLine>
       ) : (
