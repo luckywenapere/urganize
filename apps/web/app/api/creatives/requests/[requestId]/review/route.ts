@@ -27,7 +27,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   if ('error' in loaded) return loaded.error;
   const row = loaded.row;
   const kind = isCreativeKind(row.kind) ? CREATIVE_KIND_LABELS[row.kind] : 'the job';
-  const rollout = String(row.release_title || 'their rollout');
+  const rollout = String(row.release_title || 'their drop');
 
   if (body.action === 'approve') {
     const { data, error } = await adminClient

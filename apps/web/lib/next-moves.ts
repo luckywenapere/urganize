@@ -179,7 +179,7 @@ export function movesForRollout(
 ): NextMove[] {
   const { now, flags, surface } = input;
   const moves: NextMove[] = [];
-  const base = { releaseId: rollout.id, releaseTitle: rollout.title || 'Untitled rollout' };
+  const base = { releaseId: rollout.id, releaseTitle: rollout.title || 'Untitled drop' };
   const days = daysToRelease(rollout.releaseDate, now);
   const released = rollout.status === 'released' || rollout.status === 'archived' || (days !== null && days < 0);
   const activities = rollout.tasks;

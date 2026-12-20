@@ -163,7 +163,7 @@ export function countDelegatedPeople(
 export function homeTaskSubline(kind: 'mine' | 'delegated', count: number): string | null {
   if (kind === 'mine') {
     if (count <= 0) return 'open';
-    return count === 1 ? 'open on 1 rollout' : `open across ${count} rollouts`;
+    return count === 1 ? 'open on 1 drop' : `open across ${count} drops`;
   }
   if (count <= 0) return null;
   return count === 1 ? 'with 1 person' : `with ${count} people`;

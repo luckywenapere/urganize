@@ -125,7 +125,7 @@ describe('the chat box with three tabs', () => {
 
   it('draws the assistant header, not the tabs, on the assistant and rollout chats', () => {
     expect(assistantHeaderFor('urgans', 'three')).toEqual({ title: 'Assistant', back: null });
-    expect(assistantHeaderFor('sessions', 'three')).toEqual({ title: 'Rollout chats', back: 'urgans' });
+    expect(assistantHeaderFor('sessions', 'three')).toEqual({ title: 'Drop chats', back: 'urgans' });
     expect(assistantHeaderFor('team', 'three')).toBeNull();
     expect(assistantHeaderFor('settings', 'three')).toBeNull();
     expect(assistantHeaderFor('urgans', 'two')).toBeNull();

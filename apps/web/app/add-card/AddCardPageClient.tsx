@@ -243,7 +243,7 @@ export default function AddCardPageClient() {
         <p className="mt-2 text-[15px] text-content-secondary">You can cancel any time in Settings.</p>
         <p className="mt-2 text-[15px] text-content-secondary">{CARD_FEE_NOTE}</p>
         <button type="button" onClick={enterApp} className={`${primaryButtonClass} mt-8`}>
-          Start my first rollout
+          Start my first drop
         </button>
       </OnboardingFrame>
     );

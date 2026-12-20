@@ -108,7 +108,7 @@ async function removeUserStorageObjects(supabaseAdmin: Db, userId: string) {
   }
   for (const group of inChunks(taskIds, IN_LIST_CHUNK)) {
     const attachments = await readRows<{ storage_path: string | null }>(
-      'rollout task attachments',
+      'drop task attachments',
       (from, to) =>
         supabaseAdmin
           .from('task_attachments')

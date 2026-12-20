@@ -106,7 +106,7 @@ export async function seedSongChecklist(
   if (record.error || songs.error || tasks.error) return fail(500, 'Could not add the checklist.');
   if (!record.data) return fail(404, 'Record not found.');
   if (!isOpenRecord(text((record.data as Row).status) as RecordStatus)) {
-    return fail(409, 'This project already has its rollout.');
+    return fail(409, 'This project already has its drop.');
   }
   const stage =
     input.stage ?? furthestSongStage(((songs.data ?? []) as Row[]).map((row) => ({ stage: text(row.stage) as SongStage })));
@@ -469,7 +469,7 @@ export async function updateRecord(
   if (patch.status) query = query.neq('status', 'planned');
   const { data, error } = await query.select('id');
   if (error) return fail(500, 'Could not save the record.');
-  if (patch.status && (!data || data.length === 0)) return fail(409, 'This project already has its rollout.');
+  if (patch.status && (!data || data.length === 0)) return fail(409, 'This project already has its drop.');
   // A dropped project's open tasks close with it (2026-11-04, #1074), so they
   // leave everyone's lists and the WhatsApp chase. Done ones stay as history.
   if (patch.status === 'dropped') {

@@ -219,7 +219,7 @@ function OutcomeSheetBody({
             <div>
               <h2 className="font-display text-xl text-content-primary">Thanks. Saved.</h2>
               <p className="mt-1 text-sm text-content-secondary">
-                AI will remember this for the rollout.
+                AI will remember this for the drop.
               </p>
             </div>
           ) : phase === 'followup' && question ? (

@@ -62,7 +62,7 @@ export function UrgansPanel({ usage }: { usage: UrgansUsage }) {
         <div className="rounded-xl border border-brand/40 bg-brand/5 p-5">
           <Label
             text="Paying teams using AI in releases"
-            info="Of this week's active paying teams (the North Star teams), the share where someone used AI inside a rollout in the last 7 days: chat, a plan, a press kit, a pitch kit, a Spotify pitch, a status update or a task outcome reply tied to a release. Status updates and outcome replies charge no credits but each one is a real AI call we pay for, so they count. An outcome with no note makes no AI call and does not count. The seed-round target is half, every week."
+            info="Of this week's active paying teams (the North Star teams), the share where someone used AI inside a drop in the last 7 days: chat, a plan, a press kit, a pitch kit, a Spotify pitch, a status update or a task outcome reply tied to a release. Status updates and outcome replies charge no credits but each one is a real AI call we pay for, so they count. An outcome with no note makes no AI call and does not count. The seed-round target is half, every week."
           />
           <p className="mt-1 font-display text-4xl font-semibold tabular-nums text-content-primary">
             {share ? formatPercent(share.current.rate) : 'Not tracked'}
@@ -126,14 +126,14 @@ export function UrgansPanel({ usage }: { usage: UrgansUsage }) {
           fact={formatAiCostFact(usage)}
         />
         <Tile
-          label="Rollouts that went live"
-          info="Real rollouts that went live in the last 7 days: the release date arrived, or every activity was done. The Scoreboard's own rule. Test rollouts are left out."
+          label="Drops that went live"
+          info="Real drops that went live in the last 7 days: the release date arrived, or every activity was done. The Scoreboard's own rule. Test drops are left out."
           value={number.format(usage.liveRollouts.current)}
           fact={formatLiveChange(usage.liveRollouts.current, usage.liveRollouts.previous)}
         />
         <Tile
           label="Second-release rate"
-          info="Paying teams whose first rollout went live at least 90 days ago, and the share that started another rollout within those 90 days. The bar is 60%. Teams still inside their 90 days are waiting, not counted."
+          info="Paying teams whose first drop went live at least 90 days ago, and the share that started another drop within those 90 days. The bar is 60%. Teams still inside their 90 days are waiting, not counted."
           value={formatPercent(usage.secondRelease.rate)}
           fact={formatSecondReleaseFact(usage.secondRelease)}
         />

@@ -57,7 +57,7 @@ const base = { releases: [release({ id: 'r1' })], tasks: [], members: [], today:
 
 describe('empty and near-empty states', () => {
   it('says so plainly when there are no releases', () => {
-    expect(formatWorkspaceSummary({ ...base, releases: [] })).toBe('The user has no rollouts yet.');
+    expect(formatWorkspaceSummary({ ...base, releases: [] })).toBe('The user has no drops yet.');
   });
 
   // A header over an empty list teaches the model to invent something to put
@@ -229,12 +229,12 @@ describe('degrading a large catalog', () => {
 
   it('says it is showing a subset, and how big the catalog really is', () => {
     const out = formatWorkspaceSummary({ ...base, releases: many });
-    expect(out).toContain('Current rollouts (30, showing the 25 most recently worked on)');
+    expect(out).toContain('Current drops (30, showing the 25 most recently worked on)');
   });
 
   it('does not claim a subset when it is showing everything', () => {
     const out = formatWorkspaceSummary({ ...base, releases: many.slice(0, 4) });
-    expect(out).toContain('Current rollouts (4):');
+    expect(out).toContain('Current drops (4):');
     expect(out).not.toContain('most recently worked on');
   });
 });
@@ -250,13 +250,13 @@ describe('smart links (#858)', () => {
     shareTask: 'open' as const,
   };
 
-  it('lists a rollout that has a smart link, with its web address', () => {
+  it('lists a drop that has a smart link, with its web address', () => {
     const text = formatWorkspaceSummary({ ...base, smartLinks: [link] });
     expect(text).toContain('Smart links');
     expect(text).toContain('https://altlink.co/r1');
   });
 
-  it('carries no smart link section while no rollout has a code', () => {
+  it('carries no smart link section while no drop has a code', () => {
     const text = formatWorkspaceSummary({ ...base, smartLinks: [{ ...link, hasCode: false, link: null }] });
     expect(text).not.toContain('Smart link');
   });

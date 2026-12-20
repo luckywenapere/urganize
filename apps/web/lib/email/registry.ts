@@ -113,7 +113,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     id: 'claim_invite',
     category: 'transactional',
     name: 'Claim your page',
-    description: 'Sent when a rollout owner invites a credited collaborator to claim their unclaimed profile.',
+    description: 'Sent when a drop owner invites a credited collaborator to claim their unclaimed profile.',
     placeholderCopy: false,
     fromName: 'Urganize',
     fromAddress: 'notifications@urganize.co',
@@ -134,7 +134,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     category: 'claim',
     name: 'Your page is ready',
     description:
-      'Sent once, on its own, to a credited collaborator with an unclaimed page when the rollout has come out. Behind NEXT_PUBLIC_FEATURE_CLAIM_AUTO_EMAIL. Copy in lib/claim-email-copy.ts.',
+      'Sent once, on its own, to a credited collaborator with an unclaimed page when the drop has come out. Behind NEXT_PUBLIC_FEATURE_CLAIM_AUTO_EMAIL. Copy in lib/claim-email-copy.ts.',
     placeholderCopy: false,
     fromName: 'Urganize',
     fromAddress: 'notifications@urganize.co',
@@ -226,9 +226,9 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
   release_payback_question: {
     id: 'release_payback_question',
     category: 'reminders',
-    name: 'What did the rollout pay back?',
+    name: 'What did the drop pay back?',
     description:
-      'Asked once, 30 days after release day: what did the rollout pay back. The answer is saved on the rollout. Copy in lib/release-spend.ts.',
+      'Asked once, 30 days after release day: what did the drop pay back. The answer is saved on the drop. Copy in lib/release-spend.ts.',
     // The question is the brief's; the sentence after it is marked TODO(copy).
     placeholderCopy: false,
     fromName: 'Urganize',
@@ -391,9 +391,9 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
   chat_mention: {
     id: 'chat_mention',
     category: 'chat',
-    name: 'Tagged in rollout chat',
+    name: 'Tagged in drop chat',
     description:
-      'Sent when someone tags a teammate with @Name, or the whole team with @everyone, in a rollout chat.',
+      'Sent when someone tags a teammate with @Name, or the whole team with @everyone, in a drop chat.',
     placeholderCopy: false,
     fromName: 'Urganize',
     fromAddress: 'notifications@urganize.co',
@@ -405,9 +405,9 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     // same kind of mail (a teammate's words on a rollout), so one switch turns
     // both off.
     category: 'chat',
-    name: 'Chime in on a rollout',
+    name: 'Chime in on a drop',
     description:
-      'Sent when someone is asked to chime in on a rollout, and to the owner when someone adds a note to its ideas.',
+      'Sent when someone is asked to chime in on a drop, and to the owner when someone adds a note to its ideas.',
     placeholderCopy: false,
     fromName: 'Urganize',
     fromAddress: 'notifications@urganize.co',

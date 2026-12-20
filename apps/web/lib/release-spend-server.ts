@@ -55,7 +55,7 @@ export type SpendWriteResult<T> = { ok: true; value: T } | { ok: false; status: 
 
 /** TODO(copy): the messages the routes show when a write cannot go ahead. */
 export const SPEND_WRITE_ERRORS = {
-  notFound: 'That spend line is not on this rollout.',
+  notFound: 'That spend line is not on this drop.',
   automatic: 'Lines Urganize added cannot be changed.',
   couldNotSave: 'Could not save that. Try again.',
 } as const;

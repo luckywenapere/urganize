@@ -53,9 +53,9 @@ export function isAiConsentRefusal(status: number, payload: unknown): boolean {
 export const AI_CONSENT_COPY = {
   title: 'Turn on AI in Urganize?',
   intro:
-    'AI chat, voice, rollout planning and status updates use AI from outside companies.',
+    'AI chat, voice, drop planning and status updates use AI from outside companies.',
   sends:
-    'When you use them, Urganize sends the words you type or say, and details of the rollouts you ask about, to our AI partners. Today that is OpenAI, through a service called RodiumAi.',
+    'When you use them, Urganize sends the words you type or say, and details of the drops you ask about, to our AI partners. Today that is OpenAI, through a service called RodiumAi.',
   limits:
     'They use it only to answer you, and they do not train their models on it. Your uploaded files are never sent.',
   choice: 'You can say no. The rest of Urganize works without AI. You can change this any time in Settings.',
@@ -63,6 +63,6 @@ export const AI_CONSENT_COPY = {
   decline: 'Not now',
   settingsTitle: 'AI features',
   settingsOn: 'AI features are on. They send what you ask about to our AI partners.',
-  settingsOff: 'AI features are off. Turn them on to use AI chat, voice and rollout planning.',
+  settingsOff: 'AI features are off. Turn them on to use AI chat, voice and drop planning.',
   declined: 'AI is off, so I can only run quick commands. You can turn it on in Settings.',
 } as const;

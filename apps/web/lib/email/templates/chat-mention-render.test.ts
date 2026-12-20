@@ -34,7 +34,7 @@ describe('ChatMentionEmail', () => {
 
   it('has subjects for both kinds', () => {
     expect(chatMentionSubject('Oyin', 'Ohema', false)).toBe('Oyin tagged you on Ohema');
-    expect(chatMentionSubject('', '', true)).toBe('Your teammate messaged everyone on your rollout');
+    expect(chatMentionSubject('', '', true)).toBe('Your teammate messaged everyone on your drop');
   });
 
   it('is its own unsubscribable category, so turning it off stops chat mail only', () => {
@@ -42,6 +42,6 @@ describe('ChatMentionEmail', () => {
     expect(meta.category).toBe('chat');
     expect(isUnsubscribableCategory('chat')).toBe(true);
     expect(unsubscribeScopeFor('chat')).toBe('chat');
-    expect(UNSUBSCRIBE_SCOPE_LABELS.chat).toBe('rollout chat emails');
+    expect(UNSUBSCRIBE_SCOPE_LABELS.chat).toBe('drop chat emails');
   });
 });

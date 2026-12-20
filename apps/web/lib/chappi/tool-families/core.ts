@@ -31,7 +31,7 @@ export const CORE_TOOLS: ChappiTool[] = [
     name: 'list_releases',
     kind: 'read',
     level: 'read',
-    description: "List all of the user's rollouts with status and date.",
+    description: "List all of the user's drops with status and date.",
     inputSchema: { type: 'object', properties: {} },
     execute: async (ctx) => {
       const releases = await listVisibleReleases(ctx);
@@ -43,17 +43,17 @@ export const CORE_TOOLS: ChappiTool[] = [
         status: assistantReleaseStatus(r, null),
         releaseDate: r.releaseDate,
       }));
-      return { ok: true, summary: `Found ${data.length} rollout(s).`, data };
+      return { ok: true, summary: `Found ${data.length} drop(s).`, data };
     },
   },
   {
     name: 'get_release',
     kind: 'read',
     level: 'read',
-    description: 'Get one rollout and its tasks by rollout id.',
+    description: 'Get one drop and its tasks by drop id.',
     inputSchema: {
       type: 'object',
-      properties: { releaseId: { type: 'string', description: 'The rollout id.' } },
+      properties: { releaseId: { type: 'string', description: 'The drop id.' } },
       required: ['releaseId'],
     },
     execute: async (ctx, args) => {
@@ -61,7 +61,7 @@ export const CORE_TOOLS: ChappiTool[] = [
       if (!releaseId) return fail('releaseId is required.');
       const releases = await listVisibleReleases(ctx);
       const release = releases.find((r) => r.id === releaseId);
-      if (!release) return fail('That rollout was not found on your team.');
+      if (!release) return fail('That drop was not found on your team.');
       const tasks = await new TaskService(ctx.adminClient).getTasksForUser(
         ctx.user.id,
         ctx,
@@ -89,7 +89,7 @@ export const CORE_TOOLS: ChappiTool[] = [
     name: 'list_tasks',
     kind: 'read',
     level: 'read',
-    description: 'List tasks, optionally filtered by rollout, status, or priority.',
+    description: 'List tasks, optionally filtered by drop, status, or priority.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -117,7 +117,7 @@ export const CORE_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "Get a high-level snapshot: rollout count, task counts by state, and today's suggested focus task.",
+      "Get a high-level snapshot: drop count, task counts by state, and today's suggested focus task.",
     inputSchema: { type: 'object', properties: {} },
     execute: async (ctx) => {
       const releases = await listVisibleReleases(ctx);
@@ -131,7 +131,7 @@ export const CORE_TOOLS: ChappiTool[] = [
       const focus = overdue || dueToday || incomplete[0] || null;
       return {
         ok: true,
-        summary: `${releases.length} rollout(s), ${incomplete.length} open task(s).`,
+        summary: `${releases.length} drop(s), ${incomplete.length} open task(s).`,
         data: {
           releaseCount: releases.length,
           openTasks: incomplete.length,
@@ -146,21 +146,21 @@ export const CORE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Create a new rollout. Depending on the environment this either generates the rollout task plan from the template straight away, or leaves the rollout ready to be planned. Call this AT MOST ONCE per user request — it is not idempotent.",
+      "Create a new drop. Depending on the environment this either generates the drop task plan from the template straight away, or leaves the drop ready to be planned. Call this AT MOST ONCE per user request — it is not idempotent.",
     inputSchema: {
       type: 'object',
       properties: {
-        title: { type: 'string', description: 'The rollout title.' },
+        title: { type: 'string', description: 'The drop title.' },
         releaseDate: { type: 'string', description: 'Optional release date, YYYY-MM-DD.' },
         isTest: {
           type: 'boolean',
           description:
-            'A practice rollout to look around with, deletable in one tap. Only when the user asks for a test or a demo — never for real work.',
+            'A practice drop to look around with, deletable in one tap. Only when the user asks for a test or a demo — never for real work.',
         },
         from_offer: {
           type: 'boolean',
           description:
-            'True only when YOU offered to plan this rollout (the user mentioned an upcoming release and had none for it) and they said yes. Leave it out when they asked for a rollout on their own.',
+            'True only when YOU offered to plan this drop (the user mentioned an upcoming release and had none for it) and they said yes. Leave it out when they asked for a drop on their own.',
         },
       },
       required: ['title'],
@@ -185,7 +185,7 @@ export const CORE_TOOLS: ChappiTool[] = [
           isTest: argBoolean(args, 'isTest') === true ? true : undefined,
         },
       });
-      if (!res.ok) return fail(String(res.body.error || 'Could not create the rollout.'));
+      if (!res.ok) return fail(String(res.body.error || 'Could not create the drop.'));
       const releaseId = String(res.body.releaseId || '');
       // The server's answer, never a guess: false whenever sharing is off, and
       // for a test rollout, so nothing here reads a flag of its own.
@@ -202,14 +202,14 @@ export const CORE_TOOLS: ChappiTool[] = [
       // plans it, so promising a generated plan here would be a lie.
       const plannerPending = res.body.plannerPending === true;
       const created = plannerPending
-        ? `Created "${title}". Open it to plan the rollout with AI.`
-        : `Created "${title}" and generated its rollout tasks.`;
+        ? `Created "${title}". Open it to plan the drop with AI.`
+        : `Created "${title}" and generated its drop tasks.`;
       return {
         ok: true,
         // Factual, and deliberately NOT "the share sheet opens now": over MCP
         // the clientAction is dropped, so that sentence would be untrue there.
         // What the in-app model should do about it lives in ROLE.
-        summary: firstRelease ? `${created} This is their first rollout.` : created,
+        summary: firstRelease ? `${created} This is their first drop.` : created,
         data: { releaseId, firstRelease },
         clientAction,
       };
@@ -220,11 +220,11 @@ export const CORE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      'Create a task on a rollout (releaseId) or on a project still being made (recordId). Pass exactly one of the two.',
+      'Create a task on a drop (releaseId) or on a project still being made (recordId). Pass exactly one of the two.',
     inputSchema: {
       type: 'object',
       properties: {
-        releaseId: { type: 'string', description: 'The rollout. Leave out when recordId is set.' },
+        releaseId: { type: 'string', description: 'The drop. Leave out when recordId is set.' },
         recordId: {
           type: 'string',
           description: 'A project (an idea or being made). Leave out when releaseId is set.',
@@ -269,7 +269,7 @@ export const CORE_TOOLS: ChappiTool[] = [
     name: 'create_note',
     kind: 'mutate',
     level: 'auto',
-    description: "Create a private note for the user. Optionally attach it to a rollout.",
+    description: "Create a private note for the user. Optionally attach it to a drop.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -279,7 +279,7 @@ export const CORE_TOOLS: ChappiTool[] = [
         },
         releaseId: {
           type: 'string',
-          description: 'Rollout to attach the note to. Omit for a note with no rollout.',
+          description: 'Drop to attach the note to. Omit for a note with no drop.',
         },
       },
       required: ['body'],
@@ -456,7 +456,7 @@ export const CORE_TOOLS: ChappiTool[] = [
     name: 'generate_status_update',
     kind: 'mutate',
     level: 'auto',
-    description: 'Generate a one-paragraph status update for a rollout.',
+    description: 'Generate a one-paragraph status update for a drop.',
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -500,12 +500,12 @@ export const CORE_TOOLS: ChappiTool[] = [
     name: 'navigate',
     kind: 'mutate',
     level: 'suggest',
-    description: 'Take the user to a page: the dashboard, settings, or a specific rollout.',
+    description: 'Take the user to a page: the dashboard, settings, or a specific drop.',
     inputSchema: {
       type: 'object',
       properties: {
         target: { type: 'string', enum: ['dashboard', 'settings', 'release'] },
-        releaseId: { type: 'string', description: 'Required when target is "rollout".' },
+        releaseId: { type: 'string', description: 'Required when target is "release".' },
       },
       required: ['target'],
     },

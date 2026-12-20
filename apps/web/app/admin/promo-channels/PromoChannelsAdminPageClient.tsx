@@ -96,7 +96,7 @@ export default function PromoChannelsAdminPageClient() {
     <div>
       <h1 className="mt-2 font-display text-2xl text-content-primary">Promo channels</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-content-secondary">
-        Radio, blogs, X communities and SoundCloud networks teams can add to a rollout. A suggestion is
+        Radio, blogs, X communities and SoundCloud networks teams can add to a drop. A suggestion is
         listed only when you approve it.
       </p>
 

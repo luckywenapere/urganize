@@ -115,7 +115,7 @@ export function DeskProfile({
                       )}
                       <div className="min-w-0">
                         <p className="truncate font-medium">
-                          {piece.work} · {piece.title ?? 'A rollout not out yet'}
+                          {piece.work} · {piece.title ?? 'A drop not out yet'}
                         </p>
                         {piece.title ? (
                           <p className="truncate text-[13px]" style={{ color: MUTED }}>
@@ -134,7 +134,7 @@ export function DeskProfile({
                 })}
               </ul>
               <p className="mt-3 text-[13px]" style={{ color: MUTED }}>
-                Counted from activities they finished on real rollouts. People cannot type this in.
+                Counted from activities they finished on real drops. People cannot type this in.
               </p>
             </section>
           ) : null}
@@ -162,7 +162,7 @@ export function DeskProfile({
               </ul>
               {roles.some((held) => held.delivered > 0) ? (
                 <p className="mt-3 text-[13px]" style={{ color: MUTED }}>
-                  Green means delivered on a rollout. The rest they say they do.
+                  Green means delivered on a drop. The rest they say they do.
                 </p>
               ) : null}
             </section>

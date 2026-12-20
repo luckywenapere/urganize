@@ -311,7 +311,7 @@ export const DISTRIBUTION_RULES: readonly DistributionRule[] = [
     level: 'warning',
     fieldPath: 'credits.splits',
     check: (facts) => {
-      const track = present(facts.title) ? facts.title.trim() : 'this rollout';
+      const track = present(facts.title) ? facts.title.trim() : 'this drop';
       const messages: string[] = [];
       const writing = sumSplits(facts.credits.map((credit) => credit.songwriterSplit));
       if (writing.answered && splitTotalIsOff(writing.total)) {

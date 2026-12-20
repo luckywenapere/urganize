@@ -45,10 +45,10 @@ export async function POST(request: NextRequest) {
       .eq('owner_user_id', auth.user.id)
       .in('id', releaseIds);
     if (error) {
-      return NextResponse.json({ error: error.message || 'Could not check rollouts.' }, { status: 500 });
+      return NextResponse.json({ error: error.message || 'Could not check drops.' }, { status: 500 });
     }
     if ((data || []).length !== releaseIds.length) {
-      return NextResponse.json({ error: 'Rollout not found.' }, { status: 404 });
+      return NextResponse.json({ error: 'Drop not found.' }, { status: 404 });
     }
   }
 

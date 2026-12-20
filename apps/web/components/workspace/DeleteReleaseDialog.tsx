@@ -171,12 +171,12 @@ export function DeleteReleaseDialog({
 
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(payload.error || 'Could not delete rollout.');
+        throw new Error(payload.error || 'Could not delete drop.');
       }
 
       onDeleted(release.id);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not delete rollout.');
+      setError(caught instanceof Error ? caught.message : 'Could not delete drop.');
     } finally {
       setIsDeleting(false);
     }
@@ -192,7 +192,7 @@ export function DeleteReleaseDialog({
     >
       <button
         type="button"
-        aria-label="Close delete rollout dialog"
+        aria-label="Close delete drop dialog"
         className="absolute inset-0"
         onClick={() => {
           if (!isDeleting) {
@@ -211,7 +211,7 @@ export function DeleteReleaseDialog({
       >
         <div className="p-4 sm:p-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-content-tertiary">
-            Delete rollout
+            Delete drop
           </p>
           <h2
             id="delete-release-title"
@@ -282,7 +282,7 @@ export function DeleteReleaseDialog({
             isLoading={isDeleting}
             leftIcon={isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined}
           >
-            Delete rollout
+            Delete drop
           </Button>
         </div>
       </div>

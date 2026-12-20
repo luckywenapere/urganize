@@ -77,17 +77,17 @@ async function checkLinks(
       .eq('id', links.releaseId)
       .is('deleted_at', null)
       .maybeSingle();
-    if (error) return fail('Could not check that rollout.', 500);
+    if (error) return fail('Could not check that drop.', 500);
     const artistId = data ? text(asRow(data).artist_id) : '';
-    if (!artistId) return fail('That rollout is not on your team.', 400);
+    if (!artistId) return fail('That drop is not on your team.', 400);
     const { data: artist, error: artistError } = await admin
       .from('artists')
       .select('id')
       .eq('id', artistId)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
-    if (artistError) return fail('Could not check that rollout.', 500);
-    if (!artist) return fail('That rollout is not on your team.', 400);
+    if (artistError) return fail('Could not check that drop.', 500);
+    if (!artist) return fail('That drop is not on your team.', 400);
   }
   return null;
 }

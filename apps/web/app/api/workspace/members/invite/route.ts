@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
           ? await ownedReleaseIds(adminClient, ownerId, requested.releaseIds)
           : [];
       if (!releaseScopeIds.length) {
-        return NextResponse.json({ error: 'Pick at least one rollout they can see.' }, { status: 400 });
+        return NextResponse.json({ error: 'Pick at least one drop they can see.' }, { status: 400 });
       }
     }
     const artistScopeId = releaseScopeIds

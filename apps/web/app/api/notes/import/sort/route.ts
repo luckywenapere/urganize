@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     .eq('owner_user_id', auth.user.id)
     .limit(100);
   if (releaseError) {
-    return NextResponse.json({ error: 'Could not load your rollouts.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not load your drops.' }, { status: 500 });
   }
   const releases = (releaseRows || []).map((row) => ({ id: String(row.id), title: String(row.title || '') }));
 

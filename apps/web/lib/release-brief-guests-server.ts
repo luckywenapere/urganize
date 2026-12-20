@@ -114,7 +114,7 @@ export async function inviteBriefGuest(
     .neq('status', 'removed');
   if (countError) return { ok: false, status: 500, error: 'Could not check the guests. Try again.' };
   if ((count ?? 0) >= BRIEF_GUESTS_MAX) {
-    return { ok: false, status: 409, error: `A rollout can have ${BRIEF_GUESTS_MAX} guests. Remove one to add another.` };
+    return { ok: false, status: 409, error: `A drop can have ${BRIEF_GUESTS_MAX} guests. Remove one to add another.` };
   }
 
   if (input.invite.email) {

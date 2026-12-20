@@ -51,7 +51,7 @@ export function cleanCredits(value: unknown): Array<{ name: string; roles: strin
 
 async function lockedRefusal(admin: Db, releaseId: string): Promise<TrmResult<never> | null> {
   const current = await loadSubmission(admin, releaseId);
-  if (current === 'error') return fail(500, 'read_failed', 'Could not check this rollout. Try again.');
+  if (current === 'error') return fail(500, 'read_failed', 'Could not check this drop. Try again.');
   if (current && (IN_FLIGHT.includes(current.status) || current.status === 'published')) {
     return fail(409, 'in_flight', 'It is already with TRM, so the songs can’t change.');
   }
@@ -81,7 +81,7 @@ export async function addTrack(admin: Db, releaseId: string, actor: TrmActor): P
   if (locked) return locked;
   const ids = await trackIds(admin, releaseId);
   if (!ids) return fail(500, 'read_failed', 'Could not add the song. Try again.');
-  if (ids.length >= MAX_SONGS) return fail(409, 'too_many', `A rollout holds up to ${MAX_SONGS} songs.`);
+  if (ids.length >= MAX_SONGS) return fail(409, 'too_many', `A drop holds up to ${MAX_SONGS} songs.`);
 
   const rows: Array<TableInsert<typeof TRACKS>> = [];
   if (ids.length === 0) {
@@ -120,7 +120,7 @@ export async function saveTrack(
   input: JsonObject
 ): Promise<TrmResult> {
   const trackId = asText(input.trackId);
-  if (!trackId) return fail(400, 'bad_track', 'That song is not on this rollout.');
+  if (!trackId) return fail(400, 'bad_track', 'That song is not on this drop.');
   const locked = await lockedRefusal(admin, releaseId);
   if (locked) return locked;
   const patch: JsonObject = {};
@@ -139,13 +139,13 @@ export async function saveTrack(
   if (Object.keys(patch).length === 0) return { ok: true, data: {} };
   const { data, error } = await admin.from(TRACKS).update(patch).eq('id', trackId).eq('release_id', releaseId).select('id');
   if (error) return fail(500, 'write_failed', 'Could not save the song. Try again.');
-  if (!data || (data as unknown[]).length === 0) return fail(404, 'bad_track', 'That song is not on this rollout.');
+  if (!data || (data as unknown[]).length === 0) return fail(404, 'bad_track', 'That song is not on this drop.');
   return { ok: true, data: {} };
 }
 
 export async function removeTrack(admin: Db, releaseId: string, input: JsonObject): Promise<TrmResult> {
   const trackId = asText(input.trackId);
-  if (!trackId) return fail(400, 'bad_track', 'That song is not on this rollout.');
+  if (!trackId) return fail(400, 'bad_track', 'That song is not on this drop.');
   const locked = await lockedRefusal(admin, releaseId);
   if (locked) return locked;
   const { error } = await admin.from(TRACKS).delete().eq('id', trackId).eq('release_id', releaseId);

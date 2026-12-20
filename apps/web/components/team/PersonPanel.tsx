@@ -68,7 +68,7 @@ export function PersonPanel({
       {person.role !== 'owner' ? (
         <div className="mt-5 rounded-xl bg-bg-base p-3">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-content-tertiary">Access</p>
-          <p className="mt-1 text-[13.5px] text-content-primary">{person.role === 'manager' ? 'All rollouts' : accessSentence(person.access)}</p>
+          <p className="mt-1 text-[13.5px] text-content-primary">{person.role === 'manager' ? 'All drops' : accessSentence(person.access)}</p>
         </div>
       ) : null}
 

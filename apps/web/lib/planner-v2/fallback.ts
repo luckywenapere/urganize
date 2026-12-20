@@ -121,6 +121,6 @@ function summaryLine(ctx: PlanV2Context): string {
   const budget = plannedBudget(answers);
   const who = answers.team === 'solo' ? 'run by you' : 'for your team';
   const money = budget === 0 ? 'with no spend' : `budget ${formatNaira(budget)}`;
-  const start = answers.stage === 'out' ? 'A push plan from today' : 'Your rollout';
+  const start = answers.stage === 'out' ? 'A push plan from today' : 'Your drop';
   return `${start}, ${money}, ${who}.`.slice(0, 140);
 }

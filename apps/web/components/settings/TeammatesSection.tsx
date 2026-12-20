@@ -230,7 +230,7 @@ function TeammatesSectionView({
         : null;
       setTeammateMessage(
         scopedArtistName
-          ? `Artist invite link created. Whoever joins with it only sees ${scopedArtistName}'s rollouts. Valid for ${payload.ttlDays ?? 7} days.`
+          ? `Artist invite link created. Whoever joins with it only sees ${scopedArtistName}'s drops. Valid for ${payload.ttlDays ?? 7} days.`
           : `Invite link created. Anyone with it joins as a Team Member. Valid for ${payload.ttlDays ?? 7} days.`
       );
       try {

@@ -136,8 +136,8 @@ function LegacyDashboard() {
           </h1>
           <p className="mt-1 text-sm text-content-secondary">
             {releases.length === 0
-              ? 'Create your first rollout to get started.'
-              : `${releases.length} active rollout${releases.length === 1 ? '' : 's'}`}
+              ? 'Create your first drop to get started.'
+              : `${releases.length} active drop${releases.length === 1 ? '' : 's'}`}
           </p>
         </div>
 

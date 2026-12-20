@@ -117,7 +117,7 @@ export function ChappiScopePicker({
         aria-controls={open ? panelId : undefined}
         // Both names contain the words on the button, which is what lets a
         // voice-control user who says what they see reach it.
-        aria-label={scoped ? `Conversation scoped to ${scoped.title}` : 'All rollouts. Choose one for this conversation.'}
+        aria-label={scoped ? `Conversation scoped to ${scoped.title}` : 'All drops. Choose one for this conversation.'}
         className={
           header
             ? 'motion-focus motion-press inline-flex h-[30px] max-w-full items-center gap-1.5 rounded-full bg-content-primary/[0.05] px-3 text-[13.5px] text-content-primary/70 transition-colors hover:text-content-primary'
@@ -141,7 +141,7 @@ export function ChappiScopePicker({
             scoped ? 'font-medium text-content-secondary' : ''
           }`}
         >
-          {scoped ? scoped.title : 'All rollouts'}
+          {scoped ? scoped.title : 'All drops'}
         </span>
         <ChevronDown
           className={`${header ? 'h-3.5 w-3.5 text-content-primary/60' : 'h-3 w-3'} shrink-0 transition-transform ${
@@ -157,7 +157,7 @@ export function ChappiScopePicker({
         <div
           id={panelId}
           role="group"
-          aria-label="Scope this conversation to a rollout"
+          aria-label="Scope this conversation to a drop"
           ref={panelRef}
           className={`absolute left-0 z-50 ${header ? 'top-full mt-2' : 'bottom-full mb-2'} max-h-72 w-64 max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-xl border border-stroke-default bg-bg-surface py-1 shadow-[0_20px_50px_-20px_rgb(var(--shadow-ink)/calc(0.6*var(--shadow-alpha-scale)))]`}
         >
@@ -170,7 +170,7 @@ export function ChappiScopePicker({
             }`}
           >
             <Disc3 className="h-4 w-4 shrink-0 text-content-tertiary" aria-hidden="true" />
-            <span className="min-w-0 flex-1">All rollouts</span>
+            <span className="min-w-0 flex-1">All drops</span>
             {!scoped ? <Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /> : null}
           </button>
           {releases.map((release) => {

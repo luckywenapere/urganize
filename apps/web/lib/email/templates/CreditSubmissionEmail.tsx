@@ -26,7 +26,7 @@ export function CreditSubmissionEmail({
   metadataUrl,
 }: CreditSubmissionEmailProps) {
   const who = collaboratorLabel.trim() || 'A collaborator';
-  const release = releaseTitle.trim() || 'your rollout';
+  const release = releaseTitle.trim() || 'your drop';
   const cleanRows = rows.filter((row) => row.label.trim() && row.value.trim());
 
   return (
@@ -71,7 +71,7 @@ export function CreditSubmissionEmail({
           ))}
         </Section>
       ) : null}
-      <PrimaryButton href={metadataUrl}>Open the rollout</PrimaryButton>
+      <PrimaryButton href={metadataUrl}>Open the drop</PrimaryButton>
       <Text style={{ margin: '22px 0 0', color: MUTED_TEXT, fontSize: '13px', lineHeight: '1.6' }}>
         Or paste this link into your browser:
         <br />
@@ -80,7 +80,7 @@ export function CreditSubmissionEmail({
         </a>
       </Text>
       <FootnoteText>
-        You are getting this because you created the credits link for this rollout. If they correct
+        You are getting this because you created the credits link for this drop. If they correct
         something later it replaces this entry quietly, without another email.
       </FootnoteText>
     </EmailLayout>
@@ -89,6 +89,6 @@ export function CreditSubmissionEmail({
 
 export function creditSubmissionSubject(collaboratorLabel: string, releaseTitle: string): string {
   const who = collaboratorLabel.trim() || 'A collaborator';
-  const release = releaseTitle.trim() || 'your rollout';
+  const release = releaseTitle.trim() || 'your drop';
   return `${who} sent credits for ${release}`;
 }

@@ -20,7 +20,7 @@ function line(
 }
 
 describe('describeTaskLine', () => {
-  it('says the task, its rollout, artist and due state as one sentence', () => {
+  it('says the task, its drop, artist and due state as one sentence', () => {
     expect(line({ dueDate: day(0) }).text).toBe('Send the press release in Midnight EP by Dorian, due today.');
     expect(line({ dueDate: day(1) }).text).toBe('Send the press release in Midnight EP by Dorian, due tomorrow.');
     expect(line({ dueDate: day(4) }).text).toBe('Send the press release in Midnight EP by Dorian, due in 4 days.');
@@ -55,10 +55,10 @@ describe('describeTaskLine', () => {
     expect(line({ artistName: '  ' }).text).toBe('Send the press release in Midnight EP, due today.');
   });
 
-  it('says so when the task is not in a rollout', () => {
-    expect(line({ releaseTitle: null }).text).toBe('Send the press release, not in a rollout, due today.');
+  it('says so when the task is not in a drop', () => {
+    expect(line({ releaseTitle: null }).text).toBe('Send the press release, not in a drop, due today.');
     expect(line({ releaseTitle: null, dueDate: day(-2) }).text).toBe(
-      'Send the press release, not in a rollout, 2 days overdue.',
+      'Send the press release, not in a drop, 2 days overdue.',
     );
   });
 
@@ -86,7 +86,7 @@ describe('describeTaskLine', () => {
     expect(() => odd({ title: undefined })).not.toThrow();
     expect(() => odd({ title: 42, releaseTitle: 7, artistName: {} })).not.toThrow();
     expect(() => odd({ dueDate: 'not a date' })).not.toThrow();
-    expect(odd({ title: null }).text).toBe('Untitled activity, not in a rollout, no due date.');
-    expect(odd({ title: '   ', releaseTitle: '  ' }).text).toBe('Untitled activity, not in a rollout, no due date.');
+    expect(odd({ title: null }).text).toBe('Untitled activity, not in a drop, no due date.');
+    expect(odd({ title: '   ', releaseTitle: '  ' }).text).toBe('Untitled activity, not in a drop, no due date.');
   });
 });

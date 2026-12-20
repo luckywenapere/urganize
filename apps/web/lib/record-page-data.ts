@@ -13,7 +13,7 @@ export type RecordStageStep = {
 
 const STOPS = [
   { key: 'song', label: 'Song' },
-  { key: 'rollout', label: 'Rollout' },
+  { key: 'rollout', label: 'Drop' },
   { key: 'out', label: 'Out' },
 ] as const;
 

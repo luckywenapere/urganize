@@ -161,7 +161,7 @@ export function proposeTaskOwners(input: {
           taskId: task.id,
           userId: candidate,
           basis: 'history',
-          reason: `${nameFor(candidate)} handled this on ${count} past ${pluralize(count, 'rollout', 'rollouts')}.`,
+          reason: `${nameFor(candidate)} handled this on ${count} past ${pluralize(count, 'drop', 'drops')}.`,
         };
       }
     }
@@ -174,7 +174,7 @@ export function proposeTaskOwners(input: {
           taskId: task.id,
           userId: candidate,
           basis: 'role',
-          reason: `${nameFor(candidate)} usually takes ${task.role} work on your rollouts.`,
+          reason: `${nameFor(candidate)} usually takes ${task.role} work on your drops.`,
         };
       }
     }

@@ -283,7 +283,7 @@ export async function POST(request: NextRequest) {
   const releaseId = typeof payload.releaseId === 'string' ? payload.releaseId : '';
   const playlistId = typeof payload.playlistId === 'string' ? payload.playlistId : '';
   if (!releaseId || !playlistId) {
-    return NextResponse.json({ error: 'Pick a rollout and a playlist.' }, { status: 400 });
+    return NextResponse.json({ error: 'Pick a drop and a playlist.' }, { status: 400 });
   }
 
   const song = parsePitchSongFields(payload);
@@ -361,7 +361,7 @@ export async function POST(request: NextRequest) {
   if ((waitingCount || 0) >= MAX_WAITING_PITCHES_PER_RELEASE) {
     return NextResponse.json(
       {
-        error: `This rollout already has ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting. Wait for replies before sending more.`,
+        error: `This drop already has ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting. Wait for replies before sending more.`,
       },
       { status: 409 }
     );
@@ -399,7 +399,7 @@ export async function POST(request: NextRequest) {
         {
           error: unpaid
             ? UNPAID_PITCH_EXISTS
-            : 'This playlist already has a pitch waiting for this rollout.',
+            : 'This playlist already has a pitch waiting for this drop.',
         },
         { status: 409 }
       );

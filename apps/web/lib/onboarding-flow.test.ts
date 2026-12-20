@@ -213,8 +213,8 @@ describe('ask to be invited', () => {
   });
 });
 
-describe('stage decides record or rollout', () => {
-  it('early stages save as a record in the making, the rest as a rollout', () => {
+describe('stage decides record or drop', () => {
+  it('early stages save as a record in the making, the rest as a drop', () => {
     expect(musicSavesAs('idea')).toBe('record');
     expect(musicSavesAs('recording')).toBe('record');
     expect(musicSavesAs('mixing')).toBe('record');
@@ -280,7 +280,7 @@ describe('a release day is already picked', () => {
   it('Ready to release builds the plan with no more answers', () => {
     const ready = { ...start, stage: 'ready' as const, artist: 'Starlife' };
     expect(describeMusicBlocker(ready, TODAY)).toBe('');
-    expect(musicPromise(ready)).toBe("We'll build your rollout plan, week by week.");
+    expect(musicPromise(ready)).toBe("We'll build your drop plan, week by week.");
     expect(buildMusicSubmission(ready, TODAY)).toMatchObject({ savesAs: 'rollout', releaseDate: '2026-12-24' });
   });
 
@@ -311,7 +311,7 @@ describe('what the button promises', () => {
     );
     expect(musicPromise(form({ stage: 'ready', noDate: true }))).toBe("We'll ask a few questions, then build your plan.");
     expect(musicPromise(form({ stage: 'ready', noDate: false, date: '2026-12-01' }))).toBe(
-      "We'll build your rollout plan, week by week."
+      "We'll build your drop plan, week by week."
     );
     expect(musicPromise(form({ stage: 'out' }))).toBe("We'll build the plan for after the release.");
   });
@@ -353,7 +353,7 @@ describe('what Add it sends', () => {
     });
   });
 
-  it('already out dates the rollout from the words when there is no exact day', () => {
+  it('already out dates the drop from the words when there is no exact day', () => {
     expect(buildMusicSubmission(form({ stage: 'out', artist: 'Starlife', outWhen: 'this_week' }), TODAY)).toMatchObject({
       releaseDate: '2026-10-26',
     });
@@ -382,7 +382,7 @@ describe('the record body the server accepts', () => {
     });
   });
 
-  it('refuses a rollout stage or no artist', () => {
+  it('refuses a drop stage or no artist', () => {
     expect(parseOnboardingRecordBody({ songStage: 'ready', artistName: 'x' })).toEqual({ error: 'Pick where it is now.' });
     expect(parseOnboardingRecordBody({ songStage: 'idea' })).toEqual({ error: 'Add the artist.' });
   });

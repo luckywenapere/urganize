@@ -88,14 +88,14 @@ When you’re ready, [open Urganize](${APP_URL}).`,
     preview: 'Bring your plan up to date, then bring your team in.',
     body: `Here are the two things that make the biggest difference in your first week.
 
-1. Bring your plan up to date. Open your rollout and tick off anything that’s already done, so it shows where you really are. [Open your rollout](${APP_URL}/home)
+1. Bring your plan up to date. Open your drop and tick off anything that’s already done, so it shows where you really are. [Open your drop](${APP_URL}/home)
 
 2. Invite your artist or a teammate. Everyone sees the same plan and knows what’s theirs, so nobody has to chase anyone in a group chat. [Invite someone](${INVITE_URL})
 
 That’s it for today. If anything is unclear, reply and tell me.`,
     still: {
       src: `${APP_URL}/images/email/onboarding-day2-plan.png`,
-      alt: 'Your rollout in Urganize: two activities ticked off, the next one due Thursday, and your team on the plan.',
+      alt: 'Your drop in Urganize: two activities ticked off, the next one due Thursday, and your team on the plan.',
       href: `${APP_URL}/home`,
       width: 936,
       height: 528,
@@ -121,7 +121,7 @@ Just hit reply.`,
     day: 5,
     label: 'Meet your AI assistant',
     subject: 'Meet your AI assistant',
-    preview: 'Ask it anything about your rollout.',
+    preview: 'Ask it anything about your drop.',
     body: `Inside Urganize there’s an AI assistant. Think of it as a teammate who already knows your plan.
 
 You can ask it things like:

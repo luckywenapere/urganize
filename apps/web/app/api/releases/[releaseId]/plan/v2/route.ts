@@ -52,7 +52,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: 'A JSON body is required.' }, { status: 400 });
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
     const minimumPlan = minimumTierWith('urgans_embedded_actions');
     const planLabel = minimumPlan ? PRICING_TIERS[minimumPlan].label : 'a higher plan';
     return NextResponse.json(
-      { error: `AI can plan this rollout for you on ${planLabel}.`, code: 'plan_required' },
+      { error: `AI can plan this drop for you on ${planLabel}.`, code: 'plan_required' },
       { status: 403 }
     );
   }

@@ -29,7 +29,7 @@ import {
 } from './shared';
 
 const PITCHING_OFF = "Playlist pitching isn't enabled yet.";
-const RECAP_OFF = "Rollout recaps aren't enabled yet.";
+const RECAP_OFF = "Drop recaps aren't enabled yet.";
 const SHARE_OFF = "Sharing to socials isn't switched on for your team yet.";
 
 /** A playlist's credit price as the route sends it; missing means Free. */
@@ -57,7 +57,7 @@ export function pitchRefusal(res: InternalApiResponse): string {
     return 'You need more credits for this pitch. Buy more credits, then ask me again. Nothing was charged.';
   }
   if (res.status === 409 && res.body.code === 'duplicate') {
-    return 'This playlist already has a pitch from this rollout waiting for a reply.';
+    return 'This playlist already has a pitch from this drop waiting for a reply.';
   }
   return apiError(res, 'Could not send the pitch.');
 }
@@ -235,7 +235,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      'See the pitches already sent and how curators answered. Pass a releaseId for one rollout, or leave it out for every rollout this team has pitched.',
+      'See the pitches already sent and how curators answered. Pass a releaseId for one drop, or leave it out for every drop this team has pitched.',
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -285,7 +285,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'confirm',
     description:
-      "Pitch a song from a rollout to a curator's playlist. Only a playlist from list_pitch_playlists can be pitched: call that first. Spotify and Apple Music editorial playlists, and any playlist outside Urganize, cannot be pitched from here. A paid playlist is charged from the team's credits when sent. Requires the user to approve a confirmation card — calling this only proposes it, and nothing reaches the curator until they approve.",
+      "Pitch a song from a drop to a curator's playlist. Only a playlist from list_pitch_playlists can be pitched: call that first. Spotify and Apple Music editorial playlists, and any playlist outside Urganize, cannot be pitched from here. A paid playlist is charged from the team's credits when sent. Requires the user to approve a confirmation card — calling this only proposes it, and nothing reaches the curator until they approve.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -419,7 +419,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
     name: 'get_recap',
     kind: 'read',
     level: 'read',
-    description: "Check whether a finished rollout has a recap card, and the numbers behind it.",
+    description: "Check whether a finished drop has a recap card, and the numbers behind it.",
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -435,7 +435,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
       if (!res.ok) return fail(apiError(res, 'Could not check the recap.'));
       return {
         ok: true,
-        summary: res.body.recap ? 'This rollout has a recap card.' : 'No recap card yet.',
+        summary: res.body.recap ? 'This drop has a recap card.' : 'No recap card yet.',
         data: { hasRecap: Boolean(res.body.recap), stats: res.body.stats ?? null },
       };
     },
@@ -445,14 +445,14 @@ export const PROMO_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Build the shareable recap card for a finished rollout. Only works once the release date has passed or every activity is done. Ask for the highlight in conversation first — it's optional.",
+      "Build the shareable recap card for a finished drop. Only works once the release date has passed or every activity is done. Ask for the highlight in conversation first — it's optional.",
     inputSchema: {
       type: 'object',
       properties: {
         releaseId: { type: 'string' },
         highlight: {
           type: 'string',
-          description: 'One thing worth remembering about the rollout, in the user\'s own words.',
+          description: 'One thing worth remembering about the drop, in the user\'s own words.',
         },
       },
       required: ['releaseId'],
@@ -484,7 +484,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'confirm',
     description:
-      'Delete a rollout recap card. Requires the user to approve a confirmation card — calling this only proposes it.',
+      'Delete a drop recap card. Requires the user to approve a confirmation card — calling this only proposes it.',
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -523,7 +523,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "Open the share sheet for a rollout. It turns the rollout into posts for Instagram, WhatsApp status, X and Snapchat, and a message the user can DM to anybody. The sheet asks four quick questions first (who is posting, whether the date can be public, a link for fans, one extra line), then the user posts from their own phone. You post nothing and cannot: this only opens the sheet. Say it is open and let them take it from there.",
+      "Open the share sheet for a drop. It turns the drop into posts for Instagram, WhatsApp status, X and Snapchat, and a message the user can DM to anybody. The sheet asks four quick questions first (who is posting, whether the date can be public, a link for fans, one extra line), then the user posts from their own phone. You post nothing and cannot: this only opens the sheet. Say it is open and let them take it from there.",
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -545,7 +545,7 @@ export const PROMO_TOOLS: ChappiTool[] = [
       // the sheet never opens on somebody else's work. It also names the
       // rollout in the reply.
       const res = await callInternalApi(ctx, `/api/releases/${releaseId}`, { method: 'GET' });
-      if (!res.ok) return fail(apiError(res, 'Could not find that rollout.'));
+      if (!res.ok) return fail(apiError(res, 'Could not find that drop.'));
       const release = (res.body.release ?? {}) as Record<string, unknown>;
       const title = shareDisplayTitle(typeof release.title === 'string' ? release.title : null);
 

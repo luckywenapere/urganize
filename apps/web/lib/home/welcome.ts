@@ -8,5 +8,5 @@
 
 export const WELCOME_EYEBROW = 'Welcome to Urganize';
 export const WELCOME_LINE = 'Tell me what you are working on. I will help you plan it.';
-export const WELCOME_PRIMARY = 'Start a rollout';
-export const WELCOME_SECONDARY = 'Just looking? Try a practice rollout';
+export const WELCOME_PRIMARY = 'Start a drop';
+export const WELCOME_SECONDARY = 'Just looking? Try a practice drop';

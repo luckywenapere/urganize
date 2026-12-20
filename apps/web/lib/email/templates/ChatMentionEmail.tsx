@@ -35,7 +35,7 @@ export function ChatMentionEmail({
   unsubscribeUrl,
 }: ChatMentionEmailProps) {
   const author = authorLabel.trim() || 'Your teammate';
-  const release = releaseTitle.trim() || 'your rollout';
+  const release = releaseTitle.trim() || 'your drop';
   const firstName = firstNameFrom(recipientName);
   const greeting = firstName ? `Hey ${firstName},` : 'Hey,';
   const lead = everyone
@@ -81,6 +81,6 @@ export function ChatMentionEmail({
 
 export function chatMentionSubject(authorLabel: string, releaseTitle: string, everyone: boolean): string {
   const author = authorLabel.trim() || 'Your teammate';
-  const release = releaseTitle.trim() || 'your rollout';
+  const release = releaseTitle.trim() || 'your drop';
   return everyone ? `${author} messaged everyone on ${release}` : `${author} tagged you on ${release}`;
 }

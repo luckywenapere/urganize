@@ -94,18 +94,18 @@ describe('filtering by a set of roles', () => {
 });
 
 describe('what a row says they delivered', () => {
-  it('names the work of the role with the most rollouts', () => {
+  it('names the work of the role with the most drops', () => {
     expect(
       deliveredLine([
         { role: 'pr', delivered: 1 },
         { role: 'graphic_designer', delivered: 2 },
       ])
-    ).toBe('Cover art on 2 rollouts');
+    ).toBe('Cover art on 2 drops');
   });
 
-  it('says one rollout in the singular', () => {
-    expect(deliveredLine([{ role: 'pr', delivered: 1 }])).toBe('Press on 1 rollout');
-    expect(deliveredLine([{ role: 'master_engineer', delivered: 3 }])).toBe('Masters on 3 rollouts');
+  it('says one drop in the singular', () => {
+    expect(deliveredLine([{ role: 'pr', delivered: 1 }])).toBe('Press on 1 drop');
+    expect(deliveredLine([{ role: 'master_engineer', delivered: 3 }])).toBe('Masters on 3 drops');
   });
 
   it('is New here when nothing was delivered, whatever they claim', () => {
@@ -114,7 +114,7 @@ describe('what a row says they delivered', () => {
   });
 });
 
-describe('what your rollouts need', () => {
+describe('what your drops need', () => {
   const owner = 'me';
   const releases = [
     { id: 'r1', title: 'Ohema', ownerUserId: owner },
@@ -132,7 +132,7 @@ describe('what your rollouts need', () => {
     ...over,
   });
 
-  it('lists the open jobs on your own rollouts, soonest first', () => {
+  it('lists the open jobs on your own drops, soonest first', () => {
     const needs = rolloutNeeds(
       releases,
       [

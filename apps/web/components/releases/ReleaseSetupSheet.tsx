@@ -162,7 +162,7 @@ export function ReleaseSetupSheet({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Finish setting up this rollout"
+        aria-label="Finish setting up this drop"
         onSubmit={(event) => void handleSubmit(event)}
         className="task-outcome-sheet flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-stroke-strong bg-bg-surface shadow-[0_28px_80px_-38px_rgb(var(--shadow-ink)/calc(0.68*var(--shadow-alpha-scale)))] sm:max-w-md sm:rounded-2xl sm:border"
         style={
@@ -201,7 +201,7 @@ export function ReleaseSetupSheet({
             {showNameField ? `Name your ${typeLabel} and pick the day` : 'Pick your release day'}
           </h2>
           <p className="mt-1.5 text-sm leading-6 text-content-secondary">
-            Your rollout plan is ready to build. It has {activityCount} activities across ~
+            Your drop plan is ready to build. It has {activityCount} activities across ~
             {spanWeeks} weeks, all dated from your release day. Set the date and the whole
             plan appears.
           </p>

@@ -248,7 +248,7 @@ export function CoverArtSection({ releaseId, onToast }: CoverArtSectionProps) {
 
       {loadError ? (
         <div className="mt-4 rounded-2xl border border-status-error/30 bg-status-error/5 p-4">
-          <p className="text-sm text-content-primary">We could not load this rollout&apos;s cover art.</p>
+          <p className="text-sm text-content-primary">We could not load this drop&apos;s cover art.</p>
           <p className="mt-1 text-[13px] text-content-primary/55">{loadError}</p>
           <button
             type="button"

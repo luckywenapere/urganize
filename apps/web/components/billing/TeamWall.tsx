@@ -576,7 +576,7 @@ export function TeamWall() {
             <p className="text-base leading-7 text-content-secondary">
               {isReadOnlyTeam
                 ? 'Your team can still see everything it made.'
-                : 'Your rollouts, tasks and files are safe and waiting.'}
+                : 'Your drops, tasks and files are safe and waiting.'}
             </p>
           </header>
           <Button

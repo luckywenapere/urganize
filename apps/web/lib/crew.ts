@@ -253,7 +253,7 @@ export function crewHeadLine(item: CrewItem): string {
 }
 
 /** The partner page's one sentence. */
-export const DISTRIBUTION_LINE = 'Your songs in the major stores. Send a rollout from its Distribute page.';
+export const DISTRIBUTION_LINE = 'Your songs in the major stores. Send a drop from its Distribute page.';
 
 /** A playlist's quiet right-hand line. Null when the count is unknown, so the
  *  page says nothing rather than "0 followers". */

@@ -427,10 +427,10 @@ export async function reassignReleaseArtist(
     .maybeSingle();
 
   if (updateRelease.error) {
-    return { error: updateRelease.error.message || 'Could not move the rollout.' };
+    return { error: updateRelease.error.message || 'Could not move the drop.' };
   }
   if (!updateRelease.data) {
-    return { error: 'Rollout not found.' };
+    return { error: 'Drop not found.' };
   }
 
   // Best-effort, exactly as the rename path treats it: the sidecar is a second
@@ -531,13 +531,13 @@ export function describeArtistDeletionBlock(
   const { releases, scopedMembers } = blockers;
 
   if (releases > 0 && scopedMembers > 0) {
-    return `This artist has ${releases} ${releases === 1 ? 'rollout' : 'rollouts'} and ${scopedMembers} ${scopedMembers === 1 ? 'person' : 'people'} who can only see them. Move ${releases === 1 ? 'it' : 'them'} and change that access first.`;
+    return `This artist has ${releases} ${releases === 1 ? 'drop' : 'drops'} and ${scopedMembers} ${scopedMembers === 1 ? 'person' : 'people'} who can only see them. Move ${releases === 1 ? 'it' : 'them'} and change that access first.`;
   }
   if (releases > 0) {
-    return `This artist has ${releases} ${releases === 1 ? 'rollout' : 'rollouts'}. Move ${releases === 1 ? 'it' : 'them'} to another artist first, or archive ${releases === 1 ? 'it' : 'them'}. Rollouts in Trash count until they are deleted forever.`;
+    return `This artist has ${releases} ${releases === 1 ? 'drop' : 'drops'}. Move ${releases === 1 ? 'it' : 'them'} to another artist first, or archive ${releases === 1 ? 'it' : 'them'}. Drops in Trash count until they are deleted forever.`;
   }
   if (scopedMembers > 0) {
-    return `${scopedMembers} ${scopedMembers === 1 ? 'person' : 'people'} can only see this artist. Change their access first, or they will start seeing every rollout.`;
+    return `${scopedMembers} ${scopedMembers === 1 ? 'person' : 'people'} can only see this artist. Change their access first, or they will start seeing every drop.`;
   }
   return null;
 }
@@ -580,7 +580,7 @@ export async function deleteWorkspaceArtist(
     if (code === '23503') {
       // A rollout was filed under this artist between our check and this delete.
       return {
-        error: 'Something was just added to this artist. Check their rollouts, then try again.',
+        error: 'Something was just added to this artist. Check their drops, then try again.',
       };
     }
     return { error: error.message || 'Could not remove this artist.' };

@@ -68,7 +68,7 @@ export function DirectoryDeskFilters({
         <div className="min-w-0">
           <h1 className="font-display text-[30px] leading-[38px] text-content-primary">Directory</h1>
           <p className="mt-1 text-sm text-content-secondary">
-            People who have delivered work on real rollouts. Ask one to work on yours.
+            People who have delivered work on real drops. Ask one to work on yours.
           </p>
         </div>
         <button
@@ -296,7 +296,7 @@ export function DirectoryDeskList({
                 <p className="truncate text-[13px] text-content-secondary">{person.roleLabel}</p>
               ) : null}
             </div>
-            <p className="truncate text-[13px] text-content-tertiary">Credited on a rollout</p>
+            <p className="truncate text-[13px] text-content-tertiary">Credited on a drop</p>
             <span className="text-xs text-content-tertiary">Unclaimed</span>
             <span />
           </li>
@@ -418,7 +418,7 @@ export function DirectoryDeskAside({
     <aside className="flex flex-col gap-4">
       {needs.length > 0 ? (
         <section className={`${CARD} p-5`}>
-          <h2 className="mb-3 text-sm font-semibold text-content-primary">Your rollouts need</h2>
+          <h2 className="mb-3 text-sm font-semibold text-content-primary">Your drops need</h2>
           <ul className="divide-y divide-stroke-subtle">
             {needs.slice(0, NEEDS_SHOWN).map((need) => {
               const due = formatCalendarDate(need.dueDate);

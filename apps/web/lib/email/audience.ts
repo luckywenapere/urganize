@@ -33,7 +33,7 @@ export const AUDIENCE_GROUP_LABELS: Record<AudienceGroup, string> = {
   paying: 'Team owners who pay',
   trial_ended: 'Team owners whose trial ended without paying',
   recent: 'People who signed up recently',
-  no_rollout: 'People who have not made a rollout yet',
+  no_rollout: 'People who have not made a drop yet',
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

@@ -201,7 +201,7 @@ describe('panels moved off the Overview, not deleted', () => {
     ];
     for (const [file, tag] of moves) expect(read(file), file).toContain(tag);
     const trends = read('components/admin/CockpitTrends.tsx');
-    for (const tag of ['<AdminBarChart', '<ChurnPanel', 'Activation', 'Time to first rollout', 'Week 4 retention', 'activeTeamsWeeklyGrowth']) {
+    for (const tag of ['<AdminBarChart', '<ChurnPanel', 'Activation', 'Time to first drop', 'Week 4 retention', 'activeTeamsWeeklyGrowth']) {
       expect(trends).toContain(tag);
     }
   });

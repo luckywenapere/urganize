@@ -35,9 +35,9 @@ describe('Home on a computer has no chat', () => {
     expect(page).toMatch(/isDesktop \? \(\s*<div className="home-scene-container mx-auto w-full max-w-\[920px\]/);
   });
 
-  it('keeps New rollout on Home on a computer', () => {
+  it('keeps New drop on Home on a computer', () => {
     const page = read('app', '(workspace)', 'home', 'HomePageClient.tsx');
-    expect(page).toMatch(/onClick=\{openCreate\}[\s\S]*New rollout/);
+    expect(page).toMatch(/onClick=\{openCreate\}[\s\S]*New drop/);
   });
 
   it('keeps the phone’s pinned box on the phone branch only', () => {

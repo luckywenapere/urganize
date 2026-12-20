@@ -218,7 +218,7 @@ export function SongSheet({
           <span className={`mb-1.5 block ${MONO}`}>Credits</span>
           <div className="flex gap-1 bg-bg-hover p-1" role="radiogroup" aria-label="Credits">
             <button type="button" role="radio" aria-checked={mode === 'rollout'} onClick={() => setMode('rollout')} className={segment(mode === 'rollout')}>
-              Same as the rollout
+              Same as the drop
             </button>
             <button type="button" role="radio" aria-checked={mode === 'own'} onClick={() => setMode('own')} className={segment(mode === 'own')}>
               Its own

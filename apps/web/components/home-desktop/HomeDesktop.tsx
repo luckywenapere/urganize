@@ -250,7 +250,7 @@ function ArtistsBlock({
       </div>
       <div className={`${ROW_GRID} pb-1.5 pt-3 text-xs font-semibold leading-4 text-content-secondary`}>
         <span>Artist</span>
-        <span>Next rollout</span>
+        <span>Next drop</span>
         <span>Drops</span>
         <span>Tasks</span>
         <span />

@@ -61,9 +61,9 @@ export function AccessPicker({
     value.role === 'artist'
       ? [{ kind: 'artist', label: 'One artist' }]
       : [
-          { kind: 'all', label: 'All rollouts' },
+          { kind: 'all', label: 'All drops' },
           { kind: 'artist', label: 'One artist' },
-          { kind: 'rollouts', label: 'Chosen rollouts' },
+          { kind: 'rollouts', label: 'Chosen drops' },
         ];
 
   return (
@@ -78,7 +78,7 @@ export function AccessPicker({
       </div>
 
       {value.role === 'manager' ? (
-        <p className="mt-4 text-[13px] text-content-secondary">Managers see every rollout.</p>
+        <p className="mt-4 text-[13px] text-content-secondary">Managers see every drop.</p>
       ) : (
         <>
           <p className="mb-2 mt-4 text-[13px] text-content-secondary">What can they see?</p>
@@ -124,7 +124,7 @@ export function AccessPicker({
 
           {value.kind === 'rollouts' ? (
             picker.rollouts.length ? (
-              <ul className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-stroke-control bg-bg-base px-3" aria-label="Rollouts they can see">
+              <ul className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-stroke-control bg-bg-base px-3" aria-label="Drops they can see">
                 {picker.rollouts.map((rollout) => {
                   const on = value.releaseIds.includes(rollout.id);
                   return (
@@ -153,7 +153,7 @@ export function AccessPicker({
                 })}
               </ul>
             ) : (
-              <p className="mt-3 text-[13px] text-content-secondary">There are no rollouts to pick yet.</p>
+              <p className="mt-3 text-[13px] text-content-secondary">There are no drops to pick yet.</p>
             )
           ) : null}
         </>

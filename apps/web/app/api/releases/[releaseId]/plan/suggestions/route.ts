@@ -115,7 +115,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   const ctx = await loadContext(request, releaseId, true);
   if ('error' in ctx) return ctx.error;
   if (!ctx.plan || !ctx.workspaceId) {
-    return NextResponse.json({ error: 'This rollout has no plan to add from.' }, { status: 404 });
+    return NextResponse.json({ error: 'This drop has no plan to add from.' }, { status: 404 });
   }
   const releaseDate = ctx.release.releaseDate?.slice(0, 10) ?? null;
   if (!releaseDate) {
@@ -156,7 +156,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
 
   const inserted = await ctx.admin.from('tasks').insert({ ...row, metadata: asJson(row.metadata) }).select(TASKS_SELECT_COLUMNS).single();
   if (inserted.error || !inserted.data) {
-    console.error('[plan] could not add suggestion for rollout', releaseId, inserted.error);
+    console.error('[plan] could not add suggestion for drop', releaseId, inserted.error);
     return NextResponse.json({ error: 'Could not add it. Try again.' }, { status: 500 });
   }
   const [added] = await loadTasks(

@@ -276,7 +276,7 @@ export async function startSharedRollout(
       .select('id')
       .single();
     if (inserted.error || !inserted.data?.id) {
-      return { ok: false, error: 'Could not start the rollout.' };
+      return { ok: false, error: 'Could not start the drop.' };
     }
     const releaseId = String(inserted.data.id);
 
@@ -299,8 +299,8 @@ export async function startSharedRollout(
 
     return { ok: true, releaseId, artistName, addedToTeam: plan.addMember };
   } catch (error) {
-    console.error('[work-request-collab] could not start a shared rollout:', error);
-    return { ok: false, error: 'Could not start the rollout.' };
+    console.error('[work-request-collab] could not start a shared drop:', error);
+    return { ok: false, error: 'Could not start the drop.' };
   }
 }
 

@@ -38,7 +38,7 @@ export const ONBOARDING_WHERE_STUCK_OPTIONS: Array<{ value: OnboardingWhereStuck
   { value: 'keeping_team_aligned', label: 'Keeping the team aligned' },
   { value: 'tracking_progress', label: "Tracking what's done and what's next" },
   { value: 'collecting_credits', label: 'Collecting credits and metadata' },
-  { value: 'managing_multiple_releases', label: 'Managing multiple rollouts at once' },
+  { value: 'managing_multiple_releases', label: 'Managing multiple drops at once' },
   { value: 'marketing_promo', label: 'Marketing and promo' },
   { value: 'distribution', label: 'Distribution and platforms' },
 ];
@@ -50,7 +50,7 @@ export const ONBOARDING_WHERE_STUCK_OPTIONS: Array<{ value: OnboardingWhereStuck
 export const ONBOARDING_STAGE_OPTIONS: Array<{ value: OnboardingStage; label: string }> = [
   { value: 'just_starting', label: "Just starting: still writing or recording" },
   { value: 'recorded', label: 'Tracks recorded, working on mix and master' },
-  { value: 'preparing', label: 'Preparing the rollout: assets, splits, distribution' },
+  { value: 'preparing', label: 'Preparing the drop: assets, splits, distribution' },
   { value: 'date_set', label: 'Release date is set, working on promo' },
   { value: 'promoting', label: 'Actively promoting: teasers and curator outreach' },
   { value: 'post_release', label: "Already out: running the post-release plan" },

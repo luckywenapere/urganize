@@ -34,7 +34,7 @@ export async function PATCH(
   const allowed = await canUserManageBriefShare(admin, access.release.ownerUserId, auth.user);
   if (!allowed) {
     return NextResponse.json(
-      { error: 'Only the rollout’s owner or a team admin can change the view link.' },
+      { error: 'Only the drop’s owner or a team admin can change the view link.' },
       { status: 403 }
     );
   }

@@ -59,7 +59,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ rel
   const access = await ensureReleaseTeamReadAccess(admin, releaseId, auth.user);
   if ('error' in access) return access.error;
   const payload = await loadTrmPayload(admin, releaseId, { id: auth.user.id, email: auth.user.email ?? null });
-  if (!payload) return NextResponse.json({ error: 'Could not check this rollout. Try again.' }, { status: 500 });
+  if (!payload) return NextResponse.json({ error: 'Could not check this drop. Try again.' }, { status: 500 });
   return NextResponse.json({ trm: payload });
 }
 
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   switch (body.action) {
     case 'extra_checkout': {
       const facts = await loadTrmFacts(admin, releaseId);
-      if (!facts) return NextResponse.json({ error: 'Could not check this rollout. Try again.' }, { status: 500 });
+      if (!facts) return NextResponse.json({ error: 'Could not check this drop. Try again.' }, { status: 500 });
       const started = await startExtraReleaseCheckout(admin, {
         ownerUserId: facts.ownerUserId,
         releaseId,

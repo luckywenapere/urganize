@@ -162,7 +162,7 @@ export function parseOpportunityCreate(body: unknown): Parsed<OpportunityCreate>
   if ('error' in notes) return notes;
   const artistId = parseId(b.artistId, 'The artist');
   if ('error' in artistId) return artistId;
-  const releaseId = parseId(b.releaseId, 'The rollout');
+  const releaseId = parseId(b.releaseId, 'The drop');
   if ('error' in releaseId) return releaseId;
   return {
     value: {
@@ -246,7 +246,7 @@ export function parseOpportunityPatch(body: unknown): Parsed<OpportunityPatch> {
     patch.artistId = r.value;
   }
   if (has('releaseId')) {
-    const r = parseId(b.releaseId, 'The rollout');
+    const r = parseId(b.releaseId, 'The drop');
     if ('error' in r) return r;
     patch.releaseId = r.value;
   }

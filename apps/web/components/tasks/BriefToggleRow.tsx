@@ -87,7 +87,7 @@ export function BriefToggleRow({
           {switchButton}
         </div>
         <p className="mt-1 text-xs text-content-tertiary">
-          {on ? 'Shows on the rollout’s brief.' : 'Not on the rollout’s brief.'}
+          {on ? 'Shows on the drop’s brief.' : 'Not on the drop’s brief.'}
         </p>
         {error ? <p className="mt-1 text-xs text-status-error">{error}</p> : null}
       </div>

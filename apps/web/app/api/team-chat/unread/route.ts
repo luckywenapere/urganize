@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     const rooms = await loadTeamChatSummaries(auth.adminClient, auth.user, { releaseIds, recordIds: ids(body.recordIds) });
     const unread: Record<string, number> = {};
     for (const id of releaseIds) {
-      const count = rooms[`rollout:${id}`]?.unread ?? 0;
+      const count = rooms[`drop:${id}`]?.unread ?? 0;
       if (count > 0) unread[id] = count;
     }
     return NextResponse.json({ unread, rooms });

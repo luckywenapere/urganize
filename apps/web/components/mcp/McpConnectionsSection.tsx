@@ -54,7 +54,7 @@ export function McpConnectionsSection() {
         Connected apps
       </h2>
       <p className="mb-5 max-w-prose text-sm leading-6 text-content-secondary">
-        AI apps you have let into your rollouts. They can see your rollouts, your activities
+        AI apps you have let into your drops. They can see your drops, your activities
         and your notes, and add or change them. They cannot delete anything. Connect one from
         the app itself, and disconnect it here any time.
       </p>

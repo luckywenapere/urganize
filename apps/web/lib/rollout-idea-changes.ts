@@ -133,7 +133,7 @@ export function buildIdeaChangesMessages(input: IdeaChangesPromptInput): AiMessa
     .map(({ key, task }) => `- ${key}: ${task.title} [${task.status}] ${whenWords(ctx, task.offsetDays)}`)
     .join('\n');
   const user = [
-    `Rollout: ${input.title}`,
+    `Drop: ${input.title}`,
     input.artistName ? `Artist: ${input.artistName}` : '',
     `Type: ${input.releaseType}`,
     ctx.releaseDate ? `Release day ${ctx.releaseDate}; today ${ctx.todayYmd}.` : 'No release date yet.',

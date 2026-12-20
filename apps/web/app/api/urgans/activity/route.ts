@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
     .limit(LIMIT);
 
   if (releaseId) {
-    if (!UUID.test(releaseId)) return NextResponse.json({ error: 'Rollout not found.' }, { status: 404 });
+    if (!UUID.test(releaseId)) return NextResponse.json({ error: 'Drop not found.' }, { status: 404 });
     const access = await ensureReleaseTeamReadAccess(adminClient, releaseId, user);
     if ('error' in access) return access.error;
     query = query.eq('release_id', releaseId);

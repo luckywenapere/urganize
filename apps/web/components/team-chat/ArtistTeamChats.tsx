@@ -34,13 +34,13 @@ function ChatRows({
   if (!rooms.length) {
     return (
       <div className="px-1 py-4">
-        <p className="text-sm text-content-secondary">No rollouts or projects yet. Each one gets a team chat.</p>
+        <p className="text-sm text-content-secondary">No drops or projects yet. Each one gets a team chat.</p>
         <button
           type="button"
           onClick={onNew}
           className="motion-focus motion-press mt-3 inline-flex min-h-11 items-center rounded-full border border-stroke-strong px-4 text-sm font-semibold text-content-primary hover:bg-bg-hover"
         >
-          New rollout
+          New drop
         </button>
       </div>
     );

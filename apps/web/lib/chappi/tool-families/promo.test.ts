@@ -149,13 +149,13 @@ describe('pitch_song with pitch credits on', () => {
     answer({
       'POST /api/pitching/send': {
         status: 409,
-        body: { error: 'One of these curators already has a pitch waiting for this rollout.', code: 'duplicate' },
+        body: { error: 'One of these curators already has a pitch waiting for this drop.', code: 'duplicate' },
       },
     });
 
     const result = await tool('pitch_song').execute(ctx, args);
 
-    expect(result.summary).toBe('This playlist already has a pitch from this rollout waiting for a reply.');
+    expect(result.summary).toBe('This playlist already has a pitch from this drop waiting for a reply.');
   });
 
   it('puts the cost on the confirm card', async () => {
@@ -182,14 +182,14 @@ describe('pitch_song with pitch credits off', () => {
     answer({
       'POST /api/pitching/pitches': {
         status: 409,
-        body: { error: 'This rollout already has 10 pitches waiting. Wait for replies before sending more.' },
+        body: { error: 'This drop already has 10 pitches waiting. Wait for replies before sending more.' },
       },
     });
 
     const result = await tool('pitch_song').execute(ctx, args);
 
     expect(posts()[0].url).toBe('/api/pitching/pitches');
-    expect(result.summary).toBe('This rollout already has 10 pitches waiting. Wait for replies before sending more.');
+    expect(result.summary).toBe('This drop already has 10 pitches waiting. Wait for replies before sending more.');
   });
 });
 

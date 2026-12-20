@@ -216,7 +216,7 @@ export const DRAFT_FIXTURES: DraftFixture[] = [
       "visualizer"
     ],
     "release_date": "2026-10-23",
-    "goal_text": "Creating a budget friendly but effective rollout consisting of a solid content calendar, marketing strategy and possible fund generation plan.",
+    "goal_text": "Creating a budget friendly but effective drop consisting of a solid content calendar, marketing strategy and possible fund generation plan.",
     "notes": ""
   },
   {

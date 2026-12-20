@@ -194,6 +194,6 @@ describe('chatEmailExcerpt and the push', () => {
       releaseId: 'r',
       messageId: 'm',
     });
-    expect(push.title).toBe('A teammate messaged the team on your rollout');
+    expect(push.title).toBe('A teammate messaged the team on your drop');
   });
 });

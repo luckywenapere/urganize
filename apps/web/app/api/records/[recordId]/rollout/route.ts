@@ -14,7 +14,7 @@ export async function POST(request: NextRequest, context: Params) {
   const resolved = await resolveRecordsContext(request, { recordId }, { write: true });
   if ('error' in resolved) return resolved.error;
   const body = (await readJson(request)) as { releaseId?: unknown };
-  if (!isUuid(body.releaseId)) return NextResponse.json({ error: 'Rollout not found.' }, { status: 404 });
+  if (!isUuid(body.releaseId)) return NextResponse.json({ error: 'Drop not found.' }, { status: 404 });
   const { adminClient, workspaceId, userId, artistId } = resolved.context;
   return respond(await linkRecordRelease(adminClient, { workspaceId, userId, artistId }, recordId, body.releaseId), 'record');
 }

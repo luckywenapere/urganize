@@ -194,7 +194,7 @@ export function NotesList({
               </span>
             ) : null}
             <span className="truncate">
-              {filterRelease ? filterRelease.title : 'Unknown rollout'}
+              {filterRelease ? filterRelease.title : 'Unknown drop'}
             </span>
             <button
               type="button"
@@ -227,7 +227,7 @@ export function NotesList({
               hasMore
                 ? `Search only covers the ${loadedCount} notes loaded so far. Load older notes and try again.`
                 : isFiltering
-                  ? 'Nothing here matches your search. Try fewer words, or clear the rollout filter to search everything.'
+                  ? 'Nothing here matches your search. Try fewer words, or clear the drop filter to search everything.'
                   : 'Try fewer words. Search matches the title and the body, in any order.'
             }
             action={
@@ -260,11 +260,11 @@ export function NotesList({
         ) : isEmpty ? (
           <EmptyState
             title={
-              isFiltering ? 'No notes for this rollout yet.' : 'Park a thought before it gets away.'
+              isFiltering ? 'No notes for this drop yet.' : 'Park a thought before it gets away.'
             }
             description={
               isFiltering
-                ? 'Notes you link to this rollout show up here. Start one now, or clear the filter to see everything.'
+                ? 'Notes you link to this drop show up here. Start one now, or clear the filter to see everything.'
                 : undefined
             }
             // A first-run notebook shows the notebook in use, faded (#969).

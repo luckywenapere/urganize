@@ -8,7 +8,7 @@ describe('first-run Home copy', () => {
       expect(line).not.toMatch(/[—–!]/);
     }
   });
-  it('says rollout, not release, for the thing being started', () => {
-    expect(welcome.WELCOME_PRIMARY.toLowerCase()).toContain('rollout');
+  it('says drop, not release, for the thing being started', () => {
+    expect(welcome.WELCOME_PRIMARY.toLowerCase()).toContain('drop');
   });
 });

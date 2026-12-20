@@ -1460,7 +1460,7 @@ describe('isTaskKeptByPreset / QUIET_KEEP_TASK_IDS — quiet', () => {
     }
   });
 
-  it('never leaves out a release-day milestone — a quiet rollout still has a release day', () => {
+  it('never leaves out a release-day milestone — a quiet drop still has a release day', () => {
     for (const template of TEMPLATES) {
       const keep = new Set(QUIET_KEEP_TASK_IDS[template.id]);
       const releaseDayTasks = template.tasks.filter((task) => withTags(task).tags.includes('release_day'));
@@ -1566,7 +1566,7 @@ describe('buildGuidance / describeIntake — preset line reaches the model', () 
       todayYmd: '2026-08-01',
     });
     const userMessage = messages.find((m) => m.role === 'user')?.content ?? '';
-    expect(userMessage).toContain('Quiet rollout');
+    expect(userMessage).toContain('Quiet drop');
     expect(userMessage).toContain('Do not suggest adding marketing, press or paid work back');
   });
 });

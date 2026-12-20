@@ -120,7 +120,7 @@ export function CockpitTrends({
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Stat
           label="Activation"
-          info="Of the accounts that signed up in the last 30 days and have had their first 3 days, the share that made a rollout and invited a teammate within those 3 days."
+          info="Of the accounts that signed up in the last 30 days and have had their first 3 days, the share that made a drop and invited a teammate within those 3 days."
           value={rateOrNone(activation.rate)}
           fact={
             activation.signups > 0
@@ -129,8 +129,8 @@ export function CockpitTrends({
           }
         />
         <Stat
-          label="Time to first rollout"
-          info="For teams that signed up in the last 90 days: the middle number of days from sign-up to their first real rollout. Test rollouts are left out."
+          label="Time to first drop"
+          info="For teams that signed up in the last 90 days: the middle number of days from sign-up to their first real drop. Test drops are left out."
           value={formatDays(firstRollout.medianDays)}
           fact={
             firstRollout.signups > 0

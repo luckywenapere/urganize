@@ -171,7 +171,7 @@ export function CatalogueView({ rows, onOpen, onCreate, testRelease }: Catalogue
       className="motion-focus motion-press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-content-primary px-4 text-sm font-semibold text-content-inverse hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <Plus className="h-4 w-4" aria-hidden="true" />
-      Add rollout
+      Add drop
     </button>
   );
 
@@ -198,8 +198,8 @@ export function CatalogueView({ rows, onOpen, onCreate, testRelease }: Catalogue
     return (
       <div>
         <EmptyState
-          title="No rollouts yet"
-          description="Create your first rollout to start planning activities."
+          title="No drops yet"
+          description="Create your first drop to start planning activities."
           action={
             <div className="flex flex-col items-center gap-2.5">
               {addButton}
@@ -211,7 +211,7 @@ export function CatalogueView({ rows, onOpen, onCreate, testRelease }: Catalogue
                     disabled={testRelease.isStarting}
                     className="motion-focus motion-press inline-flex h-10 items-center justify-center rounded-full border border-stroke-default bg-bg-surface px-4 text-sm font-semibold text-content-primary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {testRelease.isStarting ? 'Setting up your test rollout…' : 'Try a test rollout'}
+                    {testRelease.isStarting ? 'Setting up your test drop…' : 'Try a test drop'}
                   </button>
                   {testRelease.error ? (
                     <p role="alert" className="text-xs text-status-error">
@@ -261,7 +261,7 @@ export function CatalogueView({ rows, onOpen, onCreate, testRelease }: Catalogue
             row with a Filters sheet on a phone (founder mock, 2026-10-11). */}
         <ListToolbar
           inlineFrom="2xl"
-          search={{ value: query, onChange: setQuery, placeholder: 'Search rollouts' }}
+          search={{ value: query, onChange: setQuery, placeholder: 'Search drops' }}
           controls={[
             {
               kind: 'filter',
@@ -318,7 +318,7 @@ export function CatalogueView({ rows, onOpen, onCreate, testRelease }: Catalogue
         {visible.length === 0 ? (
           <div className="px-5 py-10">
             <EmptyState
-              title="No rollouts match that"
+              title="No drops match that"
               description="Try a different word or filter, or clear them to see everything."
               action={
                 <button
@@ -363,7 +363,7 @@ export function CatalogueView({ rows, onOpen, onCreate, testRelease }: Catalogue
               role="row"
               className={`hidden border-b border-stroke-subtle px-5 py-3 text-xs font-medium text-content-tertiary md:grid md:gap-4 ${COLUMNS}`}
             >
-              <span role="columnheader">Rollout</span>
+              <span role="columnheader">Drop</span>
               <span role="columnheader">Status</span>
               <span role="columnheader">Release date</span>
               <span role="columnheader">Progress</span>

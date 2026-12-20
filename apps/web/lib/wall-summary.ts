@@ -37,7 +37,7 @@ function join(parts: string[]): string {
 export function describeWallSummary(counts: WallSummaryCounts): string | null {
   const parts: { text: string; count: number }[] = [];
   if (counts.rollouts && counts.rollouts > 0) {
-    parts.push({ text: noun(counts.rollouts, 'rollout', 'rollouts'), count: counts.rollouts });
+    parts.push({ text: noun(counts.rollouts, 'drop', 'drops'), count: counts.rollouts });
   }
   if (counts.activities && counts.activities > 0) {
     parts.push({ text: noun(counts.activities, 'activity', 'activities'), count: counts.activities });
@@ -56,7 +56,7 @@ export function wallStatTiles(counts: WallSummaryCounts): { value: number; label
   const add = (value: number | null, one: string, many: string) => {
     if (value && value > 0) tiles.push({ value, label: value === 1 ? one : many });
   };
-  add(counts.rollouts, 'rollout', 'rollouts');
+  add(counts.rollouts, 'drop', 'drops');
   add(counts.activities, 'activity', 'activities');
   add(counts.teammates, 'teammate', 'teammates');
   return tiles;

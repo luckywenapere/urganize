@@ -29,7 +29,7 @@ export async function GET(
 
   const { releaseId } = await context.params;
   if (!releaseId) {
-    return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+    return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
   }
 
   const admin = createAdminClient(auth.supabaseUrl);
@@ -58,7 +58,7 @@ export async function PUT(
 
   const { releaseId } = await context.params;
   if (!releaseId) {
-    return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+    return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
   }
 
   let body: unknown;

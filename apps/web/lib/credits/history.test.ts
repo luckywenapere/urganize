@@ -69,7 +69,7 @@ describe('buildHistory', () => {
       row({ kind: 'spend', credits: -7, metadata: { source: 'embedded_action', action: 'something.new' } }),
     ]);
     expect(entries.map((e) => e.label).sort()).toEqual(
-      ['Built a rollout plan', 'Filled a pitch kit', 'AI did some work'].sort()
+      ['Built a drop plan', 'Filled a pitch kit', 'AI did some work'].sort()
     );
   });
 

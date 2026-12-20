@@ -37,7 +37,7 @@ export async function linkRecordRelease(
 ): Promise<RecordsResult<NextRecord>> {
   const current = await readRecord(admin, ctx.workspaceId, recordId);
   if (!current.ok) return current;
-  if (!isOpenRecord(current.value.status)) return fail(409, 'This record already has its rollout.');
+  if (!isOpenRecord(current.value.status)) return fail(409, 'This record already has its drop.');
 
   // The rollout must be this user's own, for this record's artist: the one the
   // ordinary create route made a moment ago.
@@ -48,7 +48,7 @@ export async function linkRecordRelease(
     .maybeSingle();
   const row = release as Row | null;
   if (!row || text(row.owner_user_id) !== ctx.userId || text(row.artist_id) !== ctx.artistId) {
-    return fail(404, 'Rollout not found.');
+    return fail(404, 'Drop not found.');
   }
 
   const { error } = await admin
@@ -57,7 +57,7 @@ export async function linkRecordRelease(
     .eq('id', recordId)
     .eq('workspace_id', ctx.workspaceId)
     .in('status', [...OPEN_RECORD_STATUSES]);
-  if (error) return fail(500, 'Could not link the rollout.');
+  if (error) return fail(500, 'Could not link the drop.');
   return readRecord(admin, ctx.workspaceId, recordId);
 }
 
@@ -145,7 +145,7 @@ async function carryOverProjectTasks(
       .eq('id', update.id)
       .eq('workspace_id', input.workspaceId)
       .eq('record_id', input.recordId);
-    if (result.error) console.error('[next-record] a project task did not move to the rollout:', result.error.message);
+    if (result.error) console.error('[next-record] a project task did not move to the drop:', result.error.message);
     else moved += 1;
   }
   return moved;
@@ -185,7 +185,7 @@ export async function completeRecordRollout(
       .eq('record_id', record.id)
       .eq('workspace_id', team.workspaceId)
       .is('release_id', null);
-    if (songs.error) console.error('[next-record] plan saved but the songs did not join the rollout:', songs.error.message);
+    if (songs.error) console.error('[next-record] plan saved but the songs did not join the drop:', songs.error.message);
 
     const people = recordCredits(record);
     if (people.length === 0) return;

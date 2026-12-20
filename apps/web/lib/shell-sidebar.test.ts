@@ -54,8 +54,8 @@ describe('the desktop side menu: the open area\u2019s pages (URG-254, founder ca
     }
   });
 
-  it('keeps the Catalogue\u2019s menu with every flag off: Rollouts', () => {
-    expect(labels('/home', ALL_OFF)).toEqual(['Rollouts']);
+  it('keeps the Catalogue\u2019s menu with every flag off: Drops', () => {
+    expect(labels('/home', ALL_OFF)).toEqual(['Drops']);
   });
 
   it('follows the flags, with no hardcoded list', () => {
@@ -69,11 +69,11 @@ describe('the desktop page bar title', () => {
   it('names the page on screen, else the area, else nothing', () => {
     const on = buildShellAreas(ALL_ON);
     // Team left the menu for Settings (Nov 2, 2026); Rollouts took its place.
-    expect(shellPageTitle(on, '/sessions')).toBe('Rollouts');
+    expect(shellPageTitle(on, '/sessions')).toBe('Drops');
     expect(shellPageTitle(on, '/notes')).toBe('Notes');
     expect(shellPageTitle(on, '/home')).toBe('Artists');
     expect(shellPageTitle(on, '/push')).toBeNull();
-    expect(shellPageTitle(buildShellAreas(ALL_OFF), '/home')).toBe('Rollouts');
+    expect(shellPageTitle(buildShellAreas(ALL_OFF), '/home')).toBe('Drops');
     expect(shellPageTitle(on, '/distro')).toBe('Home');
     expect(shellPageTitle(on, '/chappi')).toBe('Ask Chappi');
   });

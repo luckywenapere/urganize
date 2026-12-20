@@ -735,7 +735,7 @@ async function syncOrganizationMembersIntoWorkspace(
 /** Thrown when a curator-ONLY account reaches a team-provisioning path. */
 export class CuratorAccountError extends Error {
   constructor() {
-    super('Playlist owner accounts cannot create rollouts.');
+    super('Playlist owner accounts cannot create drops.');
     this.name = 'CuratorAccountError';
   }
 }
@@ -1785,7 +1785,7 @@ export async function resolveReleaseTaskWorkspace(
     .maybeSingle();
 
   if (releaseResult.error || !releaseResult.data) {
-    throw releaseResult.error || new Error('Rollout not found.');
+    throw releaseResult.error || new Error('Drop not found.');
   }
 
   const release = releaseResult.data as ReleaseRow;
@@ -1811,7 +1811,7 @@ export async function resolveReleaseTaskWorkspace(
     .find((id) => id && access.workspaceIds.includes(id));
 
   if (!releaseWorkspaceId) {
-    throw new Error('Could not find the team for this rollout.');
+    throw new Error('Could not find the team for this drop.');
   }
 
   // Artist-scoped members only reach boards for THEIR artist's releases.
@@ -1820,11 +1820,11 @@ export async function resolveReleaseTaskWorkspace(
     artistScope &&
     String((releaseResult.data as { artist_id?: unknown }).artist_id || '') !== artistScope
   ) {
-    throw new Error('Could not find the team for this rollout.');
+    throw new Error('Could not find the team for this drop.');
   }
   const releaseScope = access.releaseScopeByWorkspaceId[releaseWorkspaceId];
   if (releaseScope && !releaseScope.includes(releaseId)) {
-    throw new Error('Could not find the team for this rollout.');
+    throw new Error('Could not find the team for this drop.');
   }
 
   await createDefaultReleaseTaskGroups(adminClient, releaseWorkspaceId, releaseId);

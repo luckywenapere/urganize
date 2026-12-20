@@ -235,7 +235,7 @@ function JobDetail({
           <KindBadge job={job} />
           <span className="text-sm text-content-secondary">Due {formatDueDate(job.dueOn)}</span>
         </div>
-        <h1 className="mt-3 font-display text-xl text-content-primary">{releaseLine(job) || 'A rollout'}</h1>
+        <h1 className="mt-3 font-display text-xl text-content-primary">{releaseLine(job) || 'A drop'}</h1>
         {job.posterName ? <p className="mt-0.5 text-sm text-content-tertiary">Posted by {job.posterName}</p> : null}
         <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-content-primary">{job.brief}</p>
       </section>

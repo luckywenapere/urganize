@@ -972,7 +972,7 @@ export function WorkspaceView() {
   const archiveAction =
     scopedReleaseId && scopedReleaseIsOwn && (isRecapEligible || isScopedArchived)
       ? {
-          label: isScopedArchived ? 'Restore rollout' : 'Archive rollout',
+          label: isScopedArchived ? 'Restore drop' : 'Archive drop',
           onClick: () => setIsArchiveOpen(true),
         }
       : null;
@@ -983,7 +983,7 @@ export function WorkspaceView() {
   const deleteAction =
     scopedReleaseId && scopedReleaseSlim && scopedReleaseIsOwn
       ? {
-          label: 'Delete rollout',
+          label: 'Delete drop',
           onClick: () =>
             setReleaseToDelete({
               id: scopedReleaseSlim.id,
@@ -1015,7 +1015,7 @@ export function WorkspaceView() {
       });
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        setToast({ message: payload?.error || 'Could not update this rollout.', tone: 'error' });
+        setToast({ message: payload?.error || 'Could not update this drop.', tone: 'error' });
         return;
       }
       await loadCommandCenter({ force: true });
@@ -1024,7 +1024,7 @@ export function WorkspaceView() {
         tone: 'success',
       });
     } catch {
-      setToast({ message: 'Could not update this rollout.', tone: 'error' });
+      setToast({ message: 'Could not update this drop.', tone: 'error' });
     } finally {
       setIsSettingTestMark(false);
     }
@@ -1765,7 +1765,7 @@ export function WorkspaceView() {
       {/* The catalog has no visible page title, so it would have no top-level
           heading at all. A scoped rollout is named by the topbar and its own
           header, so this is only for the catalog at rest. */}
-      {!scopedReleaseId ? <h1 className="sr-only">Rollouts</h1> : null}
+      {!scopedReleaseId ? <h1 className="sr-only">Drops</h1> : null}
       {/* Mobile gutter comes from AppShell's <main> (px-4). Layering another
           px-4 here on mobile compounded to 32px each side, eating content
           area on phones where TasksPanel fills the screen full-width. The
@@ -2200,7 +2200,7 @@ export function WorkspaceView() {
         onArchived={(_releaseId, archived) => {
           setIsArchiveOpen(false);
           setToast({
-            message: archived ? 'Rollout archived.' : 'Rollout restored.',
+            message: archived ? 'Drop archived.' : 'Drop restored.',
             tone: 'success',
           });
           // Force-refresh so the catalog grid and the identity card's active
@@ -2233,7 +2233,7 @@ export function WorkspaceView() {
           markCatalogRequested();
           setScope(null, { forgetScene: true });
           setToast({
-            message: wasTest ? 'Test rollout deleted.' : 'Rollout moved to Trash.',
+            message: wasTest ? 'Test drop deleted.' : 'Drop moved to Trash.',
             tone: 'success',
           });
         }}

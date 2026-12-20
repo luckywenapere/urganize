@@ -198,7 +198,7 @@ describe('weeklyActiveSeries', () => {
 });
 
 describe('firstRolloutSummary', () => {
-  it('measures sign-up to first real rollout, test rollouts left out', () => {
+  it('measures sign-up to first real drop, test drops left out', () => {
     const teams = [
       team({ workspaceId: 'fast', ownerSignedUpAt: daysAgo(20) }),
       team({ workspaceId: 'slow', ownerSignedUpAt: daysAgo(30) }),
@@ -220,7 +220,7 @@ describe('firstRolloutSummary', () => {
     expect(summary.medianDays).toBeCloseTo(3.5, 10);
   });
 
-  it('counts a rollout made before the owner signed up as day 0', () => {
+  it('counts a drop made before the owner signed up as day 0', () => {
     const teams = [team({ workspaceId: 'a', ownerSignedUpAt: daysAgo(5) })];
     const releases = [release({ id: 'r', workspaceId: 'a', createdAt: daysAgo(6) })];
     expect(firstRolloutSummary(input({ teams, releases }), 90).medianDays).toBe(0);
@@ -304,7 +304,7 @@ describe('atRiskTeams: the stage each team stalled at', () => {
     ];
     const data = input({ teams, activity, releases });
     const byId = new Map(atRiskTeams(data, buildScoreboard(data), 10).map((row) => [row.workspaceId, row]));
-    expect(byId.get('no-rollout')?.stalledAt).toEqual({ stage: 'activate', missing: 'No rollout yet' });
+    expect(byId.get('no-rollout')?.stalledAt).toEqual({ stage: 'activate', missing: 'No drop yet' });
     expect(byId.get('free-with-rollout')?.stalledAt.stage).toBe('convert');
     expect(byId.get('paid-not-live')?.stalledAt.stage).toBe('first_release');
     expect(byId.get('paid-live')?.stalledAt.stage).toBe('second_release');
@@ -393,7 +393,7 @@ describe('the cockpit in words', () => {
   });
 
   it('reads days plainly', () => {
-    expect(formatDays(null)).toBe('No rollouts yet');
+    expect(formatDays(null)).toBe('No drops yet');
     expect(formatDays(0.4)).toBe('Under a day');
     expect(formatDays(1.2)).toBe('1 day');
     expect(formatDays(3.5)).toBe('4 days');

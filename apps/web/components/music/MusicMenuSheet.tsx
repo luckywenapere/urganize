@@ -89,7 +89,7 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
               <div className="min-w-0">
                 <h2 className="text-lg font-bold tracking-[-0.03em] text-content-primary">Run your music from here</h2>
                 <p className="mt-0.5 text-[13px] text-content-secondary">
-                  The dashboard is where artists, managers and labels plan rollouts and put their songs on Urganize Music.
+                  The dashboard is where artists, managers and labels plan drops and put their songs on Urganize Music.
                 </p>
               </div>
             )}
@@ -108,7 +108,7 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
               <Group>
                 {hasTeam ? (
                   <Link href={teamHref(host, '/home')} onClick={onClose} className={ROW}>
-                    <Row accent icon={<LayoutDashboard className="h-5 w-5" />} title="Artist dashboard" hint="Your rollouts and team" />
+                    <Row accent icon={<LayoutDashboard className="h-5 w-5" />} title="Artist dashboard" hint="Your drops and team" />
                   </Link>
                 ) : null}
                 {hasTeam ? (

@@ -31,7 +31,7 @@ export function planRowLine(plan: CheckoutPlan): string {
       (PRICING_TIERS[other].limits.activeReleases ?? Infinity) < (rollouts ?? Infinity)
   );
   if (!twin) return base;
-  return `${base}, ${rollouts === null ? 'any number of rollouts' : `${rollouts} rollouts at once`}`;
+  return `${base}, ${rollouts === null ? 'any number of drops' : `${rollouts} drops at once`}`;
 }
 
 export type PlanTile = { value: string; label: string };

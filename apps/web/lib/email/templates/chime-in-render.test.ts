@@ -11,7 +11,7 @@ const base = {
 };
 
 describe('ChimeInEmail', () => {
-  it('asks someone to chime in, with the rollout link', async () => {
+  it('asks someone to chime in, with the drop link', async () => {
     const { html, text } = await renderEmail(
       ChimeInEmail({ ...base, kind: 'ask', unsubscribeUrl: 'https://urganize.co/unsubscribe?t=x' })
     );
@@ -33,7 +33,7 @@ describe('ChimeInEmail', () => {
 
   it('has subjects for both kinds', () => {
     expect(chimeInSubject('Oyin', 'Ohema', 'ask')).toBe('Oyin wants you to chime in on Ohema');
-    expect(chimeInSubject('', '', 'note')).toBe('Your teammate chimed in on your rollout');
+    expect(chimeInSubject('', '', 'note')).toBe('Your teammate chimed in on your drop');
   });
 
   it('sits in the chat category, so it can be turned off', () => {

@@ -26,7 +26,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ rel
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const admin = createAdminClient(auth.supabaseUrl);
   if (!admin) return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const admin = createAdminClient(auth.supabaseUrl);
   if (!admin) return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });

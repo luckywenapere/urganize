@@ -108,7 +108,7 @@ beforeEach(() => {
 });
 
 describe('startSharedRollout', () => {
-  it('puts the artist on the team limited to their own artist, and starts one rollout for them', async () => {
+  it('puts the artist on the team limited to their own artist, and starts one drop for them', async () => {
     const result = await startSharedRollout(fakeClient(db, { artist: 'D@Example.com' }), baseInput);
 
     expect(result.ok).toBe(true);
@@ -126,7 +126,7 @@ describe('startSharedRollout', () => {
     expect(db.releases[0]).toMatchObject({
       owner_user_id: 'manager',
       artist_id: artist.id,
-      title: 'Dorian rollout',
+      title: 'Dorian drop',
       status: 'draft',
       description: 'A single, out in spring',
     });
@@ -204,7 +204,7 @@ describe('startSharedRollout', () => {
     expect(db.releases).toHaveLength(0);
   });
 
-  it('never moves or touches a rollout the artist already has elsewhere', async () => {
+  it('never moves or touches a drop the artist already has elsewhere', async () => {
     db.releases.push({ id: 'theirs', owner_user_id: 'artist', title: 'My own', status: 'draft' });
     await startSharedRollout(fakeClient(db, { artist: 'd@example.com' }), baseInput);
     expect(db.releases.find((row) => row.id === 'theirs')).toEqual({

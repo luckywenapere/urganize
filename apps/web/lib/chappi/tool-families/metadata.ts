@@ -21,7 +21,7 @@ import {
  * is off. Without translating that, the model would report it the same way it
  * reports ensureReleaseOwnership's 'Release not found.' and tell the user their
  * release does not exist. The create_note precedent. */
-const METADATA_OFF = 'Rollout details are not switched on for your team.';
+const METADATA_OFF = 'Drop details are not switched on for your team.';
 
 /** The exact allowlist PATCH …/metadata accepts, in the order the form shows
  * them. Anything outside this is not writable through that route. */
@@ -46,7 +46,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "Read a rollout's distribution details: ISRC, UPC, ISWC, genre, subgenre, language, explicit flag, label name, featured artists, and the (P)/(C) lines.",
+      "Read a drop's distribution details: ISRC, UPC, ISWC, genre, subgenre, language, explicit flag, label name, featured artists, and the (P)/(C) lines.",
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -59,7 +59,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
         method: 'GET',
       });
       if (isFlagGateOff(res)) return fail(METADATA_OFF);
-      if (!res.ok) return fail(apiError(res, 'Could not load the rollout details.'));
+      if (!res.ok) return fail(apiError(res, 'Could not load the drop details.'));
 
       const metadata = (res.body.metadata ?? {}) as Record<string, unknown>;
       const data: Record<string, unknown> = { explicit: metadata.explicit ?? null };
@@ -79,13 +79,13 @@ export const METADATA_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Set a rollout's distribution details. Pass only the fields being changed — the rest are preserved. To clear a field, pass it as an empty string.",
+      "Set a drop's distribution details. Pass only the fields being changed — the rest are preserved. To clear a field, pass it as an empty string.",
     inputSchema: {
       type: 'object',
       properties: {
         releaseId: { type: 'string' },
         isrc: { type: 'string', description: 'Recording code for the track.' },
-        upc: { type: 'string', description: 'Barcode for the rollout.' },
+        upc: { type: 'string', description: 'Barcode for the drop.' },
         iswc: {
           type: 'string',
           description: 'Composition code from the collection society, e.g. "T-123456789-1".',
@@ -123,7 +123,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
       });
       if (isFlagGateOff(current)) return fail(METADATA_OFF);
       if (!current.ok) {
-        return fail(apiError(current, 'That rollout was not found on your team.'));
+        return fail(apiError(current, 'That drop was not found on your team.'));
       }
       const existing = (current.body.metadata ?? {}) as Record<string, unknown>;
 
@@ -140,7 +140,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
         body,
       });
       if (isFlagGateOff(res)) return fail(METADATA_OFF);
-      if (!res.ok) return fail(apiError(res, 'Could not save the rollout details.'));
+      if (!res.ok) return fail(apiError(res, 'Could not save the drop details.'));
 
       const names = [...changed, ...(explicitChanged ? ['explicit'] : [])];
       // A new UPC or ISRC is what lets Altlink make the smart link (#858); the
@@ -162,7 +162,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "The collaborator credits link for a rollout, and what has come back through it: legal names, roles, songwriter and master splits, PRO and publisher details. This is what a distributor handoff needs.",
+      "The collaborator credits link for a drop, and what has come back through it: legal names, roles, songwriter and master splits, PRO and publisher details. This is what a distributor handoff needs.",
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -184,7 +184,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
           ? `${submissions.length} ${
               submissions.length === 1 ? 'answer' : 'answers'
             } so far. The link is ${link.closedAt ? 'closed' : 'open'}.`
-          : 'No credits link on this rollout yet.',
+          : 'No credits link on this drop yet.',
         data: {
           shareUrl: link ? `${ctx.origin}/credits/${String(link.shareToken || '')}` : null,
           isClosed: link ? Boolean(link.closedAt) : null,
@@ -206,7 +206,7 @@ export const METADATA_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Create the shareable, no-login link collaborators use to submit their own credits and splits. Safe to call twice — a rollout that already has one gets it back rather than a second link.",
+      "Create the shareable, no-login link collaborators use to submit their own credits and splits. Safe to call twice — a drop that already has one gets it back rather than a second link.",
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },

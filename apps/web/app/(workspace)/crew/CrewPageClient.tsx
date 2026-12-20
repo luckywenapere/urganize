@@ -321,7 +321,7 @@ export function CrewPageClient() {
 
         {open.kind === 'person' && open.delivered > 0 ? (
           <p className="mt-3 text-small text-content-secondary">
-            Delivered on {open.delivered === 1 ? '1 rollout' : `${open.delivered} rollouts`} in Urganize.
+            Delivered on {open.delivered === 1 ? '1 drop' : `${open.delivered} drops`} in Urganize.
           </p>
         ) : null}
 
@@ -340,12 +340,12 @@ export function CrewPageClient() {
             </div>
           </div>
         ) : choice === 'none' ? (
-          <p className="mt-5 text-body text-content-secondary">Start a rollout first, then ask for it here.</p>
+          <p className="mt-5 text-body text-content-secondary">Start a drop first, then ask for it here.</p>
         ) : (
           <div className="mt-5 flex flex-col gap-2">
             {choice === 'pick' ? (
               <label className="flex flex-col gap-2">
-                <span className="text-body font-medium text-content-primary">For which rollout?</span>
+                <span className="text-body font-medium text-content-primary">For which drop?</span>
                 <select value={releaseId} onChange={(event) => setChosenReleaseId(event.target.value)} className={FIELD}>
                   {rolloutOptions.map((option) => (
                     <option key={option.id} value={option.id}>
@@ -370,7 +370,7 @@ export function CrewPageClient() {
   return (
     <div className="mx-auto w-full max-w-5xl pb-12 pt-5 sm:pt-6">
       <h1 className="font-display text-title-phone font-semibold leading-tight text-content-primary">Crew</h1>
-      <p className="mt-1 text-body leading-relaxed text-content-secondary">The people who make rollouts happen.</p>
+      <p className="mt-1 text-body leading-relaxed text-content-secondary">The people who make drops happen.</p>
 
       {error ? (
         <p role="alert" className="mt-6 text-sm text-status-error">

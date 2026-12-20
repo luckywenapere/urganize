@@ -207,7 +207,7 @@ export function WorkRequestsInbox() {
 
             {started[request.id] ? (
               <p className="mt-2 text-sm text-content-primary">
-                {started[request.id].artistName} is on your team and has their rollout.{' '}
+                {started[request.id].artistName} is on your team and has their drop.{' '}
                 <Link
                   href={`/home?release=${started[request.id].releaseId}`}
                   className="motion-focus font-medium text-brand hover:underline"

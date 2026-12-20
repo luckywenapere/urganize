@@ -78,7 +78,7 @@ export async function loadOwnedRelease(
   if (error) {
     return {
       error: NextResponse.json(
-        { error: error.message || 'Could not load rollout.' },
+        { error: error.message || 'Could not load drop.' },
         { status: 500 }
       ),
     };
@@ -86,7 +86,7 @@ export async function loadOwnedRelease(
 
   const releaseOwnerId = String((data as PlannerReleaseRow | null)?.owner_user_id || '');
   if (!data || !releaseOwnerId) {
-    return { error: NextResponse.json({ error: 'Rollout not found.' }, { status: 404 }) };
+    return { error: NextResponse.json({ error: 'Drop not found.' }, { status: 404 }) };
   }
   if (releaseOwnerId !== userId) {
     // #854: a rollout a Manager made in a team they joined is owned by that
@@ -99,7 +99,7 @@ export async function loadOwnedRelease(
       artistId: row.artist_id,
     });
     if (!canPlanRelease({ userId, releaseOwnerId, membershipInOwnersTeam: membership })) {
-      return { error: NextResponse.json({ error: 'Rollout not found.' }, { status: 404 }) };
+      return { error: NextResponse.json({ error: 'Drop not found.' }, { status: 404 }) };
     }
   }
 
@@ -207,7 +207,7 @@ export async function loadCreatedPlan(
 
   const parsed = parseDraftDoc(row.doc);
   if (!parsed.ok) {
-    console.error('[plan] built plan document could not be read for rollout', releaseId, parsed.error);
+    console.error('[plan] built plan document could not be read for drop', releaseId, parsed.error);
     return { plan: null };
   }
 
@@ -258,7 +258,7 @@ export async function loadPlannerTeam(
     } as Parameters<typeof resolveReleaseTaskWorkspace>[2]);
     return { ok: true, workspaceId: resolved.workspaceId, members: resolved.members };
   } catch (error) {
-    console.error('[plan] could not resolve the team for rollout', releaseId, error);
+    console.error('[plan] could not resolve the team for drop', releaseId, error);
     return { ok: false };
   }
 }

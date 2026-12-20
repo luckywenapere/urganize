@@ -1,5 +1,5 @@
 import { readPlannerPending } from './release-planner-pending';
-import { DEFAULT_RELEASE_TITLE } from '@/types/releases';
+import { DEFAULT_RELEASE_TITLES } from '@/types/releases';
 import type { PlanReleaseType } from './release-planning';
 import type { PlannerIntakePayload } from '@/stores/usePlannerStore';
 
@@ -84,14 +84,14 @@ export function normalizeCreatedTitle(value: string | null | undefined): string 
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > MAX_TITLE_LENGTH) return null;
-  if (trimmed === DEFAULT_RELEASE_TITLE) return null;
+  if (DEFAULT_RELEASE_TITLES.includes(trimmed)) return null;
   return trimmed;
 }
 
 /** True when the title is the default or exactly the one it was created with. */
 export function isTitleUntouched(title: string | null, createdTitle?: string | null): boolean {
   const current = (title ?? '').trim();
-  if (current === DEFAULT_RELEASE_TITLE) return true;
+  if (DEFAULT_RELEASE_TITLES.includes(current)) return true;
   const created = normalizeCreatedTitle(createdTitle);
   return created !== null && current === created;
 }

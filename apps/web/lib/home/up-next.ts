@@ -33,16 +33,16 @@ export function pickUpNext(
           ? `${coming.artistName || 'Your artist'} · out today`
           : `${coming.artistName || 'Your artist'} · out in ${plural(days, 'day', 'days')}`,
       href: `/home?release=${coming.id}`,
-      action: 'Open the rollout',
+      action: 'Open the drop',
     };
   }
 
   return {
     kind: 'start',
     eyebrow: 'Up next',
-    title: 'Plan your next rollout',
+    title: 'Plan your next drop',
     detail: 'Pick a format and Urganize builds the plan.',
     href: '/home',
-    action: 'Start a rollout',
+    action: 'Start a drop',
   };
 }

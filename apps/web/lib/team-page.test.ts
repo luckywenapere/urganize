@@ -133,10 +133,10 @@ describe('access', () => {
   it('pill and sentence', () => {
     expect(accessPill({ kind: 'all' })).toBeNull();
     expect(accessPill({ kind: 'artist', artistId: A1, artistName: 'Zara' })).toBe('Zara only');
-    expect(accessPill({ kind: 'rollouts', releaseIds: [R1], releaseTitles: ['A'] })).toBe('1 rollout');
-    expect(accessPill({ kind: 'rollouts', releaseIds: [R1, A1], releaseTitles: ['A', 'B'] })).toBe('2 rollouts');
+    expect(accessPill({ kind: 'rollouts', releaseIds: [R1], releaseTitles: ['A'] })).toBe('1 drop');
+    expect(accessPill({ kind: 'rollouts', releaseIds: [R1, A1], releaseTitles: ['A', 'B'] })).toBe('2 drops');
     expect(accessSentence({ kind: 'rollouts', releaseIds: [R1, A1], releaseTitles: ['A', 'B'] })).toBe('Only "A" and "B"');
-    expect(accessSentence({ kind: 'all' })).toBe('All rollouts');
+    expect(accessSentence({ kind: 'all' })).toBe('All drops');
   });
 
   it('reads a manager request and refuses anything malformed', () => {

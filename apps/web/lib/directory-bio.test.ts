@@ -75,13 +75,13 @@ describe('parseDirectoryBioAiResponse', () => {
 describe('buildDirectoryBioContext', () => {
   it('carries verified counts only for roles with a delivered record', () => {
     const ctx = buildDirectoryBioContext(base);
-    expect(ctx.verified).toEqual(['mix engineer: 4 rollouts delivered']);
+    expect(ctx.verified).toEqual(['mix engineer: 4 drops delivered']);
     expect(ctx.claimedOnly).toEqual(['producer']);
   });
 
-  it('says one rollout, not one rollouts', () => {
+  it('says one drop, not one drops', () => {
     const ctx = buildDirectoryBioContext({ ...base, delivered: [{ role: 'mix_engineer', delivered: 1 }] });
-    expect(ctx.verified).toEqual(['mix engineer: 1 rollout delivered']);
+    expect(ctx.verified).toEqual(['mix engineer: 1 drop delivered']);
   });
 
   it('includes the kit descriptor, genre, city and published bio for an artist', () => {
@@ -141,7 +141,7 @@ describe('buildDirectoryBioMessages', () => {
 
   it('lists the verified work and the claimed-only roles apart', () => {
     const user = buildDirectoryBioMessages(buildDirectoryBioContext(base), '').find((m) => m.role === 'user')!.content;
-    expect(user).toContain('mix engineer: 4 rollouts delivered');
+    expect(user).toContain('mix engineer: 4 drops delivered');
     expect(user).toMatch(/Says they also work as: producer/);
     expect(user).toContain('Based in: Lagos, Nigeria');
   });

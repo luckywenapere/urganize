@@ -73,7 +73,7 @@ export default function UrgansHubClient() {
           </Link>
           <h1 className="font-display text-3xl font-semibold text-content-primary">AI</h1>
           <p className="max-w-2xl text-base leading-7 text-content-secondary">
-            You can keep using AI without a plan. It runs on credits, and your rollouts are
+            You can keep using AI without a plan. It runs on credits, and your drops are
             right where you left them.
           </p>
         </header>

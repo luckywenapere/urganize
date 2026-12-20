@@ -8,7 +8,7 @@ import { useHost } from '@/lib/use-host';
 
 const COPY: Record<Exclude<MusicGuidance, null>, { title: string; body: string }> = {
   team: {
-    title: 'Your rollouts moved',
+    title: 'Your drops moved',
     body: 'They are under Settings, Artist dashboard. Or use the Dashboard button.',
   },
   curator: {
@@ -16,8 +16,8 @@ const COPY: Record<Exclude<MusicGuidance, null>, { title: string; body: string }
     body: 'Songs sent to your playlists are under Settings, Playlist pitches.',
   },
   both: {
-    title: 'Your rollouts and pitches moved',
-    body: 'Rollouts are under Settings, Artist dashboard. Pitches are under Settings, Playlist pitches.',
+    title: 'Your drops and pitches moved',
+    body: 'Drops are under Settings, Artist dashboard. Pitches are under Settings, Playlist pitches.',
   },
 };
 
@@ -60,7 +60,7 @@ export function GuidanceCard({
             onClick={onDismiss}
             className="motion-focus inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-brand"
           >
-            Open my rollouts <ArrowRight className="h-3.5 w-3.5" />
+            Open my drops <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         ) : null}
         {kind !== 'team' ? (

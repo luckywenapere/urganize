@@ -45,7 +45,7 @@ export function WelcomeEmail({ recipientName, unsubscribeUrl }: WelcomeEmailProp
         message.
       </Paragraph>
       <Paragraph>
-        When you&rsquo;re ready, <AccentLink href={APP_URL}>set up your first rollout</AccentLink>.
+        When you&rsquo;re ready, <AccentLink href={APP_URL}>set up your first drop</AccentLink>.
       </Paragraph>
       <Text style={{ margin: '24px 0 0', color: '#1e2621', fontSize: '15px', lineHeight: '1.65' }}>
         Oyin

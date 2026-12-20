@@ -96,7 +96,7 @@ function waitingCapRefusal(waiting: number | null, adding: number): NextResponse
   if (waiting + adding > MAX_WAITING_PITCHES_PER_RELEASE) {
     return NextResponse.json(
       {
-        error: `This rollout can have ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting at once. Wait for replies before sending more.`,
+        error: `This drop can have ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting at once. Wait for replies before sending more.`,
       },
       { status: 409 }
     );
@@ -108,7 +108,7 @@ async function quoteNewPitches(auth: TeamAuth, payload: Record<string, unknown>)
   const releaseId = typeof payload.releaseId === 'string' ? payload.releaseId : '';
   const playlistIds = uniqueStrings(payload.playlistIds);
   if (!releaseId || !playlistIds.length) {
-    return NextResponse.json({ error: 'Pick a rollout and at least one playlist.' }, { status: 400 });
+    return NextResponse.json({ error: 'Pick a drop and at least one playlist.' }, { status: 400 });
   }
   if (playlistIds.length > MAX_PITCHES_PER_CHECKOUT) {
     return NextResponse.json({ error: TOO_MANY_IN_ONE_CHECKOUT(MAX_PITCHES_PER_CHECKOUT) }, { status: 400 });
@@ -155,7 +155,7 @@ async function quoteNewPitches(auth: TeamAuth, payload: Record<string, unknown>)
   const existing = (existingRows || []) as Array<Record<string, unknown>>;
   if (existing.some((row) => row.status === 'new')) {
     return NextResponse.json(
-      { error: 'One of these playlists already has a pitch waiting for this rollout.' },
+      { error: 'One of these playlists already has a pitch waiting for this drop.' },
       { status: 409 }
     );
   }
@@ -217,7 +217,7 @@ async function quoteNewPitches(auth: TeamAuth, payload: Record<string, unknown>)
       await removeCreated(auth.adminClient, created);
       if (error?.code === '23505') {
         return NextResponse.json(
-          { error: 'One of these playlists already has a pitch waiting for this rollout.' },
+          { error: 'One of these playlists already has a pitch waiting for this drop.' },
           { status: 409 }
         );
       }

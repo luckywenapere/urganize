@@ -31,7 +31,7 @@ export async function GET(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return badRequest('Rollout id is required.');
+  if (!releaseId) return badRequest('Drop id is required.');
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {
@@ -71,7 +71,7 @@ export async function POST(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return badRequest('Rollout id is required.');
+  if (!releaseId) return badRequest('Drop id is required.');
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {
@@ -96,7 +96,7 @@ export async function POST(
 
   const storagePath = typeof body.storage_path === 'string' ? body.storage_path : '';
   if (!isOwnMusicPath(releaseId, storagePath)) {
-    return badRequest('That file does not belong to this rollout.');
+    return badRequest('That file does not belong to this drop.');
   }
   const fileName = typeof body.file_name === 'string' ? body.file_name.trim().slice(0, 240) : '';
   if (!fileName) return badRequest('file_name is required.');

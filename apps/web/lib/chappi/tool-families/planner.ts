@@ -57,7 +57,7 @@ import {
   type ChappiTool,
 } from './shared';
 
-const PLANNER_OFF = "The rollout planner isn't enabled yet.";
+const PLANNER_OFF = "The drop planner isn't enabled yet.";
 
 /** The embedded action this tool is the chat door onto. */
 const PLAN_ACTION = 'release.draft_plan';
@@ -147,7 +147,7 @@ export const PLANNER_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      'Check whether a rollout has a plan yet, and how many activities landed in each phase. Returns a summary, not the full plan.',
+      'Check whether a drop has a plan yet, and how many activities landed in each phase. Returns a summary, not the full plan.',
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -166,8 +166,8 @@ export const PLANNER_TOOLS: ChappiTool[] = [
         return {
           ok: true,
           summary: releaseDate
-            ? 'No rollout plan yet. Collect the interview answers and build one with generate_release_plan.'
-            : 'No plan yet, and the rollout has no date. A plan needs one before it can be built.',
+            ? 'No drop plan yet. Collect the interview answers and build one with generate_release_plan.'
+            : 'No plan yet, and the drop has no date. A plan needs one before it can be built.',
           data: { hasPlan: false, releaseDate },
         };
       }
@@ -272,26 +272,26 @@ export const PLANNER_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Build the rollout's plan from the hand-crafted playbook straight into its activities, tailored to the intake answers. Collect the answers in conversation first, call preview_release_plan to get the real numbers, and read those back before calling this. Recognize \"quiet rollout\"/\"low-key\"/\"soft launch\"/\"no noise\" as the quiet preset, and a release day under 7 days away as the surprise preset, BEFORE running the full interview — either one only needs the artist, the date, and what is ready; skip the goal and budget questions and set goal to \"catalog\", budget to \"none\". Omit releaseId to create the rollout and build its plan in one call — the usual case for a brand-new rollout. This creates the activities immediately; there is no draft to approve afterward, so only call it once the answers are settled.",
+      "Build the drop's plan from the hand-crafted playbook straight into its activities, tailored to the intake answers. Collect the answers in conversation first, call preview_release_plan to get the real numbers, and read those back before calling this. Recognize \"quiet drop\"/\"low-key\"/\"soft launch\"/\"no noise\" as the quiet preset, and a release day under 7 days away as the surprise preset, BEFORE running the full interview — either one only needs the artist, the date, and what is ready; skip the goal and budget questions and set goal to \"catalog\", budget to \"none\". Omit releaseId to create the drop and build its plan in one call — the usual case for a brand-new drop. This creates the activities immediately; there is no draft to approve afterward, so only call it once the answers are settled.",
     inputSchema: {
       type: 'object',
       properties: {
         releaseId: {
           type: 'string',
           description:
-            'Only for an existing rollout that has no activities yet. Omit to create the rollout and build its plan in one call.',
+            'Only for an existing drop that has no activities yet. Omit to create the drop and build its plan in one call.',
         },
         title: {
           type: 'string',
           description:
-            'Title for the new rollout, when the user named one. Ignored when releaseId is passed.',
+            'Title for the new drop, when the user named one. Ignored when releaseId is passed.',
         },
         release_type: {
           type: 'string',
           enum: ['single', 'ep', 'album'],
           description: 'Q1 — what they are releasing.',
         },
-        artist_name: { type: 'string', description: 'Q2 — the artist this rollout is for.' },
+        artist_name: { type: 'string', description: 'Q2 — the artist this drop is for.' },
         release_date: {
           type: 'string',
           description: 'Q3 — release day, YYYY-MM-DD. Null only if genuinely undecided.',
@@ -339,13 +339,13 @@ export const PLANNER_TOOLS: ChappiTool[] = [
         from_offer: {
           type: 'boolean',
           description:
-            'True only when YOU offered to plan this rollout (the user mentioned an upcoming release and had none for it) and they said yes. Leave it out when they asked for a plan on their own. Only matters with no releaseId.',
+            'True only when YOU offered to plan this drop (the user mentioned an upcoming release and had none for it) and they said yes. Leave it out when they asked for a plan on their own. Only matters with no releaseId.',
         },
         preset: {
           type: 'string',
           enum: [...PLAN_PRESETS],
           description:
-            'A whole plan shape, recognized from the user\'s own words BEFORE the interview — "quiet rollout", "low-key", "soft launch", "no noise" mean quiet; release day under 7 days away means surprise. When a preset is set, only artist_name, date_mode/release_date and ready_today matter — do not ask about goal or budget, and set goal to "catalog" and budget to "none". Omit for the ordinary full-interview plan.',
+            'A whole plan shape, recognized from the user\'s own words BEFORE the interview — "quiet drop", "low-key", "soft launch", "no noise" mean quiet; release day under 7 days away means surprise. When a preset is set, only artist_name, date_mode/release_date and ready_today matter — do not ask about goal or budget, and set goal to "catalog" and budget to "none". Omit for the ordinary full-interview plan.',
         },
       },
       required: ['release_type', 'artist_name', 'ready_today', 'goal', 'budget'],
@@ -383,9 +383,9 @@ export const PLANNER_TOOLS: ChappiTool[] = [
             ...(argBoolean(args, 'from_offer') === true ? { origin: 'hint' } : {}),
           },
         });
-        if (!created.ok) return fail(apiError(created, 'Could not create the rollout.'));
+        if (!created.ok) return fail(apiError(created, 'Could not create the drop.'));
         releaseId = String(created.body.releaseId || '');
-        if (!releaseId) return fail('Could not create the rollout.');
+        if (!releaseId) return fail('Could not create the drop.');
         createdHere = true;
       }
 
@@ -397,17 +397,17 @@ export const PLANNER_TOOLS: ChappiTool[] = [
       if (!res.ok) {
         if (res.body.code === 'missing_release_date') {
           return fail(
-            'This rollout has no release date yet, and the plan needs one. Ask for a date, then call this again with release_date filled in.'
+            'This drop has no release date yet, and the plan needs one. Ask for a date, then call this again with release_date filled in.'
           );
         }
         if (res.body.code === 'tasks_exist') {
           return fail(
-            'This rollout already has its plan, so it cannot be re-planned. To plan a NEW rollout, call generate_release_plan again without a releaseId.'
+            'This drop already has its plan, so it cannot be re-planned. To plan a NEW drop, call generate_release_plan again without a releaseId.'
           );
         }
         if (res.body.code === 'plan_in_progress') {
           return fail(
-            'AI is already building a plan for this rollout. Wait a moment, then check with get_release_plan.'
+            'AI is already building a plan for this drop. Wait a moment, then check with get_release_plan.'
           );
         }
         if (res.body.code === 'tailoring_unavailable') {
@@ -420,7 +420,7 @@ export const PLANNER_TOOLS: ChappiTool[] = [
           // id back so the retry targets it instead of minting a duplicate.
           return {
             ok: false,
-            summary: `The rollout was created, and it exists now, but the plan could not be built: ${apiError(res, 'Could not build the plan.')} Retry by calling generate_release_plan again WITH releaseId ${releaseId}; do not create another rollout.`,
+            summary: `The drop was created, and it exists now, but the plan could not be built: ${apiError(res, 'Could not build the plan.')} Retry by calling generate_release_plan again WITH releaseId ${releaseId}; do not create another drop.`,
             data: { releaseId },
           };
         }
@@ -457,11 +457,11 @@ export const PLANNER_TOOLS: ChappiTool[] = [
           : '';
       const worthALookLine = warnings.length ? ` Worth a look: ${warnings.join(' ')}` : '';
       const fullBreakdownLine =
-        labels.length || removed.length ? ' See the rollout for the full breakdown of what was left out and why.' : '';
+        labels.length || removed.length ? ' See the drop for the full breakdown of what was left out and why.' : '';
 
       return {
         ok: true,
-        summary: `${createdHere ? 'Created the rollout and built' : 'Built'} ${tasksCreated} activities.${presetLine}${leftOutLine}${worthALookLine}${fullBreakdownLine}`,
+        summary: `${createdHere ? 'Created the drop and built' : 'Built'} ${tasksCreated} activities.${presetLine}${leftOutLine}${worthALookLine}${fullBreakdownLine}`,
         data: {
           releaseId,
           tasksCreated,

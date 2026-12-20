@@ -49,7 +49,7 @@ export function describeTaskLine(
   const artist = asText(task.artistName);
   // A missing artist is simply left out. "by Unassigned artist" reads as a
   // person's name inside a sentence, which it is not.
-  const where = release ? (artist ? `in ${release} by ${artist}` : `in ${release}`) : 'not in a rollout';
+  const where = release ? (artist ? `in ${release} by ${artist}` : `in ${release}`) : 'not in a drop';
 
   const rest = `${where}, ${dueClause}.`;
   // "in Midnight EP" follows the task name directly; "not in a rollout" needs a

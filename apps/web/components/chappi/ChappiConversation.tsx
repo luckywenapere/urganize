@@ -198,14 +198,14 @@ const CHIP_DESCRIPTIONS: Record<string, string> = {
   'todays-focus': "What's due, what's late and what's blocked",
   // #570's wording, on the chip that survived: the three planner presets it
   // also described are gone from CHAPPI_CHIPS, so their keys would be dead.
-  'new-release': 'Start a new rollout, planned from the playbook',
+  'new-release': 'Start a new drop, planned from the playbook',
   // The three planner-preset keys #571 renamed are gone with the presets
   // themselves: CHAPPI_CHIPS folded them into one 'plan-release' chip, so a
   // description keyed on 'plan-single-6w' would never be looked up. Their
   // rename of the object is kept — "rollouts", never "releases".
-  'plan-release': 'Answer a few questions and get your rollout plan',
-  'status-update': 'A paragraph on where the rollout stands, ready to send',
-  'add-task': 'Create an activity for one of your rollouts',
+  'plan-release': 'Answer a few questions and get your drop plan',
+  'status-update': 'A paragraph on where the drop stands, ready to send',
+  'add-task': 'Create an activity for one of your drops',
   'take-note': 'Park a thought before it gets away',
 };
 
@@ -824,7 +824,7 @@ export function ChappiConversation({
     switch (intent.kind) {
       case 'new_release':
         onNewRelease();
-        appendAssistantReply("Let's set up a new rollout. The form is open.");
+        appendAssistantReply("Let's set up a new drop. The form is open.");
         return;
       case 'plan_release': {
         const preset = intent.plannerPreset;
@@ -851,7 +851,7 @@ export function ChappiConversation({
           },
         });
         appendAssistantReply(
-          "Let's plan it. A few quick questions, then I'll build your rollout plan."
+          "Let's plan it. A few quick questions, then I'll build your drop plan."
         );
         return;
       }
@@ -887,7 +887,7 @@ export function ChappiConversation({
           (releases.length === 1 ? releases[0]?.id : null);
         if (!target) {
           appendAssistantReply(
-            'Which rollout? Open one first, or tell me its name and ask again.'
+            'Which drop? Open one first, or tell me its name and ask again.'
           );
           return;
         }
@@ -954,7 +954,7 @@ export function ChappiConversation({
           (releases.length === 1 ? releases[0]?.id : null);
         if (!target) {
           appendAssistantReply(
-            'Which rollout? Open one first, or tell me its name and ask again.'
+            'Which drop? Open one first, or tell me its name and ask again.'
           );
           return;
         }
@@ -1015,7 +1015,7 @@ export function ChappiConversation({
           scopedRelease?.id ?? (releases.length === 1 ? releases[0]?.id : null);
         if (!target) {
           appendAssistantReply(
-            'Which rollout? Pick it below the prompt and ask me again.'
+            'Which drop? Pick it below the prompt and ask me again.'
           );
           return;
         }
@@ -1468,7 +1468,7 @@ export function ChappiConversation({
     } catch {
       deliverReply(
         turn,
-        'Something went wrong confirming that. Check your rollout, it may or may not have gone through.'
+        'Something went wrong confirming that. Check your drop, it may or may not have gone through.'
       );
     } finally {
       setThinkingEpoch((current) => (current === turn.epoch ? null : current));

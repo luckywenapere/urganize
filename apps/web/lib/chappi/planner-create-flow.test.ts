@@ -93,7 +93,7 @@ describe('generate_release_plan without a releaseId', () => {
     const result = await generateReleasePlan.execute(ctx, { ...VALID_ANSWERS });
 
     expect(result.ok).toBe(false);
-    expect(result.summary).toBe("The rollout planner isn't enabled yet.");
+    expect(result.summary).toBe("The drop planner isn't enabled yet.");
     // The whole point of the guard's placement: nothing was created.
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -143,7 +143,7 @@ describe('generate_release_plan without a releaseId', () => {
     expect(planBody).toHaveProperty('intake');
 
     expect(result.ok).toBe(true);
-    expect(result.summary).toMatch(/^Created the rollout and built 3 activities/);
+    expect(result.summary).toMatch(/^Created the drop and built 3 activities/);
     expect((result.data as { releaseId: string }).releaseId).toBe('rel-new');
     // No scene: the plan lands straight in the activity list, there is nothing
     // left to review.
@@ -166,7 +166,7 @@ describe('generate_release_plan without a releaseId', () => {
     expect(result.ok).toBe(false);
     // The model must retry WITH the id, never by minting a second release.
     expect(result.summary).toContain('rel-new');
-    expect(result.summary).toContain('do not create another rollout');
+    expect(result.summary).toContain('do not create another drop');
     expect((result.data as { releaseId: string }).releaseId).toBe('rel-new');
   });
 
@@ -198,7 +198,7 @@ describe('generate_release_plan with a releaseId', () => {
 
   it('maps the tasks_exist 409 to guidance about planning a new release instead', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse({ error: 'This rollout already has its plan.', code: 'tasks_exist' }, 409)
+      jsonResponse({ error: 'This drop already has its plan.', code: 'tasks_exist' }, 409)
     );
 
     const result = await generateReleasePlan.execute(ctx, {

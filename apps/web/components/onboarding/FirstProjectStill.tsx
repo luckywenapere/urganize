@@ -19,7 +19,7 @@ const TASKS = [
   { name: 'Shoot the cover photo', due: 'Nov 8' },
   { name: 'Pitch to playlists', due: 'Nov 21', who: 'AN' },
 ];
-const LABEL = 'Example: a rollout, its plan with three tasks, and a teammate on one of them';
+const LABEL = 'Example: a drop, its plan with three tasks, and a teammate on one of them';
 
 const EYEBROW = 'font-mono text-[10.5px] uppercase tracking-[0.06em] text-content-tertiary';
 const SURFACE = 'border border-stroke-control/30 bg-bg-surface';

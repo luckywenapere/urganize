@@ -60,11 +60,11 @@ describe('effectiveProfileType', () => {
 
 describe('leadItems and leadLine', () => {
   const stats = { ...EMPTY_LEAD_STATS, rolloutsRun: 12, artistsManaged: 1, activeRollouts: 2 };
-  it('leads a manager with rollouts run, artists and still active', () => {
-    expect(leadLine('manager', stats)).toBe('12 rollouts run · 1 artist · 2 still active');
+  it('leads a manager with drops run, artists and still active', () => {
+    expect(leadLine('manager', stats)).toBe('12 drops run · 1 artist · 2 still active');
   });
   it('never prints a zero', () => {
-    expect(leadLine('manager', { ...EMPTY_LEAD_STATS, rolloutsRun: 3 })).toBe('3 rollouts run');
+    expect(leadLine('manager', { ...EMPTY_LEAD_STATS, rolloutsRun: 3 })).toBe('3 drops run');
     expect(leadItems('adjacent', EMPTY_LEAD_STATS)).toEqual([]);
   });
   it('leads an artist with releases and a team, but not a team of one', () => {
@@ -73,9 +73,9 @@ describe('leadItems and leadLine', () => {
     );
     expect(leadLine('artist', { ...EMPTY_LEAD_STATS, releases: 1, teamSize: 1 })).toBe('1 release');
   });
-  it('leads an adjacent pro with rollouts worked on and shows', () => {
+  it('leads an adjacent pro with drops worked on and shows', () => {
     expect(leadLine('adjacent', { ...EMPTY_LEAD_STATS, rolloutsWorkedOn: 5, shows: 1 })).toBe(
-      '5 rollouts worked on · 1 show'
+      '5 drops worked on · 1 show'
     );
   });
   it('leaves a creative to their delivered credits', () => {

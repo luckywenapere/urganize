@@ -12,12 +12,12 @@ export const FUNNEL_STEP_COPY: Record<FunnelStepKey, { label: string; info: stri
     info: 'New teams whose owner signed up in the window and has had their first 3 days. A teammate who was invited into someone else\'s team is not a new account.',
   },
   first_rollout: {
-    label: 'First rollout',
-    info: 'Of those teams, the ones that have made a real rollout by now. Test rollouts are left out.',
+    label: 'First drop',
+    info: 'Of those teams, the ones that have made a real drop by now. Test drops are left out.',
   },
   activated: {
     label: 'Activated',
-    info: 'Made a rollout AND invited a teammate, both within 3 days of signing up. The same rule as Activation on the Scoreboard.',
+    info: 'Made a drop AND invited a teammate, both within 3 days of signing up. The same rule as Activation on the Scoreboard.',
   },
   trial_over: {
     label: 'Trial over',

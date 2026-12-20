@@ -125,11 +125,11 @@ export function planReleaseEdit(
 
   if (has(input, 'title')) {
     if (typeof input.title !== 'string') {
-      return { ok: false, code: 'invalid_title', error: 'Rollout title must be text.' };
+      return { ok: false, code: 'invalid_title', error: 'Drop title must be text.' };
     }
     const title = sanitizeText(input.title, RELEASE_TITLE_MAX_LENGTH);
     if (!title) {
-      return { ok: false, code: 'invalid_title', error: 'Rollout title is required.' };
+      return { ok: false, code: 'invalid_title', error: 'Drop title is required.' };
     }
     if (title !== current.title) {
       update.title = title;
@@ -163,7 +163,7 @@ export function planReleaseEdit(
   if (has(input, 'description')) {
     const raw = input.description;
     if (raw !== null && typeof raw !== 'string') {
-      return { ok: false, code: 'invalid_body', error: 'Rollout description must be text.' };
+      return { ok: false, code: 'invalid_body', error: 'Drop description must be text.' };
     }
     const description = raw === null ? null : sanitizeText(raw, RELEASE_DESCRIPTION_MAX_LENGTH) || null;
     if ((description ?? '') !== (current.description ?? '')) {
@@ -181,7 +181,7 @@ export function planReleaseEdit(
         return {
           ok: false,
           code: 'invalid_status',
-          error: `Rollout status must be one of: ${RELEASE_STATUS_OPTIONS.join(', ')}.`,
+          error: `Drop status must be one of: ${RELEASE_STATUS_OPTIONS.join(', ')}.`,
         };
       }
       if (raw !== current.status) {

@@ -10,9 +10,9 @@ export const CHAT_CARD_COPY = {
   ask: 'What is on your mind?',
   placeholder: 'What is slipping? Who is waiting on you? What comes next? Just ask.',
   everything: 'Everything',
-  everythingDetail: 'All artists and rollouts',
+  everythingDetail: 'All artists and drops',
   noDropTitle: 'Nothing is dated yet',
-  noDropLine: 'Give a rollout a release day and its countdown shows here.',
+  noDropLine: 'Give a drop a release day and its countdown shows here.',
 } as const;
 
 const DAY_MS = 86_400_000;
@@ -156,7 +156,7 @@ export type TryCard = {
 
 export const PHONE_TRY_CARDS: readonly TryCard[] = [
   // Title only (#1342, founder: "remove the subtext"); the icon says the rest.
-  { kind: 'plan', title: 'Plan a rollout' },
+  { kind: 'plan', title: 'Plan a drop' },
   { kind: 'artist', title: 'Add an artist' },
 ];
 

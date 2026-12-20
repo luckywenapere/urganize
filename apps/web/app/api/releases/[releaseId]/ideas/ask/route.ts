@@ -29,7 +29,7 @@ export async function POST(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {
@@ -53,7 +53,7 @@ export async function POST(
   if (isIdeaRoundEnabled()) await recordIdeasAsked(adminClient, releaseId, userIds);
 
   const askId = randomUUID();
-  afterResponse('rollout chime in ask', () =>
+  afterResponse('drop chime in ask', () =>
     notifyChimeInAsk(adminClient, { release, askerId: auth.user.id, userIds, people, askId })
   );
 

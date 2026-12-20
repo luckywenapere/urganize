@@ -65,7 +65,7 @@ export const releaseBriefFromIdeasAction: UrgansActionDefinition<Input, Output, 
       admin.from('releases').select('title,artist_name,release_type').eq('id', objectId).maybeSingle(),
       loadIdeaNotes(admin, objectId, actor.id).catch(() => []),
     ]);
-    if (releaseResult.error || !releaseResult.data) return { ok: false, status: 404, error: 'Rollout not found.' };
+    if (releaseResult.error || !releaseResult.data) return { ok: false, status: 404, error: 'Drop not found.' };
     if (!notes.length) return { ok: false, status: 400, error: 'There are no ideas to write from yet.' };
     const release = asRow(releaseResult.data);
     const ideas = notes.map((note) => ({ author: note.authorName, content: note.content }));

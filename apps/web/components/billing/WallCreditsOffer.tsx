@@ -145,7 +145,7 @@ export function WallCreditsOffer({ account, currency }: Props) {
             </li>
             <li className="flex items-start gap-2.5 text-content-secondary">
               <Lock className="mt-0.5 size-4 shrink-0 text-content-tertiary" aria-hidden="true" />
-              The assistant only. A plan opens rollouts and your team.
+              The assistant only. A plan opens drops and your team.
             </li>
           </ul>
 

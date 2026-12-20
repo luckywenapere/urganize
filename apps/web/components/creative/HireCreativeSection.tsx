@@ -136,7 +136,7 @@ export function HireCreativeSection({ releaseId, onToast }: Props) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-xl text-sm text-content-secondary">
-          Post a paid job for this rollout. Creatives who do that work see it, and the first to pick it gets it. You
+          Post a paid job for this drop. Creatives who do that work see it, and the first to pick it gets it. You
           pay only when someone picks it, and the money goes straight to them.
         </p>
         {!composing ? (

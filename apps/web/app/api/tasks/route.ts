@@ -178,7 +178,7 @@ export async function POST(request: NextRequest) {
       }
       if (!isOpenRecord(String(record.status || '') as RecordStatus)) {
         return NextResponse.json(
-          { error: 'This project already has its rollout. Add the task there.' },
+          { error: 'This project already has its drop. Add the task there.' },
           { status: 409 }
         );
       }

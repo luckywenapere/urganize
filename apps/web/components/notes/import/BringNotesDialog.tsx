@@ -810,7 +810,7 @@ export function BringNotesDialog({ open, onClose, releases, onMakePlan, releaseH
                       </p>
                       {item.candidateReleaseIds.length > 0 && !releaseChoice.has(item.id) ? (
                         <label className="mt-1.5 block text-xs text-content-secondary">
-                          Which rollout?{' '}
+                          Which drop?{' '}
                           <select
                             defaultValue=""
                             onChange={(event) =>
@@ -821,7 +821,7 @@ export function BringNotesDialog({ open, onClose, releases, onMakePlan, releaseH
                             <option value="">None</option>
                             {item.candidateReleaseIds.map((id) => (
                               <option key={id} value={id}>
-                                {releaseTitle.get(id) || 'Rollout'}
+                                {releaseTitle.get(id) || 'Drop'}
                               </option>
                             ))}
                           </select>
@@ -834,7 +834,7 @@ export function BringNotesDialog({ open, onClose, releases, onMakePlan, releaseH
                           title="Keep this one loose instead"
                           className="motion-focus mt-1.5 inline-flex items-center gap-1 rounded-full bg-brand/15 px-2 py-0.5 text-[11px] text-content-primary"
                         >
-                          {releaseTitle.get(releaseId) || 'Rollout'}
+                          {releaseTitle.get(releaseId) || 'Drop'}
                           <X className="h-3 w-3" aria-hidden="true" />
                         </button>
                       ) : null}
@@ -865,7 +865,7 @@ export function BringNotesDialog({ open, onClose, releases, onMakePlan, releaseH
         <div className="space-y-3 px-4 pb-4">
           <p className="text-sm text-content-primary">
             {saved.count} {saved.count === 1 ? 'note is' : 'notes are'} in your notebook
-            {attached > 0 ? `, ${attached} attached to a rollout` : ''}.
+            {attached > 0 ? `, ${attached} attached to a drop` : ''}.
           </p>
           {plan ? (
             <button

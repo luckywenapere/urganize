@@ -84,7 +84,7 @@ export default function TrashPageClient() {
       if (!headers) throw new Error('Session expired. Please sign in again.');
       const response = await fetch(`/api/releases/${item.id}/restore`, { method: 'POST', headers });
       if (!response.ok) {
-        setError(await readError(response, 'Could not restore the rollout.'));
+        setError(await readError(response, 'Could not restore the drop.'));
         return;
       }
       setItems((current) => current.filter((entry) => entry.id !== item.id));
@@ -92,7 +92,7 @@ export default function TrashPageClient() {
       setRestoredTitle(displayReleaseTitle(item.title));
       void loadCommandCenter({ force: true });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not restore the rollout.');
+      setError(caught instanceof Error ? caught.message : 'Could not restore the drop.');
     } finally {
       setRestoringId(null);
     }
@@ -103,7 +103,7 @@ export default function TrashPageClient() {
       const headers = await authHeaders();
       if (!headers) return 'Session expired. Please sign in again.';
       const response = await fetch(`/api/releases/${id}/purge`, { method: 'DELETE', headers });
-      if (!response.ok) return await readError(response, 'Could not delete the rollout.');
+      if (!response.ok) return await readError(response, 'Could not delete the drop.');
       setItems((current) => current.filter((entry) => entry.id !== id));
       setDeskCount('trash', Math.max(0, items.length - 1));
       setToPurge(null);
@@ -151,10 +151,10 @@ export default function TrashPageClient() {
       </Link>
 
       <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-content-tertiary">Rollouts</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-content-tertiary">Drops</p>
         <h1 className="mt-1 font-display text-2xl font-semibold text-content-primary">Trash</h1>
         <p className="mt-1 text-sm text-content-secondary">
-          Deleted rollouts stay here for 30 days, then are removed for good.
+          Deleted drops stay here for 30 days, then are removed for good.
         </p>
       </header>
 
@@ -180,7 +180,7 @@ export default function TrashPageClient() {
       ) : items.length === 0 ? (
         <div className="px-3 py-10 text-center">
           <p className="font-display text-lg font-semibold text-content-primary">Trash is empty</p>
-          <p className="mt-1 text-sm text-content-secondary">Deleted rollouts show up here for 30 days.</p>
+          <p className="mt-1 text-sm text-content-secondary">Deleted drops show up here for 30 days.</p>
         </div>
       ) : (
         <>

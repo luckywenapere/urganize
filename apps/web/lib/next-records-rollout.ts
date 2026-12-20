@@ -188,7 +188,7 @@ export function recordLeadTasks(
       key: `${RECORD_TASK_PREFIX}${index + 1}`,
       library_id: null,
       title: finishTaskTitle(song).slice(0, 80),
-      why: 'This song was still being made when the rollout was planned.',
+      why: 'This song was still being made when the drop was planned.',
       done_when: `${song.title} is done and mastered.`.slice(0, 100),
       phase: 'pre_release' as const,
       offset_days: offset,

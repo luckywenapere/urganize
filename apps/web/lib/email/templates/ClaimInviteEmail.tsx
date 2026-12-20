@@ -16,7 +16,7 @@ export type ClaimInviteEmailProps = {
 // presses "Email" on the credit, never automatically.
 export function ClaimInviteEmail({ recipientName, ownerName, releaseTitle, claimUrl }: ClaimInviteEmailProps) {
   const owner = ownerName.trim() || 'Someone on Urganize';
-  const title = releaseTitle.trim() || 'a rollout';
+  const title = releaseTitle.trim() || 'a drop';
   const firstName = firstNameFrom(recipientName);
   const greeting = firstName ? `Hey ${firstName},` : 'Hey,';
 
@@ -45,6 +45,6 @@ export function ClaimInviteEmail({ recipientName, ownerName, releaseTitle, claim
 
 export function claimInviteSubject(ownerName: string, releaseTitle: string): string {
   const owner = ownerName.trim() || 'Someone';
-  const title = releaseTitle.trim() || 'a rollout';
+  const title = releaseTitle.trim() || 'a drop';
   return `${owner} credited you on ${title}`;
 }

@@ -2,7 +2,7 @@
 // rules. No crypto, no database and no network, so every decision here
 // is unit-tested directly (lib/altlink/rules.test.ts).
 
-import { DEFAULT_RELEASE_TITLE } from '@/types/releases';
+import { DEFAULT_RELEASE_TITLES } from '@/types/releases';
 
 /** Ships ON: only the exact string "false" switches it off (house rule). */
 export const isAltlinkEnabled = (): boolean => process.env.NEXT_PUBLIC_FEATURE_ALTLINK !== 'false';
@@ -85,7 +85,7 @@ export function decideCreate(facts: SmartLinkFacts, nowMs: number): CreateDecisi
   if (facts.isTest) return { ready: false, reason: 'test' };
   if (facts.isArchived) return { ready: false, reason: 'archived' };
   const title = facts.title?.trim();
-  if (!title || title === DEFAULT_RELEASE_TITLE) return { ready: false, reason: 'no_title' };
+  if (!title || DEFAULT_RELEASE_TITLES.includes(title)) return { ready: false, reason: 'no_title' };
   if (!facts.artistName?.trim()) return { ready: false, reason: 'no_artist' };
   const day = releaseYmd(facts.releaseDate);
   if (!day) return { ready: false, reason: 'no_date' };

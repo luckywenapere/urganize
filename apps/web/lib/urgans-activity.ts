@@ -124,9 +124,9 @@ function titleFor(row: UrgansActivityRow): string {
       return match ? `Reminded ${match[1]}` : 'Sent a reminder on WhatsApp';
     }
     case 'create_release':
-      return with_('Started rollout', 'Started a rollout');
+      return with_('Started drop', 'Started a drop');
     case 'update_release':
-      return with_('Changed rollout', 'Changed a rollout');
+      return with_('Changed drop', 'Changed a drop');
     case 'schedule_release': {
       const from = shortDate(before?.release_date);
       const to = shortDate(after?.release_date ?? args.releaseDate);
@@ -134,9 +134,9 @@ function titleFor(row: UrgansActivityRow): string {
       return to ? `Set release day to ${to}` : 'Set the release day';
     }
     case 'delete_release':
-      return with_('Deleted rollout', 'Deleted a rollout');
+      return with_('Deleted drop', 'Deleted a drop');
     case 'archive_release':
-      return args.archived === false ? with_('Brought back', 'Brought back a rollout') : with_('Archived', 'Archived a rollout');
+      return args.archived === false ? with_('Brought back', 'Brought back a drop') : with_('Archived', 'Archived a drop');
     case 'generate_release_plan':
       return with_('Built the plan for', 'Built a plan');
     case 'generate_status_update':
@@ -154,7 +154,7 @@ function titleFor(row: UrgansActivityRow): string {
     case 'remove_artist':
       return with_('Removed artist', 'Removed an artist');
     case 'move_release_to_artist':
-      return with_('Moved', 'Moved a rollout') + (name ? ' to another artist' : '');
+      return with_('Moved', 'Moved a drop') + (name ? ' to another artist' : '');
     case 'create_press_kit':
       return 'Started a press kit';
     case 'update_press_kit':

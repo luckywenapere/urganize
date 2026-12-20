@@ -80,7 +80,7 @@ export function buildBriefMessages(input: {
 }): AiMessage[] {
   const tasks = input.taskTitles.slice(0, MAX_PROMPT_TASKS).map((title) => `- ${title}`);
   const system = [
-    'You write the short team brief at the top of a music rollout, for the whole team to read.',
+    'You write the short team brief at the top of a music drop, for the whole team to read.',
     'The owner wrote their idea in their own words. Reword it so a teammate who has never heard it understands the goal and the approach.',
     'Use only what the idea and the plan say. Do not invent dates, budgets, results or names.',
     'Plain, short words. No hype, no em dashes, no emoji. Say "deliver", not "ship".',
@@ -89,7 +89,7 @@ export function buildBriefMessages(input: {
     `"moves": 2 to ${MAX_BRIEF_MOVES} main moves, each a short phrase of at most ${MAX_BRIEF_MOVE_LENGTH} characters, taken from the plan's real work.`,
   ].join('\n');
   const user = [
-    `Rollout: ${input.title}`,
+    `Drop: ${input.title}`,
     input.artistName ? `Artist: ${input.artistName}` : '',
     `Type: ${input.releaseType}`,
     '',

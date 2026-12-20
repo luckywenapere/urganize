@@ -697,7 +697,7 @@ export function TaskDetailView({
               onClick={onBack}
               className={DESKTOP_GHOST_BUTTON_CLASS}
             >
-              Open rollout
+              Open drop
             </Link>
           ) : null}
           {task.releaseId ? (

@@ -129,7 +129,7 @@ export function planLimitLines(tier: PricingTierId): string[] {
     lines.push(`Up to ${artists} ${artists === 1 ? 'artist' : 'artists'} and ${seats} ${seats === 1 ? 'person' : 'people'}.`);
   }
   if (activeReleases !== null) {
-    lines.push(`${numberWord(activeReleases)} ${activeReleases === 1 ? 'rollout' : 'rollouts'} at a time.`);
+    lines.push(`${numberWord(activeReleases)} ${activeReleases === 1 ? 'drop' : 'drops'} at a time.`);
   }
   return lines;
 }

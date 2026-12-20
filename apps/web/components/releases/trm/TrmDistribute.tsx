@@ -299,7 +299,7 @@ export function TrmDistribute({ releaseId, onOpenDetails, onChangeArtist, onToas
     void reorderSongs(ids);
   };
   const rolloutCredits =
-    [...data.checklist.ready, ...data.checklist.blocking].find((r) => r.key === 'credits')?.detail ?? 'The rollout’s credits';
+    [...data.checklist.ready, ...data.checklist.blocking].find((r) => r.key === 'credits')?.detail ?? 'The drop’s credits';
   const songsSection = showSongs ? (
     <SongsSection
       songs={data.checklist.songs}

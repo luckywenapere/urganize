@@ -38,7 +38,7 @@ function writeFirstArtistLater(userId: string | null | undefined): void {
 }
 
 const NEXT_STEPS = [
-  { when: 'Next', title: 'Plan a rollout', line: 'Pick a record and the AI builds the plan.' },
+  { when: 'Next', title: 'Plan a drop', line: 'Pick a record and the AI builds the plan.' },
   { when: 'Then', title: 'Bring your team in', line: 'Invite people and choose what they see.' },
   { when: 'Any time', title: 'Ask the AI', line: 'It knows your artists and what is due.' },
 ] as const;
@@ -73,7 +73,7 @@ export function FirstArtistDesk({ userId, onLater }: { userId: string | null; on
           Who are you working with?
         </h1>
         <p className="mt-2 text-[15px] text-content-secondary">
-          Add your first artist. Their records and rollouts live on their page.
+          Add your first artist. Their records and drops live on their page.
         </p>
         <form onSubmit={submit} className="mt-7 flex gap-2.5 text-left">
           <label htmlFor="first-artist" className="sr-only">

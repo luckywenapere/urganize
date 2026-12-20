@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   const kind = isCreativeKind(row.kind) ? CREATIVE_KIND_LABELS[row.kind] : 'The work';
   await noticeToTeam(adminClient, row, {
     title: `${String(row.creative_name || 'Your creative')} delivered`,
-    body: `${kind} for ${String(row.release_title || 'your rollout')} is ready. Look at it, then approve it or ask for changes.`,
+    body: `${kind} for ${String(row.release_title || 'your drop')} is ready. Look at it, then approve it or ask for changes.`,
     trigger: 'creative_job_delivered',
     dedupe: `${requestId}:${String(row.delivered_at)}`,
   });

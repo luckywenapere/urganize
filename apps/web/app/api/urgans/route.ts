@@ -277,7 +277,7 @@ export async function POST(request: NextRequest) {
       if (lessonBlock) system += `\n\n${lessonBlock}`;
     }
     if (releaseScope) {
-      system += `\n\nThe user has scoped this conversation to the rollout "${releaseScope.title}" (rollout id: ${releaseScope.id}). Unless they clearly name a different rollout, interpret questions and actions as being about this rollout and pass its id to tools. If the id doesn't resolve, say so instead of guessing.`;
+      system += `\n\nThe user has scoped this conversation to the drop "${releaseScope.title}" (drop id: ${releaseScope.id}). Unless they clearly name a different drop, interpret questions and actions as being about this drop and pass its id to tools. If the id doesn't resolve, say so instead of guessing.`;
     }
     if (roomInfo) system += `\n\n${teamChatPrompt({ room: roomInfo.room, title: roomInfo.title, askerName })}`;
 

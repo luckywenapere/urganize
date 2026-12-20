@@ -52,7 +52,7 @@ describe('planReleaseEdit — title', () => {
       const result = plan({ title });
       expect(result.ok).toBe(false);
       if (result.ok) continue;
-      expect(result.error).toBe('Rollout title is required.');
+      expect(result.error).toBe('Drop title is required.');
     }
   });
 
@@ -61,7 +61,7 @@ describe('planReleaseEdit — title', () => {
     expect(result.ok).toBe(false);
   });
 
-  it('cleans the title the same way creating a rollout does', () => {
+  it('cleans the title the same way creating a drop does', () => {
     const result = plan({ title: '  Trust   me \n now  ' });
     expect(result.ok && result.update.title).toBe('Trust me now');
   });

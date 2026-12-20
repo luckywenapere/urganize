@@ -54,9 +54,9 @@ describe('the sentence that names the credit', () => {
     expect(joinWords([])).toBe('');
   });
 
-  it('falls back to "a rollout" when the title is missing', () => {
+  it('falls back to "a drop" when the title is missing', () => {
     expect(creditSentence({ ...facts, releaseTitle: ' ' })).toBe(
-      "Wizkid's team credited you as producer and songwriter on a rollout."
+      "Wizkid's team credited you as producer and songwriter on a drop."
     );
   });
 });

@@ -170,10 +170,10 @@ function upgradeHeading(input: WallHeadingInput): WallHeading {
   const from = PRICING_TIERS[currentTier].limits;
 
   if (need === 'active_releases') {
-    const line = to.activeReleases !== null ? `${target.label} runs ${count(to.activeReleases, 'rollout', 'rollouts')} at once.` : roomLine;
+    const line = to.activeReleases !== null ? `${target.label} runs ${count(to.activeReleases, 'drop', 'drops')} at once.` : roomLine;
     const have = usage?.activeReleases;
     if (from.activeReleases !== null && have != null && have >= from.activeReleases) {
-      return { headline: `You have ${from.activeReleases} of ${from.activeReleases} ${from.activeReleases === 1 ? 'rollout' : 'rollouts'} running.`, line };
+      return { headline: `You have ${from.activeReleases} of ${from.activeReleases} ${from.activeReleases === 1 ? 'drop' : 'drops'} running.`, line };
     }
     return { headline: fallback.headline, line };
   }
@@ -218,13 +218,13 @@ export function wallHeading(input: WallHeadingInput): WallHeading {
         return { headline: 'Pick up where you left off.', line: 'Everything you made is saved. Pick a plan to carry on.' };
       }
       return {
-        headline: `Your rollout for “${wallTitle(release.title)}” is waiting.`,
+        headline: `Your drop for “${wallTitle(release.title)}” is waiting.`,
         line: rolloutLine(release, input.now, 'open', 'Pick a plan to carry on.'),
       };
     default:
       if (!release) return { headline: 'Run your music like a pro.', line: 'Pick a plan to start.' };
       return {
-        headline: `Your rollout for “${wallTitle(release.title)}” is ready.`,
+        headline: `Your drop for “${wallTitle(release.title)}” is ready.`,
         line: rolloutLine(release, input.now, 'total', 'Pick a plan to open it.'),
       };
   }
@@ -261,12 +261,12 @@ export function planTicks(
   const people = limits.seats === null ? 'Unlimited people' : count(limits.seats, 'person', 'people');
   const rollouts =
     limits.activeReleases === null
-      ? 'unlimited rollouts at once'
-      : `${count(limits.activeReleases, 'rollout', 'rollouts')} at once`;
+      ? 'unlimited drops at once'
+      : `${count(limits.activeReleases, 'drop', 'drops')} at once`;
   const running =
     limits.activeReleases === null
-      ? 'Unlimited rollouts running at once'
-      : `${count(limits.activeReleases, 'rollout', 'rollouts')} running at once`;
+      ? 'Unlimited drops running at once'
+      : `${count(limits.activeReleases, 'drop', 'drops')} running at once`;
   const stores = tierStoresLine(tier, currency, interval);
   switch (tier) {
     case 'solo': {
@@ -276,7 +276,7 @@ export function planTicks(
     case 'solo_plus':
       return [running, stores, credits];
     case 'manager':
-      return ['Every artist and rollout in one view', `${people}, ${rollouts}`, credits];
+      return ['Every artist and drop in one view', `${people}, ${rollouts}`, credits];
     default:
       return [`${people}, ${rollouts}`, PRICING_TIERS[tier].includesDistribution ? stores : running, credits];
   }

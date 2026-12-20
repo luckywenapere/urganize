@@ -54,7 +54,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Edit a rollout's title, description, or status. Pass only the fields you are changing — anything you omit is left exactly as it is, including the release date. To change the release DATE use schedule_release instead, which also moves the rollout's activities so they stay lined up with the new day.",
+      "Edit a drop's title, description, or status. Pass only the fields you are changing — anything you omit is left exactly as it is, including the release date. To change the release DATE use schedule_release instead, which also moves the drop's activities so they stay lined up with the new day.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -88,7 +88,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
         method: 'PATCH',
         body,
       });
-      if (!res.ok) return fail(apiError(res, 'Could not update the rollout.'));
+      if (!res.ok) return fail(apiError(res, 'Could not update the drop.'));
 
       const changed = Array.isArray(res.body.changed) ? (res.body.changed as string[]) : [];
       const release = (res.body.release ?? {}) as { title?: unknown };
@@ -101,7 +101,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
       }
       return {
         ok: true,
-        summary: title ? `Updated "${title}".` : 'Updated the rollout.',
+        summary: title ? `Updated "${title}".` : 'Updated the drop.',
         clientAction: { type: 'refresh' },
       };
     },
@@ -111,7 +111,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Put the person's idea for a rollout on its idea round, in THEIR words (typed or dictated), and show the ideas card. Use it whenever they tell you their idea, goal or direction for a rollout, or want to add to or change it: add another idea rather than rewriting an old one (ideas are a running list, and an earlier one cannot be edited here). Not for tasks or plan changes. On a rollout that already has a plan, the card offers the person suggested changes to the plan to approve. May fail if the idea round is closed.",
+      "Put the person's idea for a drop on its idea round, in THEIR words (typed or dictated), and show the ideas card. Use it whenever they tell you their idea, goal or direction for a drop, or want to add to or change it: add another idea rather than rewriting an old one (ideas are a running list, and an earlier one cannot be edited here). Not for tasks or plan changes. On a drop that already has a plan, the card offers the person suggested changes to the plan to approve. May fail if the idea round is closed.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -144,7 +144,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Set or change a rollout's date. If the rollout was waiting on a date to build its rollout activities, this also creates them.",
+      "Set or change a drop's date. If the drop was waiting on a date to build its drop activities, this also creates them.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -172,7 +172,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
       if (stillPending) {
         return {
           ok: true,
-          summary: `Set the date to ${releaseDate}, but the rollout activities could not be built yet. Try again shortly.`,
+          summary: `Set the date to ${releaseDate}, but the drop activities could not be built yet. Try again shortly.`,
           clientAction: { type: 'refresh' },
         };
       }
@@ -190,7 +190,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'confirm',
     description:
-      'Move a rollout to Trash, where the user can restore it for 30 days. Requires the user to approve a confirmation card and type the rollout name or DELETE themselves — calling this only proposes the deletion, it does not perform it, and you can never supply that confirmation.',
+      'Move a drop to Trash, where the user can restore it for 30 days. Requires the user to approve a confirmation card and type the drop name or DELETE themselves — calling this only proposes the deletion, it does not perform it, and you can never supply that confirmation.',
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -207,7 +207,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
       // approve it. See listOwnedReleases in ../release-scope.ts.
       const releases = await listOwnedReleases(ctx);
       const release = releases.find((r) => r.id === releaseId);
-      if (!release) return { ok: false, summary: 'That rollout was not found on your team.' };
+      if (!release) return { ok: false, summary: 'That drop was not found on your team.' };
 
       const tasks = await new TaskService(ctx.adminClient).getTasksForUser(
         ctx.user.id,
@@ -219,7 +219,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
         ok: true,
         title: `Delete "${release.title}"?`,
         detail: `It moves to Trash with its ${taskLine}. It stays there for 30 days and you can restore it from Settings.`,
-        confirmLabel: 'Delete rollout',
+        confirmLabel: 'Delete drop',
         typedConfirmation: { phrase: release.title },
       };
     },
@@ -233,10 +233,10 @@ export const RELEASE_TOOLS: ChappiTool[] = [
         method: 'DELETE',
         body: { confirmation },
       });
-      if (!res.ok) return fail(apiError(res, 'Could not delete the rollout.'));
+      if (!res.ok) return fail(apiError(res, 'Could not delete the drop.'));
       return {
         ok: true,
-        summary: 'Moved the rollout to Trash. It can be restored from Settings for 30 days.',
+        summary: 'Moved the drop to Trash. It can be restored from Settings for 30 days.',
         // Back to the catalog: the scoped view the user may be sitting on now
         // points at a release that no longer exists.
         clientAction: { type: 'navigate', href: '/home' },
@@ -314,7 +314,7 @@ export const RELEASE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Archive a finished rollout, or bring one back. Archiving hides it from the working catalogue and frees a slot against the plan's active-rollout limit; nothing is deleted. Pass archived: false to restore it, which returns it to draft.",
+      "Archive a finished drop, or bring one back. Archiving hides it from the working catalogue and frees a slot against the plan's active-rollout limit; nothing is deleted. Pass archived: false to restore it, which returns it to draft.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -332,11 +332,11 @@ export const RELEASE_TOOLS: ChappiTool[] = [
         method: 'POST',
         body: { archived },
       });
-      if (!res.ok) return fail(apiError(res, 'Could not change the rollout.'));
+      if (!res.ok) return fail(apiError(res, 'Could not change the drop.'));
       return {
         ok: true,
         summary: archived
-          ? 'Archived it. Nothing was deleted, and that frees a slot for a new rollout.'
+          ? 'Archived it. Nothing was deleted, and that frees a slot for a new drop.'
           : 'Brought it back, as a draft.',
         clientAction: { type: 'refresh' },
       };

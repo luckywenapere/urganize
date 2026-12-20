@@ -239,11 +239,11 @@ describe('the copy is held to the house bar', () => {
     }
   });
 
-  it('says rollout, never ship or release', () => {
+  it('says drop, never ship or release', () => {
     for (const text of strings) {
       expect(text, text).not.toMatch(/\bship(s|ped|ping)?\b|\breleases?\b/i);
     }
-    expect(PROFILE_GROWTH_COPY.managerCta).toContain('rollouts');
+    expect(PROFILE_GROWTH_COPY.managerCta).toContain('drops');
   });
 
   it('keeps the mark the other public pages carry', () => {

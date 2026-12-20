@@ -75,8 +75,8 @@ export async function softDeleteRelease(
     .eq('owner_user_id', userId)
     .is('deleted_at', null)
     .select('id');
-  if (error) return { ok: false, status: 500, error: error.message || 'Could not delete rollout.' };
-  if (!data || data.length === 0) return { ok: false, status: 404, error: 'Rollout not found.' };
+  if (error) return { ok: false, status: 500, error: error.message || 'Could not delete drop.' };
+  if (!data || data.length === 0) return { ok: false, status: 404, error: 'Drop not found.' };
   return { ok: true };
 }
 
@@ -92,8 +92,8 @@ export async function restoreRelease(
     .eq('owner_user_id', userId)
     .not('deleted_at', 'is', null)
     .select('id');
-  if (error) return { ok: false, status: 500, error: error.message || 'Could not restore rollout.' };
-  if (!data || data.length === 0) return { ok: false, status: 404, error: 'Rollout not found in Trash.' };
+  if (error) return { ok: false, status: 500, error: error.message || 'Could not restore drop.' };
+  if (!data || data.length === 0) return { ok: false, status: 404, error: 'Drop not found in Trash.' };
   return { ok: true };
 }
 
@@ -110,7 +110,7 @@ export async function purgeRelease(
     .select('storage_bucket, storage_path')
     .eq('release_id', releaseId);
   if (assets.error && !isMissingTable(assets.error)) {
-    return { ok: false, status: 500, error: assets.error.message || 'Could not load rollout assets.' };
+    return { ok: false, status: 500, error: assets.error.message || 'Could not load drop assets.' };
   }
 
   const pathsByBucket = new Map<string, string[]>();
@@ -129,7 +129,7 @@ export async function purgeRelease(
       return {
         ok: false,
         status: 500,
-        error: removed.error.message || 'Could not delete rollout files from storage.',
+        error: removed.error.message || 'Could not delete drop files from storage.',
       };
     }
   }
@@ -138,7 +138,7 @@ export async function purgeRelease(
   if (ownerUserId) query = query.eq('owner_user_id', ownerUserId);
   const deleted = await query;
   if (deleted.error) {
-    return { ok: false, status: 500, error: deleted.error.message || 'Could not delete rollout.' };
+    return { ok: false, status: 500, error: deleted.error.message || 'Could not delete drop.' };
   }
   return { ok: true };
 }

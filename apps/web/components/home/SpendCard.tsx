@@ -51,7 +51,7 @@ export function SpendCard({
           {target ? (
             <Link
               href={spendSceneHref(target.id)}
-              aria-label={`${SPEND_COPY.homeTitle}: open spend for ${target.title || 'this rollout'}`}
+              aria-label={`${SPEND_COPY.homeTitle}: open spend for ${target.title || 'this drop'}`}
               className="motion-focus absolute inset-0 z-0 rounded-2xl"
             />
           ) : null}

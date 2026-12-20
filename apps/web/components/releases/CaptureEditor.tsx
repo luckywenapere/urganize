@@ -117,8 +117,8 @@ export function CaptureEditor({
             />
             <p className="text-sm text-content-secondary">
               {hasGraphic
-                ? 'Using this rollout’s cover art. Change the artwork to change the page.'
-                : 'No artwork on this rollout yet. The page will show text only.'}
+                ? 'Using this drop’s cover art. Change the artwork to change the page.'
+                : 'No artwork on this drop yet. The page will show text only.'}
             </p>
           </div>
           <Hint>{FIELD_GUIDANCE.graphic}</Hint>

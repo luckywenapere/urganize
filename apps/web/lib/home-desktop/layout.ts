@@ -33,11 +33,11 @@ const VERSION = 1;
 
 export const HOME_BLOCK_COPY: Record<HomeBlockId, { title: string; about: string }> = {
   out_now: { title: 'Out now', about: 'Songs that just came out and their streaming links. Shows only when there is one.' },
-  next_drop: { title: 'Ask AI and Next drop', about: 'The box to ask AI, beside the rollout that drops soonest.' },
+  next_drop: { title: 'Ask AI and Next drop', about: 'The box to ask AI, beside the drop that drops soonest.' },
   my_tasks: { title: 'My tasks', about: 'Tasks assigned to you.' },
   delegated: { title: 'Delegated', about: 'Tasks you gave to someone else.' },
   team: { title: 'Team', about: 'Each person and how much is on them.' },
-  artists: { title: 'Artists', about: 'Every artist and their next rollout.' },
+  artists: { title: 'Artists', about: 'Every artist and their next drop.' },
 };
 
 const isBlockId = (value: unknown): value is HomeBlockId =>

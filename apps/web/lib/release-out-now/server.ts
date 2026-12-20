@@ -154,7 +154,7 @@ export async function fillArtistRollouts(
       if (view.status !== 'has_code' && view.status !== 'not_out') checked += 1;
       if (view.status === 'confirmed') confirmed += 1;
     } catch (cause) {
-      console.warn('[out-now] fill failed for a rollout', { releaseId: row.id, message: cause instanceof Error ? cause.message : 'error' });
+      console.warn('[out-now] fill failed for a drop', { releaseId: row.id, message: cause instanceof Error ? cause.message : 'error' });
     }
   }
   return { checked, confirmed };
@@ -203,7 +203,7 @@ export async function runOutNowSweep(admin: Db, now = Date.now()): Promise<{ mat
         }
         if ((await emailTeamOutNow(admin, row.id, now)) === 'sent') result.emailed += 1;
       } catch (cause) {
-        console.warn('[out-now] sweep failed for a rollout', { releaseId: row.id, message: cause instanceof Error ? cause.message : 'error' });
+        console.warn('[out-now] sweep failed for a drop', { releaseId: row.id, message: cause instanceof Error ? cause.message : 'error' });
       }
     }
   } catch (error) {

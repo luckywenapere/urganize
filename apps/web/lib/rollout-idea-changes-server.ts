@@ -106,7 +106,7 @@ export async function suggestIdeaChanges(
     changes = await generateRoutedStructuredOutput<IdeaChanges>({
       surface: 'planner_quick',
       messages: buildIdeaChangesMessages({
-        title: params.release.title || 'Untitled rollout',
+        title: params.release.title || 'Untitled drop',
         artistName: params.release.artist_name || '',
         releaseType: params.release.release_type || 'single',
         idea: params.idea,
@@ -175,7 +175,7 @@ export async function applyIdeaChanges(
   }
   const workspaceId = board.rows.find((row) => row.workspace_id)?.workspace_id ?? null;
   if (changes.adds.length > 0 && !workspaceId) {
-    return { ok: false, status: 409, error: 'This rollout has no plan to add to yet.' };
+    return { ok: false, status: 409, error: 'This drop has no plan to add to yet.' };
   }
 
   const nowMs = Date.now();

@@ -103,12 +103,12 @@ export const PITCH_COPY_LABEL = 'Copy';
 export const SPOTIFY_FOR_ARTISTS_URL = 'https://artists.spotify.com';
 export const SPOTIFY_FOR_ARTISTS_LABEL = 'Open Spotify for Artists';
 export const SPOTIFY_PITCH_STEPS =
-  'In Spotify for Artists, open Music, then Upcoming. Pick the song from this rollout and choose Pitch a song. Paste each field from here.';
+  'In Spotify for Artists, open Music, then Upcoming. Pick the song from this drop and choose Pitch a song. Paste each field from here.';
 
 export const APPLE_MUSIC_FOR_ARTISTS_URL = 'https://artists.apple.com';
 export const APPLE_MUSIC_FOR_ARTISTS_LABEL = 'Open Apple Music for Artists';
 export const APPLE_MUSIC_PITCH_STEPS =
-  "In Apple Music for Artists, find the song from this rollout under your upcoming music and choose to pitch it. Paste each field from here. Apple's own deadline can differ, so check it there.";
+  "In Apple Music for Artists, find the song from this drop under your upcoming music and choose to pitch it. Paste each field from here. Apple's own deadline can differ, so check it there.";
 
 export type EditorialPlatformId = 'spotify' | 'apple_music';
 
@@ -230,7 +230,7 @@ export function reminderTierFor(days: number | null): PitchReminderTier | null {
  */
 export function pitchReminderCopy(days: number, releaseTitle: string): string {
   const left = daysUntilWindowCloses(days);
-  const title = releaseTitle.trim() || 'your rollout';
+  const title = releaseTitle.trim() || 'your drop';
   return `Your Spotify pitch for ${title} is due in ${left} ${plural(left, 'day', 'days')}.`;
 }
 

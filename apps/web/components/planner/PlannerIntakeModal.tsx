@@ -416,7 +416,7 @@ function PlannerIntakeModalV1() {
           error?: string;
         };
         if (!created.ok || !payload.releaseId) {
-          throw new Error(payload.error || 'Could not create the rollout.');
+          throw new Error(payload.error || 'Could not create the drop.');
         }
         releaseId = payload.releaseId;
 

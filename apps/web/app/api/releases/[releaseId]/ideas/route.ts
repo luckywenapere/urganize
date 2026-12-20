@@ -60,7 +60,7 @@ export async function GET(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {
@@ -120,7 +120,7 @@ export async function POST(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {
@@ -176,7 +176,7 @@ export async function POST(
 
   const noteId = String((insert.data as { id?: string } | null)?.id || '');
   if (noteId) {
-    afterResponse('rollout idea notification', () =>
+    afterResponse('drop idea notification', () =>
       notifyIdeaAdded(adminClient, { release, noteId, authorId: auth.user.id, content, ownerOnly: privateRound })
     );
   }

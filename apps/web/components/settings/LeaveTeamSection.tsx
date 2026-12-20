@@ -65,7 +65,7 @@ export function LeaveTeamSection() {
     <section id="leave-team" className="relative scroll-mt-4 border-l-2 border-status-error/50 py-9 pl-5">
       <h2 className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-status-error">Leave this team</h2>
       <p className="text-sm text-content-secondary">
-        You lose access to {workspace.name}&apos;s rollouts. Your open tasks go back to {workspace.ownerName}.
+        You lose access to {workspace.name}&apos;s drops. Your open tasks go back to {workspace.ownerName}.
       </p>
       {confirming ? (
         <div className="mt-4 flex flex-wrap items-center gap-2">

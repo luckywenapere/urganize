@@ -38,7 +38,7 @@ export type HistoryEntry = {
 
 /** What an embedded action is called to the person who ran it. */
 export const ACTION_HISTORY_LABELS: Record<string, string> = {
-  'release.draft_plan': 'Built a rollout plan',
+  'release.draft_plan': 'Built a drop plan',
   'presskit.draft_section': 'Wrote part of a press kit',
   'release.fill_pitch': 'Filled a pitch kit',
 };

@@ -141,11 +141,11 @@ export const INSIGHTS_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "Compare the user's most recent rollouts side by side: date, status, task completion, and how far off (or how long ago) each one is. Use this for questions about trends, what worked before, or what to change based on past rollouts.",
+      "Compare the user's most recent drops side by side: date, status, task completion, and how far off (or how long ago) each one is. Use this for questions about trends, what worked before, or what to change based on past drops.",
     inputSchema: {
       type: 'object',
       properties: {
-        limit: { type: 'number', description: 'How many rollouts, most recent first. Defaults to 5.' },
+        limit: { type: 'number', description: 'How many drops, most recent first. Defaults to 5.' },
       },
     },
     execute: async (ctx, args) => {
@@ -182,7 +182,7 @@ export const INSIGHTS_TOOLS: ChappiTool[] = [
       const compared = compareReleases(rows, today, limit);
       return {
         ok: true,
-        summary: compared.length ? `Compared ${compared.length} rollout(s).` : 'No rollouts to compare yet.',
+        summary: compared.length ? `Compared ${compared.length} drop(s).` : 'No drops to compare yet.',
         data: compared,
       };
     },
@@ -192,7 +192,7 @@ export const INSIGHTS_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "See how open work is spread across the team right now: each teammate's open and overdue task count, plus how much is unassigned. Use this before suggesting who should take on a piece of work, or to explain why a rollout is stalled.",
+      "See how open work is spread across the team right now: each teammate's open and overdue task count, plus how much is unassigned. Use this before suggesting who should take on a piece of work, or to explain why a drop is stalled.",
     inputSchema: { type: 'object', properties: {} },
     execute: async (ctx) => {
       const membersRes = await callInternalApi(ctx, '/api/workspace/members', { method: 'GET' });

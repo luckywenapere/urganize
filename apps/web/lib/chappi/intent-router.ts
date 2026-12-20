@@ -53,7 +53,7 @@ const SHARE_PLATFORM_PHRASES: readonly RegExp[] = [
  * for the paragraph, not the posts.
  */
 const SHARE_THE_MUSIC =
-  /\bshare\b[\s\S]{0,24}\b(rollout|release|single|ep|album|song|track|music|social)\b/i;
+  /\bshare\b[\s\S]{0,24}\b(rollout|drop|release|single|ep|album|song|track|music|social)\b/i;
 
 /** "share the single with the team" is about access, not an announcement. */
 const SHARE_WITH_TEAM = /\bwith\s+(the|my|our)\s+team\b/i;
@@ -127,12 +127,12 @@ export const CHAPPI_CHIPS: ChappiChip[] = [
   },
   { id: 'todays-focus', label: 'What should I focus on today?', ask: 'What should I focus on today?' },
   ...(PLANNER_ENABLED
-    ? [{ id: 'plan-release', label: 'Plan a rollout', intent: 'plan_release' as const }]
+    ? [{ id: 'plan-release', label: 'Plan a drop', intent: 'plan_release' as const }]
     // "rollout", never "release", in both labels — #570 renamed the control and
     // #571 renamed the object everywhere a person reads it. The ids and intents
     // keep their `release` names, which is the documented split: code
     // identifiers are exempt, rendered copy is not.
-    : [{ id: 'new-release', label: 'New rollout', intent: 'new_release' as const }]),
+    : [{ id: 'new-release', label: 'New drop', intent: 'new_release' as const }]),
   {
     id: 'status-update',
     label: 'Write an update I can send',
@@ -245,7 +245,7 @@ export function resolveIntent(raw: string): ChappiIntent {
  */
 export function buildHelpReply(): ChappiReply {
   return {
-    text: "I can help you run your rollouts. Here's what I can do without any setup:",
+    text: "I can help you run your drops. Here's what I can do without any setup:",
     suggestions: [
       'What should I focus on today?',
       'Generate a status update',
@@ -253,7 +253,7 @@ export function buildHelpReply(): ChappiReply {
       // string, and the branch below knows both words for exactly this reason:
       // these suggestions are clicked and fed straight back through
       // resolveIntent.
-      PLANNER_ENABLED ? 'Plan a rollout' : 'Create a new rollout',
+      PLANNER_ENABLED ? 'Plan a drop' : 'Create a new drop',
       'Add an activity',
       ...(SOCIAL_SHARE_ENABLED ? ['Share to socials'] : []),
       ...(NOTES_ENABLED ? ['Note Call the promoter about Friday'] : []),

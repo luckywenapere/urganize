@@ -169,13 +169,13 @@ export async function ensureReleaseOwnership(
     if (isOptionalTableMissingError(error)) {
       return { error: buildMissingTableResponse() };
     }
-    return { error: NextResponse.json({ error: error.message || 'Could not load rollout.' }, { status: 500 }) };
+    return { error: NextResponse.json({ error: error.message || 'Could not load drop.' }, { status: 500 }) };
   }
 
   const ownerId = String(release?.owner_user_id || '');
   // Trash is reached only through the trash routes, never through this check.
   if (!release || !ownerId || (release as { deleted_at?: string | null }).deleted_at) {
-    return { error: NextResponse.json({ error: 'Rollout not found.' }, { status: 404 }) };
+    return { error: NextResponse.json({ error: 'Drop not found.' }, { status: 404 }) };
   }
   if (ownerId !== userId) {
     const membership = options.ownerOnly
@@ -185,7 +185,7 @@ export async function ensureReleaseOwnership(
           artistId: release.artist_id ? String(release.artist_id) : null,
         });
     if (!canPlanRelease({ userId, releaseOwnerId: ownerId, membershipInOwnersTeam: membership })) {
-      return { error: NextResponse.json({ error: 'Rollout not found.' }, { status: 404 }) };
+      return { error: NextResponse.json({ error: 'Drop not found.' }, { status: 404 }) };
     }
   }
 
@@ -250,7 +250,7 @@ export async function loadReleaseCommandCenterData(
     if (isOptionalTableMissingError(error)) {
       return { error: buildMissingTableResponse() };
     }
-    return { error: NextResponse.json({ error: error.message || 'Could not load rollout data.' }, { status: 500 }) };
+    return { error: NextResponse.json({ error: error.message || 'Could not load drop data.' }, { status: 500 }) };
   }
 
   const collaboratorRows = Array.isArray(collaboratorsResult.data) ? collaboratorsResult.data : [];

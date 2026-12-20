@@ -169,7 +169,7 @@ export function CardTrialBillingCard() {
                 <p className="mt-2 text-[15px] text-content-secondary">
                   {trialing
                     ? `We will not charge your card. You keep everything until ${endDay}. After that you pick a plan to carry on.`
-                    : `We will not charge your card again. You keep everything until ${endDay}, then your rollouts are kept but read only.`}
+                    : `We will not charge your card again. You keep everything until ${endDay}, then your drops are kept but read only.`}
                 </p>
                 <div className="mt-5 flex flex-col gap-2">
                   <button

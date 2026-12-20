@@ -11,8 +11,8 @@ describe('planRowLine (the line under each plan on the desktop checkout)', () =>
     expect(planRowLine('pro')).toBe('5 artists, 10 people');
   });
 
-  it('adds rollouts at once only where two plans would otherwise read the same', () => {
-    expect(planRowLine('solo_plus')).toBe('1 artist, 3 people, 3 rollouts at once');
+  it('adds drops at once only where two plans would otherwise read the same', () => {
+    expect(planRowLine('solo_plus')).toBe('1 artist, 3 people, 3 drops at once');
   });
 
   it('gives every plan checkout sells a different line', () => {

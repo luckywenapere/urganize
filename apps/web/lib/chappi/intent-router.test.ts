@@ -107,9 +107,10 @@ describe('resolveIntent — existing branches are unaffected', () => {
     // suggestion string rather than a paraphrase, so renaming the copy without
     // the keyword fails here.
     const { resolveIntent, buildHelpReply } = await loadRouter({ notes: true, planner: false });
-    const suggestion = buildHelpReply().suggestions?.find((text) => /rollout/i.test(text));
-    expect(suggestion).toBe('Create a new rollout');
+    const suggestion = buildHelpReply().suggestions?.find((text) => /\bdrop\b/i.test(text));
+    expect(suggestion).toBe('Create a new drop');
     expect(resolveIntent(suggestion as string).kind).toBe('new_release');
+    expect(resolveIntent('new drop').kind).toBe('new_release');
     expect(resolveIntent('new rollout').kind).toBe('new_release');
     expect(resolveIntent('roll out my next one').kind).toBe('new_release');
   });
@@ -118,7 +119,7 @@ describe('resolveIntent — existing branches are unaffected', () => {
     // Same word, and the planner branch above claims it first — planning IS
     // how a rollout starts once that surface exists.
     const { resolveIntent } = await loadRouter({ notes: true, planner: true });
-    expect(resolveIntent('new rollout').kind).toBe('plan_release');
+    expect(resolveIntent('new drop').kind).toBe('plan_release');
   });
 
   it('routes the word THE TASK control is named after, which is the same bug twice', async () => {
@@ -221,7 +222,7 @@ describe('resolveIntent — share to socials', () => {
       'something for social media',
       'announce the single',
       'share my new single',
-      'share the rollout',
+      'share the drop',
     ]) {
       expect(resolveIntent(raw).kind, raw).toBe('share_socials');
     }
@@ -256,7 +257,7 @@ describe('resolveIntent — share to socials', () => {
     const { resolveIntent } = await loadRouter({ notes: true, planner: true, share: true });
     expect(resolveIntent('share the single').kind).toBe('share_socials');
     // ...and does not claim the planner's own wording.
-    expect(resolveIntent('plan my rollout').kind).toBe('plan_release');
+    expect(resolveIntent('plan my drop').kind).toBe('plan_release');
     expect(resolveIntent('start a new single').kind).toBe('plan_release');
   });
 
@@ -412,16 +413,17 @@ describe('buildHelpReply — the fallback prompt list', () => {
   });
 });
 
-describe('resolveIntent — "rollout" is the word users type now (2026-09-09)', () => {
-  it('routes "rollout" exactly like "release" with the planner on', async () => {
+describe('resolveIntent — "drop" is the word users type now (2026-09-09)', () => {
+  it('routes "drop" exactly like "release" with the planner on', async () => {
     const { resolveIntent } = await loadRouter({ notes: true, planner: true });
-    expect(resolveIntent('new rollout').kind).toBe(resolveIntent('new release').kind);
-    expect(resolveIntent('plan my rollout').kind).toBe('plan_release');
-    expect(resolveIntent('start a new rollout').kind).toBe('plan_release');
+    expect(resolveIntent('new drop').kind).toBe(resolveIntent('new release').kind);
+    expect(resolveIntent('plan my drop').kind).toBe('plan_release');
+    expect(resolveIntent('start a new drop').kind).toBe('plan_release');
   });
 
   it('and with the planner off, so nobody who learned the old word is stranded', async () => {
     const { resolveIntent } = await loadRouter({ notes: true, planner: false });
+    expect(resolveIntent('new drop').kind).toBe('new_release');
     expect(resolveIntent('new rollout').kind).toBe('new_release');
     expect(resolveIntent('new release').kind).toBe('new_release');
   });
@@ -432,7 +434,7 @@ describe('resolveIntent — edits never open a creation flow', () => {
     'Change the title of the song to ‘Honest’',
     "change the title of the song to 'Honest'",
     'Rename the single to Honest',
-    'rename this rollout',
+    'rename this drop',
     'Edit the release date of the track',
     'update the name of the album',
     'change the song title',
@@ -447,9 +449,9 @@ describe('resolveIntent — edits never open a creation flow', () => {
     }
   });
 
-  it('still starts and plans rollouts, and still writes status updates', async () => {
+  it('still starts and plans drops, and still writes status updates', async () => {
     const { resolveIntent, CHAPPI_CHIPS } = await loadRouter({ notes: true, planner: true });
-    expect(resolveIntent('Plan a rollout').kind).toBe('plan_release');
+    expect(resolveIntent('Plan a drop').kind).toBe('plan_release');
     expect(resolveIntent('new song').kind).toBe('plan_release');
     expect(resolveIntent('Generate a status update').kind).toBe('generate_status');
     const statusChip = CHAPPI_CHIPS.find((chip) => chip.id === 'status-update');

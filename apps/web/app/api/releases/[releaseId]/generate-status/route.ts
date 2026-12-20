@@ -158,7 +158,7 @@ export async function POST(
 
   const { releaseId } = await context.params;
   if (!releaseId) {
-    return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+    return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
   }
 
   if (!isAiConfigured()) {
@@ -195,13 +195,13 @@ export async function POST(
       return NextResponse.json({ error: 'Release schema is incomplete.' }, { status: 501 });
     }
     return NextResponse.json(
-      { error: releaseResult.error.message || 'Could not load rollout.' },
+      { error: releaseResult.error.message || 'Could not load drop.' },
       { status: 500 }
     );
   }
   const release = releaseResult.data as ReleaseRow | null;
   if (!release) {
-    return NextResponse.json({ error: 'Rollout not found.' }, { status: 404 });
+    return NextResponse.json({ error: 'Drop not found.' }, { status: 404 });
   }
 
   // --- Load tasks + assets in parallel ----------------------------------------
@@ -233,7 +233,7 @@ export async function POST(
   };
 
   const releaseInfo: StatusReleaseInfo = {
-    title: release.title || 'Untitled rollout',
+    title: release.title || 'Untitled drop',
     artistName: release.artist_name || '',
     releaseDate: release.release_date,
     releaseType: release.release_type || 'single',

@@ -136,7 +136,7 @@ export default function HomePageClient({ swipe = false }: { swipe?: boolean } = 
             className="motion-focus motion-press mt-4 inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            New rollout
+            New drop
           </button>
         </div>
       ) : (
@@ -167,7 +167,7 @@ function HomeViewFallback() {
   return (
     <div className="rounded-[20px] border border-stroke-default bg-bg-surface p-5">
       <p className="text-base font-semibold text-content-primary">Part of Home didn&apos;t load.</p>
-      <p className="mt-1 text-sm text-content-secondary">Your rollouts are safe.</p>
+      <p className="mt-1 text-sm text-content-secondary">Your drops are safe.</p>
       <Link
         href="/home"
         className="motion-focus mt-4 inline-flex h-11 items-center rounded-full border border-stroke-default px-5 text-sm font-semibold text-content-primary hover:border-stroke-strong"

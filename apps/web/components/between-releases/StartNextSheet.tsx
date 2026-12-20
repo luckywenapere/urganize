@@ -235,7 +235,7 @@ export function StartNextSheet({
         ) : null}
 
         <Button className="mt-5 w-full" size="lg" isLoading={busy} onClick={() => void start()}>
-          {choice === 'release' ? 'Plan the rollout' : 'Start the project'}
+          {choice === 'release' ? 'Plan the drop' : 'Start the project'}
         </Button>
       </DialogPanel>
     </div>,

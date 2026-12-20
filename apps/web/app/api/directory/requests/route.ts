@@ -269,7 +269,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'That activity was not found.' }, { status: 404 });
     }
     if (releaseId && releaseId !== taskReleaseId) {
-      return NextResponse.json({ error: 'That activity belongs to another rollout.' }, { status: 400 });
+      return NextResponse.json({ error: 'That activity belongs to another drop.' }, { status: 400 });
     }
     releaseId = taskReleaseId;
   }

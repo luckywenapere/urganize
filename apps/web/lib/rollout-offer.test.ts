@@ -13,7 +13,7 @@ import {
 const READY = { enabled: true, noRollouts: true, isCurator: false, dismissed: false };
 
 describe('decideHomeRolloutCard', () => {
-  it('shows for a team with no rollouts that has not said Not now', () => {
+  it('shows for a team with no drops that has not said Not now', () => {
     expect(decideHomeRolloutCard(READY)).toBe(true);
   });
 
@@ -53,7 +53,7 @@ describe('planChoiceForMode', () => {
 it('uses the approved words', () => {
   expect(ROLLOUT_OFFER_COPY.homeTitle).toBe('Got a release coming?');
   expect(ROLLOUT_OFFER_COPY.homeBody).toBe('Plan it here when you are ready.');
-  expect(ROLLOUT_OFFER_COPY.planCta).toBe('Plan a rollout');
+  expect(ROLLOUT_OFFER_COPY.planCta).toBe('Plan a drop');
   expect(ROLLOUT_OFFER_COPY.notNow).toBe('Not now');
 });
 
@@ -79,7 +79,7 @@ describe('no lock, offers only (wiring)', () => {
     expect(read('components/releases/CreateReleaseModal.tsx')).toContain("source: 'dashboard',\n          origin,");
   });
 
-  it('Home carries the card, and pages that need a rollout carry their own offer', () => {
+  it('Home carries the card, and pages that need a drop carry their own offer', () => {
     expect(read('app/(workspace)/home/HomePageClient.tsx')).toContain('<RolloutOfferCard />');
     expect(read('app/(workspace)/distro/DistributePageClient.tsx')).toContain('<NeedsRolloutEmpty');
     expect(read('app/(workspace)/push/PitchingPageClient.tsx')).toContain('<NeedsRolloutEmpty');

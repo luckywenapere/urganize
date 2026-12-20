@@ -143,8 +143,8 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
   {
     segment: 'security',
     section: 'delete-rollouts',
-    label: 'Delete rollout',
-    keywords: ['delete', 'remove', 'release', 'releases', 'danger', 'trash', 'restore', 'recover'],
+    label: 'Delete drop',
+    keywords: ['delete', 'remove', 'drop', 'drops', 'rollout', 'rollouts', 'release', 'releases', 'danger', 'trash', 'restore', 'recover'],
   },
   {
     segment: 'security',

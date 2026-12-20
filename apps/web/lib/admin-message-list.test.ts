@@ -28,9 +28,9 @@ describe('stalledStage', () => {
   it('follows the strategy doc order: activate, convert, first release, second release, expand', () => {
     expect(stalledStage({ ...done, realReleases: 0, members: 1, firstInviteAt: null })).toEqual({
       stage: 'activate',
-      missing: 'No rollout or teammate yet',
+      missing: 'No drop or teammate yet',
     });
-    expect(stalledStage({ ...done, realReleases: 0 }).missing).toBe('No rollout yet');
+    expect(stalledStage({ ...done, realReleases: 0 }).missing).toBe('No drop yet');
     expect(stalledStage({ ...done, members: 1, firstInviteAt: null }).missing).toBe('No teammate yet');
     expect(stalledStage({ ...done, paying: false, firstLiveAt: null }).stage).toBe('convert');
     expect(stalledStage({ ...done, firstLiveAt: null, secondReleaseStarted: false }).stage).toBe('first_release');
@@ -46,7 +46,7 @@ describe('stalledStage', () => {
     expect(stalledStage({ ...done, paying: false, realReleases: 0, firstLiveAt: null }).stage).toBe('activate');
   });
 
-  it('puts a paying team with no rollout at Activate, not past it', () => {
+  it('puts a paying team with no drop at Activate, not past it', () => {
     expect(stalledStage({ ...done, realReleases: 0, firstLiveAt: null }).stage).toBe('activate');
   });
 });

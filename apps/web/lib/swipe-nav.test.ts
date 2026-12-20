@@ -53,7 +53,7 @@ describe('tabs and areas', () => {
     expect(swipeTabForPath('/artistes/abc')).toBeNull();
   });
 
-  it('reads /home?release= as a rollout pushed over Home, not as the Artists tab', () => {
+  it('reads /home?release= as a drop pushed over Home, not as the Artists tab', () => {
     expect(swipeTabForPath('/home', '?release=r1')).toBeNull();
     expect(swipeTabForPath('/home', 'release=r1&scene=brief')).toBeNull();
     expect(swipeTabForPath('/home', new URLSearchParams('release=r1'))).toBeNull();
@@ -225,7 +225,7 @@ describe('swipeDocumentTitle', () => {
   it('names each swipe tab with the brand once', async () => {
     const { swipeDocumentTitle } = await import('./swipe-nav');
     expect(swipeDocumentTitle('urgans')).toBe('Ask Chappi | Urganize');
-    expect(swipeDocumentTitle('sessions')).toBe('Rollouts | Urganize');
+    expect(swipeDocumentTitle('sessions')).toBe('Drops | Urganize');
     expect(swipeDocumentTitle('artists')).toBe('Artists | Urganize');
   });
   it('the pager sets it and Directory leaves the brand to the template', async () => {
@@ -236,7 +236,7 @@ describe('swipeDocumentTitle', () => {
 });
 
 describe('the Settings page in the swipe row', () => {
-  it('is the fourth page, after the two labelled tabs and the rollout chats', async () => {
+  it('is the fourth page, after the two labelled tabs and the drop chats', async () => {
     const { SWIPE_PAGES, SWIPE_TABS, swipeTabForPath, swipeTabIndex, swipeDocumentTitle } = await import('./swipe-nav');
     expect(SWIPE_TABS).toHaveLength(2);
     expect(SWIPE_PAGES.map((page) => page.key)).toEqual(['artists', 'urgans', 'sessions', 'settings']);
@@ -250,7 +250,7 @@ describe('the Settings page in the swipe row', () => {
 // The rollout chats are a page inside Ask Chappi, so the underline stays
 // under Ask Chappi there and only fades on the way to Settings.
 describe('the underline with two tabs', () => {
-  it('holds under Ask Chappi on the rollout chats, then fades to Settings', async () => {
+  it('holds under Ask Chappi on the drop chats, then fades to Settings', async () => {
     const { swipeUnderline } = await import('./swipe-nav');
     expect(swipeUnderline(0)).toEqual({ tab: 0, opacity: 1 });
     expect(swipeUnderline(0.5)).toEqual({ tab: 0.5, opacity: 1 });
@@ -259,7 +259,7 @@ describe('the underline with two tabs', () => {
     expect(swipeUnderline(2.5)).toEqual({ tab: 1, opacity: 0.5 });
     expect(swipeUnderline(3)).toEqual({ tab: 1, opacity: 0 });
   });
-  it('lights Ask Chappi on the rollout chats page', async () => {
+  it('lights Ask Chappi on the drop chats page', async () => {
     const { swipeLitTab } = await import('./swipe-nav');
     expect(swipeLitTab('artists')).toBe('artists');
     expect(swipeLitTab('urgans')).toBe('urgans');

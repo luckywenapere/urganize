@@ -129,7 +129,7 @@ describe('isShareRewardEligible', () => {
     hasRealRollout: true,
   };
 
-  it('offers it to an owner or admin of an unclaimed team with a real rollout', () => {
+  it('offers it to an owner or admin of an unclaimed team with a real drop', () => {
     expect(isShareRewardEligible(base)).toBe(true);
     expect(isShareRewardEligible({ ...base, access: PAID })).toBe(true);
     expect(isShareRewardEligible({ ...base, access: { state: 'read_only', reason: 'payment_failed' } })).toBe(true);
@@ -139,7 +139,7 @@ describe('isShareRewardEligible', () => {
     ['the feature is off', { enabled: false }],
     ['a member who cannot act on billing', { isOwnerOrAdmin: false }],
     ['a team that already claimed', { claimedAt: iso(-3) }],
-    ['a team with only test rollouts', { hasRealRollout: false }],
+    ['a team with only test drops', { hasRealRollout: false }],
     ['a comped team', { access: { state: 'comped', reason: 'comped' } as ShareRewardAccess }],
     ['an allowlisted owner', { access: { state: 'paid', reason: 'owner_allowlisted' } as ShareRewardAccess }],
   ])('does not offer it to %s', (_label, patch) => {
@@ -200,7 +200,7 @@ describe('the paid bonus window in resolveTeamAccess', () => {
 
 describe('copy', () => {
   it('says the offer and the confirmation the founder asked for', () => {
-    expect(SHARE_REWARD_OFFER).toBe('Share your rollout and get 1 month free');
+    expect(SHARE_REWARD_OFFER).toBe('Share your drop and get 1 month free');
     expect(shareRewardConfirmation('2026-11-10T12:00:00.000Z')).toBe(
       '1 month free added. Your team now has access until November 10, 2026.'
     );

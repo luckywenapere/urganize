@@ -84,8 +84,8 @@ export default function PitchingPageClient() {
       <div className="mx-auto w-full max-w-3xl pt-5 sm:pt-6">
         <NeedsRolloutEmpty
           icon={<Send className="h-6 w-6" aria-hidden />}
-          title="Pitching needs a rollout"
-          body="Songs are pitched from a rollout. Plan one and pitch it from there."
+          title="Pitching needs a drop"
+          body="Songs are pitched from a drop. Plan one and pitch it from there."
         />
       </div>
     );

@@ -287,7 +287,7 @@ export const CHECKLIST_TASK_TARGET = 3;
 
 export function buildChecklist(facts: ChecklistFacts): ChecklistStep[] {
   const steps: ChecklistStep[] = [
-    { id: 'rollout', label: 'Create your first rollout', done: facts.rolloutCount > 0 },
+    { id: 'rollout', label: 'Create your first drop', done: facts.rolloutCount > 0 },
     { id: 'cover', label: 'Add cover art and details', done: facts.hasCoverAndDetails },
     {
       id: 'tasks',
@@ -396,7 +396,7 @@ export type HelpTopic = (typeof HELP_TOPICS)[number];
 
 export const HELP_TOPIC_LABELS: Record<HelpTopic, string> = {
   billing: 'Billing',
-  rollouts: 'Rollouts',
+  rollouts: 'Drops',
   distribution: 'Distribution',
   account: 'Account',
   other: 'Other',
@@ -467,7 +467,7 @@ export function nudgeEmailCopy(input: NudgeEmailInput): LifecycleEmailCopy {
         subject: "Start with the release you're on",
         preview: 'It takes two minutes, and AI writes the plan.',
         body: `${plan} is set up for your team. The quickest way to see what Urganize does is to add the release you're working on now. It takes two minutes, and AI writes the plan.`,
-        cta: 'Start your first rollout',
+        cta: 'Start your first drop',
       };
     }
     case 'tasks': {
@@ -487,14 +487,14 @@ export function nudgeEmailCopy(input: NudgeEmailInput): LifecycleEmailCopy {
       return {
         subject: 'Bring one person in',
         preview: "They don't pay, and they only see your team.",
-        body: "Rollouts move faster when the person doing the cover art can see the plan. Invite one teammate. They don't pay, and they only see your team.",
+        body: "Drops move faster when the person doing the cover art can see the plan. Invite one teammate. They don't pay, and they only see your team.",
         cta: 'Invite a teammate',
       };
     case 'cover':
       return {
         subject: 'Add your cover art',
         preview: 'It takes a minute.',
-        body: 'A rollout with its cover art and release date looks real to everyone you send it to. It takes a minute.',
+        body: 'A drop with its cover art and release date looks real to everyone you send it to. It takes a minute.',
         cta: 'Add cover art',
       };
   }

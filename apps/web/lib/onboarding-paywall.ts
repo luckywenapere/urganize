@@ -125,14 +125,14 @@ export const PAYWALL_CARDS: Record<OnboardingWhereStuck, PaywallCard> = {
   },
   tracking_progress: {
     id: 'tracking_progress',
-    title: 'Your rollout, laid out week by week',
+    title: 'Your drop, laid out week by week',
     line: "Your plan is ready from day one, with what's next on top.",
     testimonial: PAYWALL_TESTIMONIALS.antoine,
   },
   managing_multiple_releases: {
     id: 'managing_multiple_releases',
     title: 'Every release, artist and teammate in one place',
-    line: 'Switch between rollouts without losing track of any of them.',
+    line: 'Switch between drops without losing track of any of them.',
     testimonial: PAYWALL_TESTIMONIALS.adenaiye,
   },
   collecting_credits: {
@@ -143,7 +143,7 @@ export const PAYWALL_CARDS: Record<OnboardingWhereStuck, PaywallCard> = {
   },
   marketing_promo: {
     id: 'marketing_promo',
-    title: 'Pitch curators and share your rollout',
+    title: 'Pitch curators and share your drop',
     line: 'Send your song to playlists and share your plan in a tap.',
     testimonial: null,
   },

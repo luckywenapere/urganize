@@ -491,7 +491,7 @@ function selfServeLimitMessage(key: CountableLimitKey, limit: number, tier: Pric
       return `${name} includes ${limit} ${limit === 1 ? 'person' : 'people'}. Upgrade to ${nextName} for ${rosterLine(target)}${price}.${credit}`;
     case 'active_releases': {
       const releases = next.limits.activeReleases;
-      return `${name} covers ${limit} ${limit === 1 ? 'rollout' : 'rollouts'} at a time. Archive one you have finished, or upgrade to ${nextName} for ${releases === null ? 'unlimited rollouts' : `${releases} at a time`}${price}.${credit}`;
+      return `${name} covers ${limit} ${limit === 1 ? 'drop' : 'drops'} at a time. Archive one you have finished, or upgrade to ${nextName} for ${releases === null ? 'unlimited drops' : `${releases} at a time`}${price}.${credit}`;
     }
     case 'urgans_monthly_actions': {
       const actions = next.limits.urgansMonthlyActions;
@@ -513,7 +513,7 @@ function limitMessage(key: CountableLimitKey, limit: number, tier: PricingTierId
     case 'seats':
       return `${label} plans include ${limit} ${limit === 1 ? 'person' : 'people'}. Talk to us about Label for unlimited team members.`;
     case 'active_releases':
-      return `${label} plans cover ${limit} ${limit === 1 ? 'rollout' : 'rollouts'} at a time. Archive one you have finished, or talk to us about Label for unlimited rollouts.`;
+      return `${label} plans cover ${limit} ${limit === 1 ? 'drop' : 'drops'} at a time. Archive one you have finished, or talk to us about Label for unlimited drops.`;
     case 'urgans_monthly_actions':
       return `You have used all ${limit} AI actions on your plan this period. Everything else keeps working normally, and these reset when your billing period does. Talk to us about Label for unlimited.`;
   }

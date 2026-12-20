@@ -95,7 +95,7 @@ export function RolloutTabs({
     // Places and dialogs share a group when they share a job: Share to socials
     // sits under Promote.
     return (
-      <nav aria-label="Rollout" data-tour="rollout-menu" className="flex flex-col gap-3">
+      <nav aria-label="Drop" data-tour="rollout-menu" className="flex flex-col gap-3">
         {groupRolloutMenu(actions).map((group) => (
           <div
             key={group.key}
@@ -133,7 +133,7 @@ export function RolloutTabs({
   const more = [...places.filter((action) => action.key === 'brief'), ...dialogs];
 
   return (
-    <nav aria-label="Rollout" data-tour="rollout-menu" className="flex items-center gap-[13px]">
+    <nav aria-label="Drop" data-tour="rollout-menu" className="flex items-center gap-[13px]">
       <ScrollRow>
         {tabs.map((action) => (
           <Tab key={action.key} action={action} />
@@ -355,7 +355,7 @@ function OverflowMenu({ actions }: { actions: RolloutMenuAction[] }) {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label="More for this rollout"
+        aria-label="More for this drop"
         className="motion-focus motion-press grid h-10 w-10 place-items-center rounded-lg text-content-tertiary hover:bg-bg-hover hover:text-content-primary"
       >
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
@@ -364,7 +364,7 @@ function OverflowMenu({ actions }: { actions: RolloutMenuAction[] }) {
         <div
           ref={panelRef}
           role="group"
-          aria-label="More for this rollout"
+          aria-label="More for this drop"
           className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-stroke-default bg-bg-surface p-1.5 shadow-lg">
           {actions.map((action) => {
             const Icon = action.icon;

@@ -148,7 +148,7 @@ export default function DistributeReleaseClient({ releaseId }: { releaseId: stri
       ) : loading ? (
         <div className="mt-8 h-64 animate-pulse border border-stroke-default bg-bg-surface" aria-busy="true" />
       ) : (
-        <p className="mt-8 text-sm text-content-secondary">We could not find this rollout.</p>
+        <p className="mt-8 text-sm text-content-secondary">We could not find this drop.</p>
       )}
     </div>
   );

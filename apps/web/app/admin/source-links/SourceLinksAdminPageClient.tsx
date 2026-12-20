@@ -152,7 +152,7 @@ export default function SourceLinksAdminPageClient() {
         <StatCard
           label="Sign-ups, all"
           value={n(totals.signups?.all)}
-          hint={`${wholeNumber.format(totals.withRollout)} made a rollout, ${wholeNumber.format(totals.paying)} paying`}
+          hint={`${wholeNumber.format(totals.withRollout)} made a drop, ${wholeNumber.format(totals.paying)} paying`}
         />
       </div>
 
@@ -168,7 +168,7 @@ export default function SourceLinksAdminPageClient() {
         </h2>
         <p className="mt-1 max-w-2xl text-sm text-content-secondary">
           Most sign-ups first. Each link is {host} and the short name beside it. The rate is sign-ups for every 100
-          taps, over everything counted. Rollout and Paying count the sign-ups who made a rollout or pay today.
+          taps, over everything counted. Drop and Paying count the sign-ups who made a drop or pay today.
         </p>
 
         <div className="mt-6 overflow-x-auto rounded-lg border border-stroke-default">
@@ -188,7 +188,7 @@ export default function SourceLinksAdminPageClient() {
                   Rate
                 </th>
                 <th rowSpan={2} className="px-4 py-3 align-bottom">
-                  Rollout
+                  Drop
                 </th>
                 <th rowSpan={2} className="px-4 py-3 align-bottom">
                   Paying
@@ -241,7 +241,7 @@ export default function SourceLinksAdminPageClient() {
                 <th className="px-4 py-3">Person</th>
                 <th className="px-4 py-3">Link</th>
                 <th className="px-4 py-3">Signed up</th>
-                <th className="px-4 py-3">Rollout</th>
+                <th className="px-4 py-3">Drop</th>
                 <th className="px-4 py-3">Plan</th>
               </tr>
             </thead>
@@ -283,7 +283,7 @@ export default function SourceLinksAdminPageClient() {
       ) : null}
       {data.notRead.after ? (
         <p className="mt-4 max-w-2xl text-xs text-content-tertiary">
-          Some of what the sign-ups did next could not be read, so Made a rollout and Paying may be low. Reload to try
+          Some of what the sign-ups did next could not be read, so Made a drop and Paying may be low. Reload to try
           again.
         </p>
       ) : null}

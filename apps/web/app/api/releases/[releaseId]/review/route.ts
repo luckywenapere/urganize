@@ -69,7 +69,7 @@ async function loadReviewInputs(
       .eq('release_id', releaseId),
     adminClient.from('task_outcomes').select('task_id,outcome').eq('release_id', releaseId),
   ]);
-  if (releaseResult.error || !releaseResult.data) return { error: 'Could not load the rollout.' };
+  if (releaseResult.error || !releaseResult.data) return { error: 'Could not load the drop.' };
   if (tasksResult.error) return { error: 'Could not load the activities.' };
   const tasks: ReviewTask[] = (tasksResult.data ?? []).map((row: Record<string, unknown>) => {
     const metadata = (row.metadata ?? null) as Record<string, unknown> | null;
@@ -193,7 +193,7 @@ async function authorize(request: NextRequest, releaseId: string, write: boolean
 
 export async function GET(request: NextRequest, context: { params: Promise<{ releaseId: string }> }) {
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
   const authorized = await authorize(request, releaseId, false);
   if ('error' in authorized) return authorized.error;
   const { adminClient, user } = authorized;
@@ -220,7 +220,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ rel
 
 export async function POST(request: NextRequest, context: { params: Promise<{ releaseId: string }> }) {
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
   const authorized = await authorize(request, releaseId, true);
   if ('error' in authorized) return authorized.error;
   const { adminClient, user } = authorized;
@@ -250,7 +250,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ releaseId: string }> }) {
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
   const authorized = await authorize(request, releaseId, true);
   if ('error' in authorized) return authorized.error;
   const { adminClient } = authorized;

@@ -310,7 +310,7 @@ export function CreateReleaseModal({
     // An empty title is fine (URG-230) — the server names it. Length is
     // still enforced because the column is capped at 140.
     if (title.trim().length > 140) {
-      nextErrors.title = 'Rollout title must be 140 characters or fewer.';
+      nextErrors.title = 'Drop title must be 140 characters or fewer.';
     }
 
     setErrors(nextErrors);
@@ -337,7 +337,7 @@ export function CreateReleaseModal({
     // useful to queue, so say so plainly instead of firing a request that
     // can only time out.
     if (!isBrowserOnline()) {
-      setSubmitError("You're offline. Creating a rollout needs a connection. Try again once you're back online.");
+      setSubmitError("You're offline. Creating a drop needs a connection. Try again once you're back online.");
       return;
     }
 
@@ -374,12 +374,12 @@ export function CreateReleaseModal({
 
       const payload = (await response.json().catch(() => ({}))) as CreateReleaseResponse;
       if (!response.ok) {
-        throw new Error(payload.error || 'Could not create rollout.');
+        throw new Error(payload.error || 'Could not create drop.');
       }
 
       const releaseId = payload.release?.id || payload.releaseId || payload.id || '';
       if (!releaseId) {
-        throw new Error('Rollout created, but no rollout id was returned.');
+        throw new Error('Drop created, but no drop id was returned.');
       }
 
       setTitle('');
@@ -397,7 +397,7 @@ export function CreateReleaseModal({
         firstRelease: payload.firstRelease === true,
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Could not create rollout.');
+      setSubmitError(error instanceof Error ? error.message : 'Could not create drop.');
     } finally {
       setIsSubmitting(false);
     }
@@ -452,7 +452,7 @@ export function CreateReleaseModal({
     >
       <button
         type="button"
-        aria-label="Close create rollout modal"
+        aria-label="Close create drop modal"
         className="absolute inset-0"
         onClick={() => {
           if (!isSubmitting) {
@@ -487,7 +487,7 @@ export function CreateReleaseModal({
           <div className="flex shrink-0 items-start justify-between gap-4 px-5 pb-1 pt-5 sm:px-6 sm:pt-6">
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-xs font-medium text-content-tertiary">
-                {isFirstRelease ? 'Welcome to Urganize' : 'Create rollout'}
+                {isFirstRelease ? 'Welcome to Urganize' : 'Create drop'}
                 {/* The plan pill is the flag-off two-step flow's way back to
                     the chooser. Type-first has no chooser, so no pill. */}
                 {plan && !TYPE_FIRST_CREATE_ENABLED ? (
@@ -498,7 +498,7 @@ export function CreateReleaseModal({
                     className="motion-focus inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-content-tertiary transition-colors hover:bg-bg-hover hover:text-content-secondary"
                   >
                     <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                    {plan === 'template' ? 'Rollout plan' : 'Blank rollout'}
+                    {plan === 'template' ? 'Drop plan' : 'Blank drop'}
                   </button>
                 ) : null}
               </p>
@@ -507,17 +507,17 @@ export function CreateReleaseModal({
                   ? 'What are you releasing?'
                   : isFirstRelease
                     ? plan
-                      ? 'Your first rollout'
-                      : 'Create your first rollout'
+                      ? 'Your first drop'
+                      : 'Create your first drop'
                     : plan
-                      ? 'New rollout'
+                      ? 'New drop'
                       : 'How do you want to start?'}
               </h2>
               {/* First-run context, echoing the onboarding wizard's own line
                   so the two first-run surfaces sound like one product. */}
               {isFirstRelease ? (
                 <p className="mt-2 max-w-md text-sm leading-6 text-content-secondary">
-                  Every rollout gets its own place for activities, files and your team.
+                  Every drop gets its own place for activities, files and your team.
                   Start with this one and everything else follows.
                 </p>
               ) : null}
@@ -546,15 +546,15 @@ export function CreateReleaseModal({
               >
                 <UrgansPlanPreview planner={PLANNER_ENABLED} />
                 <span className="flex items-center gap-2 font-display text-base font-semibold text-content-primary">
-                  Rollout plan
+                  Drop plan
                   <span className="rounded-full bg-brand/15 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-brand">
                     Recommended
                   </span>
                 </span>
                 <span className="text-sm leading-6 text-content-secondary">
                   {PLANNER_ENABLED
-                    ? 'Plan it with AI. A few questions, then a draft rollout you can edit before anything is scheduled.'
-                    : 'Start with the proven rollout plan. Every activity from first prep to release day is scheduled around your date and ready to edit. No date yet? It waits for one.'}
+                    ? 'Plan it with AI. A few questions, then a draft drop you can edit before anything is scheduled.'
+                    : 'Start with the proven drop plan. Every activity from first prep to release day is scheduled around your date and ready to edit. No date yet? It waits for one.'}
                 </span>
               </button>
 
@@ -565,10 +565,10 @@ export function CreateReleaseModal({
               >
                 <EmptyRolloutPreview />
                 <span className="font-display text-base font-semibold text-content-primary">
-                  Blank rollout
+                  Blank drop
                 </span>
                 <span className="text-sm leading-6 text-content-secondary">
-                  An empty rollout with no plan attached. Add your own
+                  An empty drop with no plan attached. Add your own
                   activities as you go. You know your process.
                 </span>
               </button>
@@ -588,7 +588,7 @@ export function CreateReleaseModal({
                   disabled={isSubmitting}
                   className="motion-focus justify-self-center rounded-lg px-3 py-2 text-sm font-medium text-content-secondary transition-colors hover:text-content-primary sm:col-span-2"
                 >
-                  Just looking? Try a test rollout instead
+                  Just looking? Try a test drop instead
                 </button>
               ) : null}
             </div>

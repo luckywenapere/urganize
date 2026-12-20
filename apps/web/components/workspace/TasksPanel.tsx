@@ -810,7 +810,7 @@ export function TasksPanel({
         sectionOrder.every((sectionKey) => sections[sectionKey].length === 0) ? (
           <div className="px-1 py-6 text-center">
             <p className="text-sm text-content-secondary">
-              {scopedRelease ? 'No activities for this rollout yet.' : 'No activities yet.'}
+              {scopedRelease ? 'No activities for this drop yet.' : 'No activities yet.'}
             </p>
             <button
               type="button"
@@ -1174,19 +1174,19 @@ function RolloutMenuSheet({
     <div className="morph-presence fixed inset-0 z-[170] lg:hidden" data-state={closing ? 'closed' : 'open'}>
       <button
         type="button"
-        aria-label="Close rollout menu"
+        aria-label="Close drop menu"
         tabIndex={-1}
         onClick={onClose}
         className="morph-sheet-scrim absolute inset-0 bg-black/50"
       />
       <DialogPanel
-        label="Rollout menu"
+        label="Drop menu"
         onClose={onClose}
         className="morph-sheet absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-env(safe-area-inset-top,0px)-1rem)] flex-col rounded-t-3xl border-t border-stroke-default bg-bg-surface pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3"
       >
         <div className="mx-auto mb-1 h-1 w-10 shrink-0 rounded-full bg-stroke-strong" aria-hidden="true" />
         <div className="flex shrink-0 items-center justify-between px-4 pb-1">
-          <h2 className="font-display text-xl font-semibold text-content-primary">Rollout menu</h2>
+          <h2 className="font-display text-xl font-semibold text-content-primary">Drop menu</h2>
           <button
             type="button"
             onClick={onClose}

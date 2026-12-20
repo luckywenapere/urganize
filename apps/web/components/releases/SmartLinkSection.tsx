@@ -402,11 +402,11 @@ function SmartLinkComing({
   if (!configured) return null;
   const line =
     reason === 'no_date'
-      ? 'Your smart link shows up here once the rollout has a release date and the song has a UPC or ISRC.'
+      ? 'Your smart link shows up here once the drop has a release date and the song has a UPC or ISRC.'
       : reason === 'no_title'
-        ? 'Your smart link shows up here once the rollout has a name.'
+        ? 'Your smart link shows up here once the drop has a name.'
         : reason === 'no_artist'
-          ? 'Your smart link shows up here once the rollout has an artist.'
+          ? 'Your smart link shows up here once the drop has an artist.'
           : 'Your smart link shows up here once the song has a UPC or ISRC.';
   const needsCode = reason === 'no_code' || reason === 'missing_identifier';
   return (

@@ -40,8 +40,8 @@ const PROMPT_PROSE = new Set([
 ]);
 
 describe('the system prompt', () => {
-  it('offers a rollout only on a sign, and tags it (2026-10-24)', () => {
-    expect(ROLE).toContain('Offer a rollout only when there is a sign.');
+  it('offers a drop only on a sign, and tags it (2026-10-24)', () => {
+    expect(ROLE).toContain('Offer a drop only when there is a sign.');
     expect(ROLE).toContain('pass from_offer true');
   });
 
