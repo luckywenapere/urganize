@@ -189,7 +189,7 @@ function CallStep({
             {BOOK_CALL_LABEL}
           </a>
         ) : (
-          <a href="mailto:contact@urganize.app?subject=Onboarding%20call" className={`mt-8 ${primaryButton}`}>
+          <a href="mailto:contact@urganize.co?subject=Onboarding%20call" className={`mt-8 ${primaryButton}`}>
             Email us to book a call
           </a>
         )}

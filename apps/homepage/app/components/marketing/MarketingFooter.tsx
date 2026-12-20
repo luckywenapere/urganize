@@ -13,7 +13,7 @@ import { CookieSettingsLink } from "../consent/CookieSettingsLink";
 // flipping that one env var in Vercel is the entire "go live" action.
 const ROADMAP_ENABLED = process.env.NEXT_PUBLIC_FEATURE_ROADMAP === "true";
 
-const CONTACT_EMAIL = "contact@urganize.app";
+const CONTACT_EMAIL = "contact@urganize.co";
 
 // The footer redesign (#1482, mock v2 approved by the founder 2026-12-02,
 // docs/mocks/marketing-footer on branch claude/epic-gauss-5vk3ed). Product

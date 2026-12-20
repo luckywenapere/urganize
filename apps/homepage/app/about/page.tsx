@@ -149,9 +149,9 @@ export default function TeamPage() {
             <p className="mt-4">
               <a
                 className="text-[var(--marketing-accent)] hover:opacity-80"
-                href="mailto:contact@urganize.app?subject=Urganize%20-%20Team"
+                href="mailto:contact@urganize.co?subject=Urganize%20-%20Team"
               >
-                contact@urganize.app
+                contact@urganize.co
               </a>
             </p>
           </section>

@@ -463,9 +463,9 @@ function LegacyLockedPage() {
           Need help?{' '}
           <a
             className="underline text-content-secondary"
-            href="mailto:contact@urganize.app"
+            href="mailto:contact@urganize.co"
           >
-            contact@urganize.app
+            contact@urganize.co
           </a>
         </p>
       </div>

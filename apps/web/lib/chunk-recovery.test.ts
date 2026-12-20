@@ -142,7 +142,7 @@ describe('isInAppNavigationClick', () => {
       ['opens a new tab', linkClick({ target: '_blank' })],
       ['named frame', linkClick({ target: 'preview' })],
       ['another origin', linkClick({ href: 'https://paystack.com/pay/x' })],
-      ['mailto', linkClick({ href: 'mailto:contact@urganize.app' })],
+      ['mailto', linkClick({ href: 'mailto:contact@urganize.co' })],
       ['tel', linkClick({ href: 'tel:+2347067367057' })],
       ['app deep link', linkClick({ href: 'com.urganize.app://auth/callback' })],
       ['javascript url', linkClick({ href: 'javascript:void(0)' })],

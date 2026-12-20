@@ -36,7 +36,7 @@ const formatLongDay = (iso: string | null): string => {
   return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms));
 };
 
-const SWITCH_MAILTO = 'mailto:contact@urganize.app?subject=Switch%20to%206%20months';
+const SWITCH_MAILTO = 'mailto:contact@urganize.co?subject=Switch%20to%206%20months';
 
 export function DistributionPlanCard({
   plan,

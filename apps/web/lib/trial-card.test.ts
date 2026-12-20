@@ -462,7 +462,7 @@ describe('describeTrialCardFailure', () => {
   it('NEVER tells a setup failure to try another card', () => {
     const copy = describeTrialCardFailure('setup');
     expect(copy).not.toMatch(/different card/i);
-    expect(copy).toMatch(/contact@urganize\.app/);
+    expect(copy).toMatch(/contact@urganize\.co/);
   });
 
   it('says the check is refunded either way', () => {

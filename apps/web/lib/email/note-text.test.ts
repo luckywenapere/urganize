@@ -41,8 +41,8 @@ describe('parseNoteText', () => {
   });
 
   it('allows mailto links', () => {
-    const [paragraph] = parseNoteText('[Email me](mailto:lucky@urganize.app)');
-    expect(paragraph).toEqual([{ kind: 'link', text: 'Email me', href: 'mailto:lucky@urganize.app' }]);
+    const [paragraph] = parseNoteText('[Email me](mailto:lucky@urganize.co)');
+    expect(paragraph).toEqual([{ kind: 'link', text: 'Email me', href: 'mailto:lucky@urganize.co' }]);
   });
 
   it('drops empty input and whitespace-only paragraphs', () => {

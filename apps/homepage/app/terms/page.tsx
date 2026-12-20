@@ -24,7 +24,7 @@ export const metadata: Metadata = buildPageMetadata({
 const LAST_UPDATED = "December 5, 2026";
 
 const CONTACT_HREF =
-  "mailto:contact@urganize.app?subject=Terms%20question%20-%20Urganize";
+  "mailto:contact@urganize.co?subject=Terms%20question%20-%20Urganize";
 
 export default function TermsPage() {
   return (
@@ -113,7 +113,7 @@ export default function TermsPage() {
                   href={CONTACT_HREF}
                   className="font-medium text-[var(--marketing-accent)] hover:opacity-80"
                 >
-                  contact@urganize.app
+                  contact@urganize.co
                 </a>
                 .
               </p>
@@ -236,7 +236,7 @@ export default function TermsPage() {
                   href={CONTACT_HREF}
                   className="font-medium text-[var(--marketing-accent)] hover:opacity-80"
                 >
-                  contact@urganize.app
+                  contact@urganize.co
                 </a>
                 . See also our{" "}
                 <Link

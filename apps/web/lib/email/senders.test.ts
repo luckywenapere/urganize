@@ -11,12 +11,12 @@ import type { EmailTemplateId } from './templates/props';
 
 // The founder-approved sender mapping (2026-10-16). Changing a sender is a
 // deliberate act: update this table with it.
-const NOTIFY = { from: 'Urganize <notifications@urganize.app>', replyTo: 'support@urganize.app' };
-const VERIFY = { from: 'Urganize <verify@urganize.app>', replyTo: 'support@urganize.app' };
-const BILLING = { from: 'Urganize Billing <billing@urganize.app>', replyTo: 'support@urganize.app' };
-const FOUNDER = { from: 'Oyin at Urganize <wenapere@urganize.app>', replyTo: 'wenapere@urganize.app' };
-const HELLO = { from: 'Urganize <hello@urganize.app>', replyTo: 'hello@urganize.app' };
-const ALERTS = { from: 'Urganize Alerts <alerts@urganize.app>', replyTo: null };
+const NOTIFY = { from: 'Urganize <notifications@urganize.co>', replyTo: 'support@urganize.co' };
+const VERIFY = { from: 'Urganize <verify@urganize.co>', replyTo: 'support@urganize.co' };
+const BILLING = { from: 'Urganize Billing <billing@urganize.co>', replyTo: 'support@urganize.co' };
+const FOUNDER = { from: 'Oyin at Urganize <wenapere@urganize.co>', replyTo: 'wenapere@urganize.co' };
+const HELLO = { from: 'Urganize <hello@urganize.co>', replyTo: 'hello@urganize.co' };
+const ALERTS = { from: 'Urganize Alerts <alerts@urganize.co>', replyTo: null };
 
 const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }> = {
   workspace_invite: NOTIFY,
@@ -33,7 +33,7 @@ const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }
   curator_application_approved: NOTIFY,
   notify_admin: NOTIFY,
   pitch_notice: NOTIFY,
-  front_desk_digest: { from: 'Urganize AI <notifications@urganize.app>', replyTo: 'support@urganize.app' },
+  front_desk_digest: { from: 'Urganize AI <notifications@urganize.co>', replyTo: 'support@urganize.co' },
   release_payback_question: NOTIFY,
   release_out_now: NOTIFY,
   claim_code: VERIFY,
@@ -49,13 +49,13 @@ const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }
   self_serve_nudge: FOUNDER,
   renewal_reminder: BILLING,
   card_trial_reminder: FOUNDER,
-  help_request: { from: 'Urganize Help <notifications@urganize.app>', replyTo: null },
+  help_request: { from: 'Urganize Help <notifications@urganize.co>', replyTo: null },
   announcement: HELLO,
   founder_billing_alert: ALERTS,
   founder_ops_alert: ALERTS,
 };
 
-const CONFIG = { from: 'Urganize <lucky@urganize.app>', replyTo: 'lucky@urganize.app' };
+const CONFIG = { from: 'Urganize <lucky@urganize.co>', replyTo: 'lucky@urganize.co' };
 
 describe('per-template senders', () => {
   it('maps every template to its approved From and Reply-To', () => {
@@ -73,20 +73,20 @@ describe('per-template senders', () => {
       expect(meta.fromAddress && isAllowedSender(meta.fromAddress)).toBe(true);
       if (meta.replyTo) expect(isAllowedSender(meta.replyTo)).toBe(true);
     }
-    for (const address of SENDER_ALLOWLIST) expect(address.endsWith('@urganize.app')).toBe(true);
+    for (const address of SENDER_ALLOWLIST) expect(address.endsWith('@urganize.co')).toBe(true);
   });
 
   it('sends a template with no sender of its own from notifications@, replies to support@', () => {
     const sender = resolveTemplateSender({}, CONFIG);
     expect(sender.from).toBe(`Urganize <${DEFAULT_TEMPLATE_SENDER.fromAddress}>`);
-    expect(sender.replyTo).toBe('support@urganize.app');
+    expect(sender.replyTo).toBe('support@urganize.co');
   });
 
   it('falls back to EMAIL_FROM and EMAIL_REPLY_TO when the address is not allowlisted', () => {
     const sender = resolveTemplateSender({ fromAddress: 'x@evil.com' as never, fromName: 'X' }, CONFIG);
     expect(sender).toEqual({
       from: CONFIG.from,
-      address: 'lucky@urganize.app',
+      address: 'lucky@urganize.co',
       replyTo: CONFIG.replyTo,
       usedFallback: true,
     });
@@ -94,7 +94,7 @@ describe('per-template senders', () => {
 
   it('keeps the per-send display-name override on the template address', () => {
     const sender = resolveTemplateSender(getEmailTemplateMeta('task_assigned'), CONFIG);
-    expect(composeFromHeader(sender.from, 'Oyin via Urganize')).toBe('Oyin via Urganize <notifications@urganize.app>');
+    expect(composeFromHeader(sender.from, 'Oyin via Urganize')).toBe('Oyin via Urganize <notifications@urganize.co>');
   });
 });
 
@@ -117,8 +117,8 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
     insertPending.mockClear();
     insertTerminal.mockReset();
     vi.stubEnv('RESEND_API_KEY', 're_test');
-    vi.stubEnv('EMAIL_FROM', 'Urganize <lucky@urganize.app>');
-    vi.stubEnv('EMAIL_REPLY_TO', 'lucky@urganize.app');
+    vi.stubEnv('EMAIL_FROM', 'Urganize <lucky@urganize.co>');
+    vi.stubEnv('EMAIL_REPLY_TO', 'lucky@urganize.co');
     sendViaResend.mockResolvedValue({ ok: true, id: 'r1' });
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -134,18 +134,18 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
     const { sendEmail } = await import('./index');
     await sendEmail({} as never, notifyAdmin);
     const input = sendViaResend.mock.calls[0][1];
-    expect(input.from).toBe('Urganize <notifications@urganize.app>');
-    expect(input.replyTo).toBe('support@urganize.app');
+    expect(input.from).toBe('Urganize <notifications@urganize.co>');
+    expect(input.replyTo).toBe('support@urganize.co');
     const log = insertPending.mock.calls[0][1] as { fromAddress: string; replyTo: string | null };
-    expect(log.fromAddress).toBe('notifications@urganize.app');
-    expect(log.replyTo).toBe('support@urganize.app');
+    expect(log.fromAddress).toBe('notifications@urganize.co');
+    expect(log.replyTo).toBe('support@urganize.co');
   });
 
   it('keeps a per-send display name and a per-send Reply-To', async () => {
     const { sendEmail } = await import('./index');
     await sendEmail({} as never, { ...notifyAdmin, fromLabel: 'Oyin via Urganize', replyTo: 'bo@example.com' });
     const input = sendViaResend.mock.calls[0][1];
-    expect(input.from).toBe('Oyin via Urganize <notifications@urganize.app>');
+    expect(input.from).toBe('Oyin via Urganize <notifications@urganize.co>');
     expect(input.replyTo).toBe('bo@example.com');
   });
 
@@ -153,12 +153,12 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
     const { sendEmail } = await import('./index');
     await sendEmail({} as never, {
       templateId: 'founder_ops_alert',
-      to: 'lucky@urganize.app',
+      to: 'lucky@urganize.co',
       props: { subject: 'Refund failed', headline: 'A refund failed.', facts: [['Pitch', 'p1']] },
       trigger: 'test',
     });
     const input = sendViaResend.mock.calls[0][1];
-    expect(input.from).toBe('Urganize Alerts <alerts@urganize.app>');
+    expect(input.from).toBe('Urganize Alerts <alerts@urganize.co>');
     expect(input.replyTo).toBeNull();
   });
 

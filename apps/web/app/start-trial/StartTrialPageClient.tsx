@@ -344,8 +344,8 @@ export default function StartTrialPageClient() {
 
         <p className="text-center text-xs text-content-tertiary">
           Need help?{' '}
-          <a className="underline text-content-secondary" href="mailto:contact@urganize.app">
-            contact@urganize.app
+          <a className="underline text-content-secondary" href="mailto:contact@urganize.co">
+            contact@urganize.co
           </a>
         </p>
       </div>

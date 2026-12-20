@@ -541,7 +541,7 @@ export function renewalEmailCopy(input: {
 // ---------------------------------------------------------------- help request
 
 export const HELP_MESSAGE_MAX = 2000;
-export const HELP_INBOX = 'wenapere@urganize.app';
+export const HELP_INBOX = 'contact@urganize.co';
 
 export type HelpRequest = { topic: HelpTopic; message: string; pagePath: string | null };
 

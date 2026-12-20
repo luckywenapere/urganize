@@ -47,7 +47,7 @@ export const EMAIL_CONFIRMED_PARAM = 'confirmed';
 
 /** The Gmail search that finds the confirmation email, wherever it was filed. */
 export const GMAIL_CONFIRMATION_SEARCH_URL =
-  'https://mail.google.com/mail/u/0/#search/from%3Averify%40urganize.app+in%3Aanywhere';
+  'https://mail.google.com/mail/u/0/#search/from%3Averify%40urganize.co+in%3Aanywhere';
 
 export type PendingConfirmationKind = 'onboarding' | 'invite' | 'curator' | 'login';
 

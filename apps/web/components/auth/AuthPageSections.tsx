@@ -256,7 +256,7 @@ const FOOTER_COLUMNS = [
     heading: 'Help',
     links: [
       { href: 'https://wa.me/2347067367057', label: 'Chat with us on WhatsApp' },
-      { href: 'mailto:contact@urganize.app', label: 'Email us' },
+      { href: 'mailto:contact@urganize.co', label: 'Email us' },
       { href: '/login/forgot-password', label: 'Forgot password' },
     ],
   },

@@ -614,8 +614,8 @@ export function CuratorJoinPageClient({
 
           <p className="mt-6 text-center text-xs text-content-tertiary">
             Need help?{' '}
-            <a className="underline" href="mailto:contact@urganize.app">
-              contact@urganize.app
+            <a className="underline" href="mailto:contact@urganize.co">
+              contact@urganize.co
             </a>
           </p>
         </div>

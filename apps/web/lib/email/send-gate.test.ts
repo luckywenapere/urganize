@@ -20,7 +20,7 @@ const admin = {} as never;
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv('RESEND_API_KEY', 're_test');
-  vi.stubEnv('EMAIL_FROM', 'Urganize <hello@urganize.app>');
+  vi.stubEnv('EMAIL_FROM', 'Urganize <hello@urganize.co>');
   sendViaResend.mockResolvedValue({ ok: true, id: 'r1' });
   isSuppressed.mockResolvedValue(false);
 });
