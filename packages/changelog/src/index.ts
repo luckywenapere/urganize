@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.321.2",
+    date: "December 20, 2026",
+    tag: "App",
+    listed: false,
+    highlights: [
+      "With the new phone tabs, tap the box at the bottom of any tab to open your assistant. Tap the arrow at the top to go back.",
+    ],
+  },
+  {
     version: "1.321.1",
     date: "December 19, 2026",
     tag: "App",

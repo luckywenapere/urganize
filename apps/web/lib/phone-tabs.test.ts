@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assistantHeaderFor,
+  chatBoxOpensAssistant,
+  chatBoxPlaceholder,
+  chatCloseTarget,
   fingerReach,
   readPhoneTabsQuery,
   resolvePhoneTabs,
@@ -99,5 +103,38 @@ describe('three tabs', () => {
     expect(swipeDocumentTitle('artists', 'three')).toBe('Artists | Urganize');
     expect(swipeDocumentTitle('team', 'three')).toBe('Team | Urganize');
     expect(swipeDocumentTitle('urgans', 'three')).toBe('Assistant | Urganize');
+  });
+});
+
+// Step 2: the chat box on every tab opens the assistant (#1621).
+describe('the chat box with three tabs', () => {
+  it('opens the assistant when tapped on a tab, and not with two tabs', () => {
+    expect(chatBoxOpensAssistant('home', 'three')).toBe(true);
+    expect(chatBoxOpensAssistant('artists', 'three')).toBe(true);
+    expect(chatBoxOpensAssistant('team', 'three')).toBe(true);
+    expect(chatBoxOpensAssistant('urgans', 'three')).toBe(false);
+    expect(chatBoxOpensAssistant('artists', 'two')).toBe(false);
+  });
+
+  it('asks plainly on the tabs and keeps its own words inside the assistant', () => {
+    expect(chatBoxPlaceholder('home', 'three')).toBe('Ask your assistant');
+    expect(chatBoxPlaceholder('team', 'three')).toBe('Ask your assistant');
+    expect(chatBoxPlaceholder('urgans', 'three')).toBeNull();
+    expect(chatBoxPlaceholder('artists', 'two')).toBeNull();
+  });
+
+  it('draws the assistant header, not the tabs, on the assistant and rollout chats', () => {
+    expect(assistantHeaderFor('urgans', 'three')).toEqual({ title: 'Assistant', back: null });
+    expect(assistantHeaderFor('sessions', 'three')).toEqual({ title: 'Rollout chats', back: 'urgans' });
+    expect(assistantHeaderFor('team', 'three')).toBeNull();
+    expect(assistantHeaderFor('settings', 'three')).toBeNull();
+    expect(assistantHeaderFor('urgans', 'two')).toBeNull();
+  });
+
+  it('closes back to the tab it was opened from, else Home', () => {
+    expect(chatCloseTarget('team')).toBe('team');
+    expect(chatCloseTarget('artists')).toBe('artists');
+    expect(chatCloseTarget('settings')).toBe('home');
+    expect(chatCloseTarget(null)).toBe('home');
   });
 });

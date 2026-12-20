@@ -20,7 +20,16 @@ import { WorkspacePageErrorBoundary } from '@/components/app/WorkspacePageErrorB
 import { RootShellSkeleton } from '@/components/loading/RootShellSkeleton';
 import { HomeAskBar } from '@/components/home/HomeAskBar';
 import { reportBoundaryError } from '@/lib/report-boundary-error';
-import { SESSIONS_HREF, swipeAreaForPath, swipeTabForPath } from '@/lib/swipe-nav';
+import {
+  SESSIONS_HREF,
+  chatBoxOpensAssistant,
+  chatBoxPlaceholder,
+  swipeAreaForPath,
+  swipeTabForPath,
+  swipeTabsFor,
+  type PhoneTabs,
+  type SwipeTabKey,
+} from '@/lib/swipe-nav';
 import { nextHomeMemory, type TabMemoryPlace } from '@/lib/tab-memory';
 import { useTabMemoryStore } from '@/stores/useTabMemoryStore';
 import { useSettingsPageStore } from '@/stores/useSettingsPageStore';
@@ -81,6 +90,10 @@ export function SwipeFrame({
   const layout = useSwipeNavStore((state) => state.phoneTabs);
   const tab = swipeTabForPath(pathname, searchParams, layout);
   const onTab = tab !== null;
+  // The tab you were on, so closing the assistant goes back there (#1621).
+  useEffect(() => {
+    if (tab && swipeTabsFor(layout).some((entry) => entry.key === tab)) useSwipeNavStore.getState().setLastTab(tab);
+  }, [tab, layout]);
   const loadNeedsYou = useNeedsYouStore((state) => state.load);
   const sessionOpen = useSessionsViewStore((state) => state.releaseId !== null);
   const settingOpen = useSettingsPageStore((state) => state.target !== null);
@@ -179,7 +192,12 @@ export function SwipeFrame({
           // An open rollout's team chat (#1483) has its own box.
           !(tab === 'sessions' && sessionOpen && isTeamChatOn()) &&
           !(tab === 'artists' && homeAsksFirst) ? (
-            <SwipeComposer onUrgAns={tab === 'urgans' || tab === 'sessions'} sessionOpen={tab === 'sessions'} />
+            <SwipeComposer
+              onUrgAns={tab === 'urgans' || tab === 'sessions'}
+              sessionOpen={tab === 'sessions'}
+              tab={tab ?? 'home'}
+              layout={layout}
+            />
           ) : null}
         </div>
       ) : (
@@ -237,8 +255,22 @@ export function SwipeFrame({
  * message is handed over and the pager glides to UrgAns, where the
  * conversation sends it.
  */
-function SwipeComposer({ onUrgAns, sessionOpen = false }: { onUrgAns: boolean; sessionOpen?: boolean }) {
+function SwipeComposer({
+  onUrgAns,
+  sessionOpen = false,
+  tab,
+  layout,
+}: {
+  onUrgAns: boolean;
+  sessionOpen?: boolean;
+  tab: SwipeTabKey;
+  layout: PhoneTabs;
+}) {
   const replyInFlight = useChappiStore((state) => state.replyInFlight);
+  // Three tabs (#1621): the box is the only way to the assistant, so tapping
+  // it on a tab opens the assistant, and a dot on it says something needs you.
+  const opensAssistant = chatBoxOpensAssistant(tab, layout);
+  const needsYou = useNeedsYouStore((state) => state.items.some((item) => !item.read));
   const sessionTitle = useReleaseStore((state) => {
     const id = useSessionsViewStore.getState().releaseId;
     return id ? state.releases.find((release) => release.id === id)?.title ?? null : null;
@@ -246,7 +278,28 @@ function SwipeComposer({ onUrgAns, sessionOpen = false }: { onUrgAns: boolean; s
   return (
     <HomeAskBar
       variant="swipe"
-      placeholder={sessionOpen && sessionTitle ? `Message AI about ${displayReleaseTitle(sessionTitle)}...` : undefined}
+      placeholder={
+        sessionOpen && sessionTitle
+          ? `Message AI about ${displayReleaseTitle(sessionTitle)}...`
+          : chatBoxPlaceholder(tab, layout) ?? undefined
+      }
+      alert={opensAssistant && needsYou}
+      onFocus={
+        opensAssistant
+          ? () => {
+              // Opening Main can replace the box's text, so it is held and put back.
+              const held = useChappiStore.getState();
+              const text = held.input;
+              const files = held.pendingAttachments;
+              void showMain().then(() => {
+                const store = useChappiStore.getState();
+                store.setInput(text);
+                store.setPendingAttachments(files);
+              });
+              useSwipeNavStore.getState().go?.('urgans');
+            }
+          : undefined
+      }
       replying={onUrgAns && replyInFlight}
       onSend={() => {
         if (onUrgAns) {

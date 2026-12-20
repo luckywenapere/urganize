@@ -70,6 +70,9 @@ type SwipeNavState = {
   /** True once the account's answer is read (cache or session). */
   phoneTabsKnown: boolean;
   setPhoneTabs: (value: PhoneTabs) => void;
+  /** The last tab on screen, so closing the assistant goes back to it (#1621). */
+  lastTab: SwipeTabKey | null;
+  setLastTab: (key: SwipeTabKey | null) => void;
   setHomeAsk: (value: boolean) => void;
   setEnabled: (value: boolean) => void;
   lock: () => () => void;
@@ -85,6 +88,8 @@ export const useSwipeNavStore = create<SwipeNavState>((set, get) => ({
   homeAsk: false,
   phoneTabs: 'two',
   phoneTabsKnown: false,
+  lastTab: null,
+  setLastTab: (key) => set({ lastTab: key }),
   setPhoneTabs: (value) => set({ phoneTabs: THREE_TABS_OFF ? 'two' : value, phoneTabsKnown: true }),
   setHomeAsk: (value) => set({ homeAsk: value }),
   setEnabled: (value) => set({ enabled: ALL_OFF ? false : value }),
@@ -102,7 +107,7 @@ export const useSwipeNavStore = create<SwipeNavState>((set, get) => ({
 }));
 
 registerSignOutReset('swipe-nav', () => {
-  useSwipeNavStore.setState({ enabled: !ALL_OFF, handoff: null, phoneTabs: 'two', phoneTabsKnown: false });
+  useSwipeNavStore.setState({ enabled: !ALL_OFF, handoff: null, phoneTabs: 'two', phoneTabsKnown: false, lastTab: null });
 });
 
 function readCache(userId: string): { on: boolean; tabs: PhoneTabs } | null {

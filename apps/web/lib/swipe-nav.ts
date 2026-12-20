@@ -139,6 +139,37 @@ export function resolveSwipeNav(input: { allOff?: boolean; metadata: Record<stri
   return !(value === false || value === 'false');
 }
 
+// ── The chat box with three tabs (step 2, #1621) ────────────────────────────
+// No assistant tab: the box at the bottom of every tab opens it, full screen,
+// with a close button back to the tab you came from (mock screen 4).
+
+/** Tapping the box on a tab opens the assistant (three tabs only). */
+export function chatBoxOpensAssistant(key: SwipeTabKey, layout: PhoneTabs = 'two'): boolean {
+  return layout === 'three' && THREE_TABS.some((tab) => tab.key === key);
+}
+
+/** The box's words on a tab; null keeps its usual words. */
+export function chatBoxPlaceholder(key: SwipeTabKey, layout: PhoneTabs = 'two'): string | null {
+  return chatBoxOpensAssistant(key, layout) ? 'Ask your assistant' : null;
+}
+
+/** The header drawn instead of the tabs on the assistant's own pages: the
+ *  assistant closes down to a tab; the rollout chats go back to it. */
+export function assistantHeaderFor(
+  key: SwipeTabKey,
+  layout: PhoneTabs = 'two'
+): { title: string; back: SwipeTabKey | null } | null {
+  if (layout !== 'three') return null;
+  if (key === 'urgans') return { title: 'Assistant', back: null };
+  if (key === 'sessions') return { title: 'Rollout chats', back: 'urgans' };
+  return null;
+}
+
+/** Where closing the assistant goes: the tab it was opened from, else Home. */
+export function chatCloseTarget(lastTab: SwipeTabKey | null | undefined): SwipeTabKey {
+  return lastTab && THREE_TABS.some((tab) => tab.key === lastTab) ? lastTab : 'home';
+}
+
 /** The user_metadata key for the phone tab row ('three' turns on three tabs). */
 export const PHONE_TABS_METADATA_KEY = 'phone_tabs';
 
