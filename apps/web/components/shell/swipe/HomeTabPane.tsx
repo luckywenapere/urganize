@@ -1,20 +1,191 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight } from '@/components/icons';
+import { useAuthStore } from '@/lib/auth-store';
+import { isChappiHistoryEnabled } from '@/lib/chappi/history-flag';
+import { countRollouts, focusMyTasks, selectMyTasks } from '@/lib/home-desktop/tasks';
+import { briefPreview, homeGreeting, phoneActivities, todaysBrief } from '@/lib/home/phone-home';
+import { lagosToday } from '@/lib/next-records';
+import { TEAM_HREF } from '@/lib/team-page';
+import type { MorningBrief } from '@/lib/chappi/morning-brief';
+import { loadEarlierPage } from '@/stores/useChappiHistoryStore';
+import { useReleaseStore } from '@/stores/useReleaseStore';
+import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
+import { useTaskStore } from '@/stores/useTaskStore';
+import { HOME_CARD, HOME_ROW_RULE, HOME_RULE } from '@/components/home-desktop/home-style';
+import { MyTasksCard, type HomeTaskPlace } from '@/components/home-desktop/HomeTaskCards';
+import { showMain } from './main-thread';
+
+const HISTORY_ENABLED = isChappiHistoryEnabled();
+
+/** The hour in Lagos, 0 to 23, for the greeting. */
+function lagosHour(): number {
+  const hour = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Lagos' }).format(new Date());
+  return Number(hour) || 0;
+}
+
 /**
- * The Home tab of the three-tab phone row (#1621). Step 1 of the plan
- * (docs/notes/2026-12-18-phone-three-tabs-plan.md) only adds the tab; its cards
- * (the morning brief, the plan, what your team did) arrive in step 3. Until
- * then it says so plainly. Only accounts with three tabs on see it.
+ * The Home tab of the three phone tabs (#1621, step 3 of
+ * docs/notes/2026-12-18-phone-three-tabs-plan.md, mock docs/mocks/phone-three-tabs).
+ * Top to bottom: today's morning brief (two lines, "Read the brief" opens the
+ * assistant) or a plain greeting, then your activities (the same pick as Home
+ * on a computer, cut to three, ticked the usual way). What your team did is
+ * step 4. The path from #1614 will fill the activities slot while a rollout is
+ * before its release day, so that slot keeps one skeleton height.
  */
 export function HomeTabPane() {
+  const viewerId = useAuthStore((state) => state.user?.id ?? '');
+  const name = useAuthStore((state) => state.user?.name ?? null);
+  const tasks = useTaskStore((state) => state.tasks);
+  const releases = useReleaseStore((state) => state.releases);
+  const loadCommandCenter = useReleaseStore((state) => state.loadCommandCenter);
+  const [workLoaded, setWorkLoaded] = useState(false);
+  const [brief, setBrief] = useState<{ status: 'loading' | 'done'; brief: MorningBrief | null }>({
+    status: HISTORY_ENABLED ? 'loading' : 'done',
+    brief: null,
+  });
+  const today = lagosToday();
+
+  useEffect(() => {
+    let live = true;
+    void loadCommandCenter().finally(() => {
+      if (live) setWorkLoaded(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [loadCommandCenter]);
+
+  // The brief is a turn in the one Assistant chat (#1207). The newest page is
+  // read without opening the chat, so Home never moves what the chat shows.
+  useEffect(() => {
+    if (!HISTORY_ENABLED || !viewerId) return;
+    let live = true;
+    void loadEarlierPage(null).then((page) => {
+      if (!live) return;
+      setBrief({ status: 'done', brief: page ? todaysBrief(page.messages, today) : null });
+    });
+    return () => {
+      live = false;
+    };
+  }, [today, viewerId]);
+
+  const places = useMemo(() => {
+    const map = new Map<string, HomeTaskPlace>();
+    for (const release of releases) map.set(release.id, { title: release.title, artistName: release.artistName });
+    return map;
+  }, [releases]);
+  const releaseDays = useMemo(() => new Map(releases.map((release) => [release.id, release.releaseDate ?? null])), [releases]);
+  const focus = useMemo(() => focusMyTasks(tasks, viewerId, releaseDays, today), [tasks, viewerId, releaseDays, today]);
+  const mine = useMemo(() => phoneActivities(selectMyTasks(focus, viewerId, today)), [focus, viewerId, today]);
+  const rollouts = useMemo(() => countRollouts(focus), [focus]);
+  // Cached work paints at once; an empty store waits for the first read.
+  const workReady = workLoaded || tasks.length > 0;
+
+  const openAssistant = () => {
+    void showMain();
+    useSwipeNavStore.getState().go?.('urgans');
+  };
+
   return (
-    <div className="swipe-page mx-auto w-full max-w-[40rem] px-5 pt-6" data-home-tab>
-      <div className="rounded-2xl border border-content-primary/[0.08] bg-bg-surface p-5">
-        <h1 className="text-[20px] font-semibold text-content-primary">Home</h1>
-        <p className="mt-2 text-[15px] leading-6 text-content-secondary">
-          Your morning brief, your plan and what your team did will show here.
-        </p>
+    <div className="swipe-page mx-auto flex w-full max-w-[40rem] flex-col gap-4 px-5 pt-4" data-home-tab>
+      {brief.status === 'loading' ? (
+        <BriefCardSkeleton />
+      ) : brief.brief ? (
+        <BriefCard brief={brief.brief} onRead={openAssistant} />
+      ) : (
+        <section className={`${HOME_CARD} !px-5`} aria-label="Today">
+          <h1 className="text-[20px] font-semibold leading-7 text-content-primary">{homeGreeting(lagosHour(), name)}</h1>
+          <p className="mt-1 text-[15px] leading-[22px] text-content-secondary">Your brief comes at 8am.</p>
+        </section>
+      )}
+      {/* One slot, one height: the path (#1614) fills it later. */}
+      <div data-home-slot="activities">
+        {workReady ? (
+          <div className={`${HOME_CARD} !px-5`}>
+            <MyTasksCard title="Your activities" pick={mine} today={today} places={places} rollouts={rollouts} seeAllHref={TEAM_HREF} />
+          </div>
+        ) : (
+          <ActivitiesSkeleton />
+        )}
       </div>
+    </div>
+  );
+}
+
+function BriefCard({ brief, onRead }: { brief: MorningBrief; onRead: () => void }) {
+  const preview = briefPreview(brief);
+  return (
+    <section className={`${HOME_CARD} !px-5`} aria-label="Morning brief" data-home-brief>
+      <p className="text-[13px] leading-[18px] text-content-secondary">{preview.heading}</p>
+      <p className="mt-1.5 line-clamp-2 text-[15px] leading-[22px] text-content-primary">{preview.line}</p>
+      <button
+        type="button"
+        onClick={onRead}
+        className="motion-focus mt-3 inline-flex h-10 items-center gap-1.5 rounded-full text-[15px] font-semibold text-content-primary"
+      >
+        Read the brief
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </section>
+  );
+}
+
+const BAR = 'animate-pulse rounded-full bg-bg-hover';
+
+/** The brief card's shape: the date line, two lines of text, the button. */
+function BriefCardSkeleton() {
+  return (
+    <div className={`${HOME_CARD} !px-5`} aria-busy="true">
+      <span className="flex h-[18px] items-center">
+        <span className={`block h-3 w-36 ${BAR}`} />
+      </span>
+      <span className="mt-1.5 flex h-[22px] items-center">
+        <span className={`block h-3.5 w-full ${BAR}`} />
+      </span>
+      <span className="flex h-[22px] items-center">
+        <span className={`block h-3.5 w-3/4 ${BAR}`} />
+      </span>
+      <span className="mt-3 flex h-10 items-center">
+        <span className={`block h-3.5 w-28 ${BAR}`} />
+      </span>
+    </div>
+  );
+}
+
+/** Your activities' shape: the head, then three rows. */
+function ActivitiesSkeleton() {
+  return (
+    <div className={`${HOME_CARD} !px-5`} aria-busy="true">
+      <div className={`flex min-h-[54px] items-center justify-between gap-3 border-b ${HOME_RULE} pb-2.5`}>
+        <span className="flex items-center gap-3">
+          <span className={`block h-9 w-7 ${BAR} !rounded-xl`} />
+          <span>
+            <span className="flex h-6 items-center">
+              <span className={`block h-4 w-32 ${BAR}`} />
+            </span>
+            <span className="flex h-[18px] items-center">
+              <span className={`block h-3 w-28 ${BAR}`} />
+            </span>
+          </span>
+        </span>
+        <span className={`block h-3 w-12 ${BAR}`} />
+      </div>
+      {[0, 1, 2].map((row) => (
+        <div key={row} className={`flex min-w-0 items-center gap-3 border-t ${HOME_ROW_RULE} py-3 first:border-t-0`}>
+          <span className="h-[22px] w-[22px] shrink-0 animate-pulse rounded-full bg-bg-hover" />
+          <span className="min-w-0 flex-1">
+            <span className="flex h-5 items-center">
+              <span className={`block h-3.5 ${row % 2 ? 'w-40' : 'w-48'} ${BAR}`} />
+            </span>
+            <span className="flex h-4 items-center">
+              <span className={`block h-3 w-28 ${BAR}`} />
+            </span>
+          </span>
+          <span className={`h-3 w-14 shrink-0 ${BAR}`} />
+        </div>
+      ))}
     </div>
   );
 }

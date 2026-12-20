@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.323.1",
+    date: "December 20, 2026",
+    tag: "App",
+    listed: false,
+    highlights: [
+      "With the new phone tabs, Home shows your morning brief and your next three activities. Tick them off right there.",
+    ],
+  },
+  {
     version: "1.323.0",
     date: "December 20, 2026",
     title: "Shows are back, with Chappi as your coach",
