@@ -6,6 +6,7 @@ import {
   CREATIVE_KINDS,
   MAX_ACTIVE_JOBS_PER_CREATIVE,
   allocateRecovery,
+  creativeJobPath,
   applyRecovery,
   deliveryDeadline,
   generateCreativeReference,
@@ -325,5 +326,20 @@ describe('creative code never reads the cut paid pitch switch', () => {
   it.each(files)('%s', (file) => {
     const source = readFileSync(file, 'utf8');
     expect(source).not.toMatch(/isPitchPaymentsEnabled|NEXT_PUBLIC_FEATURE_PITCH_PAYMENTS/);
+  });
+});
+
+describe('creativeJobPath', () => {
+  it('opens the release on its Hire a creative panel', () => {
+    expect(creativeJobPath('rel-1')).toBe('/home?release=rel-1&scene=creatives');
+  });
+
+  it('goes Home when the job has no release', () => {
+    expect(creativeJobPath(null)).toBe('/home');
+    expect(creativeJobPath('  ')).toBe('/home');
+  });
+
+  it('is a page that exists, never the retired creatives address', () => {
+    expect(creativeJobPath('x')).not.toMatch(/\/(artistes|dashboard)\/creatives/);
   });
 });

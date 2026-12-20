@@ -17,6 +17,7 @@ import {
   CREATIVE_KIND_LABELS,
   allocateRecovery,
   applyRecovery,
+  creativeJobPath,
   formatDueDate,
   isCreativeKind,
   isCreativeReference,
@@ -183,7 +184,7 @@ export async function noticeToTeam(
   await notifyUser(admin, String(row.created_by || row.owner_user_id || '') || null, {
     title: notice.title,
     body: notice.body,
-    path: releaseId ? `/artistes/creatives?release=${releaseId}` : '/artistes/creatives',
+    path: creativeJobPath(releaseId),
     tag: `creative-${String(row.id)}`,
     trigger: notice.trigger,
     ctaLabel: 'Open the job',

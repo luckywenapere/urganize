@@ -113,6 +113,14 @@ export function allocateRecovery(
 // ─── time ────────────────────────────────────────────────────────────────────
 
 /** A picked request the team has not paid for goes back on the list after this. */
+/** Where a team member lands for a creative job: the release's Hire a creative
+ *  panel, which also confirms a Paystack payment from `?reference=` on return.
+ *  A job with no release goes to Home. */
+export function creativeJobPath(releaseId: string | null | undefined): string {
+  const id = String(releaseId || '').trim();
+  return id ? `/home?release=${encodeURIComponent(id)}&scene=creatives` : '/home';
+}
+
 export const CREATIVE_PAY_WINDOW_HOURS = 24;
 
 /** A paid job not delivered this many days after its due date is refunded. */
