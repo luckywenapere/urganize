@@ -557,6 +557,8 @@ export interface AnalyticsEventPropertiesMap {
       | 'project_stage'
       | 'song_facts'
       | 'show_facts'
+      /** A music video added inside its song (#1618). */
+      | 'video_added'
       /** Share opened the project's feedback link (#1389). */
       | 'shared';
     stage?: 'idea' | 'recording' | 'mixing' | 'done';

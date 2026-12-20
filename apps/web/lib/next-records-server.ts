@@ -23,6 +23,7 @@ import {
   type SessionInput,
   type SessionStatus,
   type SongStage,
+  type SongVideo,
 } from '@/lib/next-records';
 import { checklistSeedRows, furthestSongStage } from '@/lib/song-checklist';
 import { newestFiles } from '@/lib/songs/server';
@@ -237,11 +238,35 @@ export async function readRecord(
   const records = await loadRecords(admin, workspaceId, [recordId]);
   if (!records) return fail(500, 'Could not load the record.');
   if (!records[0]) return fail(404, 'Record not found.');
-  const [feedback, linkedProject] = await Promise.all([
+  const [feedback, linkedProject, video] = await Promise.all([
     loadFeedbackSummary(admin, records[0]),
     loadLinkedProject(admin, workspaceId, records[0].linkedProjectId),
+    records[0].type === 'song' ? loadSongVideo(admin, workspaceId, recordId) : Promise.resolve(null),
   ]);
-  return { ok: true, value: { ...records[0], feedback, linkedProject } };
+  return { ok: true, value: { ...records[0], feedback, linkedProject, video } };
+}
+
+/** A song's music video (#1618): the newest open video project made for it.
+ *  Never fails the page: a read error just shows "Add a video". */
+async function loadSongVideo(admin: Db, workspaceId: string, songId: string): Promise<SongVideo | null> {
+  const { data } = await admin
+    .from(RECORDS_TABLE)
+    .select('id,stage,details')
+    .eq('workspace_id', workspaceId)
+    .eq('linked_project_id', songId)
+    .eq('type', 'video')
+    .neq('status', 'dropped')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const row = data as Row | null;
+  if (!row) return null;
+  const stage = text(row.stage);
+  return {
+    id: text(row.id),
+    stage: stage && isStageForType('video', stage) ? (stage as ProjectStage) : null,
+    details: readProjectDetails('video', row.details),
+  };
 }
 
 /** The project this one is for (a video's song), so the page can name it. */

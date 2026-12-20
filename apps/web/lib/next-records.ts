@@ -76,6 +76,9 @@ export type RecordSession = {
   songIds: string[];
 };
 
+/** The video part of a song's page (#1618): enough to draw its one card. */
+export type SongVideo = { id: string; stage: ProjectStage | null; details: ProjectDetails };
+
 export type NextRecord = {
   id: string;
   artistId: string;
@@ -105,6 +108,9 @@ export type NextRecord = {
   /** The project this one is for, with its name (a video's song). Read on
    *  one project only. */
   linkedProject?: { id: string; title: string } | null;
+  /** A song's music video (#1618), read with the song so its page can show the
+   *  video card. Only on a song read on its own. */
+  video?: SongVideo | null;
 };
 
 /** What a project's Get feedback card says about its link. */
@@ -138,6 +144,9 @@ export type RecordSummary = {
   /** The rollout it points at once one is being planned from it, so the artist
    *  page shows the record once (lib/artist-page-data.ts). Absent on old copies. */
   releaseId?: string | null;
+  /** The song a video is for (#1618): the artist page shows that video inside
+   *  its song, not as a row of its own. Absent on old copies. */
+  linkedProjectId?: string | null;
   songCount: number;
   doneCount: number;
   nextSession: { date: string | null; dateHint: string } | null;
@@ -195,6 +204,8 @@ export type RecordCreate = {
   type?: ProjectType;
   /** The song project a video or deal is for, if any. */
   linkedProjectId?: string | null;
+  /** Where a new song starts (#1618): Idea, when New song starts one from nothing. */
+  songStage?: SongStage;
 };
 
 /**
@@ -228,6 +239,7 @@ export function parseRecordCreate(body: unknown): Parsed<RecordCreate> {
       status,
       ...(type ? { type } : {}),
       ...(isUuid(input.linkedProjectId) ? { linkedProjectId: input.linkedProjectId } : {}),
+      ...(type === 'song' && isSongStage(input.songStage) ? { songStage: input.songStage } : {}),
     },
   };
 }
@@ -362,7 +374,7 @@ export function parseSessionInput(body: unknown): Parsed<SessionInput> {
 /** "1 of 4 done" and the next planned session, for the artist page row. */
 export function summarizeRecord(
   record: Pick<NextRecord, 'id' | 'artistId' | 'title' | 'kind' | 'coverColor' | 'coverUrl' | 'status' | 'songs' | 'sessions'> &
-    Partial<Pick<NextRecord, 'type' | 'stage' | 'details'>> & { releaseId?: string | null },
+    Partial<Pick<NextRecord, 'type' | 'stage' | 'details' | 'linkedProjectId'>> & { releaseId?: string | null },
   today: string
 ): RecordSummary {
   const doneCount = record.songs.filter((song) => song.stage === 'done').length;
@@ -377,6 +389,7 @@ export function summarizeRecord(
     stage: record.stage ?? null,
     details: record.details ?? {},
     releaseId: record.releaseId ?? null,
+    linkedProjectId: record.linkedProjectId ?? null,
     songCount: record.songs.length,
     doneCount,
     nextSession: (() => {

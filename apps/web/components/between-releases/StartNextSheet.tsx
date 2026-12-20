@@ -9,32 +9,27 @@ import { DialogPanel } from '@/components/shared/DialogPanel';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { projectHref } from '@/lib/artist-page';
-import { fetchArtistRecords, patchRecord, startRecord } from '@/lib/next-records-client';
+import { patchRecord, startRecord } from '@/lib/next-records-client';
 import { lagosToday } from '@/lib/next-records';
-import type { RecordSummary } from '@/lib/next-records';
-import { isUntitledRecord } from '@/components/artists/ArtistRecordsCard';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 
-/** What a new project can be (#1389, mock screen 2). "release" is not a
- *  project row: it hands over to the rollout create form. */
-type Choice = 'idea' | 'song' | 'release' | 'video' | 'deal' | 'show';
-// Music video and Brand deal join this list when their pages are built (#1389
-// build steps 4 and 5); until then they would open a song's page.
+/** What can be started (songs first, #1618). An idea is a song at its Idea
+ *  stage, and a music video is added inside its song, so neither is a choice.
+ *  "release" is not a project row: it hands over to the rollout create form. */
+type Choice = 'song' | 'release' | 'show';
 const CHOICES: ReadonlyArray<readonly [Choice, string]> = [
-  ['idea', 'Just an idea'],
   ['song', 'Song'],
-  ['release', 'Drop'],
   // A show (#1623): Chappi plans the prep for it from its day.
   ['show', 'Show'],
-  ['video', 'Music video'],
+  ['release', 'Drop'],
 ];
 
 /**
- * New project (#1389, mock screen 2; was "Start the next one", URG-280 and
- * #1074). Name first, then what it is, starting on "Just an idea" so nobody
- * has to decide straight after a session. A Release hands over to the rollout
- * form (`onRelease`); without that, the Release choice is not offered. A video
- * or deal can say which song it is for.
+ * New song (#1618, mock docs/mocks/song-first; was New project, #1389). One
+ * name field, and the song starts at its Idea stage. Opened from an artist's
+ * page it never asks which artist. A show is the other thing a team starts
+ * here; a Release hands over to the rollout form (`onRelease`) and is only
+ * offered when that is passed.
  */
 export function StartNextSheet({
   defaultArtistId,
@@ -53,9 +48,7 @@ export function StartNextSheet({
   const loadArtists = useArtistRosterStore((state) => state.load);
   const [artistId, setArtistId] = useState<string | null>(defaultArtistId);
   const [title, setTitle] = useState('');
-  const [choice, setChoice] = useState<Choice>('idea');
-  const [songs, setSongs] = useState<RecordSummary[]>([]);
-  const [forSong, setForSong] = useState<string>('');
+  const [choice, setChoice] = useState<Choice>('song');
   const [showDate, setShowDate] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -67,18 +60,6 @@ export function StartNextSheet({
     if (!artistId && artists.length > 0) setArtistId(artists[0].id);
   }, [artistId, artists]);
   useEffect(() => lockBodyScroll(), []);
-  // A video or deal can be "for" one of this artist's songs.
-  const wantsSong = choice === 'video' || choice === 'deal';
-  useEffect(() => {
-    if (!wantsSong || !artistId) return;
-    let live = true;
-    void fetchArtistRecords(artistId).then((list) => {
-      if (live) setSongs((list ?? []).filter((r) => (r.type ?? 'song') === 'song'));
-    });
-    return () => {
-      live = false;
-    };
-  }, [wantsSong, artistId]);
   const choices = onRelease ? CHOICES : CHOICES.filter(([value]) => value !== 'release');
 
   const start = async () => {
@@ -101,7 +82,7 @@ export function StartNextSheet({
     const result = await startRecord(artistId, {
       type: choice,
       ...(title.trim() ? { title: title.trim() } : {}),
-      ...(wantsSong && forSong ? { linkedProjectId: forSong } : {}),
+      ...(choice === 'song' ? { songStage: 'idea' as const } : {}),
     });
     if (!result.ok) {
       setError(result.error);
@@ -122,13 +103,13 @@ export function StartNextSheet({
     <div className="fixed inset-0 z-[220] flex items-end justify-center bg-black/60 sm:items-center sm:px-4" role="presentation">
       <button type="button" aria-hidden="true" tabIndex={-1} className="absolute inset-0" onClick={() => !busy && onClose()} />
       <DialogPanel
-        label="New project"
+        label={choice === 'show' ? 'New show' : 'New song'}
         initialFocus="first"
         onClose={() => !busy && onClose()}
         className="relative w-full rounded-t-[20px] border border-stroke-default bg-bg-surface px-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-5 sm:max-w-[440px] sm:rounded-[20px] sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-xl text-content-primary">What are we working on?</h2>
+          <h2 className="font-display text-section text-content-primary">{choice === 'show' ? 'New show' : choice === 'release' ? 'New drop' : 'New song'}</h2>
           <button
             type="button"
             aria-label="Close"
@@ -153,7 +134,8 @@ export function StartNextSheet({
           />
         </label>
 
-        {artists.length > 0 ? (
+        {/* On an artist's own page the artist is known (#1618). */}
+        {artists.length > 1 && source !== 'artist_page' ? (
           <fieldset className="mt-4">
             <legend className="text-[13px] text-content-secondary">Artist</legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -178,7 +160,7 @@ export function StartNextSheet({
 
 
         <fieldset className="mt-4">
-          <legend className="text-[13px] text-content-secondary">What is it?</legend>
+          <legend className="sr-only">What is it?</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {choices.map(([value, label]) => (
               <button
@@ -211,24 +193,6 @@ export function StartNextSheet({
           </label>
         ) : null}
 
-        {wantsSong && songs.length > 0 ? (
-          <label className="mt-4 block">
-            <span className="mb-1.5 block text-[13px] text-content-secondary">For which song?</span>
-            <select
-              value={forSong}
-              onChange={(event) => setForSong(event.target.value)}
-              className="motion-focus h-11 w-full rounded-[10px] border border-stroke-control bg-bg-base px-3 text-sm text-content-primary focus:border-stroke-strong focus:outline-none"
-            >
-              <option value="">Not for one song</option>
-              {songs.map((song) => (
-                <option key={song.id} value={song.id}>
-                  {isUntitledRecord(song.title) ? 'Untitled project' : song.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-
         {error ? (
           <p role="alert" className="mt-3 text-sm text-status-error">
             {error}
@@ -236,7 +200,7 @@ export function StartNextSheet({
         ) : null}
 
         <Button className="mt-5 w-full" size="lg" isLoading={busy} onClick={() => void start()}>
-          {choice === 'release' ? 'Plan the drop' : 'Start the project'}
+          {choice === 'release' ? 'Plan the drop' : 'Start'}
         </Button>
       </DialogPanel>
     </div>,

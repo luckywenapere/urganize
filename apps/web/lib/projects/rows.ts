@@ -54,6 +54,11 @@ export function formatNaira(kobo: number): string {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "14 Dec" from "2026-12-14". */
+/** 14 Dec, from a YYYY-MM-DD day. */
+export function formatShortDate(value: string): string {
+  return shortDate(value);
+}
+
 function shortDate(value: string): string {
   const [, m, d] = value.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]}`;

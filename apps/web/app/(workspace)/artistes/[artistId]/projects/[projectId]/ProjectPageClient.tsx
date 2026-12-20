@@ -14,12 +14,12 @@ import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
 import { FactTile, FeedbackCard, StageTrack } from '@/components/projects/SongParts';
 import { ShowTop } from '@/components/projects/ShowParts';
-import { BudgetCard, CutTabs, ShootCard } from '@/components/projects/VideoParts';
+import { BudgetCard, CutTabs, ShootCard, SongVideoCard } from '@/components/projects/VideoParts';
 import { feedbackApi } from '@/lib/feedback/client';
 import { countNewSince } from '@/lib/feedback/share';
 import { readSeen } from '@/lib/feedback/seen';
 import { formatClock } from '@/lib/feedback/rules';
-import { VIDEO_CUTS, feedbackLine, splitsLine, tempoAndKey } from '@/lib/projects/rows';
+import { VIDEO_CUTS, feedbackLine, splitsLine } from '@/lib/projects/rows';
 import type { ProjectStage } from '@/lib/projects/types';
 import { useTeamChatPanelStore } from '@/stores/useTeamChatPanelStore';
 import { fetchProjectTasks } from '@/lib/project-tasks-client';
@@ -46,6 +46,7 @@ import {
   artistCoverColor,
   isOpenRecord,
   lagosToday,
+  DEFAULT_RECORD_TITLE,
   pickNextSession,
   recordCoverColor,
   recordKindLabel,
@@ -80,6 +81,7 @@ import {
   saveRecordCover,
   saveRecordSession,
   startRecordRollout,
+  startRecord,
   type ContactOption,
   type RecordCall,
 } from '@/lib/next-records-client';
@@ -603,6 +605,23 @@ export default function ProjectPageClient() {
     return true;
   };
 
+  // Add a video (#1618): one tap, no form. It is its own project row linked to
+  // this song, so the song is read again to draw the card.
+  const addVideo = () => {
+    if (!record) return;
+    void run(
+      async () => {
+        const made = await startRecord(record.artistId, {
+          type: 'video',
+          linkedProjectId: record.id,
+          ...(record.title.trim() === DEFAULT_RECORD_TITLE ? {} : { title: `${record.title} video` }),
+        });
+        return made.ok ? fetchRecord(record.id) : made;
+      },
+      { record_id: record.id, action: 'video_added' }
+    );
+  };
+
   if (!ARTIST_PAGE_ENABLED) return null;
 
   const back = (
@@ -630,15 +649,13 @@ export default function ProjectPageClient() {
           <p className="text-sm text-content-secondary">We could not find that project on your team.</p>
         ) : (
           <>
-            {/* Phone: the cover, then a song's steps, its two facts and Get
-                feedback (#1389), the shape most projects load into. */}
+            {/* Phone: the cover, then a song's steps, its Add a video row, splits
+                and Get feedback (#1389, #1618), the shape most projects load into. */}
             <div className="space-y-3 lg:hidden" aria-busy="true">
               <div className="h-[190px] animate-pulse rounded-2xl bg-bg-surface" />
               <div className="h-[68px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
-              <div className="grid grid-cols-2 gap-3">
-                <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
-                <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
-              </div>
+              <div className="h-11 animate-pulse rounded-[14px] border border-dashed border-stroke-control" />
+              <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
               <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
             </div>
             {/* lg: the page's own shape, a square cover beside the name, then two columns. */}
@@ -652,14 +669,12 @@ export default function ProjectPageClient() {
                 </div>
                 <div className="h-9 w-36 animate-pulse rounded-full bg-bg-surface" />
               </div>
-              {/* The song's steps and facts on the left, Get feedback on the right (#1389). */}
+              {/* The song's steps, its video row and splits on the left, Get feedback on the right (#1389, #1618). */}
               <div className="mt-4 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
                 <div className="space-y-4">
                   <div className="h-[76px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="h-[66px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                    <div className="h-[66px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                  </div>
+                  <div className="h-11 animate-pulse rounded-2xl border border-dashed border-stroke-control" />
+                  <div className="h-[66px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
                 </div>
                 <div className="h-[76px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
               </div>
@@ -1151,10 +1166,15 @@ export default function ProjectPageClient() {
                 </section>
               ) : null}
               <StageTrack type="song" stage={record.stage} disabled={busy} onPick={moveProjectStage} />
-              <div className="grid grid-cols-2 gap-3 lg:gap-4">
-                <FactTile label="Tempo and key" value={tempoAndKey(record.details)} empty="Add" onEdit={() => openFacts('tempo')} />
-                <FactTile label="Splits" value={splitsLine(record.details)} empty="Add" onEdit={() => openFacts('splits')} />
-              </div>
+              {/* Songs first (#1618): the music video lives inside its song. */}
+              <SongVideoCard
+                video={record.video ?? null}
+                today={today}
+                href={record.video ? projectHref(artistId, record.video.id) : null}
+                adding={busy}
+                onAdd={addVideo}
+              />
+              <FactTile label="Splits" value={splitsLine(record.details)} empty="Add" onEdit={() => openFacts('splits')} />
             </div>
           ) : null}
           {showFeedback ? (
