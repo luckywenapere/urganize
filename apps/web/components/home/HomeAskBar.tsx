@@ -74,6 +74,8 @@ export function HomeAskBar({
   onSend,
   replying = false,
   placeholder,
+  onFocus,
+  alert = false,
 }: {
   /** 'swipe' (URG-380): the swipe navigation's one box under Home and Artists,
    *  on phones and desktops, centred to the page column. 'page' (Oct 24,
@@ -89,6 +91,10 @@ export function HomeAskBar({
    *  UrgAns tab): the box holds still, field and send disabled, a spinner in
    *  send. Same shape and size either way. */
   replying?: boolean;
+  /** Tapping into the box (three phone tabs, #1621: it opens the assistant). */
+  onFocus?: () => void;
+  /** Something in the assistant needs you: a small dot on the box (#1621). */
+  alert?: boolean;
 } = {}) {
   const router = useRouter();
   const releases = useReleaseStore((state) => state.releases);
@@ -260,7 +266,13 @@ export function HomeAskBar({
         }
       >
         <ChappiAttachmentTray attachments={attach.attachments} pending={attach.pending} onRemove={attach.remove} />
-        <div className="flex items-center gap-1 rounded-full border border-stroke-control bg-bg-surface/95 p-1.5 shadow-lg backdrop-blur-2xl transition-colors focus-within:border-brand/70">
+        <div className="relative flex items-center gap-1 rounded-full border border-stroke-control bg-bg-surface/95 p-1.5 shadow-lg backdrop-blur-2xl transition-colors focus-within:border-brand/70">
+          {alert ? (
+            <>
+              <span aria-hidden="true" data-box-alert className="absolute right-3 top-0 h-2 w-2 -translate-y-1/2 rounded-full bg-brand" />
+              <span className="sr-only">Something needs you in the assistant.</span>
+            </>
+          ) : null}
           <ChappiAttachMenu disabled={busy || replying} onFiles={(files) => void attach.addFiles(files)} />
           {isRecording ? (
             <div role="status" className="flex min-w-0 flex-1 items-center gap-2 px-2 text-[16px] text-content-secondary">
@@ -281,6 +293,7 @@ export function HomeAskBar({
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
+              onFocus={onFocus}
               onPaste={(event) => {
                 const pictures = Array.from(event.clipboardData?.files ?? []).filter((file) =>
                   file.type.startsWith('image/')

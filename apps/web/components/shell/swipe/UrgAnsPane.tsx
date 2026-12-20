@@ -58,6 +58,8 @@ export function UrgAnsPane({ active }: { active: boolean }) {
   const [openedAt] = useState(() => Date.now());
   const scopedReleaseId = useChappiStore((state) => state.scopedReleaseId);
   const setScopedReleaseId = useChappiStore((state) => state.setScopedReleaseId);
+  // Three tabs (#1621): the assistant has no tab, so the rollout chats button says what it holds.
+  const threeTabs = useSwipeNavStore((state) => state.phoneTabs) === 'three';
 
   useEffect(() => {
     void loadCommandCenter();
@@ -172,7 +174,7 @@ export function UrgAnsPane({ active }: { active: boolean }) {
           className="motion-focus motion-press ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-stroke-default bg-bg-surface/70 px-3.5 text-[13px] font-semibold text-content-primary"
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
-          Rollouts
+          {threeTabs ? 'Rollout chats' : 'Rollouts'}
         </Link>
       </div>
       <div className="shrink-0">

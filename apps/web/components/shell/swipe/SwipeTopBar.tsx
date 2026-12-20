@@ -4,9 +4,9 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from '@urganize/ui';
-import { swipeTabsFor, lerpIndicator, swipeAreaForPath, swipeBackAction, swipeBackFor, swipeLitTab, swipeTabIndex, swipeUnderline, type SwipeTabKey } from '@/lib/swipe-nav';
+import { assistantHeaderFor, chatCloseTarget, swipeTabsFor, lerpIndicator, swipeAreaForPath, swipeBackAction, swipeBackFor, swipeLitTab, swipeTabIndex, swipeUnderline, type SwipeTabKey } from '@/lib/swipe-nav';
 import { readPreviousLocation } from '@/lib/nav-history';
-import { ArrowLeft } from '@/components/icons';
+import { ArrowLeft, ChevronDown } from '@/components/icons';
 import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
 import { useNeedsYouStore } from '@/stores/useNeedsYouStore';
 import { getSwipeProgress, subscribeSwipeProgress } from './progress';
@@ -31,6 +31,12 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
   const router = useRouter();
   const back = pagerActive ? null : swipeBackFor(pathname, layout);
   const go = useSwipeNavStore((state) => state.go);
+  // Three tabs (#1621): on the assistant's own pages the bar is its header,
+  // a close button and a title, not the tabs (mock screen 4).
+  const lastTab = useSwipeNavStore((state) => state.lastTab);
+  const chatHeader = pagerActive && area !== null ? assistantHeaderFor(area, layout) : null;
+  // The tab row is measured again when it comes back from under the header.
+  const chatOpen = chatHeader !== null;
   const unread = useNeedsYouStore((state) => state.items.reduce((count, item) => (item.read ? count : count + 1), 0));
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -91,7 +97,7 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
       unsubscribe();
       window.removeEventListener('resize', onResize);
     };
-  }, [pagerActive, area, layout]);
+  }, [pagerActive, area, layout, chatOpen]);
 
   const onTab = (key: SwipeTabKey) => (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!pagerActive || !go) return;
@@ -108,7 +114,24 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
       className="swipe-topbar sticky top-0 z-40 shrink-0 bg-bg-base pt-[env(safe-area-inset-top,0px)] md:border-b md:border-content-primary/[0.06]"
       data-swipe-topbar
     >
-      <div className="relative flex h-[50px] items-center px-5 md:h-[72px] md:px-8">
+      {chatHeader ? (
+        <div className="relative flex h-[50px] items-center gap-1 px-2 md:h-[72px] md:px-6" data-assistant-header>
+          <button
+            type="button"
+            onClick={() => go?.(chatHeader.back ?? chatCloseTarget(lastTab))}
+            aria-label={chatHeader.back ? 'Back to the assistant' : 'Close the assistant'}
+            className="motion-focus grid h-11 w-11 place-items-center rounded-full text-content-primary hover:bg-content-primary/[0.06]"
+          >
+            {chatHeader.back ? (
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+          <h1 className="text-[20px] font-semibold text-content-primary">{chatHeader.title}</h1>
+        </div>
+      ) : null}
+      <div className={`relative h-[50px] items-center px-5 md:h-[72px] md:px-8 ${chatHeader ? 'hidden' : 'flex'}`}>
         <Link href={tabs[0].href} className="motion-focus hidden items-center md:flex" aria-label="Urganize, Artists">
           <Logo size="sm" priority />
         </Link>

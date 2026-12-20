@@ -54,4 +54,29 @@ export const FLOWS = {
     path: `/artistes/${SEED.artistId}`,
     ready: 'text=Test Artist',
   },
+  // The phone in three tabs (#1621). ?tabs=three turns it on for the local
+  // owner and stays on (?tabs=two turns it off), so run these after `home`.
+  'three-tabs': {
+    description: 'Three phone tabs: the Home tab',
+    account: 'owner',
+    path: '/home?tabs=three',
+    ready: '[data-home-tab]',
+  },
+  'three-tabs-team': {
+    description: 'Three phone tabs: the Team tab',
+    account: 'owner',
+    path: '/team?tabs=three',
+    ready: '[data-swipe-tab="team"][aria-current="page"]',
+  },
+  'three-tabs-chat': {
+    description: 'Three phone tabs: tapping the box opens the assistant',
+    account: 'owner',
+    path: '/home?tabs=three',
+    ready: '[data-home-tab]',
+    steps: async (page) => {
+      await page.locator('.swipe-dock input').first().click();
+      await page.locator('[data-assistant-header]').first().waitFor({ state: 'visible' });
+      await page.waitForTimeout(600);
+    },
+  },
 };
