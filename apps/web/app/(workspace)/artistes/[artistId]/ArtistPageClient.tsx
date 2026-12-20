@@ -260,14 +260,14 @@ function UpNextCard({
     // The ask that lived on Home (2026-10-27) moved here when Home went
     // (2026-11-04, #1074): a week after the newest release, ask what is next.
     title = `What's next for ${artistName}?`;
-    line = `${displayReleaseTitle(whatsNext.releaseTitle)} has been out ${plural(whatsNext.daysOut, 'day')}. Start the next project.`;
+    line = `${displayReleaseTitle(whatsNext.releaseTitle)} has been out ${plural(whatsNext.daysOut, 'day')}. Start the next song.`;
     action = onStart;
-    cta = 'New project';
+    cta = 'New song';
   } else {
-    title = 'Start the next project';
+    title = 'Start the next song';
     line = 'Keep the songs, sessions and people in one place, not in your head.';
     action = onStart;
-    cta = 'New project';
+    cta = 'New song';
   }
 
   // shadcn/ui Card (components/ui/card.tsx, added with `shadcn add`; Oyin's
@@ -469,11 +469,11 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
               <div className="mt-6 grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6">
                 <div className="space-y-4">
                   <div className="h-[88px] animate-pulse rounded-2xl bg-bg-surface" />
-                  {/* The Projects card (#1389): a heading and button, then Now and Out rows. */}
+                  {/* The Songs card (#1618): a heading and New song, then Now and Out rows of a name and one short line. */}
                   <div className="rounded-2xl border border-stroke-default bg-bg-surface px-5 pb-4 pt-3">
                     <div className="flex items-center justify-between">
                       <div className="h-6 w-24 animate-pulse rounded bg-bg-base/60" />
-                      <div className="h-9 w-32 animate-pulse rounded-full bg-bg-base/60" />
+                      <div className="h-9 w-28 animate-pulse rounded-full bg-bg-base/60" />
                     </div>
                     {[2, 3].map((rows, group) => (
                       <div key={group} className="mt-3 border-t border-stroke-default pt-3">
@@ -483,7 +483,7 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
                             <div className="h-12 w-12 animate-pulse rounded-[10px] bg-bg-base/60" />
                             <div className="flex-1 space-y-2">
                               <div className="h-4 w-40 animate-pulse rounded bg-bg-base/60" />
-                              <div className="h-3 w-56 animate-pulse rounded bg-bg-base/60" />
+                              <div className="h-3 w-24 animate-pulse rounded bg-bg-base/60" />
                             </div>
                           </div>
                         ))}
@@ -628,10 +628,10 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
             {artist.name}
             {verification.status === 'verified' ? <VerifiedMark size="lg" className="ml-2 align-middle" /> : null}
           </FitOneLine>
-          {/* New project first: between releases the next project is the work (founder, 2026-10-29; #1389). */}
+          {/* New song first: between releases the next song is the work (founder, 2026-10-29; songs first #1618). */}
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             <button type="button" onClick={newProject} className={primaryButton}>
-              New project
+              New song
             </button>
             <button type="button" onClick={planRollout} className={ghostButton}>
               Plan a drop
@@ -680,11 +680,11 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
           >
             <div className="flex items-center justify-between gap-3">
               <h2 id="projects-title" className="font-display text-[20px] text-content-primary">
-                Projects
+                Songs
               </h2>
               <button type="button" onClick={newProject} className={smallOutlineButton}>
                 <Plus className="h-4 w-4" aria-hidden />
-                New project
+                New song
               </button>
             </div>
 
@@ -695,12 +695,12 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
                 <Quiet>
                   Nothing on the go.
                   <button type="button" onClick={newProject} className={inlineLink}>
-                    Start a project
+                    Start a song
                   </button>
                 </Quiet>
               ) : (
                 <>
-                  {records && records.length > 0 ? <RecordRows artistId={artist.id} records={records} /> : null}
+                  {records && records.length > 0 ? <RecordRows artistId={artist.id} records={records} today={today} /> : null}
                   {rolling.length > 0 ? <ul className="space-y-0.5">{rolling.map((release) => releaseRow(release, true))}</ul> : null}
                 </>
               )}

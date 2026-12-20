@@ -23,7 +23,7 @@ type FieldKind =
   | { kind: 'date' }
   | { kind: 'time' }
   | { kind: 'uuid' }
-  | { kind: 'choice'; options: readonly string[] };
+  | { kind: 'choice'; options: readonly string[] }
   /** An https link, for a video cut shared on Frame.io, Drive or similar. */
   | { kind: 'url' };
 

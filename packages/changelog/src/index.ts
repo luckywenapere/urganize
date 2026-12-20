@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.325.0",
+    date: "December 22, 2026",
+    tag: "App",
+    highlights: [
+      "An artist's page now lists their songs. Each song shows one line: what is next.",
+      "A song's music video now lives on the song's page. Add it in one tap, even before you have a shoot day.",
+      "Starting a new song asks for its name only.",
+    ],
+  },
+  {
     version: "1.324.5",
     date: "December 22, 2026",
     tag: "Team",

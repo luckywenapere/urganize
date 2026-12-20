@@ -5,9 +5,11 @@
 // slip, and one place for each cut. Same card look as the rest of the page.
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ExternalLink, MapPin } from '@/components/icons';
 import { VIDEO_CUTS, budgetSummary, shootDetailLine, shootHeadline } from '@/lib/projects/rows';
 import type { ProjectDetails } from '@/lib/projects/details';
+import { videoCardState } from '@/lib/projects/song-video';
 
 const card = 'rounded-[14px] border border-stroke-default bg-bg-surface lg:rounded-2xl';
 
@@ -119,6 +121,84 @@ export function CutTabs({ details, onEdit }: { details: ProjectDetails; onEdit: 
           {url ? 'Change' : 'Add a link'}
         </button>
       </div>
+    </section>
+  );
+}
+
+/**
+ * A song's music video, inside the song's page (#1618, mock
+ * docs/mocks/song-first screens 2 to 5). With no video yet it is one quiet Add
+ * row; tapping it adds the video straight away, no form. With one, it is one
+ * card: where the video is, one line, and one button (set the shoot day, open
+ * the shoot, or watch the cut). Money shows only once a budget is typed.
+ */
+export function SongVideoCard({
+  video,
+  today,
+  href,
+  adding,
+  onAdd,
+}: {
+  video: { id: string; details: ProjectDetails } | null;
+  today: string;
+  /** The video's own page, where its shoot, cuts and budget are edited. */
+  href: string | null;
+  adding: boolean;
+  onAdd: () => void;
+}) {
+  if (!video) {
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={adding}
+        className="motion-focus flex min-h-11 w-full items-center gap-2 rounded-[14px] border border-dashed border-stroke-control px-4 text-body text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary disabled:opacity-50 lg:rounded-2xl"
+      >
+        <span aria-hidden className="text-section leading-none">+</span>
+        {adding ? 'Adding the video' : 'Add a video'}
+      </button>
+    );
+  }
+  const state = videoCardState(video.details, today);
+  const filled = state.action.kind !== 'details';
+  const buttonClass = `motion-focus motion-press mt-4 flex min-h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-opacity ${
+    filled ? 'bg-brand text-content-inverse hover:opacity-90' : 'border border-stroke-strong text-content-primary hover:bg-bg-hover'
+  }`;
+  return (
+    <section aria-label="Music video" className={`${card} px-3.5 py-4 lg:px-5`}>
+      <div className="flex items-center justify-between text-small">
+        <span className="font-semibold text-content-primary">Music video</span>
+        <span className="text-content-secondary">{state.step}</span>
+      </div>
+      <p className="mt-3 text-section font-semibold leading-tight text-content-primary">{state.headline}</p>
+      <p className="mt-1 text-body text-content-secondary">{state.line}</p>
+      {state.money ? (
+        <>
+          <div className="mt-4 flex items-baseline justify-between text-small">
+            <span className="text-content-secondary">Paid</span>
+            <span className={`font-semibold tabular-nums ${state.money.over ? 'text-status-error' : 'text-content-primary'}`}>{state.money.line}</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Paid so far"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={state.money.percent}
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stroke-strong"
+          >
+            <div className={`h-full rounded-full ${state.money.over ? 'bg-status-error' : 'bg-brand'}`} style={{ width: `${state.money.percent}%` }} />
+          </div>
+        </>
+      ) : null}
+      {state.action.kind === 'watch' ? (
+        <a href={state.action.url} target="_blank" rel="noreferrer" className={buttonClass}>
+          {state.action.label}
+        </a>
+      ) : href ? (
+        <Link href={href} className={buttonClass}>
+          {state.action.label}
+        </Link>
+      ) : null}
     </section>
   );
 }
