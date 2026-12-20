@@ -61,7 +61,7 @@ export type BillingPlanDefinition = {
 
 // Where the "Contact us" CTA on a contactSales tier points. Single constant
 // so the marketing page and the in-app paywall can't drift on the address.
-export const SALES_CONTACT_EMAIL = 'contact@urganize.app';
+export const SALES_CONTACT_EMAIL = 'contact@urganize.co';
 
 // The founder's direct line, offered beside checkout on the paywall: larger
 // deals close over an invoice and a walkthrough, not a card form. Lives here

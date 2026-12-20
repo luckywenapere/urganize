@@ -24,7 +24,7 @@ export const metadata: Metadata = buildPageMetadata({
 const LAST_UPDATED = "November 15, 2026";
 
 const CONTACT_HREF =
-  "mailto:contact@urganize.app?subject=Privacy%20question%20-%20Urganize";
+  "mailto:contact@urganize.co?subject=Privacy%20question%20-%20Urganize";
 
 // Every claim below is checked against the codebase as of LAST_UPDATED.
 // When the product's data handling changes (new analytics tool, new AI
@@ -96,7 +96,7 @@ export default function PrivacyPolicy() {
                   href={CONTACT_HREF}
                   className="font-medium text-[var(--marketing-accent)] hover:opacity-80"
                 >
-                  contact@urganize.app
+                  contact@urganize.co
                 </a>
                 .
               </p>
@@ -288,7 +288,7 @@ export default function PrivacyPolicy() {
                   href={CONTACT_HREF}
                   className="font-medium text-[var(--marketing-accent)] hover:opacity-80"
                 >
-                  contact@urganize.app
+                  contact@urganize.co
                 </a>{" "}
                 from the address associated with your account.
               </p>

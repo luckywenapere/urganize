@@ -103,7 +103,7 @@ const organizationSchema = {
   ],
   "contactPoint": {
     "@type": "ContactPoint",
-    "email": "contact@urganize.app",
+    "email": "contact@urganize.co",
     "contactType": "Customer Support"
   }
 } as const;

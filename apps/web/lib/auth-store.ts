@@ -621,7 +621,7 @@ export const useAuthStore = create<AuthState>()(
                   isAuthenticated: false,
                   isLoading: false,
                   needsOnboarding: true,
-                  error: `Account is scheduled for deletion on ${new Date(scheduledAt || '').toLocaleString()}. Contact contact@urganize.app to recover.`,
+                  error: `Account is scheduled for deletion on ${new Date(scheduledAt || '').toLocaleString()}. Contact contact@urganize.co to recover.`,
                 });
                 return;
               }
@@ -737,7 +737,7 @@ export const useAuthStore = create<AuthState>()(
           if (shouldEnforceScheduledDeletion && isScheduledDeletionActive(data.user.user_metadata as Record<string, unknown>)) {
             const scheduledAt = getScheduledDeletion(data.user.user_metadata as Record<string, unknown>);
             await runDeliberateSignOut();
-            throw new Error(`Account is scheduled for deletion on ${new Date(scheduledAt || '').toLocaleString()}. Contact contact@urganize.app to recover.`);
+            throw new Error(`Account is scheduled for deletion on ${new Date(scheduledAt || '').toLocaleString()}. Contact contact@urganize.co to recover.`);
           }
 
           const profile = await getOrCreateProfile(data.user);

@@ -98,7 +98,7 @@ const subprocessors = [
   },
   {
     name: "Google Workspace",
-    purpose: "Email correspondence (contact@urganize.app)",
+    purpose: "Email correspondence (contact@urganize.co)",
     data: "Email content and addresses",
   },
   {
@@ -162,10 +162,10 @@ export default function SubprocessorsPage() {
             We may add, remove, or replace subprocessors as Urganize evolves.
             When we do, this page changes in the same release. Questions:{" "}
             <a
-              href="mailto:contact@urganize.app"
+              href="mailto:contact@urganize.co"
               className="font-medium text-[var(--marketing-accent)] hover:opacity-80"
             >
-              contact@urganize.app
+              contact@urganize.co
             </a>
             . See also our{" "}
             <Link

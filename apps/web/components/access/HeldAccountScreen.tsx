@@ -187,7 +187,7 @@ function WaitlistShare({ share, signingOut, onSignOut }: { share: ShareView; sig
               <Icon className="size-5" aria-hidden="true" />
             </a>
           ))}
-          <a href="mailto:contact@urganize.app" className="min-h-11 content-center hover:text-content-primary">
+          <a href="mailto:contact@urganize.co" className="min-h-11 content-center hover:text-content-primary">
             Email
           </a>
         </div>

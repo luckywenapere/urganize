@@ -46,7 +46,7 @@ function ensureConfigured(): boolean {
   if (configured !== null) return configured;
   const publicKey = process.env.NEXT_PUBLIC_WEB_PUSH_VAPID_PUBLIC_KEY?.trim();
   const privateKey = process.env.WEB_PUSH_VAPID_PRIVATE_KEY?.trim();
-  const contact = process.env.WEB_PUSH_CONTACT?.trim() || 'mailto:contact@urganize.app';
+  const contact = process.env.WEB_PUSH_CONTACT?.trim() || 'mailto:contact@urganize.co';
   if (!publicKey || !privateKey) {
     configured = false;
     return configured;

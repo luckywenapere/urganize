@@ -6,7 +6,7 @@ import { sendViaResend } from './transport';
 // the request shape, and that no provider outage or timeout ever throws.
 
 const input = {
-  from: 'Urganize <team@urganize.app>',
+  from: 'Urganize <team@urganize.co>',
   to: 'a@b.com',
   subject: 's',
   html: '<p>h</p>',
@@ -26,7 +26,7 @@ describe('sendViaResend', () => {
 
     const result = await sendViaResend('re_key', {
       ...input,
-      replyTo: 'contact@urganize.app',
+      replyTo: 'contact@urganize.co',
     });
     expect(result).toEqual({ ok: true, id: 'msg_1' });
 
@@ -35,9 +35,9 @@ describe('sendViaResend', () => {
     const headers = (init as RequestInit).headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer re_key');
     const body = JSON.parse((init as RequestInit).body as string);
-    expect(body.from).toBe('Urganize <team@urganize.app>');
+    expect(body.from).toBe('Urganize <team@urganize.co>');
     expect(body.to).toEqual(['a@b.com']);
-    expect(body.reply_to).toBe('contact@urganize.app');
+    expect(body.reply_to).toBe('contact@urganize.co');
     expect(body.html).toBe('<p>h</p>');
     expect(body.text).toBe('t');
   });

@@ -36,7 +36,7 @@ import { DAYZERO_PENDING_COOKIE, DAYZERO_PLAN, type DayzeroClaimState } from '@/
 import { clearDayzeroActivatedFlag } from '@/components/providers/DayzeroClaimer';
 
 const DAYZERO_URL = 'https://dayzero.ltd';
-const SUPPORT_MAILTO = 'mailto:contact@urganize.app?subject=Day%20Zero%20license';
+const SUPPORT_MAILTO = 'mailto:contact@urganize.co?subject=Day%20Zero%20license';
 const SIGN_IN_PATH = `/login?next=${encodeURIComponent('/dayzero/callback')}`;
 
 type View = 'checking' | 'start' | 'needs_account' | 'attached' | 'other_account' | 'expired' | 'error';

@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
   });
   if (!send.ok) {
     console.error('[help] send failed', send.reason ?? 'error');
-    return NextResponse.json({ error: 'Could not send that. Try again, or email support@urganize.app.' }, { status: 502 });
+    return NextResponse.json({ error: 'Could not send that. Try again, or email support@urganize.co.' }, { status: 502 });
   }
 
   return NextResponse.json({ ok: true });

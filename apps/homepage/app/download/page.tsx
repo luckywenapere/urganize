@@ -108,7 +108,7 @@ export default async function DownloadPage() {
           <p className="mt-10 text-sm text-[var(--marketing-text-subtle)]">
             Always up to date.{" "}
             <a
-              href="mailto:contact@urganize.app?subject=Urganize%20for%20Android"
+              href="mailto:contact@urganize.co?subject=Urganize%20for%20Android"
               className="text-[var(--marketing-accent)] hover:opacity-80"
             >
               Get help

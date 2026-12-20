@@ -9,7 +9,7 @@ import { MONO, OUTLINE, PRIMARY, QUIET_LINK } from './TrmParts';
 // mocks docs/mocks/distribution-limits): how much is used this month, and, when
 // a release is past it, the choice to pay for that one release.
 
-const LABEL_MAILTO = 'mailto:contact@urganize.app?subject=Label%20plan';
+const LABEL_MAILTO = 'mailto:contact@urganize.co?subject=Label%20plan';
 
 function resetDay(iso: string): string {
   // resetsAt is midnight Lagos on the 1st; read it in Lagos so it says "Nov 1".

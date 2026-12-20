@@ -5,7 +5,7 @@
 //   RESEND_API_KEY  — server-only API key (re_…). Presence of this AND
 //     EMAIL_FROM is the feature switch; unset, every send is a silent no-op.
 //   EMAIL_FROM      — the default verified sender, e.g.
-//     "Urganize <hello@urganize.app>". Must be on a domain verified in Resend.
+//     "Urganize <hello@urganize.co>". Must be on a domain verified in Resend.
 //   EMAIL_REPLY_TO  — optional. A real, human-read mailbox so a confused
 //     recipient's reply lands somewhere.
 //
@@ -34,17 +34,17 @@ export function isEmailConfigured(): boolean {
  *  a per-template `fromAddress` or `replyTo` may name. The address in EMAIL_FROM is
  *  the default and is expected to be one of these. */
 export const SENDER_ALLOWLIST = [
-  'hello@urganize.app',
-  'lucky@urganize.app',
-  'team@urganize.app',
+  'hello@urganize.co',
+  'lucky@urganize.co',
+  'team@urganize.co',
   // Per-template senders (2026-10-16). All on the root domain, verified in
   // Resend; no mailbox is needed to send, only to receive replies.
-  'notifications@urganize.app',
-  'verify@urganize.app',
-  'billing@urganize.app',
-  'wenapere@urganize.app',
-  'alerts@urganize.app',
-  'support@urganize.app',
+  'notifications@urganize.co',
+  'verify@urganize.co',
+  'billing@urganize.co',
+  'wenapere@urganize.co',
+  'alerts@urganize.co',
+  'support@urganize.co',
 ] as const;
 
 export type AllowedSender = (typeof SENDER_ALLOWLIST)[number];

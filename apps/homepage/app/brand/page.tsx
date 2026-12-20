@@ -129,7 +129,7 @@ export default function BrandPage() {
               How Urganize looks, how it speaks and what it stands for, plus the logos and
               images that represent us. Using anything here? Use it exactly as it is, and{" "}
               <a
-                href="mailto:contact@urganize.app?subject=Urganize%20-%20Brand"
+                href="mailto:contact@urganize.co?subject=Urganize%20-%20Brand"
                 className="text-[var(--marketing-text)] underline underline-offset-2"
               >
                 ask us
@@ -387,10 +387,10 @@ export default function BrandPage() {
             <p className={`mt-1.5 text-sm ${bodyText}`}>
               Press questions:{" "}
               <a
-                href="mailto:contact@urganize.app?subject=Urganize%20-%20Press"
+                href="mailto:contact@urganize.co?subject=Urganize%20-%20Press"
                 className="text-[var(--marketing-accent)] hover:opacity-80"
               >
-                contact@urganize.app
+                contact@urganize.co
               </a>
             </p>
           </section>

@@ -8,23 +8,23 @@ import { composeFromHeader, composeReplyTo, extractAddress } from './headers';
 
 describe('composeFromHeader', () => {
   it('replaces only the display name, keeping the verified address', () => {
-    expect(composeFromHeader('Urganize <team@urganize.app>', 'Oyin via Urganize')).toBe(
-      'Oyin via Urganize <team@urganize.app>'
+    expect(composeFromHeader('Urganize <team@urganize.co>', 'Oyin via Urganize')).toBe(
+      'Oyin via Urganize <team@urganize.co>'
     );
   });
 
   it('wraps a bare configured address', () => {
-    expect(composeFromHeader('team@urganize.app', 'Oyin via Urganize')).toBe(
-      'Oyin via Urganize <team@urganize.app>'
+    expect(composeFromHeader('team@urganize.co', 'Oyin via Urganize')).toBe(
+      'Oyin via Urganize <team@urganize.co>'
     );
   });
 
   it('returns the configured value untouched with no usable label', () => {
-    expect(composeFromHeader('Urganize <team@urganize.app>')).toBe(
-      'Urganize <team@urganize.app>'
+    expect(composeFromHeader('Urganize <team@urganize.co>')).toBe(
+      'Urganize <team@urganize.co>'
     );
-    expect(composeFromHeader('Urganize <team@urganize.app>', '   ')).toBe(
-      'Urganize <team@urganize.app>'
+    expect(composeFromHeader('Urganize <team@urganize.co>', '   ')).toBe(
+      'Urganize <team@urganize.co>'
     );
   });
 
@@ -33,8 +33,8 @@ describe('composeFromHeader', () => {
     // line breaks must never reach the header — any of them could smuggle a
     // different sending address or an extra header.
     const hostile = 'Evil <attacker@evil.com>\r\nBcc: x@y.z" via Urganize';
-    const composed = composeFromHeader('Urganize <team@urganize.app>', hostile);
-    expect(composed.endsWith('<team@urganize.app>')).toBe(true);
+    const composed = composeFromHeader('Urganize <team@urganize.co>', hostile);
+    expect(composed.endsWith('<team@urganize.co>')).toBe(true);
     expect(composed).not.toContain('attacker@evil.com>');
     expect(composed).not.toContain('\r');
     expect(composed).not.toContain('\n');
@@ -42,9 +42,9 @@ describe('composeFromHeader', () => {
   });
 
   it('caps an absurdly long label', () => {
-    const composed = composeFromHeader('Urganize <team@urganize.app>', 'x'.repeat(300));
+    const composed = composeFromHeader('Urganize <team@urganize.co>', 'x'.repeat(300));
     expect(composed.length).toBeLessThan(120);
-    expect(composed.endsWith('<team@urganize.app>')).toBe(true);
+    expect(composed.endsWith('<team@urganize.co>')).toBe(true);
   });
 });
 
@@ -53,12 +53,12 @@ describe('composeReplyTo', () => {
     // The whole point of the work-request answer email: the From address is
     // always our verified sender, so Reply is the only thing that can put the
     // two people in touch.
-    expect(composeReplyTo('hello@urganize.app', 'dami@example.com')).toBe('dami@example.com');
+    expect(composeReplyTo('hello@urganize.co', 'dami@example.com')).toBe('dami@example.com');
   });
 
   it('falls back to the configured mailbox with no usable override', () => {
-    expect(composeReplyTo('hello@urganize.app')).toBe('hello@urganize.app');
-    expect(composeReplyTo('hello@urganize.app', '   ')).toBe('hello@urganize.app');
+    expect(composeReplyTo('hello@urganize.co')).toBe('hello@urganize.co');
+    expect(composeReplyTo('hello@urganize.co', '   ')).toBe('hello@urganize.co');
   });
 
   it('returns null when neither is set', () => {
@@ -76,17 +76,17 @@ describe('composeReplyTo', () => {
       '"a"@b.com',
       `${'x'.repeat(300)}@b.com`,
     ]) {
-      expect(composeReplyTo('hello@urganize.app', hostile)).toBe('hello@urganize.app');
+      expect(composeReplyTo('hello@urganize.co', hostile)).toBe('hello@urganize.co');
     }
   });
 });
 
 describe('extractAddress', () => {
   it('pulls the bare address out of a full From header', () => {
-    expect(extractAddress('Urganize <team@urganize.app>')).toBe('team@urganize.app');
+    expect(extractAddress('Urganize <team@urganize.co>')).toBe('team@urganize.co');
   });
 
   it('returns a bare address as-is', () => {
-    expect(extractAddress('team@urganize.app')).toBe('team@urganize.app');
+    expect(extractAddress('team@urganize.co')).toBe('team@urganize.co');
   });
 });

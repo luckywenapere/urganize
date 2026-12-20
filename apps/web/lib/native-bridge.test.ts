@@ -150,7 +150,7 @@ describe('isFirstPartyUrl', () => {
     expect(isFirstPartyUrl('https://evilurganize.co/')).toBe(false);
     expect(isFirstPartyUrl('https://urganize.co.evil.test/')).toBe(false);
     expect(isFirstPartyUrl('https://checkout.paystack.com/x')).toBe(false);
-    expect(isFirstPartyUrl('mailto:hi@urganize.app')).toBe(false);
+    expect(isFirstPartyUrl('mailto:hi@urganize.co')).toBe(false);
     expect(isFirstPartyUrl('garbage')).toBe(false);
   });
 });
