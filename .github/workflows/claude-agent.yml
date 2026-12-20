@@ -1,0 +1,75 @@
+# Turns a labelled issue into a pull request (#1635).
+#
+# Add agent:build to an issue and Claude Code reads it, makes the change on a
+# new branch, runs `pnpm check` and opens a pull request that says Fixes #N.
+# Add agent:mock to a feature issue and it makes the mock only (mocks first,
+# then Oyin's yes, then code). Start a comment with "@claude ..." on the issue or the pull
+# request to ask for changes.
+#
+# Oyin reviews and merges every pull request. The agent never merges and never
+# adds [deploy], so nothing it does reaches production. Its only secret is
+# CLAUDE_CODE_OAUTH_TOKEN (made with `claude setup-token`); it gets no
+# Supabase, Vercel or bot keys. Only Oyin's labels and comments start it, and
+# one run goes at a time.
+name: Claude agent
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+concurrency:
+  group: claude-agent
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  agent:
+    # Only Oyin starts it, and only on his own issues or on pull requests that
+    # he or the agent opened, so a stranger's issue text never reaches an agent
+    # that can push (this repo is public). Comments other people leave on those
+    # threads are still read, so keep an eye on who comments before you label.
+    if: >-
+      github.event.sender.login == 'luckywenapere' && (
+        (github.event_name == 'issues' &&
+          github.event.issue.user.login == 'luckywenapere' &&
+          (github.event.label.name == 'agent:build' || github.event.label.name == 'agent:mock')) ||
+        (github.event_name == 'issue_comment' &&
+          contains(fromJSON('["luckywenapere","claude[bot]"]'), github.event.issue.user.login) &&
+          startsWith(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review_comment' &&
+          contains(fromJSON('["luckywenapere","claude[bot]"]'), github.event.pull_request.user.login) &&
+          startsWith(github.event.comment.body, '@claude'))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: ${{ github.event.label.name || 'agent:build' }}
+          claude_args: |
+            --max-turns 80
+            --allowedTools "Bash(pnpm:*),Bash(node:*),Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*)"
+            --append-system-prompt "Follow CLAUDE.md. When started from an issue, work on one new branch and keep the work to one commit whose message ends with Fixes #N for the issue. When started from a comment on an existing pull request, push your change to that pull request branch and never open a second pull request. Never put [deploy] in a commit message and never merge. For a product change add the changelog entry and the version bump as CLAUDE.md says. Run pnpm check before you push. For an issue run, open the pull request with gh pr create, with a body that starts with Fixes #N and says what changed, Before and After. If the issue has the agent:mock label, make only the mock under docs/mocks following the urganize-mocks skill and change no app code. Never apply database changes, and never touch payments, auth, secrets or env vars. If the issue needs any of that, stop and comment on the issue saying why."
