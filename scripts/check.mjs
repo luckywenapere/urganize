@@ -2,16 +2,20 @@
 // pnpm check: every gate main must pass, in one command (#1587).
 //
 // Runs the product app's tests, lint and types, plus the marketing site's lint
-// and types, and prints only what failed. Lint and types run side by side; the
-// tests run after them, on their own (#1623): run alongside four other
-// processes on a laptop, the guard tests that read every source file went past
-// even a 30 second limit, so pushes failed on time, never on an assertion. Exit 0 means main may
-// receive this code. The pre-push hook (.githooks/pre-push) runs it before
+// and types, and prints only what failed. The checks run one after another
+// (#1646): run side by side on a laptop that other work is also using, the
+// tests timed out or never started a worker, so pushes failed on time, never
+// on an assertion (#1623 moved only the tests apart; that was not enough).
+// Lint and types go first because they are quick; each result prints as it
+// finishes. --parallel runs lint and types side by side again, tests still
+// last, for a machine with room to spare. Exit 0 means main may receive this
+// code. The pre-push hook (.githooks/pre-push) runs it before
 // every push, and the product's Vercel build runs the same tests again
 // (apps/web/turbo.json), so a red main cannot go live either way.
 //
 //   pnpm check            everything
 //   pnpm check --only=web-test,web-lint   a subset, by name
+//   pnpm check --parallel                 lint and types side by side, then tests
 
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -20,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CHECKS = [
-  // `alone`: waits for the other checks, then runs with the machine to itself.
+  // `alone`: always runs last, with the machine to itself, even with --parallel.
   { name: 'web-test', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'vitest', 'run', '--reporter=dot'], alone: true },
   { name: 'web-lint', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'] },
   { name: 'web-types', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'tsc', '--noEmit'] },
@@ -60,10 +64,16 @@ if (only && selected.length !== only.length) {
 }
 
 console.log(`Checking: ${selected.map((check) => check.name).join(', ')}`);
-const together = await Promise.all(selected.filter((check) => !check.alone).map(run));
-const alone = [];
-for (const check of selected.filter((item) => item.alone)) alone.push(await run(check));
-const results = [...alone, ...together];
+const parallel = process.argv.includes('--parallel');
+const report = (result) => {
+  console.log(`${result.ok ? 'pass' : 'FAIL'}  ${result.name}  ${result.seconds}s`);
+  return result;
+};
+const first = selected.filter((check) => !check.alone);
+const results = [];
+if (parallel) results.push(...(await Promise.all(first.map((check) => run(check).then(report)))));
+else for (const check of first) results.push(report(await run(check)));
+for (const check of selected.filter((item) => item.alone)) results.push(report(await run(check)));
 const failed = results.filter((result) => !result.ok);
 
 for (const result of failed) {

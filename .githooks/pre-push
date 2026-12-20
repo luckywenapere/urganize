@@ -37,6 +37,6 @@ if [ "$needs_check" = 0 ]; then
   exit 0
 fi
 
-echo "pre-push: running pnpm check (tests, lint, types; about 2 minutes)"
+echo "pre-push: running pnpm check (lint, types, then tests, one at a time; several minutes)"
 root=$(git rev-parse --show-toplevel)
 exec node "$root/scripts/check.mjs"
