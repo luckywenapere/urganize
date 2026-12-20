@@ -22,9 +22,9 @@ export const COMING_SOON: Partial<Record<ShellAreaKey, ComingSoonCopy>> = {
     title: 'Audience',
     question: 'Who are the fans, and what is the data saying?',
     willDo: [
-      'Collect fan emails from a rollout page and keep them in one place.',
-      'See streaming and social numbers next to the rollout that moved them.',
-      'Find out which rollouts brought the most new fans.',
+      'Collect fan emails from a drop page and keep them in one place.',
+      'See streaming and social numbers next to the drop that moved them.',
+      'Find out which drops brought the most new fans.',
     ],
   },
   relationships: {
@@ -32,8 +32,8 @@ export const COMING_SOON: Partial<Record<ShellAreaKey, ComingSoonCopy>> = {
     question: 'Who do we work with?',
     willDo: [
       'Keep every producer, designer, DJ, curator and promoter in one book.',
-      'See what each person delivered on past rollouts.',
-      'Invite someone to a rollout in one tap.',
+      'See what each person delivered on past drops.',
+      'Invite someone to a drop in one tap.',
     ],
   },
 };

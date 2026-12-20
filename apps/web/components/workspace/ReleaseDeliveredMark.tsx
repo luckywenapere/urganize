@@ -29,7 +29,7 @@ export function ReleaseDeliveredMark({ total, done }: { total: number; done: num
   if (!isReleaseDelivered(total, done)) return null;
 
   return (
-    <span className="flex shrink-0 items-center" aria-label="Every activity on this rollout is done">
+    <span className="flex shrink-0 items-center" aria-label="Every activity on this drop is done">
       <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
         Delivered
       </span>

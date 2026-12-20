@@ -36,8 +36,8 @@ export function paywallIntro(draft: CareerDraft | null, displayName: string): Pa
     const artist = artists[0];
     const name = artist.name.trim();
     if (artist.next === 'music_out') {
-      busyTitle = self ? 'Getting your rollout ready' : `Getting ${name}’s rollout ready`;
-      title = self ? 'Your rollout is ready to start.' : `${name}’s rollout is ready to start.`;
+      busyTitle = self ? 'Getting your drop ready' : `Getting ${name}’s drop ready`;
+      title = self ? 'Your drop is ready to start.' : `${name}’s drop is ready to start.`;
       const day = shortDay(artist.date);
       lead = day ? `Your release on ${day}, week by week` : 'Your release, week by week';
     } else {

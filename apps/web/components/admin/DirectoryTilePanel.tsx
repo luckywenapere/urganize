@@ -35,7 +35,7 @@ export function DirectoryTilePanel({ tile }: { tile: DirectoryTile }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label
           text="Directory"
-          info="Whether people in the directory turn into work. The big number is rollouts that started in the directory and went live this month, the one that matters. The rest are the road to it."
+          info="Whether people in the directory turn into work. The big number is drops that started in the directory and went live this month, the one that matters. The rest are the road to it."
         />
         <Link
           href="/admin/directory"
@@ -49,7 +49,7 @@ export function DirectoryTilePanel({ tile }: { tile: DirectoryTile }) {
         <div className="rounded-xl border border-brand/40 bg-brand/5 p-4 sm:col-span-2 lg:col-span-1">
           <Label
             text="Live from the directory"
-            info="Rollouts that a directory request named when it was accepted, and that went live this month (the release day arrived, or every activity was done). Counted once each. Not tracked until requests record which rollout they started."
+            info="Drops that a directory request named when it was accepted, and that went live this month (the release day arrived, or every activity was done). Counted once each. Not tracked until requests record which drop they started."
           />
           <p className="mt-1 font-display text-3xl font-semibold tabular-nums text-content-primary">
             {formatCount(tile.liveThisMonth)}

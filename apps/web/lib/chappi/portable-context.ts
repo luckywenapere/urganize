@@ -198,7 +198,7 @@ export function formatReleaseContext(input: {
 
   sections.push(
     [
-      `Rollout: ${release.title}`,
+      `Drop: ${release.title}`,
       `Artist: ${release.artistName || 'not set'}`,
       `Type: ${release.releaseType || 'single'}`,
       `Date: ${release.releaseDate || 'not set'} (${describeRunway(release.releaseDate ?? null, today)})`,
@@ -208,7 +208,7 @@ export function formatReleaseContext(input: {
   );
 
   if (release.description?.trim()) {
-    sections.push(`What this rollout is:\n${release.description.trim()}`);
+    sections.push(`What this drop is:\n${release.description.trim()}`);
   }
 
   if (overdue.length) {

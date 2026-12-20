@@ -88,12 +88,12 @@ export type StalledAt = {
 export function stalledStage(facts: StageFacts): StalledAt {
   const hasRollout = facts.realReleases > 0;
   const hasTeammate = facts.members > 1 || Boolean(facts.firstInviteAt);
-  if (!hasRollout && !hasTeammate) return { stage: 'activate', missing: 'No rollout or teammate yet' };
-  if (!hasRollout) return { stage: 'activate', missing: 'No rollout yet' };
+  if (!hasRollout && !hasTeammate) return { stage: 'activate', missing: 'No drop or teammate yet' };
+  if (!hasRollout) return { stage: 'activate', missing: 'No drop yet' };
   if (!hasTeammate) return { stage: 'activate', missing: 'No teammate yet' };
   if (!facts.paying) return { stage: 'convert', missing: 'Not paying yet' };
   if (!facts.firstLiveAt) return { stage: 'first_release', missing: 'No release live yet' };
-  if (!facts.secondReleaseStarted) return { stage: 'second_release', missing: 'No second rollout yet' };
+  if (!facts.secondReleaseStarted) return { stage: 'second_release', missing: 'No second drop yet' };
   return { stage: 'expand', missing: 'Every stage done, quiet anyway' };
 }
 
@@ -112,9 +112,9 @@ export function firstName(name: string | null | undefined): string | null {
 
 /** A plain, editable opener for each stage. The founder rewrites it freely. */
 const STAGE_ASK: Record<StalledStage, string> = {
-  activate: 'I saw you set up your team on Urganize. Is anything stopping you from getting your first rollout going with your team?',
+  activate: 'I saw you set up your team on Urganize. Is anything stopping you from getting your first drop going with your team?',
   convert: 'Your trial on Urganize has ended. Is there anything you need from us before you pick a plan?',
-  first_release: 'How is your rollout going? Is anything stopping the release from going live?',
+  first_release: 'How is your drop going? Is anything stopping the release from going live?',
   second_release: 'Congratulations on your release going live. What is next for you, and can we help you plan it?',
   expand: 'I noticed things went quiet on Urganize this week. How are things going, and is there anything we can do better?',
 };

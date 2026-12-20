@@ -52,7 +52,7 @@ describe('ideasPathFor (routing by persona)', () => {
     }
   });
 
-  it('anyone who does not own the rollout chimes in', () => {
+  it('anyone who does not own the drop chimes in', () => {
     expect(ideasPathFor({ isOwner: false, persona: 'music_manager', teammateCount: 3 })).toBe('chime_in');
     expect(ideasPathFor({ isOwner: false, persona: 'independent_artist', teammateCount: 0 })).toBe('chime_in');
   });
@@ -94,7 +94,7 @@ describe('ideasToExtraNotes', () => {
 });
 
 describe('invite redirect validation', () => {
-  it('accepts the rollout path and other dashboard paths', () => {
+  it('accepts the drop path and other dashboard paths', () => {
     expect(safeInviteNextPath('/home?release=abc')).toBe('/home?release=abc');
     expect(safeInviteNextPath('/home')).toBe('/home');
     expect(safeInviteNextPath('/home')).toBe('/home');
@@ -119,7 +119,7 @@ describe('invite redirect validation', () => {
     }
   });
 
-  it('the rollout path itself passes the check', () => {
+  it('the drop path itself passes the check', () => {
     expect(safeInviteNextPath(rolloutIdeasPath('r 1/2'))).toBe('/home?release=r%201%2F2');
   });
 
@@ -145,7 +145,7 @@ describe('copy lines', () => {
     expect(chimeInShareText({ senderName: 'Oyin', releaseTitle: 'Ohema', link: 'https://x.y/join/a' })).toBe(
       'Oyin wants you to chime in on Ohema\nhttps://x.y/join/a'
     );
-    expect(chimeInAskLine('', '')).toBe('Your teammate wants you to chime in on a rollout');
+    expect(chimeInAskLine('', '')).toBe('Your teammate wants you to chime in on a drop');
   });
 });
 
@@ -164,7 +164,7 @@ describe('recipients', () => {
     });
   });
 
-  it('an ask only reaches people on the rollout, never the asker, each once', () => {
+  it('an ask only reaches people on the drop, never the asker, each once', () => {
     expect(
       chimeInAskRecipients({
         requested: ['a', 'stranger', 'me', 'a', 'b', 7, ''],
@@ -184,7 +184,7 @@ describe('recipients', () => {
 });
 
 describe('isRolloutArtist', () => {
-  it('ticks an artist account named for the rollout artist', () => {
+  it('ticks an artist account named for the drop artist', () => {
     expect(isRolloutArtist({ role: 'artist', artistName: 'Dorian ' }, 'dorian')).toBe(true);
     expect(isRolloutArtist({ role: 'artist', artistName: null, name: 'Dorian' }, 'Dorian')).toBe(true);
   });

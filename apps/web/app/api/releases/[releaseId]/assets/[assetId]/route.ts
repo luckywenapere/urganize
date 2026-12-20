@@ -28,7 +28,7 @@ export async function DELETE(
   const { releaseId, assetId } = await context.params;
   if (!releaseId || !assetId) {
     return NextResponse.json(
-      { error: 'Rollout id and asset id are required.' },
+      { error: 'Drop id and asset id are required.' },
       { status: 400 }
     );
   }
@@ -64,7 +64,7 @@ export async function DELETE(
   // Defense in depth: confirm the asset belongs to the URL's release.
   if (fetchResult.data.release_id !== releaseId) {
     return NextResponse.json(
-      { error: 'Asset does not belong to this rollout.' },
+      { error: 'Asset does not belong to this drop.' },
       { status: 404 }
     );
   }

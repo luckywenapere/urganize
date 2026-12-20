@@ -409,7 +409,7 @@ function WorkedTogether({ rows }: { rows: WorkedTogetherRow[] }) {
         <h2 className="text-sm font-semibold text-content-primary">Worked together</h2>
         {rollouts > 0 ? (
           <span className="font-mono text-[13px] text-brand">
-            {rollouts} {rollouts === 1 ? 'rollout' : 'rollouts'}
+            {rollouts} {rollouts === 1 ? 'drop' : 'drops'}
           </span>
         ) : null}
       </div>

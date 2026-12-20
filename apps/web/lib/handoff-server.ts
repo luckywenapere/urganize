@@ -130,7 +130,7 @@ async function loadHandoffMembers(
   if (!people.has(release.owner_user_id)) {
     const profiles = await loadProfilesByIds(admin, [release.owner_user_id]);
     const profile = profiles.get(release.owner_user_id) as { name?: string; email?: string } | undefined;
-    people.set(release.owner_user_id, asText(profile?.name) ?? asText(profile?.email) ?? 'Rollout owner');
+    people.set(release.owner_user_id, asText(profile?.name) ?? asText(profile?.email) ?? 'Drop owner');
   }
   const list = [...people.entries()].map(([userId, name]) => {
     const isYou = userId === viewerId;
@@ -421,7 +421,7 @@ export async function applyHandoffAction(
 
   if (change.action === 'lead') {
     if (actorUserId !== release.owner_user_id) {
-      return { ok: false, status: 403, error: 'Only the rollout owner can change the lead time.' };
+      return { ok: false, status: 403, error: 'Only the drop owner can change the lead time.' };
     }
     const metadata = await freshMetadata(admin, releaseId);
     if (!metadata) return { ok: false, status: 500, error: 'Could not save the lead time.' };
@@ -432,13 +432,13 @@ export async function applyHandoffAction(
   const view = payload.items.find((entry) => entry.key === change.item);
   if (!view) return { ok: false, status: 400, error: 'Unknown item.' };
   if (!view.canAct) {
-    return { ok: false, status: 403, error: 'Only the rollout owner or the person it belongs to can do that.' };
+    return { ok: false, status: 403, error: 'Only the drop owner or the person it belongs to can do that.' };
   }
   const task = loaded.tasks.get(change.item) ?? null;
 
   if (change.action === 'owner') {
     if (!payload.members.some((member) => member.userId === change.ownerUserId)) {
-      return { ok: false, status: 400, error: 'Pick someone on this rollout’s team.' };
+      return { ok: false, status: 400, error: 'Pick someone on this drop’s team.' };
     }
     const metadata = await freshMetadata(admin, releaseId);
     if (!metadata) return { ok: false, status: 500, error: 'Could not change the owner.' };

@@ -51,19 +51,20 @@ export function isDbReleaseType(value: unknown): value is DbReleaseType {
  * SetReleaseDateCard: a release still carrying the default has never been
  * named, and there is no other rename affordance anywhere in the app.
  */
-export const DEFAULT_RELEASE_TITLE = 'Untitled rollout';
+export const DEFAULT_RELEASE_TITLE = 'Untitled drop';
 
 /** The tip beside the title field in the create dialog: what a blank title becomes. */
 export const TITLE_SKIP_TIP = `Skip it and we’ll call it “${DEFAULT_RELEASE_TITLE}”. You can name it later.`;
 
 /**
  * Every title the SERVER has ever applied to an unnamed release. The default
- * was "Untitled release" until the 2026-09-09 rollout rename, and rows created
- * before then still carry it, so comparing against DEFAULT_RELEASE_TITLE alone
+ * was "Untitled release" until the 2026-09-09 rollout rename, then "Untitled
+ * rollout" until the 2026-12-20 drop rename (#1634), and rows created before
+ * then still carry them, so comparing against DEFAULT_RELEASE_TITLE alone
  * treats those rows as deliberately named. That is how the date card's name
  * field quietly stopped appearing for them.
  */
-export const DEFAULT_RELEASE_TITLES: readonly string[] = [DEFAULT_RELEASE_TITLE, 'Untitled release'];
+export const DEFAULT_RELEASE_TITLES: readonly string[] = [DEFAULT_RELEASE_TITLE, 'Untitled rollout', 'Untitled release'];
 
 const DEFAULT_RELEASE_TITLE_KEYS = new Set(
   DEFAULT_RELEASE_TITLES.map((title) => title.toLowerCase())

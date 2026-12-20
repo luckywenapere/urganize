@@ -137,7 +137,7 @@ export function buildFounderAlertFacts(context: FounderAlertContext): Array<[str
     ['Owner', owner],
     ['Contact', ownerEmail],
     ['Days since signup', formatCount(context.daysSinceSignup)],
-    ['Rollouts in trial', formatCount(context.releasesDuringTrial)],
+    ['Drops in trial', formatCount(context.releasesDuringTrial)],
     ['Tasks in trial', formatCount(context.tasksDuringTrial)],
   ];
 

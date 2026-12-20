@@ -134,7 +134,7 @@ export function RolloutPhoneHeader({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Rollout menu"
+              aria-label="Drop menu"
               aria-haspopup="dialog"
               data-tour="rollout-menu"
               className="motion-focus motion-press -mr-2 grid h-11 w-11 touch-manipulation place-items-center rounded-full text-content-secondary transition-colors hover:bg-bg-hover hover:text-content-primary"

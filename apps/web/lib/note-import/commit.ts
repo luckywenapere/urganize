@@ -50,7 +50,7 @@ export function parseCommitPayload(
     let releaseId: string | null = null;
     if (entry.releaseId !== null && entry.releaseId !== undefined) {
       if (typeof entry.releaseId !== 'string' || !UUID.test(entry.releaseId)) {
-        return { ok: false, error: 'A rollout id was not valid.' };
+        return { ok: false, error: 'A drop id was not valid.' };
       }
       releaseId = entry.releaseId;
     }

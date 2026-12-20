@@ -105,7 +105,7 @@ export function RolloutBanner({
         <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-content-tertiary" aria-hidden />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-content-primary">
-            New from your rollouts
+            New from your drops
           </h2>
           <p className="mt-1 text-sm text-content-secondary">
             Add what you want. Nothing changes until you tap.

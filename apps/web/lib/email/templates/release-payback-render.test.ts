@@ -30,12 +30,12 @@ describe('ReleasePaybackQuestionEmail', () => {
   it('still reads properly with no name or no title', async () => {
     const { text } = await renderEmail(ReleasePaybackQuestionEmail({ ...base, recipientName: '', releaseTitle: '' }));
     expect(text).toContain('Hey,');
-    expect(text).toContain('What did this rollout pay back?');
+    expect(text).toContain('What did this drop pay back?');
   });
 
   it('has the question as its subject', () => {
     expect(releasePaybackQuestionSubject('Ohema')).toBe('What did Ohema pay back?');
-    expect(releasePaybackQuestionSubject('  ')).toBe('What did this rollout pay back?');
+    expect(releasePaybackQuestionSubject('  ')).toBe('What did this drop pay back?');
   });
 
   it('is a reminder, so it can be turned off', () => {

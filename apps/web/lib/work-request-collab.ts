@@ -112,7 +112,7 @@ export function decideSharedRollout(input: {
  *  sentence makes a bad row in the catalogue. */
 export function sharedRolloutTitle(artistName: string): string {
   const name = artistName.trim();
-  return name ? `${name} rollout`.slice(0, 140) : 'Untitled rollout';
+  return name ? `${name} drop`.slice(0, 140) : 'Untitled drop';
 }
 
 export type TaskLinkDecision = 'link' | 'task_missing' | 'task_mismatch' | 'already_taken';

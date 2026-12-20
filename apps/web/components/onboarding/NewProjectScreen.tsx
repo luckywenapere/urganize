@@ -319,10 +319,10 @@ export function NewProjectScreen({
   const left = joined && (team?.rolloutCount ?? 0) > 0 ? (
     <>
       <Heading>
-        {teamName} has {team?.rolloutCount} {team?.rolloutCount === 1 ? 'rollout' : 'rollouts'}.
+        {teamName} has {team?.rolloutCount} {team?.rolloutCount === 1 ? 'drop' : 'drops'}.
       </Heading>
       <Lede>
-        Add what you&apos;re working on in {teamPicker}, or open one of the team&apos;s rollouts.
+        Add what you&apos;re working on in {teamPicker}, or open one of the team&apos;s drops.
       </Lede>
       <AccountChip place="top" name={account.name} email={account.email} onLogout={account.onLogout} logoutLabel="Log out" />
     </>
@@ -676,7 +676,7 @@ function InviteSheetBody({ getToken, onSent }: { getToken: () => Promise<string>
           ))}
         </div>
       </div>
-      <p className={hintClass}>They see everything in your team. You can limit them to chosen rollouts later, in Team.</p>
+      <p className={hintClass}>They see everything in your team. You can limit them to chosen drops later, in Team.</p>
       <button type="submit" disabled={!valid || busy} className={`${primaryButtonClass} mt-[18px]`}>
         {busy ? 'Sending…' : 'Send invite'}
       </button>

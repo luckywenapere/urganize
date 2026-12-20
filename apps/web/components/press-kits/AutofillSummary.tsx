@@ -56,7 +56,7 @@ export function AutofillSummary({ counts, filled, gapCount, onStart }: Props) {
             </p>
           ) : (
             <p className="text-sm text-content-primary">
-              We filled in parts from your rollouts.
+              We filled in parts from your drops.
             </p>
           )}
 

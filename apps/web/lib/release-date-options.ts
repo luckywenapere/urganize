@@ -105,7 +105,7 @@ export function rolloutsSameWeek(
 }
 
 function rolloutName(rollout: DateOptionRollout): string {
-  const title = rollout.title.trim() || 'another rollout';
+  const title = rollout.title.trim() || 'another drop';
   const artist = rollout.artistName.trim();
   return artist ? `${title} (${artist})` : title;
 }
@@ -152,7 +152,7 @@ export function buildReleaseDateOptions(input: {
         ? { key: 'pitch', ok: true, label: 'Time to pitch Spotify editorial' }
         : { key: 'pitch', ok: false, label: 'Too soon to pitch Spotify editorial' },
       clashes.length === 0
-        ? { key: 'clash', ok: true, label: 'No other rollout of yours that week' }
+        ? { key: 'clash', ok: true, label: 'No other drop of yours that week' }
         : { key: 'clash', ok: false, label: describeClash(clashes) },
     ];
     const best = !bestTaken && checks.every((check) => check.ok);

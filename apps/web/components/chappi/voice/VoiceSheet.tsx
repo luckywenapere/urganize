@@ -121,7 +121,7 @@ export function VoiceSheet({
           <div className="flex max-w-md flex-col items-center gap-4 text-center">
             <h2 className="font-display text-xl font-semibold text-content-primary">Talk to AI</h2>
             <p className="text-sm leading-6 text-content-secondary">
-              Say what you need, out loud: make a rollout plan, add an activity, move a date. AI answers, and does it. It asks before anything
+              Say what you need, out loud: make a drop plan, add an activity, move a date. AI answers, and does it. It asks before anything
               that can&apos;t be undone.
             </p>
             <p className="text-sm font-medium text-content-primary">

@@ -74,11 +74,11 @@ describe('orderHomeBlocks', () => {
 });
 
 describe('HOME_BLOCK_LABELS', () => {
-  it('calls the object a rollout, never a release', () => {
+  it('calls the object a drop, never a release', () => {
     for (const label of Object.values(HOME_BLOCK_LABELS)) {
       expect(label).not.toMatch(/release/i);
     }
-    expect(HOME_BLOCK_LABELS.rollouts).toBe('Rollouts');
+    expect(HOME_BLOCK_LABELS.rollouts).toBe('Drops');
     // The brief's own title.
     expect(HOME_BLOCK_LABELS.spend).toBe('Where the money went');
   });

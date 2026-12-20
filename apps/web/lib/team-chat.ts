@@ -183,7 +183,7 @@ export function buildTeamChatHistory(
 
 /** Added to UrgAns's instructions for a turn in a team chat. */
 export function teamChatPrompt(input: { room: TeamChatRoom; title: string; askerName: string }): string {
-  const place = input.room.kind === 'rollout' ? `the rollout "${input.title}"` : `the project "${input.title}"`;
+  const place = input.room.kind === 'rollout' ? `the drop "${input.title}"` : `the project "${input.title}"`;
   return [
     `You are in the team chat for ${place}. Several people from the team talk here, and every message shows who wrote it as "Name: message".`,
     `${input.askerName} tagged you. Answer ${input.askerName}, briefly, and remember the whole team reads your answer.`,

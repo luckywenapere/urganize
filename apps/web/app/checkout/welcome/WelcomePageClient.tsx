@@ -117,7 +117,7 @@ export default function WelcomePageClient() {
           }}
           className="flex min-h-12 w-full items-center justify-center rounded-full bg-brand px-5 text-base font-semibold text-content-inverse hover:bg-brand-hover"
         >
-          Start your first rollout
+          Start your first drop
         </button>
         {callUrl ? (
           <a

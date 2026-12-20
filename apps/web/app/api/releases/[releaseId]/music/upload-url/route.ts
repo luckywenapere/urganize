@@ -28,7 +28,7 @@ export async function POST(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return badRequest('Rollout id is required.');
+  if (!releaseId) return badRequest('Drop id is required.');
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {

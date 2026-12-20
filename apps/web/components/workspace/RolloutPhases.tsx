@@ -85,7 +85,7 @@ export function RolloutPhaseStrip({
       {lead ? (
         <p
           className={`flex min-w-0 items-baseline gap-1.5 text-xs ${compact ? 'lg:hidden' : 'hidden'}`}
-          aria-label="Rollout phase"
+          aria-label="Drop phase"
           data-phase-line
         >
           <span className={`shrink-0 font-semibold ${lead.state === 'current' ? 'text-brand' : 'text-content-primary'}`}>
@@ -103,7 +103,7 @@ export function RolloutPhaseStrip({
       <ol
         className={`grid gap-2 ${compact ? 'hidden lg:grid' : ''}`}
         style={{ gridTemplateColumns: `repeat(${Math.max(shown.length, 1)}, minmax(0, 1fr))` }}
-        aria-label="Rollout phases"
+        aria-label="Drop phases"
       >
         {shown.map((summary) => {
           const dates = formatPhaseDates(summary);

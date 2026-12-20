@@ -129,7 +129,7 @@ export function buildDirectoryBioContext(input: DirectoryBioInput): DirectoryBio
 
   const verified = [...counts.entries()]
     .filter(([, delivered]) => delivered > 0)
-    .map(([role, delivered]) => `${roleLabel(role)}: ${delivered} ${delivered === 1 ? 'rollout' : 'rollouts'} delivered`);
+    .map(([role, delivered]) => `${roleLabel(role)}: ${delivered} ${delivered === 1 ? 'drop' : 'drops'} delivered`);
 
   const claimedOnly = input.claimedRoles.filter((role) => !((counts.get(role) ?? 0) > 0)).map(roleLabel);
 

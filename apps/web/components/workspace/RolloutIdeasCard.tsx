@@ -502,7 +502,7 @@ export function RolloutIdeasCard({
       >
         <div className="flex items-center gap-3">
           <h2 id={`ideas-title-${release.id}`} className="text-base font-semibold text-content-primary">
-            {brief ? 'Rollout brief' : 'Your idea'}
+            {brief ? 'Drop brief' : 'Your idea'}
           </h2>
           {/* No Add idea or Edit idea here (Nov 2, 2026, founder): ideas are
               added by talking or typing to the chat box in the rollout's
@@ -1379,7 +1379,7 @@ export function WhoShouldChimeIn({
         <div role="alert" className="mt-3 rounded-2xl border border-status-warning/40 bg-status-warning/10 p-3">
           <p className="text-sm font-semibold text-content-primary">{seatMessage}</p>
           <p className="mt-1 text-sm text-content-secondary">
-            Your rollout is not blocked. Keep planning, and add the idea yourself for now.
+            Your drop is not blocked. Keep planning, and add the idea yourself for now.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Button size="md" className="min-h-11" onClick={() => openSettings({ segment: 'billing' })}>

@@ -45,9 +45,9 @@ const TEAM_WRITER_ROLES = new Set(['owner', 'admin']);
 export const RELEASE_TEAM_MESSAGES = {
   notFound: 'Team not found.',
   viewOnly: 'Your role on this team is view-only.',
-  managersOnly: 'Only a Manager can add rollouts to this team.',
+  managersOnly: 'Only a Manager can add drops to this team.',
   otherTeamArtist: 'That artist is in a different team.',
-  scoped: 'You can only add rollouts for your artist on this team.',
+  scoped: 'You can only add drops for your artist on this team.',
 } as const;
 
 export function resolveReleaseTeam(input: {

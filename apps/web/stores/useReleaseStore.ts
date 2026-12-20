@@ -244,7 +244,7 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
           set((state) => ({
             isInitialLoading: false,
             isRefreshing: false,
-            error: state.releases.length > 0 ? '' : "You're offline. Reconnect to load your rollouts.",
+            error: state.releases.length > 0 ? '' : "You're offline. Reconnect to load your drops.",
           }));
           return null;
         }
@@ -252,7 +252,7 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
       }
       const payload = (await response.json().catch(() => ({}))) as Partial<CommandCenterData> & { error?: string };
       if (!response.ok || !Array.isArray(payload.releases)) {
-        set({ isInitialLoading: false, isRefreshing: false, error: payload.error || 'Could not load rollouts.' });
+        set({ isInitialLoading: false, isRefreshing: false, error: payload.error || 'Could not load drops.' });
         return null;
       }
 
@@ -305,7 +305,7 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
           set((state) => ({
             isInitialLoading: false,
             isRefreshing: false,
-            error: state.releases.length > 0 ? '' : "You're offline. Reconnect to load your rollouts.",
+            error: state.releases.length > 0 ? '' : "You're offline. Reconnect to load your drops.",
           }));
           return null;
         }
@@ -357,7 +357,7 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
 
     const payload = (await response.json().catch(() => ({}))) as { releaseId?: string; templatePending?: boolean; release?: { title?: string; artistId?: string; artistName?: string; releaseType?: string; releaseDate?: string | null }; error?: string };
     if (!response.ok || !payload.releaseId) {
-      set({ error: payload.error || 'Could not create rollout.' });
+      set({ error: payload.error || 'Could not create drop.' });
       return null;
     }
 

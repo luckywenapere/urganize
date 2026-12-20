@@ -25,9 +25,9 @@ export type UnsubscribeScope = Extract<
 
 export const UNSUBSCRIBE_SCOPE_LABELS: Record<UnsubscribeScope, string> = {
   onboarding: 'getting-started emails',
-  reminders: 'rollout reminders',
+  reminders: 'drop reminders',
   announcements: 'product announcements',
-  chat: 'rollout chat emails',
+  chat: 'drop chat emails',
   claim: 'emails about claiming your Urganize page',
 };
 

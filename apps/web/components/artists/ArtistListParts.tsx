@@ -163,7 +163,7 @@ export function Spotlight({ row }: { row: ListRow }) {
           {days === 1 ? 'day' : 'days'} to go · {shortDay(release.releaseDate) ?? ''}
         </span>
         <span className="mt-4 inline-flex h-9 items-center rounded-full bg-[#f5f0e6] px-4 text-[13px] font-semibold text-[#1d2a21]">
-          Open rollout
+          Open drop
         </span>
       </span>
     </Link>
@@ -224,7 +224,7 @@ export function NextDropCard({ row }: { row: ListRow }) {
           ) : null}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-content-primary">
-          Open rollout
+          Open drop
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </span>

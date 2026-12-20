@@ -378,7 +378,7 @@ function templateNext(needs: readonly MorningBriefItem[], nearest: BriefRelease 
   if (nearest) {
     return {
       text: clip(`Check what is left on ${nearest.title} while it is quiet.`, MAX_TEXT),
-      label: 'Open the rollout',
+      label: 'Open the drop',
       href: `/home?release=${nearest.id}`,
     };
   }
@@ -409,7 +409,7 @@ export function buildBriefWordingMessages(brief: MorningBrief): { role: 'system'
         'You write the opening of a music manager\'s morning brief in Urganize.',
         'Use only the facts given. Never invent a task, a date, a person or a number.',
         'Plain words a 10 year old understands. Short sentences. No em dashes, no emoji, no hype, no exclamation marks.',
-        'Say "rollout" for a release being planned, never "workspace".',
+        'Say "drop" for a release being planned, never "workspace".',
         'Reply as JSON: {"lede": one or two sentences under 160 characters, "firstNeed": the index of the one need to do first or -1 if there are none, "nextText": one sentence under 110 characters saying what to do first and why}.',
       ].join(' '),
     },

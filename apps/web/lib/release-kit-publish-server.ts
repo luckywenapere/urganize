@@ -112,10 +112,10 @@ async function createKit(
  */
 export async function publishReleaseKit(admin: Db, releaseId: string): Promise<PublishKitResult> {
   const release = await admin.from('releases').select('id,artist_id').eq('id', releaseId).maybeSingle();
-  if (release.error) return { ok: false, status: 500, error: 'Could not load the rollout.' };
+  if (release.error) return { ok: false, status: 500, error: 'Could not load the drop.' };
   const artistId = text(asRow(release.data).artist_id);
   if (!artistId) {
-    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this rollout first.' };
+    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this drop first.' };
   }
 
   const artistResult = await admin
@@ -125,7 +125,7 @@ export async function publishReleaseKit(admin: Db, releaseId: string): Promise<P
     .maybeSingle();
   const artistRow = asRow(artistResult.data);
   if (artistResult.error || !artistRow.id) {
-    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this rollout first.' };
+    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this drop first.' };
   }
   const artist = {
     id: artistId,
@@ -245,10 +245,10 @@ export async function saveReleaseKitArtist(
   }
 
   const release = await admin.from('releases').select('id,artist_id').eq('id', input.releaseId).maybeSingle();
-  if (release.error) return { ok: false, status: 500, error: 'Could not load the rollout.' };
+  if (release.error) return { ok: false, status: 500, error: 'Could not load the drop.' };
   const artistId = text(asRow(release.data).artist_id);
   if (!artistId) {
-    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this rollout first.' };
+    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this drop first.' };
   }
   const artistResult = await admin
     .from('artists')
@@ -257,7 +257,7 @@ export async function saveReleaseKitArtist(
     .maybeSingle();
   const artistRow = asRow(artistResult.data);
   if (artistResult.error || !artistRow.id) {
-    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this rollout first.' };
+    return { ok: false, status: 400, code: 'no_artist', error: 'Pick the artist for this drop first.' };
   }
 
   let created = false;

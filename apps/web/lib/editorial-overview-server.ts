@@ -78,7 +78,7 @@ export async function loadEditorialOverview(
         editorialRow(
           {
             releaseId: release.id,
-            releaseTitle: release.title || 'Untitled rollout',
+            releaseTitle: release.title || 'Untitled drop',
             releaseDate: release.release_date,
             taskId: task.id,
             taskStatus: task.status,

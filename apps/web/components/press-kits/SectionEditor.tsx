@@ -373,7 +373,7 @@ export function SectionEditor({ section, draft, readOnly, setField, onBlur, phot
                 {str(draft.story)}
               </p>
               <p className="mt-2 text-xs text-content-tertiary">
-                This comes from the rollout&apos;s Pitch kit. Change it there, then accept the update here.
+                This comes from the drop&apos;s Pitch kit. Change it there, then accept the update here.
               </p>
             </div>
           ) : null}
@@ -449,7 +449,7 @@ export function SectionEditor({ section, draft, readOnly, setField, onBlur, phot
       ) : null}
 
       {section === 'music' ? (
-        <FedFromElsewhere source="This fills in from the rollout you are working on, once the kit can read it." />
+        <FedFromElsewhere source="This fills in from the drop you are working on, once the kit can read it." />
       ) : null}
 
       {section === 'credits' ? (

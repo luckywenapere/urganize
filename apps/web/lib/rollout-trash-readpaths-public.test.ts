@@ -78,7 +78,7 @@ vi.mock('@supabase/supabase-js', async (importOriginal) => {
 });
 
 describe('smart link facts', () => {
-  it('treats a deleted rollout as missing and serves a live one', async () => {
+  it('treats a deleted drop as missing and serves a live one', async () => {
     const { loadSmartLinkFacts } = await import('@/lib/altlink/server');
     const { client, calls } = fakeAdmin({ releases: [live, gone] });
     expect(await loadSmartLinkFacts(client, 'r-gone')).toBeNull();
@@ -89,7 +89,7 @@ describe('smart link facts', () => {
 });
 
 describe('distribution facts', () => {
-  it('treats a deleted rollout as missing', async () => {
+  it('treats a deleted drop as missing', async () => {
     const { loadDistributionFacts } = await import('@/lib/distribution-server');
     const { client, calls } = fakeAdmin({ releases: [live, gone] });
     expect(await loadDistributionFacts(client, 'r-gone')).toBeNull();
@@ -99,17 +99,17 @@ describe('distribution facts', () => {
 });
 
 describe('pitch kit', () => {
-  it('answers 404 for a deleted rollout (public /k story reads this)', async () => {
+  it('answers 404 for a deleted drop (public /k story reads this)', async () => {
     const { loadPitchKit } = await import('@/lib/release-epk-server');
     const { client, calls } = fakeAdmin({ releases: [live, gone] });
     const result = await loadPitchKit(client, 'r-gone');
-    expect(result).toEqual({ error: 'Rollout not found.', status: 404 });
+    expect(result).toEqual({ error: 'Drop not found.', status: 404 });
     expect(filtersDeleted(calls)).toBe(true);
   });
 });
 
 describe('delivery scan', () => {
-  it('leaves deleted rollouts out of the scan', async () => {
+  it('leaves deleted drops out of the scan', async () => {
     const { loadDeliveryScan } = await import('@/lib/delivery-records-server');
     const { client } = fakeAdmin({ releases: [live, gone], tasks: [] });
     const scan = await loadDeliveryScan(client);
@@ -118,7 +118,7 @@ describe('delivery scan', () => {
 });
 
 describe('notes and pitching ownership checks', () => {
-  it('notes: a deleted rollout is Rollout not found', async () => {
+  it('notes: a deleted drop is Drop not found', async () => {
     const { ensureReleaseOwnership } = await import('@/app/api/notes/_shared');
     const { client } = fakeAdmin({ releases: [live, gone] });
     const deleted = await ensureReleaseOwnership(client as never, 'r-gone', 'u1');
@@ -127,7 +127,7 @@ describe('notes and pitching ownership checks', () => {
     expect(ok).toEqual({ releaseId: 'r-live' });
   });
 
-  it('pitching: a deleted rollout is not visible', async () => {
+  it('pitching: a deleted drop is not visible', async () => {
     const { ensureReleaseVisible } = await import('@/app/api/pitching/_shared');
     const { client, calls } = fakeAdmin({ releases: [live, gone] });
     const deleted = await ensureReleaseVisible(client, 'r-gone', { id: 'u1' });
@@ -135,7 +135,7 @@ describe('notes and pitching ownership checks', () => {
     expect(filtersDeleted(calls)).toBe(true);
   });
 
-  it('planner: loadOwnedRelease answers 404 for a deleted rollout', async () => {
+  it('planner: loadOwnedRelease answers 404 for a deleted drop', async () => {
     const { loadOwnedRelease } = await import('@/app/api/releases/[releaseId]/plan/_shared');
     const { client } = fakeAdmin({ releases: [live, gone] });
     const deleted = await loadOwnedRelease(client as never, 'r-gone', 'u1');
@@ -159,7 +159,7 @@ describe('public credit form', () => {
     };
   });
 
-  it('a deleted rollout reads as missing; a live one still opens', async () => {
+  it('a deleted drop reads as missing; a live one still opens', async () => {
     const { loadPublicCreditForm } = await import('@/lib/credits-server');
     expect(await loadPublicCreditForm('gone-token-aaaaaaaaaaaa')).toEqual({ kind: 'missing' });
     const ok = await loadPublicCreditForm('live-token-aaaaaaaaaaaa');

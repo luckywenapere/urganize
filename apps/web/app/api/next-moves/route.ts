@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 
   const releaseId = (new URL(request.url).searchParams.get('releaseId') || '').trim();
   if (releaseId && !UUID.test(releaseId)) {
-    return NextResponse.json({ error: 'Unknown rollout.' }, { status: 400 });
+    return NextResponse.json({ error: 'Unknown drop.' }, { status: 400 });
   }
 
   const dismissedPromise = readNextMoveDismissals(auth.adminClient, auth.user.id);

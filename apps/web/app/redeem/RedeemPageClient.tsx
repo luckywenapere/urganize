@@ -19,10 +19,10 @@ import { errorMessage } from '@/lib/errors';
 
 // What redeeming actually unlocks — kept honest to the shipped product.
 const PERKS = [
-  'A hand-crafted rollout plan',
+  'A hand-crafted drop plan',
   'Tasks with owners, due dates, and dependencies',
-  'Every rollout file in one place',
-  'Milestones on your rollout timeline',
+  'Every drop file in one place',
+  'Milestones on your drop timeline',
 ];
 
 export default function RedeemPageClient() {

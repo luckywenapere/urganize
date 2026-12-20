@@ -216,7 +216,7 @@ function UpNextCard({
   let href: string | null = null;
   let action: (() => void) | null = null;
   // What the desktop button on the card says (mock note 5).
-  let cta = 'Open rollout';
+  let cta = 'Open drop';
 
   if (next.kind === 'rollout') {
     const name = displayReleaseTitle(next.release.title);
@@ -245,13 +245,13 @@ function UpNextCard({
       line = 'Add the first song, or tell the AI what it is about.';
     } else if (next.step === 'finish') {
       title = `Finish ${recordName(record)}`;
-      line = `${record.doneCount} of ${plural(record.songCount, 'song')} done. Plan its rollout when it's ready.`;
+      line = `${record.doneCount} of ${plural(record.songCount, 'song')} done. Plan its drop when it's ready.`;
     } else if (next.step === 'plan') {
       title = `${isUntitledRecord(record.title) ? 'The record' : record.title} is ready`;
-      line = 'Every song is done. Plan its rollout.';
+      line = 'Every song is done. Plan its drop.';
       href = null;
       action = onPlan;
-      cta = 'Plan a rollout';
+      cta = 'Plan a drop';
     } else {
       title = 'Add the first song';
       line = isUntitledRecord(record.title) ? "Write down what's being made." : `To ${record.title}.`;
@@ -382,7 +382,7 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
   // Every chat this artist's team has (#1504): rollouts first, then projects in the making, then what is out.
   const chatRooms = useMemo<ArtistChatRoom[]>(
     () => [
-      ...buckets.planned.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Rollout' })),
+      ...buckets.planned.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Drop' })),
       ...(records ?? []).map((record) => ({ kind: 'project' as const, id: record.id, title: record.title, label: 'Now' })),
       ...outRollouts.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title), label: 'Out' })),
     ],
@@ -634,7 +634,7 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
               New project
             </button>
             <button type="button" onClick={planRollout} className={ghostButton}>
-              Plan a rollout
+              Plan a drop
             </button>
           </div>
         </div>

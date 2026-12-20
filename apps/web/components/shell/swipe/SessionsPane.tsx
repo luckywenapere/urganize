@@ -155,7 +155,7 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
           <button
             type="button"
             onClick={() => openSession(null)}
-            aria-label="Back to Rollouts"
+            aria-label="Back to Drops"
             className={`motion-focus motion-press ${split ? 'lg:hidden ' : ''}grid h-10 w-10 shrink-0 place-items-center rounded-full border border-stroke-default bg-bg-surface text-content-secondary`}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
                 headingLevel="h2"
                 emptyHero={{
                   title: `What do you need for ${title}?`,
-                  subtitle: 'This chat stays on this rollout. Ask anything about it.',
+                  subtitle: 'This chat stays on this drop. Ask anything about it.',
                   prompts: [`What's left before ${title} drops?`, `Who still owes me something on ${title}?`, `Draft the pitch for ${title}`],
                 }}
                 externalComposer={!split}
@@ -194,10 +194,10 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
   const listView = (
     <div className="swipe-page mx-auto w-full max-w-[40rem] px-5">
       <p className="mb-1 mt-3 text-sm text-content-secondary">
-        {TEAM_CHAT ? 'One team chat for each rollout. Everyone on the rollout sees it.' : 'One chat for each rollout.'}
+        {TEAM_CHAT ? 'One team chat for each drop. Everyone on the drop sees it.' : 'One chat for each drop.'}
       </p>
       {rows.length === 0 ? (
-        <p className="mt-6 text-sm text-content-secondary">No rollouts yet. Plan one and its chat shows here.</p>
+        <p className="mt-6 text-sm text-content-secondary">No drops yet. Plan one and its chat shows here.</p>
       ) : (
         <ul>
           {rows.map(({ release: entry, last }) => (
@@ -233,7 +233,7 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
         className="motion-focus motion-press mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-stroke-strong px-4 text-sm font-semibold text-content-primary"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
-        Plan a new rollout
+        Plan a new drop
       </button>
       <RolloutCreateFlow open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
@@ -246,7 +246,7 @@ export function SessionsPane({ active, split = false }: { active: boolean; split
         {sessionView ? (
           <div className="flex min-h-0 flex-col py-3">{sessionView}</div>
         ) : (
-          <div className="hidden place-items-center text-sm text-content-tertiary lg:grid">Pick a rollout to open its chat.</div>
+          <div className="hidden place-items-center text-sm text-content-tertiary lg:grid">Pick a drop to open its chat.</div>
         )}
       </div>
     );

@@ -30,7 +30,7 @@ export const CALENDAR_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "List a rollout's content calendars — one per platform account, with how many posts each holds.",
+      "List a drop's content calendars — one per platform account, with how many posts each holds.",
     inputSchema: {
       type: 'object',
       properties: { releaseId: { type: 'string' } },
@@ -62,7 +62,7 @@ export const CALENDAR_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      'Add a content calendar to a rollout for one platform account. A rollout can have several per platform — use the name to tell them apart.',
+      'Add a content calendar to a drop for one platform account. A drop can have several per platform — use the name to tell them apart.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -121,7 +121,7 @@ export const CALENDAR_TOOLS: ChappiTool[] = [
         ? (res.body.calendars as Record<string, unknown>[])
         : [];
       const calendar = calendars.find((entry) => String(entry.id ?? '') === calendarId);
-      if (!calendar) return { ok: false, summary: 'That calendar was not found on this rollout.' };
+      if (!calendar) return { ok: false, summary: 'That calendar was not found on this drop.' };
 
       const postCount = Number(calendar.postCount ?? 0);
       const label = String(calendar.name || calendar.platform || 'calendar');

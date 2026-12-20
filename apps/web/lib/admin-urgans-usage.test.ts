@@ -277,7 +277,7 @@ describe('costRodiBetween', () => {
 });
 
 describe('rolloutsLiveBetween', () => {
-  it("uses the Scoreboard's live rule and skips test rollouts", () => {
+  it("uses the Scoreboard's live rule and skips test drops", () => {
     const data = input({
       releases: [
         release({ id: 'date', workspaceId: 'a', releaseDate: daysAgo(2).slice(0, 10) }),
@@ -410,7 +410,7 @@ describe('admin-urgans-usage-format', () => {
 
   it('reads the second-release fact', () => {
     expect(formatSecondReleaseFact({ eligible: 0, started: 0, rate: null, waiting: 0 })).toBe(
-      'No paying team has had a rollout live yet'
+      'No paying team has had a drop live yet'
     );
     expect(formatSecondReleaseFact({ eligible: 0, started: 0, rate: null, waiting: 2 })).toBe(
       'No paying team is past 90 days yet; 2 still inside their 90 days'

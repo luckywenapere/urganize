@@ -186,7 +186,7 @@ export default function ArtistsPageClient({
                 with the names and titles, not the faces and covers. */}
             <div className={`hidden ${ROW_GRID} border-b border-stroke-subtle py-3 pl-[4.75rem] pr-5 text-xs font-medium text-content-tertiary md:grid`}>
               <span>Artist</span>
-              <span className="pl-14">Next rollout</span>
+              <span className="pl-14">Next drop</span>
               <span>Tasks</span>
               <span />
             </div>
@@ -220,7 +220,7 @@ function ArtistsEmpty({ demo = true }: { demo?: boolean }) {
           No artists yet.
         </h2>
         <p className="mt-2 text-pretty text-[14px] leading-normal text-content-secondary">
-          Add the first and their rollouts show here.
+          Add the first and their drops show here.
         </p>
         <div className={`mt-5 flex justify-center ${demo ? 'lg:justify-start' : ''}`}>
           <button

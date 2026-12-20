@@ -55,7 +55,7 @@ function After({ pair }: { pair: DuplicatePair }) {
         <div className="min-w-0">
           <p className="truncate font-display text-base font-semibold text-content-primary">{keep.name}</p>
           <p className="text-xs text-content-secondary">
-            {plural(rollouts, 'rollout', 'rollouts')}
+            {plural(rollouts, 'drop', 'drops')}
             {drop.pastReleases > 0 ? (
               <>
                 {' · '}

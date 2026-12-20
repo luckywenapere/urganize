@@ -112,8 +112,8 @@ export async function loadPitchKit(
     .eq('id', releaseId)
     .is('deleted_at', null)
     .maybeSingle();
-  if (releaseResult.error) return { error: 'Could not load the rollout.', status: 500 };
-  if (!releaseResult.data) return { error: 'Rollout not found.', status: 404 };
+  if (releaseResult.error) return { error: 'Could not load the drop.', status: 500 };
+  if (!releaseResult.data) return { error: 'Drop not found.', status: 404 };
   const release = asRow(releaseResult.data);
   const artistId = text(release.artist_id);
 

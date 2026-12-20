@@ -76,7 +76,7 @@ describe('data_export is ungated on every tier, forever', () => {
 });
 
 describe('the tier table matches what is published', () => {
-  it('caps Manager at exactly 3 artists, 6 seats, 3 active rollouts and 100 assistant actions', () => {
+  it('caps Manager at exactly 3 artists, 6 seats, 3 active drops and 100 assistant actions', () => {
     // Since 2026-11-07 (#1112): Manager is the new middle plan.
     const manager = resolveEntitlements('manager');
     expect(manager.artists).toBe(3);
@@ -85,7 +85,7 @@ describe('the tier table matches what is published', () => {
     expect(manager.urgans_monthly_actions).toBe(100);
   });
 
-  it('caps Pro at exactly 5 artists, 10 seats, 8 active rollouts and 150 assistant actions', () => {
+  it('caps Pro at exactly 5 artists, 10 seats, 8 active drops and 150 assistant actions', () => {
     const pro = resolveEntitlements('pro');
     expect(pro.artists).toBe(5);
     expect(pro.seats).toBe(10);
@@ -94,7 +94,7 @@ describe('the tier table matches what is published', () => {
     expect(pro.urgans_embedded_actions).toBe(true);
   });
 
-  it('caps Solo at exactly 1 artist, 3 seats, 1 active rollout and 40 assistant actions', () => {
+  it('caps Solo at exactly 1 artist, 3 seats, 1 active drop and 40 assistant actions', () => {
     // Three seats since 2026-11-07: the artist, a manager and one helper.
     const solo = resolveEntitlements('solo');
     expect(solo.artists).toBe(1);
@@ -140,7 +140,7 @@ describe('the tier table matches what is published', () => {
     expect(isUnlimited(resolveEntitlements(tier).urgans_monthly_actions)).toBe(true);
   });
 
-  it('gives every tier the hand-written rollout template and file attachments', () => {
+  it('gives every tier the hand-written drop template and file attachments', () => {
     for (const tier of TIERS) {
       expect(resolveEntitlements(tier).rollout_template_default).toBe(true);
       expect(resolveEntitlements(tier).file_attachments).toBe(true);
@@ -947,10 +947,10 @@ describe('limit copy reads correctly at a limit of one', () => {
     expect(verdict.message).not.toContain('person');
   });
 
-  it('says one rollout, not one rollouts', () => {
+  it('says one drop, not one drops', () => {
     const verdict = checkLimit({ tier: 'solo', key: 'active_releases', current: 1 });
     if (verdict.allowed) throw new Error('expected blocked');
-    expect(verdict.message).toContain('1 rollout at a time');
+    expect(verdict.message).toContain('1 drop at a time');
   });
 
   it('keeps the plural above one', () => {
@@ -958,14 +958,14 @@ describe('limit copy reads correctly at a limit of one', () => {
     const releases = checkLimit({ tier: 'manager', key: 'active_releases', current: 3 });
     if (seats.allowed || releases.allowed) throw new Error('expected blocked');
     expect(seats.message).toContain('6 people');
-    expect(releases.message).toContain('3 rollouts at a time');
+    expect(releases.message).toContain('3 drops at a time');
   });
 });
 
 // Pricing v4 (2026-11-08): a limit points at the cheapest plan above that
 // actually raises THAT limit. Ids: manager shows as "Pro", pro as "Pro Plus".
 describe('limits point at the next plan that lifts them (self-serve checkout)', () => {
-  it('Solo: more rollouts with Solo Plus; more people or artists with Pro', () => {
+  it('Solo: more drops with Solo Plus; more people or artists with Pro', () => {
     const at = (key: 'seats' | 'artists' | 'active_releases') =>
       checkLimit({ tier: 'solo', key, current: getEntitlement('solo', key) as number });
     const rollouts = at('active_releases');

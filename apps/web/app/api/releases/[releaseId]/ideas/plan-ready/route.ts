@@ -26,7 +26,7 @@ export async function POST(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   if (!adminClient) {
@@ -46,6 +46,6 @@ export async function POST(
     .eq('release_id', releaseId);
   if (ideas.error || !ideas.count) return NextResponse.json({ ok: true, sent: false });
 
-  afterResponse('rollout plan ready push', () => notifyPlanReady(adminClient, { release, builderId: auth.user.id }));
+  afterResponse('drop plan ready push', () => notifyPlanReady(adminClient, { release, builderId: auth.user.id }));
   return NextResponse.json({ ok: true, sent: true });
 }

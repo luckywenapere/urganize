@@ -48,7 +48,7 @@ export function WorkspaceLogoSection({
   return (
     <section className={panelClass}>
       <h2 className="mb-5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-content-tertiary flex items-center gap-2">Team logo
-        <InfoTip label="Team logo" text="Shown on rollouts with no cover art of their own." />
+        <InfoTip label="Team logo" text="Shown on drops with no cover art of their own." />
       </h2>
       {isLoading ? (
         <div className="flex items-center gap-4">

@@ -34,7 +34,7 @@ function input(over: Partial<TrialSheetInput> = {}): TrialSheetInput {
 }
 
 describe('when the trial sheet opens', () => {
-  it('a dated rollout: when the plan lands, or after 45 seconds', () => {
+  it('a dated drop: when the plan lands, or after 45 seconds', () => {
     expect(decideTrialSheet(input())).toBe('wait');
     expect(decideTrialSheet(input({ planLanded: true }))).toBe('open');
     expect(decideTrialSheet(input({ elapsedMs: DATED_SHEET_AFTER_MS }))).toBe('open');
@@ -44,7 +44,7 @@ describe('when the trial sheet opens', () => {
     expect(decideTrialSheet(input({ plannerOpen: true, planLanded: true, elapsedMs: 999_999 }))).toBe('wait');
   });
 
-  it('a rollout with no date: once the plan starts building after the questions', () => {
+  it('a drop with no date: once the plan starts building after the questions', () => {
     const base = input({ landing: landing({ kind: 'rollout_nodate' }) });
     expect(decideTrialSheet({ ...base, plannerWasOpened: true, elapsedMs: 999_999 })).toBe('wait');
     expect(decideTrialSheet({ ...base, plannerWasOpened: true, planBuilding: true })).toBe('open');
@@ -64,7 +64,7 @@ describe('when the trial sheet opens', () => {
     expect(decideTrialSheet({ ...base, place: { onHome: false, releaseId: null, onRecord: false }, elapsedMs: 9_000 })).toBe('none');
   });
 
-  it('nothing on another rollout, and never for someone who joined a team', () => {
+  it('nothing on another drop, and never for someone who joined a team', () => {
     expect(decideTrialSheet(input({ place: { onHome: false, releaseId: 'other', onRecord: false }, elapsedMs: 99_000 }))).toBe('none');
     expect(decideTrialSheet(input({ landing: landing({ kind: 'joined' }), elapsedMs: 99_000 }))).toBe('none');
   });
@@ -126,8 +126,8 @@ describe('the plan on the sheet', () => {
   });
 
   it('says the limits from the plan itself', () => {
-    expect(planLimitLines('solo')).toEqual(['One artist, you and two others.', 'One rollout at a time.']);
-    expect(planLimitLines('manager')).toEqual(['Up to 3 artists and 6 people.', 'Three rollouts at a time.']);
+    expect(planLimitLines('solo')).toEqual(['One artist, you and two others.', 'One drop at a time.']);
+    expect(planLimitLines('manager')).toEqual(['Up to 3 artists and 6 people.', 'Three drops at a time.']);
   });
 
   it('prices from @urganize/pricing, with no first-month price', () => {

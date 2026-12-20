@@ -85,7 +85,7 @@ export function describeStatusFacts(stats: StatusFacts): string {
 }
 
 const STATUS_SYSTEM_PROMPT = [
-  'You are writing a status update for a music rollout. The update is from a manager to someone else involved with the rollout (the artist, the label, a collaborator). It should be conversational and direct, written in "we" voice (as the manager speaking about their team\'s work).',
+  'You are writing a status update for a music drop. The update is from a manager to someone else involved with the drop (the artist, the label, a collaborator). It should be conversational and direct, written in "we" voice (as the manager speaking about their team\'s work).',
   '',
   'Rules:',
   '- One paragraph, 3-4 sentences max.',
@@ -94,7 +94,7 @@ const STATUS_SYSTEM_PROMPT = [
   '- Be specific. Reference real task names from the data, not generic "marketing tasks."',
   "- Don't list. Write as flowing sentences a human would.",
   '- No salutations. No closing line. No formatting. Plain text.',
-  "- Don't add commentary about Urganize or templates. Just the rollout status.",
+  "- Don't add commentary about Urganize or templates. Just the drop status.",
 ].join('\n');
 
 function daysAway(releaseDate: string | null): string {
@@ -127,7 +127,7 @@ export function buildStatusMessages(params: {
     : 'None';
 
   const user = [
-    `Rollout: ${release.title} by ${release.artistName || 'the artist'}, releasing ${release.releaseDate || 'TBD'} (${daysAway(release.releaseDate)}).`,
+    `Drop: ${release.title} by ${release.artistName || 'the artist'}, releasing ${release.releaseDate || 'TBD'} (${daysAway(release.releaseDate)}).`,
     `Type: ${release.releaseType}`,
     'Task summary:',
     `- Done: ${summary.doneCount} tasks`,

@@ -82,7 +82,7 @@ export function MusicUploadSheet({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   onClick={() => setPicked(null)}
-                  aria-label="Pick another rollout"
+                  aria-label="Pick another drop"
                   className="motion-focus -ml-2 inline-flex h-10 w-10 flex-none items-center justify-center rounded-full text-content-secondary hover:bg-content-primary/[0.06]"
                 >
                   <ArrowLeft className="h-5 w-5" />
@@ -93,7 +93,7 @@ export function MusicUploadSheet({ onClose }: { onClose: () => void }) {
                   {picked ? picked.title : 'Upload a song'}
                 </h2>
                 <p className="truncate text-[13px] text-content-secondary">
-                  {picked ? picked.artistName : 'Which rollout is it from?'}
+                  {picked ? picked.artistName : 'Which drop is it from?'}
                 </p>
               </div>
             </div>
@@ -113,15 +113,15 @@ export function MusicUploadSheet({ onClose }: { onClose: () => void }) {
             </div>
           ) : failed ? (
             <p role="alert" className="mt-5 text-sm text-content-secondary">
-              We could not load your rollouts. Check your connection and try again.
+              We could not load your drops. Check your connection and try again.
             </p>
           ) : rollouts === null ? (
             <div className="mt-6 flex justify-center text-content-secondary">
-              <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading your rollouts" />
+              <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading your drops" />
             </div>
           ) : rollouts.length === 0 ? (
             <p className="mt-5 text-sm text-content-secondary">
-              A song goes on Urganize Music from a rollout. Start one on the dashboard, then upload it here.
+              A song goes on Urganize Music from a drop. Start one on the dashboard, then upload it here.
             </p>
           ) : (
             <ul className="m-0 mt-3.5 list-none rounded-2xl border border-content-primary/[0.08] bg-bg-surface px-3.5 py-0">

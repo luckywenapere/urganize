@@ -6,6 +6,11 @@ import { URGANS_COPY_RULES } from './chappi/system-prompt';
 import { readableCopySegments } from './copy-scan';
 
 /**
+ * The object a manager runs is a DROP on screen since 2026-12-20 (Oyin's call,
+ * #1634, to match the address urganize.co/drops). It was a ROLLOUT from
+ * 2026-09-09 until then, and the second describe block below keeps that word
+ * off these screens too. The rest of this header is the 2026-09-09 record.
+ *
  * The object a manager runs is a ROLLOUT (founder call, 2026-09-09). Every
  * string a person reads in the app says so; "release" survives only as the
  * DATE — release date, release day, release week — and on the public pages
@@ -252,7 +257,7 @@ export function findObjectWordViolations(source: string): string[] {
   return hits;
 }
 
-describe('the object is a rollout: guarded UI files never call it a release', () => {
+describe('the object is a drop: guarded UI files never call it a release', () => {
   it('flags the object word and lets the date and identifiers through (guards the guard)', () => {
     expect(findObjectWordViolations("const a = 'New release here';")).toEqual(['New release here']);
     expect(findObjectWordViolations("const a = 'Release title field';")).toHaveLength(1);
@@ -308,7 +313,7 @@ describe('the object is a rollout: guarded UI files never call it a release', ()
     // The blind spot this file had until 2026-09-25, pinned on the file it hid:
     // put one object-word sentence into ROLE and the guard has to find it.
     const source = readFileSync(join(APP_ROOT, 'lib/chappi/system-prompt.ts'), 'utf8');
-    const marker = 'You help the user run their rollouts';
+    const marker = 'You help the user run their drops';
     expect(source).toContain(marker);
     const hits = findObjectWordViolations(source.replace(marker, 'You help the user run their releases'));
     expect(hits.some((hit) => hit.includes('run their releases'))).toBe(true);
@@ -332,12 +337,49 @@ describe('the object is a rollout: guarded UI files never call it a release', ()
   });
 
   for (const relative of GUARDED_FILES) {
-    it(`${relative} says rollout, not release, in its copy`, () => {
+    it(`${relative} says drop, not release, in its copy`, () => {
       const source = readFileSync(join(APP_ROOT, relative), 'utf8');
       const violations = findObjectWordViolations(source);
       expect(
         violations,
         `${relative} still calls the object a "release" in: ${violations.join(' | ')}`
+      ).toEqual([]);
+    });
+  }
+});
+
+/** "rollout" as the object word. Tool names (add_rollout_idea), paths and keys
+ * are excluded by the lookarounds, the way OBJECT_WORD excludes create_release. */
+const OLD_OBJECT_WORD = /(?<![\w\-/?&.${])roll-?outs?(?:'s)?(?![\w\-=_}?]|\.\w)/gi;
+
+/** Every place a guarded file's copy still calls the object a rollout. */
+export function findRolloutWordViolations(source: string): string[] {
+  const hits: string[] = [];
+  for (const { text: seg, from } of readableCopySegments(source)) {
+    if ((from === 'jsx' && looksLikeCode(seg)) || isCopyRuleInstruction(seg)) continue;
+    for (const m of seg.matchAll(OLD_OBJECT_WORD)) hits.push(excerpt(seg, m.index, m[0].length));
+  }
+  return hits;
+}
+
+describe('the object is a drop: guarded UI files never call it a rollout (2026-12-20)', () => {
+  it('flags the old word and lets tool names through (guards the guard)', () => {
+    expect(findRolloutWordViolations("const a = 'Plan a rollout now';")).toEqual(['Plan a rollout now']);
+    expect(findRolloutWordViolations('<p>Your rollouts are here.</p>')).toHaveLength(1);
+    expect(findRolloutWordViolations("const a = 'Call add_rollout_idea with their words';")).toEqual([]);
+    expect(findRolloutWordViolations("const a = 'Plan a drop now';")).toEqual([]);
+    expect(findRolloutWordViolations('// the rollout is late\nconst a = 1;')).toEqual([]);
+  });
+
+  // packages/pricing is left out: the marketing site's /pricing page reads the
+  // same plan lines, and the site is not part of this rename yet (#1634).
+  for (const relative of GUARDED_FILES.filter((file) => !file.includes('packages/pricing'))) {
+    it(`${relative} says drop, not rollout, in its copy`, () => {
+      const source = readFileSync(join(APP_ROOT, relative), 'utf8');
+      const violations = findRolloutWordViolations(source);
+      expect(
+        violations,
+        `${relative} still calls the object a "rollout" in: ${violations.join(' | ')}`
       ).toEqual([]);
     });
   }

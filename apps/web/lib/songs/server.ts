@@ -113,7 +113,7 @@ export async function addReleaseSong(
   const existing = await listReleaseSongs(admin, input.releaseId);
   if (!existing) return { ok: false, status: 500, error: 'Could not load the songs.' };
   if (existing.length >= MAX_SONGS_PER_ROLLOUT) {
-    return { ok: false, status: 409, error: `A rollout holds up to ${MAX_SONGS_PER_ROLLOUT} songs.` };
+    return { ok: false, status: 409, error: `A drop holds up to ${MAX_SONGS_PER_ROLLOUT} songs.` };
   }
   const { data, error } = await admin
     .from(SONGS_TABLE)

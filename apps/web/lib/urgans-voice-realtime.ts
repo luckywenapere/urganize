@@ -239,7 +239,7 @@ export const URGANS_DO_TOOL = {
   type: 'function',
   name: URGANS_DO_TOOL_NAME,
   description:
-    "Hand the user's request to AI, which can read and change their rollouts, activities, notes, shows, press kits and team. Use it for anything beyond small talk: questions about their work and every change. Pass the request in the user's own words, with any names, dates and numbers they said. When AI asked the user to confirm something and they clearly said yes, call it again with confirmed true; if they said no, with cancel true.",
+    "Hand the user's request to AI, which can read and change their drops, activities, notes, shows, press kits and team. Use it for anything beyond small talk: questions about their work and every change. Pass the request in the user's own words, with any names, dates and numbers they said. When AI asked the user to confirm something and they clearly said yes, call it again with confirmed true; if they said no, with cancel true.",
   parameters: {
     type: 'object',
     properties: {

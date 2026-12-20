@@ -49,7 +49,7 @@ describe('shell nav', () => {
     expect(buildMoreItems(buildShellAreas(ALL_OFF)).map((i) => i.key)).toEqual([]);
   });
 
-  it('Rollouts took Team\'s place (Nov 2, 2026): one destination, lit on its page', () => {
+  it('Drops took Team\'s place (Nov 2, 2026): one destination, lit on its page', () => {
     const areas = buildShellAreas(ALL_OFF);
     const rollouts = areas.find((a) => a.key === 'rollouts')!;
     expect(rollouts.href).toBe('/sessions');
@@ -60,7 +60,7 @@ describe('shell nav', () => {
     expect(areas.some((a) => a.key === 'team')).toBe(false);
   });
 
-  it('leaves Rollouts out of the computer top bar (Nov 12, 2026, #1218): its chats live in the Assistant', () => {
+  it('leaves Drops out of the computer top bar (Nov 12, 2026, #1218): its chats live in the Assistant', () => {
     const areas = buildShellAreas(ALL_OFF);
     expect(topBarAreas(areas).map((a) => a.key)).toEqual(['catalogue', 'urgans']);
     // The chat's tab reads "Ask Chappi" at every width since #1320 (the
@@ -98,12 +98,12 @@ describe('shell nav', () => {
     expect(buildShellAreas(ALL_OFF).find((a) => a.key === 'relationships')).toBeUndefined();
   });
 
-  it('catalogue is the artist list, with Rollouts only when the artist page is off (Oct 30, 2026)', () => {
+  it('catalogue is the artist list, with Drops only when the artist page is off (Oct 30, 2026)', () => {
     const labels = (flags: ShellFlags) =>
       buildShellAreas(flags)
         .find((a) => a.key === 'catalogue')!
         .subTabs.map((t) => t.label);
-    expect(labels(ALL_OFF)).toEqual(['Rollouts']);
+    expect(labels(ALL_OFF)).toEqual(['Drops']);
     expect(labels(ALL_ON)).toEqual(['Artists', 'Notes']);
     expect(labels({ ...ALL_ON, notes: false })).toEqual(['Artists']);
   });
@@ -167,12 +167,12 @@ describe('shell nav', () => {
     expect(action('notes')).toBeNull();
     // With the artist page off, Rollouts alone still carries New rollout.
     const off = buildShellAreas(ALL_OFF).find((a) => a.key === 'catalogue')!;
-    expect(off.subTabs.map((t) => t.action)).toEqual([{ label: 'New rollout', press: 'openCreate' }]);
+    expect(off.subTabs.map((t) => t.action)).toEqual([{ label: 'New drop', press: 'openCreate' }]);
   });
 
   it('phone bottom bar is Home, Assistant, Team (#876, #886); More holds the rest', () => {
     expect(buildMobileTabs().map((t) => t.key)).toEqual(['catalogue', 'urgans', 'rollouts']);
-    expect(buildMobileTabs().map((t) => t.label)).toEqual(['Home', 'Ask Chappi', 'Rollouts']);
+    expect(buildMobileTabs().map((t) => t.label)).toEqual(['Home', 'Ask Chappi', 'Drops']);
     // The Artists tab lands on Artists when the artist page is on, Rollouts when it is off.
     expect(buildMobileTabs(buildShellAreas(ALL_ON))[0].href).toBe('/home');
     expect(buildMobileTabs(buildShellAreas(ALL_OFF))[0].href).toBe('/home');

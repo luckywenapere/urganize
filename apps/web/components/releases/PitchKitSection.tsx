@@ -710,7 +710,7 @@ export function PitchKitSection({ releaseId, onToast, onShareStateChange, varian
                   ) : null}
                   {kitEmail ? <p className="mt-1 text-sm text-content-primary">{kitEmail}</p> : null}
                   <p className="mt-1 text-xs text-content-tertiary">
-                    This rollout is out, so it keeps the kit as it was that day.
+                    This drop is out, so it keeps the kit as it was that day.
                   </p>
                 </>
               ) : (

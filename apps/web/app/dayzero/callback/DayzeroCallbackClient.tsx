@@ -51,7 +51,7 @@ const PLAN_HELPERS = (plan.limits.seats ?? 3) - 1;
 const PLAN_INCLUDES: Array<[LucideIcon, string]> = [
   [Mic, plural(PLAN_ARTISTS, 'artist', 'artists')],
   [Users, `You and ${plural(PLAN_HELPERS, 'person', 'people')} helping you`],
-  [CalendarRange, `${plan.limits.activeReleases} rollouts at a time`],
+  [CalendarRange, `${plan.limits.activeReleases} drops at a time`],
   [Sparkles, `${plan.urgansMonthlyCredits} AI credits every month`],
 ];
 

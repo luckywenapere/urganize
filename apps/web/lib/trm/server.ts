@@ -641,7 +641,7 @@ export async function prepareTrmDraft(
   if (!email || !EMAIL.test(email)) return fail(400, 'bad_email', 'Add the artist’s TRM email.');
 
   const [loaded, current] = await Promise.all([loadTrmFacts(admin, releaseId), loadSubmission(admin, releaseId)]);
-  if (!loaded || current === 'error') return fail(500, 'read_failed', 'Could not check this rollout. Try again.');
+  if (!loaded || current === 'error') return fail(500, 'read_failed', 'Could not check this drop. Try again.');
   if (current && (IN_FLIGHT.includes(current.status) || current.status === 'published')) {
     return fail(409, 'in_flight', 'It is already with TRM.');
   }
@@ -654,7 +654,7 @@ export async function prepareTrmDraft(
   }
   // Test rollouts (the sample data) never leave Urganize.
   const testCheck = await admin.from('releases').select('metadata').eq('id', releaseId).maybeSingle();
-  if (readTestRelease(asRecord(testCheck.data).metadata as Parameters<typeof readTestRelease>[0])) return fail(409, 'test_release', 'Sample rollouts can’t be sent.');
+  if (readTestRelease(asRecord(testCheck.data).metadata as Parameters<typeof readTestRelease>[0])) return fail(409, 'test_release', 'Sample drops can’t be sent.');
 
   // TRM refuses ["all"]: send its explicit store list (cached for an hour).
   const body = buildTrmReleaseInput(loaded.facts, settings, email, await getTrmStores());
@@ -752,9 +752,9 @@ export async function presignMaster(
   if (!canSendToTrm(actor.email)) return fail(403, 'not_open', 'Sending to TRM opens soon.');
   const [current, loaded] = await Promise.all([loadSubmission(admin, releaseId), loadTrmFacts(admin, releaseId)]);
   if (current === 'error' || !current?.partner_release_id) return fail(409, 'no_draft', 'Start the send again.');
-  if (!loaded) return fail(500, 'read_failed', 'Could not check this rollout. Try again.');
+  if (!loaded) return fail(500, 'read_failed', 'Could not check this drop. Try again.');
   const sequence = asNumber(input.trackSequence ?? 1) ?? 1;
-  if (!Number.isInteger(sequence) || sequence < 1 || sequence > songsOf(loaded.facts).length) return fail(400, 'bad_track', 'That song is not on this rollout.');
+  if (!Number.isInteger(sequence) || sequence < 1 || sequence > songsOf(loaded.facts).length) return fail(400, 'bad_track', 'That song is not on this drop.');
   const fileName = asText(input.fileName)?.slice(0, 180) ?? 'master.wav';
   const mimeType = (asText(input.mimeType) ?? '').toLowerCase() || 'audio/wav';
   const size = asNumber(input.sizeBytes);
@@ -792,10 +792,10 @@ export async function completeMaster(
   const [current, loaded] = await Promise.all([loadSubmission(admin, releaseId), loadTrmFacts(admin, releaseId)]);
   const assetId = asText(input.assetId);
   if (current === 'error' || !current?.partner_release_id || !assetId) return fail(409, 'no_draft', 'Start the send again.');
-  if (!loaded) return fail(500, 'read_failed', 'Could not check this rollout. Try again.');
+  if (!loaded) return fail(500, 'read_failed', 'Could not check this drop. Try again.');
   const sequence = asNumber(input.trackSequence ?? 1) ?? 1;
   const song = songsOf(loaded.facts).find((x) => x.sequence === sequence);
-  if (!song) return fail(400, 'bad_track', 'That song is not on this rollout.');
+  if (!song) return fail(400, 'bad_track', 'That song is not on this drop.');
   try {
     await completeTrmAsset(current.partner_release_id, assetId, idempotencyKey(releaseId, `audio-complete:${assetId}:${roundOf(current)}`));
   } catch (error) {
@@ -844,7 +844,7 @@ export async function submitToTrm(
 ): Promise<TrmResult<{ status: SubmissionStatus }>> {
   if (!canSendToTrm(actor.email)) return fail(403, 'not_open', 'Sending to TRM opens soon.');
   const [current, loaded] = await Promise.all([loadSubmission(admin, releaseId), loadTrmFacts(admin, releaseId)]);
-  if (current === 'error' || !loaded) return fail(500, 'read_failed', 'Could not check this rollout. Try again.');
+  if (current === 'error' || !loaded) return fail(500, 'read_failed', 'Could not check this drop. Try again.');
   if (!current?.partner_release_id) return fail(409, 'no_draft', 'Start the send again.');
   if (IN_FLIGHT.includes(current.status) || current.status === 'published') return { ok: true, data: { status: current.status } };
   if (!current.artwork_asset_id) return fail(409, 'no_artwork', 'The cover art did not reach TRM. Try again.');

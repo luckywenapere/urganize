@@ -116,11 +116,11 @@ describe('buildMorningBrief', () => {
     expect(brief.lede).toBe('Midnight comes out in 9 days. 1 thing is late.');
   });
 
-  it('points at the nearest rollout when nothing needs you', () => {
+  it('points at the nearest drop when nothing needs you', () => {
     const brief = buildMorningBrief(input());
     expect(brief.next).toEqual({
       text: 'Check what is left on Midnight while it is quiet.',
-      label: 'Open the rollout',
+      label: 'Open the drop',
       href: `/home?release=${REL}`,
     });
   });

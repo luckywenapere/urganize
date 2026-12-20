@@ -113,7 +113,7 @@ export function deliveredLine(roles: readonly ProfileRole[]): string {
     if (held.delivered > 0 && (!best || held.delivered > best.delivered)) best = held;
   }
   if (!best) return 'New here';
-  return `${ROLE_WORK[best.role]} on ${best.delivered} ${best.delivered === 1 ? 'rollout' : 'rollouts'}`;
+  return `${ROLE_WORK[best.role]} on ${best.delivered} ${best.delivered === 1 ? 'drop' : 'drops'}`;
 }
 
 /** "A graphic designer", "An A&R", "Someone for PR". */

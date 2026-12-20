@@ -220,7 +220,7 @@ function ShareSheet({
         </button>
       </div>
       <p className="text-[13px] text-content-tertiary">
-        {canToggle ? BRIEF_COPY.viewLinkLine : 'Only the rollout’s owner or a team admin can turn this on.'}
+        {canToggle ? BRIEF_COPY.viewLinkLine : 'Only the drop’s owner or a team admin can turn this on.'}
       </p>
       {enabled && brief.share.token ? (
         <button type="button" onClick={copy} className={`${PRIMARY} mt-[18px]`}>

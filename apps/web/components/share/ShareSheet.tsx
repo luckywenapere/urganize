@@ -481,7 +481,7 @@ function ShareDialog({ request }: { request: ShareRequest }) {
             ) : (
               <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {isFirst ? 'Your first rollout' : 'Share to socials'}
+                {isFirst ? 'Your first drop' : 'Share to socials'}
               </p>
             )}
             <button
@@ -504,16 +504,16 @@ function ShareDialog({ request }: { request: ShareRequest }) {
             lookupFailed ? (
               <div className="py-8 text-center">
                 <p id="share-sheet-title" className="font-display text-xl text-content-primary">
-                  We couldn&apos;t find this rollout
+                  We couldn&apos;t find this drop
                 </p>
                 <p className="mt-2 text-sm text-content-secondary">
-                  It may have been moved or deleted. Close this and try again from the rollout.
+                  It may have been moved or deleted. Close this and try again from the drop.
                 </p>
               </div>
             ) : (
               <div className="flex items-center justify-center gap-2 py-16 text-sm text-content-secondary">
                 <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
-                <span id="share-sheet-title">Getting your rollout…</span>
+                <span id="share-sheet-title">Getting your drop…</span>
               </div>
             )
           ) : step === 'ask' ? (
@@ -651,7 +651,7 @@ function AskStep({
         {isOut ? 'Tell people it’s out' : 'Tell people it’s coming'}
       </h2>
       <p className="mt-1.5 text-sm leading-6 text-content-secondary">
-        {isFirst ? 'Your first rollout is set up. ' : ''}
+        {isFirst ? 'Your first drop is set up. ' : ''}
         Answer four quick questions and we&apos;ll make posts for Instagram, WhatsApp status, X and
         Snapchat, plus a message you can send to anyone.
       </p>
@@ -659,7 +659,7 @@ function AskStep({
       <ReleaseChip facts={facts} coverArtUrl={coverArtUrl} />
       {untitled ? (
         <p className="mt-2 text-xs leading-5 text-content-tertiary">
-          This rollout has no name yet, so the posts leave it out.
+          This drop has no name yet, so the posts leave it out.
         </p>
       ) : null}
 

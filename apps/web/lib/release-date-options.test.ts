@@ -64,7 +64,7 @@ describe('buildReleaseDateOptions', () => {
     expect(options.map((option) => option.best)).toEqual([false, true, false]);
   });
 
-  it('flags a week another of your rollouts lands in, and moves the best fit past it', () => {
+  it('flags a week another of your drops lands in, and moves the best fit past it', () => {
     const options = buildReleaseDateOptions({
       todayYmd: TODAY,
       ready: [],
@@ -94,8 +94,8 @@ describe('buildReleaseDateOptions', () => {
   });
 });
 
-describe('the team’s other rollouts', () => {
-  it('counts only real, dated rollouts other than the one being planned', () => {
+describe('the team’s other drops', () => {
+  it('counts only real, dated drops other than the one being planned', () => {
     const kept = datedOtherRollouts(
       [
         rollout({ id: 'this-one' }),
@@ -125,7 +125,7 @@ describe('the team’s other rollouts', () => {
       describeClash([rollout({ id: 'a' }), rollout({ id: 'b', title: 'Lagos', artistName: 'Tems' })])
     ).toBe('Same week as Free (Dorian) and 1 more');
     expect(describeClash([rollout({ id: 'a', title: ' ', artistName: '' })])).toBe(
-      'Same week as another rollout'
+      'Same week as another drop'
     );
     expect(describeClash([])).toBe('');
   });
@@ -148,7 +148,7 @@ describe('copy', () => {
 });
 
 describe('the date question uses it', () => {
-  it('builds the options from the team’s other rollouts and shows a clash for a typed date', () => {
+  it('builds the options from the team’s other drops and shows a clash for a typed date', () => {
     const steps = readFileSync(join(__dirname, '..', 'components', 'planner', 'intake-steps.tsx'), 'utf8');
     expect(steps).toContain('buildReleaseDateOptions(');
     expect(steps).toContain('rolloutsSameWeek(draft.releaseDate, otherRollouts)');

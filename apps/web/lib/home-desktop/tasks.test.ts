@@ -171,7 +171,7 @@ describe('focusMyTasks', () => {
   }
   const ids = (tasks: HomeFocusTask[]) => tasks.map((entry) => entry.id).sort();
 
-  it('keeps a rollout to its short main list, not every task the plan made', () => {
+  it('keeps a drop to its short main list, not every task the plan made', () => {
     const tasks = [
       ...Array.from({ length: 6 }, (_, index) => plan({ id: `key${index}`, planKey: true, dueDate: '2026-11-20' })),
       ...Array.from({ length: 40 }, (_, index) => plan({ id: `rest${index}`, dueDate: '2026-11-25' })),
@@ -198,13 +198,13 @@ describe('focusMyTasks', () => {
     expect(ids(kept)).toEqual(['after-release', 'release-day']);
   });
 
-  it('keeps late work on a rollout that has not dropped yet', () => {
+  it('keeps late work on a drop that has not dropped yet', () => {
     const tasks = [plan({ id: 'late', planKey: true, dueDate: '2026-10-01' })];
     expect(ids(focusMyTasks(tasks, ME, new Map([['rel-1', '2026-11-18']]), TODAY))).toEqual(['late']);
     expect(ids(focusMyTasks(tasks, ME, new Map([['rel-1', null]]), TODAY))).toEqual(['late']);
   });
 
-  it('picks the main list from the whole rollout, then keeps only the viewer’s', () => {
+  it('picks the main list from the whole drop, then keeps only the viewer’s', () => {
     const tasks = [
       ...Array.from({ length: 5 }, (_, index) => plan({ id: `theirs${index}`, planKey: true, assignedToUserId: CHI })),
       plan({ id: 'mine-tucked', dueDate: '2026-11-12' }),
@@ -220,10 +220,10 @@ describe('focusMyTasks', () => {
 });
 
 describe('the line under a task heading', () => {
-  it('counts the rollouts my open tasks sit on', () => {
+  it('counts the drops my open tasks sit on', () => {
     expect(countRollouts([{ releaseId: 'a' }, { releaseId: 'a' }, { releaseId: 'b' }, { releaseId: null }])).toBe(2);
-    expect(homeTaskSubline('mine', 2)).toBe('open across 2 rollouts');
-    expect(homeTaskSubline('mine', 1)).toBe('open on 1 rollout');
+    expect(homeTaskSubline('mine', 2)).toBe('open across 2 drops');
+    expect(homeTaskSubline('mine', 1)).toBe('open on 1 drop');
     expect(homeTaskSubline('mine', 0)).toBe('open');
   });
 

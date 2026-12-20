@@ -48,7 +48,7 @@ const r = (id: string, releaseDate: string | null, title = id, artistName = 'Ayo
 describe('aboutOptions', () => {
   const today = '2026-11-10';
 
-  it('lists rollouts nearest drop first, then no date yet, then ones already out, newest first', () => {
+  it('lists drops nearest drop first, then no date yet, then ones already out, newest first', () => {
     const options = aboutOptions(
       [
         r('old', '2026-10-01'),
@@ -93,7 +93,7 @@ describe('defaultAboutId', () => {
     expect(defaultAboutId([])).toBeNull();
   });
 
-  it('starts on the only rollout when there is just one', () => {
+  it('starts on the only drop when there is just one', () => {
     expect(defaultAboutId([{ id: 'a' }])).toBe('a');
   });
 });
@@ -122,7 +122,7 @@ describe('buildChatSuggestions', () => {
     ]);
   });
 
-  it('asks about the rollout with the most late tasks', () => {
+  it('asks about the drop with the most late tasks', () => {
     const [late] = buildChatSuggestions([
       row({ artistName: 'A', releaseId: 'a', title: 'First', daysToGo: 3, late: 1 }),
       row({ artistName: 'B', releaseId: 'b', title: 'Second', daysToGo: 9, late: 6 }),
@@ -130,7 +130,7 @@ describe('buildChatSuggestions', () => {
     expect(late).toMatchObject({ kind: 'late', releaseId: 'b', text: 'What is late on Second?' });
   });
 
-  it('writes the update for the nearest dated rollout, not an undated one', () => {
+  it('writes the update for the nearest dated drop, not an undated one', () => {
     const chips = buildChatSuggestions([
       row({ artistName: 'Undated Person', releaseId: 'u', title: 'Someday', daysToGo: null }),
       row({ artistName: 'Far Away', releaseId: 'f', title: 'Far', daysToGo: 40 }),
@@ -178,7 +178,7 @@ describe('buildChatSuggestions', () => {
 describe('phone Try one cards (#1339)', () => {
   it('offers the two cards, in order', () => {
     expect(PHONE_TRY_CARDS.map((card) => card.kind)).toEqual(['plan', 'artist']);
-    expect(PHONE_TRY_CARDS.map((card) => card.title)).toEqual(['Plan a rollout', 'Add an artist']);
+    expect(PHONE_TRY_CARDS.map((card) => card.title)).toEqual(['Plan a drop', 'Add an artist']);
   });
 
   it('carries a title only, no second line (#1342)', () => {

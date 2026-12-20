@@ -37,7 +37,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   if (row.status === 'picked') {
     await noticeToCreative(adminClient, row, {
       title: 'A job was taken down',
-      body: `The team took down a job you picked for ${String(row.release_title || 'their rollout')}. Nothing is owed either way.`,
+      body: `The team took down a job you picked for ${String(row.release_title || 'their drop')}. Nothing is owed either way.`,
       trigger: 'creative_job_cancelled',
       dedupe: requestId,
     });

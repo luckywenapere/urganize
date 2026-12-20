@@ -190,7 +190,7 @@ describe('createReleasePlan: the AI layer fits the plan', () => {
       })
     );
     const user = aiState.lastMessages?.find((m) => m.role === 'user')?.content ?? '';
-    expect(user).toContain('Where their rollouts usually fall apart: Keeping the team aligned');
+    expect(user).toContain('Where their drops usually fall apart: Keeping the team aligned');
     expect(user).toContain('How they like to plan: Give me AI recommendations');
   });
 

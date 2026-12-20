@@ -19,7 +19,7 @@ describe('displayReleaseTitle', () => {
     expect(displayReleaseTitle('Untitled release 2')).toBe('Untitled release 2');
     expect(displayReleaseTitle('Free')).toBe('Free');
   });
-  it('is used where lists show a rollout name', () => {
+  it('is used where lists show a drop name', () => {
     for (const file of [
       ['app', '(workspace)', 'artistes', '[artistId]', 'ArtistPageClient.tsx'],
       ['components', 'settings', 'ReleasesSection.tsx'],
@@ -32,7 +32,7 @@ describe('displayReleaseTitle', () => {
 
 describe('copy fixes', () => {
   it('the title tip has no stray space inside its quotes', () => {
-    expect(TITLE_SKIP_TIP).toBe('Skip it and we’ll call it “Untitled rollout”. You can name it later.');
+    expect(TITLE_SKIP_TIP).toBe('Skip it and we’ll call it “Untitled drop”. You can name it later.');
     const modal = read('components', 'releases', 'CreateReleaseModal.tsx');
     expect(modal).not.toMatch(/call it &ldquo;\s*\n/);
     expect(modal).toContain('TITLE_SKIP_TIP');
@@ -45,7 +45,7 @@ describe('copy fixes', () => {
     expect(section).toContain('text={describeRoleView(current)}');
     expect(section).not.toMatch(/<p[^>]*>\s*\{describeRoleView/);
   });
-  it('the planner preview names the three rollout phases', () => {
+  it('the planner preview names the three drop phases', () => {
     expect(read('lib', 'planner-template-preview.ts')).toContain('DATED_ROLLOUT_PHASES');
     expect(read('lib', 'planner-template-preview.ts')).not.toContain('derivePlanPhase(');
   });

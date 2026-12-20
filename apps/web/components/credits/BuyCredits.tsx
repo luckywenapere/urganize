@@ -199,7 +199,7 @@ function BuyCreditsInner({ account, onPurchased, returnTo = '/funds' }: Props) {
           before anyone buys expecting the whole app. */}
       {account === 'credits_only' ? (
         <p className="mt-3 text-sm text-content-primary">
-          Credits are for the AI. To plan rollouts and run tasks, pick a plan.
+          Credits are for the AI. To plan drops and run tasks, pick a plan.
         </p>
       ) : null}
 

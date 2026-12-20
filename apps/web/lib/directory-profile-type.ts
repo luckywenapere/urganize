@@ -125,7 +125,7 @@ export function leadItems(type: ProfileType | null, stats: LeadStats): LeadItem[
   };
 
   if (type === 'manager') {
-    add('rolloutsRun', stats.rolloutsRun, 'rollout run', 'rollouts run');
+    add('rolloutsRun', stats.rolloutsRun, 'drop run', 'drops run');
     add('artistsManaged', stats.artistsManaged, 'artist', 'artists');
     if (stats.activeRollouts > 0) {
       items.push({
@@ -141,7 +141,7 @@ export function leadItems(type: ProfileType | null, stats: LeadStats): LeadItem[
       add('teamSize', stats.teamSize, 'person on the team', 'people on the team');
     }
   } else if (type === 'adjacent') {
-    add('rolloutsWorkedOn', stats.rolloutsWorkedOn, 'rollout worked on', 'rollouts worked on');
+    add('rolloutsWorkedOn', stats.rolloutsWorkedOn, 'drop worked on', 'drops worked on');
     add('shows', stats.shows, 'show', 'shows');
   }
   return items;

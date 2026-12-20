@@ -122,7 +122,7 @@ export async function startRecordRollout(
       source: 'planner',
     });
     const payload = (await created.json().catch(() => ({}))) as { releaseId?: string; error?: string };
-    if (!created.ok || !payload.releaseId) return { ok: false, error: payload.error || 'Could not make the rollout. Try again.' };
+    if (!created.ok || !payload.releaseId) return { ok: false, error: payload.error || 'Could not make the drop. Try again.' };
     const linked = await recordCall(`/api/records/${record.id}/rollout`, 'POST', { releaseId: payload.releaseId });
     if (!linked.ok) return linked;
     return { ok: true, releaseId: payload.releaseId, record: linked.record };

@@ -34,7 +34,7 @@ function IdeaSlide({ brief, idea }: { brief: BriefPayload; idea: string }) {
         {board.coverUrl ? <img src={board.coverUrl} alt="" className="h-full w-full object-cover" /> : null}
       </div>
       <div className="min-w-0">
-        <p className={LABEL}>{board.artistName || 'Rollout'} · {board.title}</p>
+        <p className={LABEL}>{board.artistName || 'Drop'} · {board.title}</p>
         <h2 className="mt-4 font-display text-[clamp(32px,5.2vw,76px)] font-normal leading-[1.02]">
           {board.feel.headline || board.title}
         </h2>

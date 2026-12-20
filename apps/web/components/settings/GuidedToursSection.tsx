@@ -43,10 +43,10 @@ export function GuidedToursSection() {
   const rows: Array<{ id: TourId; label: string; hint: string; onClick: () => void; disabled: boolean }> = [
     {
       id: 'rollout',
-      label: 'Show me a rollout again',
+      label: 'Show me a drop again',
       hint: firstReleaseId
-        ? 'Activities, the rollout menu and bringing your team in.'
-        : 'Plan a rollout first.',
+        ? 'Activities, the drop menu and bringing your team in.'
+        : 'Plan a drop first.',
       onClick: replayRollout,
       disabled: !firstReleaseId,
     },

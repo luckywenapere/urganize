@@ -321,7 +321,7 @@ export const RECORD_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      'Read a project (music still being made, before its rollout): its stage, songs, open and done tasks, and the jobs it suggests next. Call this before suggesting work on a project, and suggest only from its "suggested" list. Leave recordId out to use the only open project.',
+      'Read a project (music still being made, before its drop): its stage, songs, open and done tasks, and the jobs it suggests next. Call this before suggesting work on a project, and suggest only from its "suggested" list. Leave recordId out to use the only open project.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -341,7 +341,7 @@ export const RECORD_TOOLS: ChappiTool[] = [
         if (!wanted && open.length > 1) {
           return fail(`There are ${open.length} open projects. Ask which one: ${open.map((r) => `${r.title} (${r.artistName}, recordId ${r.id})`).join('; ')}.`);
         }
-        return fail('That project was not found, or it already has its rollout.');
+        return fail('That project was not found, or it already has its drop.');
       }
       const read = await readRecord(ctx.adminClient, target.workspaceId, target.id);
       if (!read.ok) return fail(read.error);

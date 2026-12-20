@@ -32,7 +32,7 @@ async function guard(request: NextRequest, context: { params: Promise<{ releaseI
   if (!allowed) {
     return {
       error: NextResponse.json(
-        { error: 'Only the rollout’s owner or a team admin can arrange the brief.' },
+        { error: 'Only the drop’s owner or a team admin can arrange the brief.' },
         { status: 403 }
       ),
     };

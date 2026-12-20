@@ -12,7 +12,7 @@ export async function POST(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const result = await restoreRelease(auth.adminClient, releaseId, auth.user.id);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });

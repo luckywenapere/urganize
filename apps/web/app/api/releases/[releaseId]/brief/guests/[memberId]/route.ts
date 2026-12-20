@@ -29,7 +29,7 @@ export async function DELETE(
   if ('error' in access) return access.error;
 
   if (!(await canUserManageBriefShare(admin, access.release.ownerUserId, auth.user))) {
-    return NextResponse.json({ error: 'Only the rollout’s owner or a team admin can remove a guest.' }, { status: 403 });
+    return NextResponse.json({ error: 'Only the drop’s owner or a team admin can remove a guest.' }, { status: 403 });
   }
 
   const removed = await removeBriefGuest(admin, { releaseId, memberId });

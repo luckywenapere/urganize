@@ -52,7 +52,7 @@ export const isShareRewardEnabled = (): boolean =>
   process.env.NEXT_PUBLIC_FEATURE_SHARE_REWARD !== 'false' && isSocialShareEnabled();
 
 /** What the offer line says on the sheet. */
-export const SHARE_REWARD_OFFER = 'Share your rollout and get 1 month free';
+export const SHARE_REWARD_OFFER = 'Share your drop and get 1 month free';
 
 /** The pullout behind the offer's info icon. */
 export const SHARE_REWARD_OFFER_DETAIL =

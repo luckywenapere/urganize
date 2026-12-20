@@ -767,7 +767,7 @@ export function buildBriefDraftMessages(context: BriefDraftContext): { role: 'sy
         'You write the first board of a music release brief: the internal creative direction a team reads before they work. ' +
         'Reply with JSON only, no markdown: {"headline": string, "idea": string, "feels_like": [string], "not_this": [string]}. ' +
         '"headline": the idea in one short line the team can repeat, under 12 words, no quote marks. ' +
-        '"idea": 2 or 3 short sentences in plain, warm English: what the song is, how it should feel, and one line on how the rollout should carry that feel. ' +
+        '"idea": 2 or 3 short sentences in plain, warm English: what the song is, how it should feel, and one line on how the drop should carry that feel. ' +
         '"feels_like": up to 4 single words or two-word phrases for the mood. "not_this": up to 3 for what to avoid. Leave a list empty when the facts do not say. ' +
         'Use only the facts given. Never invent names, places, numbers, features or quotes. No hashtags, no emojis.',
     },

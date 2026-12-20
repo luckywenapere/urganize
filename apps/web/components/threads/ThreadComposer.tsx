@@ -150,7 +150,7 @@ export function ThreadComposer({ onSend, placeholder, mentionPeople, currentUser
                 >
                   <span className="font-medium">{label}</span>
                   {option.kind === 'everyone' ? (
-                    <span className="text-xs text-content-secondary">Email everyone on this rollout</span>
+                    <span className="text-xs text-content-secondary">Email everyone on this drop</span>
                   ) : null}
                 </li>
               );

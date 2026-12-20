@@ -417,7 +417,7 @@ export async function handleCreativeRefundEvent(
         facts: [
           ['Reference', reference],
           ['Amount', formatNaira(Number(row.price_kobo) || 0)],
-          ['Rollout', String(row.release_title || '')],
+          ['Drop', String(row.release_title || '')],
           ['Creative', String(row.creative_name || '')],
         ],
         metadata: { reference, event },

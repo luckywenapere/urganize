@@ -70,7 +70,7 @@ async function loadKeepIds(
 
 /** "Your chat about Lagos Rain (rollout)": the divider over a folded rollout or project chat. */
 export function scopedChatTitle(kind: 'rollout' | 'project', title: unknown): string {
-  const name = String(title ?? '').trim() || (kind === 'rollout' ? 'a rollout' : 'a project');
+  const name = String(title ?? '').trim() || (kind === 'rollout' ? 'a drop' : 'a project');
   return `Your chat about ${name} (${kind})`;
 }
 

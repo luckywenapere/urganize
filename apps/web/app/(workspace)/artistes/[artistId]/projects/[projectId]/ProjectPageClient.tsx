@@ -1034,7 +1034,7 @@ export default function ProjectPageClient() {
             )}
             {planned ? (
               <Link href={`/home?release=${record.releaseId}`} className={desktopFilled}>
-                Open the rollout
+                Open the drop
               </Link>
             ) : record.status === 'dropped' || isShow ? null : (
               <button type="button" onClick={openPlanSheet} disabled={busy} className={desktopFilled}>
@@ -1043,7 +1043,7 @@ export default function ProjectPageClient() {
             )}
           </div>
           {planned ? (
-            <p className="mt-1.5 text-xs text-content-secondary">This project is now its rollout</p>
+            <p className="mt-1.5 text-xs text-content-secondary">This project is now its drop</p>
           ) : record.status === 'dropped' || isShow ? null : (
             <p className="mt-1.5 text-xs text-content-secondary">{planHint(record.songs)}</p>
           )}
@@ -1191,9 +1191,9 @@ export default function ProjectPageClient() {
       {planned ? (
         <div className="lg:hidden">
           <Link href={`/home?release=${record.releaseId}`} className={greenButton}>
-            Open the rollout
+            Open the drop
           </Link>
-          <p className="mt-1.5 text-center text-xs text-content-secondary">This project is now its rollout</p>
+          <p className="mt-1.5 text-center text-xs text-content-secondary">This project is now its drop</p>
         </div>
       ) : isShow ? null : (
         <div className="lg:hidden">

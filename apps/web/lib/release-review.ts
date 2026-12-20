@@ -304,7 +304,7 @@ export function buildTemplateVerdict(input: {
     return `${parts.join(' ')}${change}`.trim() || 'Thanks. Noted for the next one.';
   }
   if (numbers.late === 0 && slipped.length === 0) {
-    return `This rollout went to plan: ${numbers.done} of ${numbers.total} done, none late.${change}`;
+    return `This drop went to plan: ${numbers.done} of ${numbers.total} done, none late.${change}`;
   }
   const first = slipped[0];
   const slip = first ? ` ${first.title} slipped (${first.note.toLowerCase()}).` : '';
@@ -323,7 +323,7 @@ export function buildReviewAiMessages(input: {
   const system = [
     'You are the AI in Urganize, the operating system for independent music careers.',
     "A release came out. Write the team's post-release review in one or two short plain sentences, under 280 characters.",
-    'Either say plainly that the rollout went to plan, or give at most two concrete changes for next time, grounded only in the data and answers given.',
+    'Either say plainly that the drop went to plan, or give at most two concrete changes for next time, grounded only in the data and answers given.',
     'Use the team\'s own words where you can. No praise words, no emojis, no em dashes, no invented numbers.',
     'Respond with JSON only: {"verdict": string}.',
   ].join('\n');

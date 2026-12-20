@@ -84,7 +84,7 @@ export function UrgansActivityList({
 
   const rolloutPicker = showRolloutPicker ? (
     <select
-      aria-label="Rollout"
+      aria-label="Drop"
       value={releaseId}
       onChange={(event) => {
         setData(null);
@@ -92,7 +92,7 @@ export function UrgansActivityList({
       }}
       className="motion-focus min-w-0 max-w-full rounded-md border border-stroke-control bg-bg-surface px-2 py-1 text-sm text-content-primary"
     >
-      <option value="">All rollouts</option>
+      <option value="">All drops</option>
       {releases.map((release) => (
         <option key={release.id} value={release.id}>
           {displayReleaseTitle(release.title)}
@@ -154,7 +154,7 @@ export function UrgansActivityList({
 
       {rows.length === 0 ? (
         <p className="text-sm text-content-secondary">
-          Nothing yet. When AI changes something{releaseId ? ' on this rollout' : ''}, it shows here with who asked
+          Nothing yet. When AI changes something{releaseId ? ' on this drop' : ''}, it shows here with who asked
           for it.
         </p>
       ) : (

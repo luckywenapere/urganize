@@ -637,7 +637,7 @@ function NextDropPanel({ row }: { row: ListRow | null }) {
         </>
       ) : null}
       <span className="mt-auto inline-flex items-center gap-1.5 pt-3.5 text-[13px] font-semibold text-content-primary">
-        Open rollout
+        Open drop
         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       </span>
     </Link>

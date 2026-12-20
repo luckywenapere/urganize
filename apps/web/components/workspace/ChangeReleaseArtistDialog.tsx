@@ -123,12 +123,12 @@ export function ChangeReleaseArtistDialog({
 
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(payload.error || 'Could not move this rollout.');
+        throw new Error(payload.error || 'Could not move this drop.');
       }
 
       onChanged(release.id, target.name);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not move this rollout.');
+      setError(caught instanceof Error ? caught.message : 'Could not move this drop.');
     } finally {
       setIsSaving(false);
     }
@@ -160,7 +160,7 @@ export function ChangeReleaseArtistDialog({
           id="change-release-artist-title"
           className="font-display text-lg font-semibold text-content-primary"
         >
-          Move this rollout
+          Move this drop
         </h2>
         <p className="mt-2 text-sm leading-6 text-content-secondary">
           &ldquo;{release.title}&rdquo; is filed under{' '}
@@ -192,7 +192,7 @@ export function ChangeReleaseArtistDialog({
             consequence of this choice and not as boilerplate. */}
         {!unchanged ? (
           <p className="mt-3 text-xs leading-5 text-content-tertiary">
-            Anyone who only sees {release.artistName || 'this artist'} will lose this rollout, and
+            Anyone who only sees {release.artistName || 'this artist'} will lose this drop, and
             anyone who only sees {target?.name} will gain it.
           </p>
         ) : null}
@@ -215,7 +215,7 @@ export function ChangeReleaseArtistDialog({
                 Moving…
               </span>
             ) : (
-              'Move rollout'
+              'Move drop'
             )}
           </Button>
         </div>

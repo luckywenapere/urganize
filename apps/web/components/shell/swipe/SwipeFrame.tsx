@@ -376,7 +376,7 @@ function PageComposer() {
             const view = useSessionsViewStore.getState();
             view.setPinnedScope(true);
             view.open(releaseId);
-            view.setBackTo({ href: returnTo, label: rollout ? displayReleaseTitle(rollout.title) : 'the rollout' });
+            view.setBackTo({ href: returnTo, label: rollout ? displayReleaseTitle(rollout.title) : 'the drop' });
             router.push(SESSIONS_HREF);
           });
           return;

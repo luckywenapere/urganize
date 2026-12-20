@@ -69,21 +69,21 @@ export function accessPill(access: TeamAccess): string | null {
   if (access.kind === 'artist') return `${access.artistName || 'One artist'} only`;
   if (access.kind === 'rollouts') {
     const n = access.releaseIds.length;
-    return n === 1 ? '1 rollout' : `${n} rollouts`;
+    return n === 1 ? '1 drop' : `${n} drops`;
   }
   return null;
 }
 
 /** The sentence under "Access" in a person's panel. */
 export function accessSentence(access: TeamAccess): string {
-  if (access.kind === 'artist') return `Only ${access.artistName || 'one artist'}'s rollouts`;
+  if (access.kind === 'artist') return `Only ${access.artistName || 'one artist'}'s drops`;
   if (access.kind === 'rollouts') {
-    if (!access.releaseTitles.length) return 'No rollouts yet';
+    if (!access.releaseTitles.length) return 'No drops yet';
     const quoted = access.releaseTitles.map((title) => `"${title}"`);
     if (quoted.length === 1) return `Only ${quoted[0]}`;
     return `Only ${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}`;
   }
-  return 'All rollouts';
+  return 'All drops';
 }
 
 export type TeamTaskInput = {

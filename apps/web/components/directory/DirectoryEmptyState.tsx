@@ -55,7 +55,7 @@ export function DirectoryEmptyState({
           <>
             {/* The phone keeps the short line so the button stays in view. */}
             <span className="hidden sm:inline">
-              Managers find people here who have delivered the work a rollout needs.{' '}
+              Managers find people here who have delivered the work a drop needs.{' '}
             </span>
             It fills up as people add themselves.
           </>

@@ -29,7 +29,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   if ('error' in access) return access.error;
 
   if (!(await canUserManageBriefShare(admin, access.release.ownerUserId, auth.user))) {
-    return NextResponse.json({ error: 'Only the rollout’s owner or a team admin can share the brief.' }, { status: 403 });
+    return NextResponse.json({ error: 'Only the drop’s owner or a team admin can share the brief.' }, { status: 403 });
   }
 
   const parsed = parseBriefGuestInvite(await request.json().catch(() => null));
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   const created = await inviteBriefGuest(admin, {
     releaseId,
     releaseOwnerId: access.release.ownerUserId,
-    releaseTitle: access.release.title || 'a rollout',
+    releaseTitle: access.release.title || 'a drop',
     invite: parsed.value,
     inviter: auth.user,
     inviterName: fullName.split(' ')[0] || auth.user.email || 'A teammate',

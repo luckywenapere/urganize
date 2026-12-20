@@ -110,7 +110,7 @@ async function loadTeamForRelease(
     } as Parameters<typeof resolveReleaseTaskWorkspace>[2]);
     return { ok: true, workspaceId: resolved.workspaceId, members: resolved.members };
   } catch (error) {
-    console.error('[urgans-actions] could not resolve the team for rollout', releaseId, error);
+    console.error('[urgans-actions] could not resolve the team for drop', releaseId, error);
     return { ok: false };
   }
 }
@@ -122,7 +122,7 @@ export const releaseDraftPlanAction: UrgansActionDefinition<
   ReleaseDraftPlanOutput
 > = {
   id: 'release.draft_plan',
-  label: 'Build the rollout plan',
+  label: 'Build the drop plan',
   objectTypes: ['release'],
   access: 'owner_write',
   promptVersion: 'release.draft_plan.v2',
@@ -130,7 +130,7 @@ export const releaseDraftPlanAction: UrgansActionDefinition<
 
   async execute({ admin, objectId, actor, ownerUserId, input }) {
     const release = await loadReleaseRow(admin, objectId);
-    if (!release) return { ok: false, status: 404, error: 'Rollout not found.' };
+    if (!release) return { ok: false, status: 404, error: 'Drop not found.' };
 
     if (input?.intake === undefined) {
       return { ok: false, status: 400, error: 'Answer the planning questions first.' };

@@ -133,7 +133,7 @@ export function SongPickSheet({
       </button>
       <p className="mt-1 text-[12.5px] leading-relaxed text-content-secondary">
         {out
-          ? 'This rollout is out, so pitches send your smart link.'
+          ? 'This drop is out, so pitches send your smart link.'
           : 'Tap a song to pick it. Curators hear the version you pick. If you upload a new version later, pitches you already sent stay the same.'}
       </p>
     </SheetFrame>
@@ -228,7 +228,7 @@ export function SongUploadSheet({
   const lossless = file ? /\.(wav|wave|flac)$/i.test(file.name) || /wav|flac/i.test(file.type) : false;
 
   return (
-    <SheetFrame label="Upload your song" sub={`It joins ${initialTitle || 'this rollout'}, so you upload it once.`} onClose={busy ? () => undefined : onClose}>
+    <SheetFrame label="Upload your song" sub={`It joins ${initialTitle || 'this drop'}, so you upload it once.`} onClose={busy ? () => undefined : onClose}>
       {titleEditable ? (
         <label className="mt-4 block">
           <span className="block text-[13px] text-content-secondary">Song name</span>

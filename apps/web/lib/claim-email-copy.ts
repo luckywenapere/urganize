@@ -62,7 +62,7 @@ export function roleWords(roles: readonly string[]): string {
   return joinWords(words);
 }
 
-const title = (releaseTitle: string) => releaseTitle.trim() || 'a rollout';
+const title = (releaseTitle: string) => releaseTitle.trim() || 'a drop';
 
 /** "Tems' team credited you as producer on Free Mind." */
 export function creditSentence(facts: Pick<ClaimEmailFacts, 'artistName' | 'releaseTitle' | 'roles'>): string {

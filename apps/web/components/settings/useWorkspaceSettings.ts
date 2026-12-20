@@ -355,7 +355,7 @@ export function useWorkspaceSettings(userId: string, accessToken: string): Works
       }
 
       setIdentityLogo(recordPayload.logo);
-      setLogoMessage('Logo saved. Rollouts without cover art now show it automatically.');
+      setLogoMessage('Logo saved. Drops without cover art now show it automatically.');
     } catch (err) {
       // The code goes ON SCREEN, because that is the only channel that reaches
       // us: the PostHog event below is inert unless NEXT_PUBLIC_POSTHOG_KEY is
@@ -397,7 +397,7 @@ export function useWorkspaceSettings(userId: string, accessToken: string): Works
         throw new Error(payload.error || 'Could not remove logo.');
       }
       setIdentityLogo(null);
-      setLogoMessage('Logo removed. Rollouts without cover art show the neutral placeholder again.');
+      setLogoMessage('Logo removed. Drops without cover art show the neutral placeholder again.');
     } catch (err) {
       setLogoError(errorMessage(err, 'Could not remove logo.'));
     } finally {
@@ -459,7 +459,7 @@ export function useWorkspaceSettings(userId: string, accessToken: string): Works
       // rename reached further than this page.
       const releasesNote =
         typeof payload.releasesUpdated === 'number' && payload.releasesUpdated > 0
-          ? ` (${payload.releasesUpdated} rollout${payload.releasesUpdated === 1 ? '' : 's'} updated)`
+          ? ` (${payload.releasesUpdated} drop${payload.releasesUpdated === 1 ? '' : 's'} updated)`
           : '';
       setArtistMessage(`Artist renamed${releasesNote}.`);
     } catch (err) {

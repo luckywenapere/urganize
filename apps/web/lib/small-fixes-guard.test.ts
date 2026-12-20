@@ -10,8 +10,8 @@ describe('small fixes', () => {
     const page = read('app', '(workspace)', 'relationships', '[personId]', 'RelationshipPageClient.tsx');
     expect(page).toMatch(/event\.key === 'Escape'[\s\S]{0,120}setDraft\(null\)/);
   });
-  it('the admin test rollouts count is singular for one', () => {
+  it('the admin test drops count is singular for one', () => {
     const view = read('components', 'admin', 'MetricsView.tsx');
-    expect(view).toContain("rollouts.tests === 1 ? 'rollout' : 'rollouts'");
+    expect(view).toContain("rollouts.tests === 1 ? 'drop' : 'drops'");
   });
 });

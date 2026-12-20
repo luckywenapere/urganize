@@ -118,14 +118,14 @@ describe('CreditSubmissionEmail', () => {
     metadataUrl: 'https://urganize.co/home?release=rel-1&scene=metadata',
   };
 
-  it('names who sent it and which rollout in the subject, defaulting blanks', () => {
+  it('names who sent it and which drop in the subject, defaulting blanks', () => {
     expect(creditSubmissionSubject('Adaeze Okonkwo (Ada)', 'Midnight EP')).toBe(
       'Adaeze Okonkwo (Ada) sent credits for Midnight EP'
     );
-    expect(creditSubmissionSubject('   ', '   ')).toBe('A collaborator sent credits for your rollout');
+    expect(creditSubmissionSubject('   ', '   ')).toBe('A collaborator sent credits for your drop');
   });
 
-  it('carries the detail (forwardable to a distributor) and the rollout link', async () => {
+  it('carries the detail (forwardable to a distributor) and the drop link', async () => {
     const { html, text } = await render(CreditSubmissionEmail(input));
     for (const fragment of ['Songwriter', '50%', '00123456789']) {
       expect(html).toContain(fragment);
@@ -153,9 +153,9 @@ describe('CreditSubmissionEmail', () => {
     expect(text).not.toContain('orphan');
   });
 
-  it('survives no rows and still offers the rollout button', async () => {
+  it('survives no rows and still offers the drop button', async () => {
     const { html } = await render(CreditSubmissionEmail({ ...input, rows: [] }));
-    expect(html).toContain('Open the rollout');
+    expect(html).toContain('Open the drop');
   });
 
   it('escapes the collaborator label and an ampersand in a row value', async () => {

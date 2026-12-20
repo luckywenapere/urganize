@@ -222,7 +222,7 @@ export function buildChatMentionPush(input: {
   messageId: string;
 }): { title: string; body: string; url: string; tag: string } {
   const author = input.authorName.trim() || 'A teammate';
-  const release = input.releaseTitle.trim() || 'your rollout';
+  const release = input.releaseTitle.trim() || 'your drop';
   const excerpt = input.content.trim().replace(/\s+/g, ' ');
   return {
     title: input.everyone ? `${author} messaged the team on ${release}` : `${author} tagged you on ${release}`,

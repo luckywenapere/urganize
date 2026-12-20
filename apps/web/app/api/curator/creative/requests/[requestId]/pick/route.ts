@@ -99,7 +99,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
   const claimedRow = claimed as Record<string, unknown>;
   await noticeToTeam(adminClient, claimedRow, {
     title: `${creativeName} picked your job`,
-    body: `${creativeName} picked ${CREATIVE_KIND_LABELS[row.kind]} for ${String(row.release_title || 'your rollout')}. Pay within 24 hours so they can start, or it goes back on the list.`,
+    body: `${creativeName} picked ${CREATIVE_KIND_LABELS[row.kind]} for ${String(row.release_title || 'your drop')}. Pay within 24 hours so they can start, or it goes back on the list.`,
     trigger: 'creative_job_picked',
     dedupe: `${requestId}:${user.id}`,
   });

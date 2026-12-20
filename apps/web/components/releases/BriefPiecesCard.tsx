@@ -157,7 +157,7 @@ export function BriefPiecesCard({
       {items.length === 0 && !adding ? (
         <p className="mt-2.5 text-[13.5px] text-content-tertiary">
           {canAdd
-            ? 'What this rollout makes: cover art, a visualiser, teasers. Each piece is an activity in the plan.'
+            ? 'What this drop makes: cover art, a visualiser, teasers. Each piece is an activity in the plan.'
             : 'No pieces yet.'}
         </p>
       ) : (

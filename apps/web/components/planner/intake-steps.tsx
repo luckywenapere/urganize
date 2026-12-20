@@ -178,7 +178,7 @@ function ArtistStep({ draft, patch, disabled, knownArtistName }: StepBodyProps) 
             onChange={(event) => patch({ artistName: event.target.value })}
             disabled={disabled}
             className={inputClass}
-            placeholder="The artist this rollout is for"
+            placeholder="The artist this drop is for"
             maxLength={120}
           />
         </label>
@@ -219,7 +219,7 @@ function ArtistStep({ draft, patch, disabled, knownArtistName }: StepBodyProps) 
             onChange={(event) => patch({ artistName: event.target.value })}
             disabled={disabled}
             className={inputClass}
-            placeholder="Who is this rollout for?"
+            placeholder="Who is this drop for?"
             maxLength={120}
             autoFocus
           />

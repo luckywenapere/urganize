@@ -95,7 +95,7 @@ describe('the evaluation system prompt', () => {
 
   it("is the AI's real instructions followed by a workspace snapshot in the real format", () => {
     expect(prompt.startsWith(ROLE)).toBe(true);
-    expect(prompt).toContain('Current rollouts (3):');
+    expect(prompt).toContain('Current drops (3):');
     expect(prompt).toContain('Midnight EP');
     expect(prompt).toContain('Lagos Nights');
     expect(prompt).toContain('Overdue');

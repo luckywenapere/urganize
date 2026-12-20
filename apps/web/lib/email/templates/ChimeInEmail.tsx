@@ -33,7 +33,7 @@ export function ChimeInEmail({
   unsubscribeUrl,
 }: ChimeInEmailProps) {
   const author = authorLabel.trim() || 'Your teammate';
-  const release = releaseTitle.trim() || 'your rollout';
+  const release = releaseTitle.trim() || 'your drop';
   const firstName = firstNameFrom(recipientName);
   const greeting = firstName ? `Hey ${firstName},` : 'Hey,';
   const subject = chimeInSubject(author, release, kind);
@@ -72,14 +72,14 @@ export function ChimeInEmail({
           ))}
         </NoteCard>
       ) : null}
-      <PrimaryButton href={rolloutUrl}>{kind === 'ask' ? 'Chime in' : 'Open the rollout'}</PrimaryButton>
-      <FootnoteText>Replying to this email does not reach {author}. Add your note on the rollout.</FootnoteText>
+      <PrimaryButton href={rolloutUrl}>{kind === 'ask' ? 'Chime in' : 'Open the drop'}</PrimaryButton>
+      <FootnoteText>Replying to this email does not reach {author}. Add your note on the drop.</FootnoteText>
     </EmailLayout>
   );
 }
 
 export function chimeInSubject(authorLabel: string, releaseTitle: string, kind: 'ask' | 'note'): string {
   const author = authorLabel.trim() || 'Your teammate';
-  const release = releaseTitle.trim() || 'your rollout';
+  const release = releaseTitle.trim() || 'your drop';
   return kind === 'ask' ? `${author} wants you to chime in on ${release}` : `${author} chimed in on ${release}`;
 }

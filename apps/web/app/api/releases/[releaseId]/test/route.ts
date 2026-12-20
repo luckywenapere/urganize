@@ -25,7 +25,7 @@ export async function POST(
 
   const { releaseId } = await context.params;
   if (!releaseId) {
-    return NextResponse.json({ error: 'A rollout id is required.' }, { status: 400 });
+    return NextResponse.json({ error: 'A drop id is required.' }, { status: 400 });
   }
 
   const body = await request.json().catch(() => null);
@@ -49,7 +49,7 @@ export async function POST(
     .maybeSingle();
   if (readError || !row) {
     console.error('[releases/test] could not read metadata:', readError?.message);
-    return NextResponse.json({ error: 'Could not update this rollout.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not update this drop.' }, { status: 500 });
   }
 
   const metadata = writeTestReleaseByPerson(
@@ -65,7 +65,7 @@ export async function POST(
 
   if (error) {
     console.error('[releases/test] could not update metadata:', error.message);
-    return NextResponse.json({ error: 'Could not update this rollout.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not update this drop.' }, { status: 500 });
   }
 
   return NextResponse.json({ releaseId, isTest });

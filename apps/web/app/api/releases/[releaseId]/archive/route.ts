@@ -38,7 +38,7 @@ export async function POST(
 
   const { releaseId } = await context.params;
   if (!releaseId) {
-    return NextResponse.json({ error: 'A rollout id is required.' }, { status: 400 });
+    return NextResponse.json({ error: 'A drop id is required.' }, { status: 400 });
   }
 
   const body = await request.json().catch(() => null);
@@ -83,7 +83,7 @@ export async function POST(
 
   if (!error && (written ?? []).length === 0) {
     return NextResponse.json(
-      { error: 'This rollout changed while you were looking at it. Refresh and try again.' },
+      { error: 'This drop changed while you were looking at it. Refresh and try again.' },
       { status: 409 }
     );
   }
@@ -91,7 +91,7 @@ export async function POST(
   if (error) {
     console.error('[releases/archive] could not update status:', error.message);
     return NextResponse.json(
-      { error: archived ? 'Could not archive this rollout.' : 'Could not restore this rollout.' },
+      { error: archived ? 'Could not archive this drop.' : 'Could not restore this drop.' },
       { status: 500 }
     );
   }

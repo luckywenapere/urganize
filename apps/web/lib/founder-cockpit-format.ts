@@ -43,7 +43,7 @@ export function growthVerdict(rate: number | null): string {
 
 /** "Under a day", "1 day", "4 days". Null reads "No rollouts yet". */
 export function formatDays(days: number | null): string {
-  if (days === null || !Number.isFinite(days)) return 'No rollouts yet';
+  if (days === null || !Number.isFinite(days)) return 'No drops yet';
   if (days < 1) return 'Under a day';
   const rounded = Math.round(days);
   return `${rounded} ${rounded === 1 ? 'day' : 'days'}`;

@@ -431,7 +431,7 @@ export function PlannerV2Modal() {
       }),
     });
     const payload = (await created.json().catch(() => ({}))) as { releaseId?: string; error?: string };
-    if (!created.ok || !payload.releaseId) throw new Error(payload.error || 'Could not create the rollout.');
+    if (!created.ok || !payload.releaseId) throw new Error(payload.error || 'Could not create the drop.');
     setReleaseId(payload.releaseId);
     if (intakePayload?.noteId) {
       void fetch(`/api/notes/${intakePayload.noteId}`, {
@@ -1021,7 +1021,7 @@ export function PlannerV2Modal() {
                 <div className="space-y-3" role="status" aria-live="polite">
                   <p className="flex items-center gap-2 text-[15px] text-content-secondary">
                     <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
-                    {view === 'writing' ? 'AI is building it around your answers. About half a minute.' : 'Adding the activities to your rollout.'}
+                    {view === 'writing' ? 'AI is building it around your answers. About half a minute.' : 'Adding the activities to your drop.'}
                   </p>
                   {[0, 1, 2].map((row) => (
                     <div key={row} className="h-16 rounded-2xl bg-[rgb(var(--color-stroke)/0.06)] motion-safe:animate-pulse" />

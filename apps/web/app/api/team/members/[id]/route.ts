@@ -67,7 +67,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       update.release_scope_ids = null;
     } else {
       const owned = await ownedReleaseIds(adminClient, workspace.ownerId, accessRequest.releaseIds);
-      if (!owned.length) return NextResponse.json({ error: 'Pick at least one rollout.' }, { status: 400 });
+      if (!owned.length) return NextResponse.json({ error: 'Pick at least one drop.' }, { status: 400 });
       update.artist_scope_id = null;
       update.release_scope_ids = owned;
     }

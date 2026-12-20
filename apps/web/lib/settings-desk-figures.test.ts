@@ -77,7 +77,7 @@ describe('Team', () => {
   it('says Everything when nothing is limited', () => {
     expect(teamSeesLabel({ kind: 'all' })).toBe('Everything');
     expect(teamSeesLabel({ kind: 'artist', artistId: 'x', artistName: 'Kemi Ade' })).toBe('Kemi Ade only');
-    expect(teamSeesLabel({ kind: 'rollouts', releaseIds: ['a'], releaseTitles: ['A'] })).toBe('1 rollout');
+    expect(teamSeesLabel({ kind: 'rollouts', releaseIds: ['a'], releaseTitles: ['A'] })).toBe('1 drop');
   });
 
   it('fills the seat meter, and has none without a limit', () => {

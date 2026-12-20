@@ -60,7 +60,7 @@ export const HOME_BLOCK_LABELS = {
   'next-moves': 'Next moves',
   attention: 'For you today',
   waiting: 'Waiting on others',
-  rollouts: 'Rollouts',
+  rollouts: 'Drops',
   placements: 'Placements',
   spend: SPEND_COPY.homeTitle,
 } as const;

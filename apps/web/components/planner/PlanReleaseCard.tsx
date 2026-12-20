@@ -45,7 +45,7 @@ type PlanReleaseCardProps = {
 export function PlanReleaseCard({ state, failureMessage, onPlan, onAddActivity, deferToIdeas = false }: PlanReleaseCardProps) {
   const copy = {
     fresh: {
-      headline: 'Plan this rollout.',
+      headline: 'Plan this drop.',
       body: '',
       cta: 'Build my plan',
     },

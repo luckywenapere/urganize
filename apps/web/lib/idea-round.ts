@@ -190,7 +190,7 @@ export function buildBriefFromIdeasMessages(
         'You merge a music team\'s ideas for one release into a brief the team will approve before any plan is made. ' +
         'Reply with JSON only, no markdown: {"headline": string, "idea": string, "feels_like": [string], "not_this": [string], "decisions": [{"body": string, "from": string}], "to_settle": [{"question": string, "options": [{"text": string, "by": [string]}]}]}. ' +
         '"headline": the idea in one short line the team can repeat, under 12 words, no quote marks. ' +
-        '"idea": 2 to 4 short plain sentences: the goal and how the rollout should carry it, using what the ideas agree on. ' +
+        '"idea": 2 to 4 short plain sentences: the goal and how the drop should carry it, using what the ideas agree on. ' +
         '"feels_like": up to 4 single words or two-word phrases for the mood the ideas describe (like Sunlit, Close, Unpolished). "not_this": up to 3 for what the ideas say to avoid. Leave a list empty when the ideas say nothing about it. ' +
         '"decisions": one-line facts the ideas agree on or only one person raised and nobody contradicted (budget, day of the week, a channel, a video). "from" is the name of who said it. At most 6. ' +
         '"to_settle": every place two people want different things. Never pick a side: write a short question and each side as an option with the names of who wants it. At most 5. Leave it empty when nobody disagrees. ' +
@@ -260,7 +260,7 @@ export const IDEA_ROUND_COPY = {
     ownerFirst ? `Only you and ${ownerFirst} see this until the round closes.` : 'Only you and the owner see this until the round closes.',
   ownerPrivateHint: 'They each add an idea. Only you see them all until you close.',
   teammateTitle: (ownerFirst: string, title: string) =>
-    `${ownerFirst || 'Your team'} wants your idea for ${title || 'this rollout'}`,
+    `${ownerFirst || 'Your team'} wants your idea for ${title || 'this drop'}`,
   teammateBody: 'The moment, the money, who to reach. Anything.',
   thanksTitle: (first: string) => (first ? `Thanks, ${first}` : 'Thanks'),
   thanksBody: (ownerFirst: string) => `${ownerFirst || 'The owner'} will close the round and share the brief.`,

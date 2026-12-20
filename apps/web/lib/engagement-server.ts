@@ -48,7 +48,7 @@ export const WELCOME_STEP: DripStep = {
   kind: 'welcome',
   delayMinutes: 0,
   title: 'You showed up. That’s the hard part',
-  body: 'Your rollouts are lined up and listening. Knock one activity out while you’re here.',
+  body: 'Your drops are lined up and listening. Knock one activity out while you’re here.',
   url: '/home',
 };
 
@@ -63,28 +63,28 @@ export const DRIP_STEPS: DripStep[] = [
   {
     kind: 'comeback_1d',
     delayMinutes: 24 * 60,
-    title: 'Your rollout kept counting',
-    body: 'A day has passed on the rollout clock. Come see what’s due and keep it on time.',
+    title: 'Your drop kept counting',
+    body: 'A day has passed on the drop clock. Come see what’s due and keep it on time.',
     url: '/home',
   },
   {
     kind: 'comeback_7d',
     delayMinutes: 7 * 24 * 60,
     title: 'A week is a long time in music',
-    body: 'Your rollout plan hasn’t stopped. Drop in, check your progress, move one thing forward.',
+    body: 'Your drop plan hasn’t stopped. Drop in, check your progress, move one thing forward.',
     url: '/home',
   },
   {
     kind: 'comeback_14d',
     delayMinutes: 14 * 24 * 60,
     title: 'The stage misses you',
-    body: 'Two weeks away. Five minutes today gets the rollout breathing again.',
+    body: 'Two weeks away. Five minutes today gets the drop breathing again.',
     url: '/home',
   },
   {
     kind: 'comeback_30d',
     delayMinutes: 30 * 24 * 60,
-    title: 'Great rollouts don’t deliver themselves',
+    title: 'Great drops don’t deliver themselves',
     body: 'It’s been a month. Open Urganize, pick one activity, and get the machine moving.',
     url: '/home',
   },

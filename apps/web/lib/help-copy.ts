@@ -174,7 +174,7 @@ export const HELP_COPY = {
   },
   'wall.upgrade': {
     label: 'Move up a plan',
-    text: 'Pick the plan that fits what your team does now. Your rollouts carry over untouched.',
+    text: 'Pick the plan that fits what your team does now. Your drops carry over untouched.',
   },
   'wall.plan': {
     label: 'Pick your plan',
@@ -237,7 +237,7 @@ export const HELP_COPY = {
   // is the right call rather than clutter.
   'settings.export': {
     label: 'Your data',
-    text: 'Rollouts, activities, files, notes, team and billing history. Included on every plan.',
+    text: 'Drops, activities, files, notes, team and billing history. Included on every plan.',
   },
   'settings.directory': {
     label: 'Your directory record',
@@ -249,7 +249,7 @@ export const HELP_COPY = {
   },
   'settings.artists': {
     label: 'Artists',
-    text: "Renaming one updates that artist's rollouts too. You pick one when you make a new rollout.",
+    text: "Renaming one updates that artist's drops too. You pick one when you make a new drop.",
   },
 
   // ------------------------------------------------------- nav: menu items
@@ -261,7 +261,7 @@ export const HELP_COPY = {
   },
   'nav.catalogue': {
     label: 'Artists',
-    text: 'Every act on your roster, its rollouts and the notes your team keeps.',
+    text: 'Every act on your roster, its drops and the notes your team keeps.',
   },
   'nav.relationships': {
     label: 'Relationships',
@@ -284,7 +284,7 @@ export const HELP_COPY = {
     text: 'The people you work with, deals, fans, credits and settings.',
   },
   'nav.rollouts': {
-    label: 'Rollouts',
+    label: 'Drops',
     text: 'Every song and project your team is planning or has put out.',
   },
   'nav.artists': {
@@ -306,7 +306,7 @@ export const HELP_COPY = {
 
   // --------------------------------------------------------------- workspace
   'workspace.testRelease': {
-    label: 'This is a test rollout',
+    label: 'This is a test drop',
     text: 'It comes with the full plan, so you can see how the real thing works. Delete it whenever you like.',
   },
 } as const satisfies Record<string, HelpEntry>;

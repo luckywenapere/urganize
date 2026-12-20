@@ -13,8 +13,8 @@ const panel = read('components/workspace/TasksPanel.tsx');
 const timeline = read('components/releases/TimelineScene.tsx');
 const strip = read('components/workspace/DistributionStatusStrip.tsx');
 
-describe('phone rollout declutter', () => {
-  it('hides the Artists / Rollouts tabs while a rollout is open, and only then', () => {
+describe('phone drop declutter', () => {
+  it('hides the Artists / Drops tabs while a drop is open, and only then', () => {
     expect(subNav).toContain('useRolloutPhoneChrome((state) => state.rolloutOpen)');
     expect(subNav).toContain('if (tabs.length === 0 || rolloutOpen) return null;');
     // SubNav is still the phone-only row.
@@ -36,7 +36,7 @@ describe('phone rollout declutter', () => {
 
   it('puts search and the menu in the header, and the menu opens the same sheet', () => {
     expect(header).toContain('aria-label="Search activities"');
-    expect(header).toContain('aria-label="Rollout menu"');
+    expect(header).toContain('aria-label="Drop menu"');
     expect(header).toContain('data-tour="rollout-menu"');
     // Mounted through usePresence for its slide down (morph pass, Oct 18, 2026).
     expect(panel).toContain('usePresence(phoneMenu && hasMobileMenu && phoneMenuOpen)');
@@ -44,7 +44,7 @@ describe('phone rollout declutter', () => {
     expect(panel).toContain('<RolloutMenuSheet');
   });
 
-  it('has no floating Rollout menu pill on the phone', () => {
+  it('has no floating Drop menu pill on the phone', () => {
     expect(panel).not.toContain('MOBILE_DOCK_TRIGGER_CLASS');
     expect(panel).not.toMatch(/<Menu className="h-4 w-4" aria-hidden="true" \/>\s*Rollout menu/);
     expect(panel).not.toContain('hasMobileDockControls');
@@ -119,7 +119,7 @@ describe('phone rollout declutter', () => {
     expect(view).toMatch(/cover=\{\s*<RolloutCoverTile[\s\S]*?size=\{44\}/);
   });
 
-  it('moves Add idea, Select and Group by into the Rollout menu on a phone', () => {
+  it('moves Add idea, Select and Group by into the Drop menu on a phone', () => {
     expect(panel).toContain('tools={menuTools}');
     expect(panel).toContain('data-rollout-menu-tools');
     expect(panel).toContain("{listShowing ? <div className=\"flex min-h-12 items-center px-3 text-base\">{groupByControl(false)}</div> : null}");

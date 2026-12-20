@@ -83,16 +83,16 @@ export function writeHomeOfferDismissed(userId: string, storage: StorageLike | n
 export const ROLLOUT_OFFER_COPY = {
   homeTitle: 'Got a release coming?',
   homeBody: 'Plan it here when you are ready.',
-  planCta: 'Plan a rollout',
+  planCta: 'Plan a drop',
   notNow: 'Not now',
-  choiceTitle: 'Plan a rollout',
+  choiceTitle: 'Plan a drop',
   choiceBody: 'See what each way gives you. You can change anything after.',
   urgansTitle: 'Plan it with AI',
   // Short lines: each option's preview (PlanOptionPreview.tsx) carries the detail.
   urgansBody: 'A few questions, then AI drafts every step. Edit before anything is scheduled.',
   // With the planner flag off there is no UrgAns intake, so the first choice is
   // the proven rollout plan and must not promise questions it will not ask.
-  urgansBodyNoPlanner: 'Start from the proven rollout plan, first prep to release day.',
+  urgansBodyNoPlanner: 'Start from the proven drop plan, first prep to release day.',
   selfTitle: 'I will plan it myself',
   selfBody: 'You add each activity and date. No AI involved.',
   recommended: 'Recommended',

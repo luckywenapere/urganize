@@ -174,7 +174,7 @@ export function UrgAnsPane({ active }: { active: boolean }) {
           className="motion-focus motion-press ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-stroke-default bg-bg-surface/70 px-3.5 text-[13px] font-semibold text-content-primary"
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
-          {threeTabs ? 'Rollout chats' : 'Rollouts'}
+          {threeTabs ? 'Drop chats' : 'Drops'}
         </Link>
       </div>
       <div className="shrink-0">
@@ -189,7 +189,7 @@ export function UrgAnsPane({ active }: { active: boolean }) {
             trailingAt={showHandoff && handoff ? Math.min(messageCount, handoffCountRef(handoff.cardId, messageCount)) : undefined}
             emptyHero={{
               title: 'What do you need?',
-              subtitle: 'One thread for every rollout. Ask anything.',
+              subtitle: 'One thread for every drop. Ask anything.',
               prompts,
             }}
             externalComposer

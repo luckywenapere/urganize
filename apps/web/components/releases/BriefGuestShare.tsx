@@ -119,7 +119,7 @@ export function BriefGuestShare({
       <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-content-tertiary">Share with a person</p>
       {full ? (
         <p className="mt-2 text-[13.5px] text-content-secondary">
-          This rollout has {BRIEF_GUESTS_MAX} guests, the most it can have. Remove one to add another.
+          This drop has {BRIEF_GUESTS_MAX} guests, the most it can have. Remove one to add another.
         </p>
       ) : (
         <>
@@ -166,14 +166,14 @@ export function BriefGuestShare({
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : `Make ${name.trim() ? `${name.trim().split(' ')[0]}’s` : 'their'} link`}
           </button>
           <p className="mt-2 text-[12.5px] text-content-tertiary">
-            Guests are free: up to {BRIEF_GUESTS_MAX} on a rollout. {guests.length} of {BRIEF_GUESTS_MAX} used.
+            Guests are free: up to {BRIEF_GUESTS_MAX} on a drop. {guests.length} of {BRIEF_GUESTS_MAX} used.
           </p>
         </>
       )}
 
       {guests.length ? (
         <div className="mt-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-content-tertiary">Guests on this rollout</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-content-tertiary">Guests on this drop</p>
           <ul className="mt-1">
             {guests.map((guest) => (
               <li key={guest.id} className="flex min-h-11 items-center gap-2 text-[13.5px]">

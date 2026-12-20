@@ -423,7 +423,7 @@ describe('the prompt carries every selection, including onboarding', () => {
 
   it('includes the onboarding pain points and planning preference', () => {
     const user = messages()[1].content;
-    expect(user).toContain('Where their rollouts usually fall apart: Keeping the team aligned; Marketing and promo');
+    expect(user).toContain('Where their drops usually fall apart: Keeping the team aligned; Marketing and promo');
     expect(user).toContain('How they like to plan: Give me AI recommendations');
   });
 

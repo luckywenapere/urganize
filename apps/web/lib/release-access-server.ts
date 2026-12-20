@@ -67,7 +67,7 @@ async function ensureReleaseAccess(
   if (error) {
     return {
       error: NextResponse.json(
-        { error: error.message || 'Could not load rollout.' },
+        { error: error.message || 'Could not load drop.' },
         { status: 500 }
       ),
     };
@@ -102,7 +102,7 @@ async function ensureReleaseAccess(
       // the scenes surface the JSON error field verbatim.
       return {
         error: NextResponse.json(
-          { error: 'Could not check rollout access.' },
+          { error: 'Could not check drop access.' },
           { status: 500 }
         ),
       };

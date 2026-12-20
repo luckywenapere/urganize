@@ -70,7 +70,7 @@ export function ArtistTasksCard({
 
       {list.rows.length === 0 ? (
         <p className="border-t border-stroke-default py-3.5 text-sm text-content-secondary">
-          {releases.length === 0 ? 'Tasks show up here once a rollout is planned.' : 'No open tasks.'}
+          {releases.length === 0 ? 'Tasks show up here once a drop is planned.' : 'No open tasks.'}
         </p>
       ) : (
         <ul>

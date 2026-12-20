@@ -51,7 +51,7 @@ export default async function BriefGuestInvitePage({ params }: PageProps) {
           {page.coverUrl ? <img src={page.coverUrl} alt="" className="h-full w-full object-cover" /> : null}
         </div>
         <div className="min-w-0">
-          <p className="bg-eyebrow">{page.artistName || 'Rollout'}</p>
+          <p className="bg-eyebrow">{page.artistName || 'Drop'}</p>
           <h1 className="bg-title truncate">{page.title}</h1>
           {page.releaseDate ? <p className="bg-eyebrow">Out {formatBriefDay(page.releaseDate)}</p> : null}
         </div>
@@ -103,7 +103,7 @@ export default async function BriefGuestInvitePage({ params }: PageProps) {
         <Link href={page.joinPath} className="bg-button">
           Join to mark your part done
         </Link>
-        <p className="bg-muted mt-2 text-center text-[12.5px]">Free for guests. You only see this rollout.</p>
+        <p className="bg-muted mt-2 text-center text-[12.5px]">Free for guests. You only see this drop.</p>
       </div>
     </Shell>
   );

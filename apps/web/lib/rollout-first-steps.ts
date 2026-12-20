@@ -39,7 +39,7 @@ export const FIRST_STEPS_COPY = {
     },
     idea: {
       title: 'Add your idea',
-      detail: 'Say what you see for this rollout. Your plan is built from it.',
+      detail: 'Say what you see for this drop. Your plan is built from it.',
       action: 'Add your idea',
     },
     team: {

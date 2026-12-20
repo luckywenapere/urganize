@@ -76,7 +76,7 @@ export async function runTestReleaseSweep(
         .order('id', { ascending: true })
         .range(from, from + PAGE - 1);
       if (error) {
-        result.error = `could not read rollouts: ${error.message}`;
+        result.error = `could not read drops: ${error.message}`;
         console.error('[test-release-sweep]', result.error);
         return result;
       }

@@ -94,9 +94,9 @@ export async function finishPlannerAuto(
       .from(RELEASES_TABLE)
       .update({ metadata: asJson(writePlannerAuto(metadata, next)) })
       .eq('id', releaseId);
-    if (update.error) console.error('[plan-auto] could not record the outcome for rollout', releaseId, update.error);
+    if (update.error) console.error('[plan-auto] could not record the outcome for drop', releaseId, update.error);
   } catch (error) {
-    console.error('[plan-auto] could not record the outcome for rollout', releaseId, error);
+    console.error('[plan-auto] could not record the outcome for drop', releaseId, error);
   }
 }
 
@@ -170,7 +170,7 @@ export async function runOnboardingAutoPlan(
         onboarding: params.onboarding,
       });
     } catch (error) {
-      console.error('[plan-auto] build crashed for rollout', releaseId, error);
+      console.error('[plan-auto] build crashed for drop', releaseId, error);
       await fail('crash');
       return;
     }
@@ -199,7 +199,7 @@ export async function runOnboardingAutoPlan(
     }
     await fail(result.code ?? `status_${result.status}`);
   } catch (error) {
-    console.error('[plan-auto] failed for rollout', releaseId, error);
+    console.error('[plan-auto] failed for drop', releaseId, error);
     await finishPlannerAuto(admin, releaseId, { state: 'failed', code: 'crash' });
   } finally {
     await shutdownServerAnalytics(posthog);

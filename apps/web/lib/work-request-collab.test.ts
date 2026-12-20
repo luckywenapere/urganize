@@ -36,7 +36,7 @@ const base = {
 } as const;
 
 describe('decideSharedRollout', () => {
-  it('adds the artist, the roster entry and the rollout when nothing is there yet', () => {
+  it('adds the artist, the roster entry and the drop when nothing is there yet', () => {
     expect(decideSharedRollout({ ...base })).toEqual({ ok: true, addMember: true, createArtist: true });
   });
 
@@ -80,7 +80,7 @@ describe('decideSharedRollout', () => {
     expect(plan).toEqual({ ok: true, addMember: true, createArtist: false });
   });
 
-  it('refuses a new roster artist past the ceiling, and a new rollout past its own', () => {
+  it('refuses a new roster artist past the ceiling, and a new drop past its own', () => {
     const artist = decideSharedRollout({ ...base, artists: blocked('artists', 'x') });
     expect(!artist.ok && artist.block.code).toBe('artist_limit');
     const rollout = decideSharedRollout({ ...base, releases: blocked('active_releases', 'x') });
@@ -128,9 +128,9 @@ describe('decideTaskLink', () => {
 });
 
 describe('sharedRolloutTitle', () => {
-  it('names the rollout for the artist, and survives a blank name', () => {
-    expect(sharedRolloutTitle('  Dorian ')).toBe('Dorian rollout');
-    expect(sharedRolloutTitle('   ')).toBe('Untitled rollout');
+  it('names the drop for the artist, and survives a blank name', () => {
+    expect(sharedRolloutTitle('  Dorian ')).toBe('Dorian drop');
+    expect(sharedRolloutTitle('   ')).toBe('Untitled drop');
   });
 });
 
@@ -202,7 +202,7 @@ describe('parseWorkRequestInput: the artist to manager ask', () => {
 });
 
 describe('the release privacy rule survives the new columns', () => {
-  it('keeps the next release line, the task and the rollout off the recipient side', () => {
+  it('keeps the next release line, the task and the drop off the recipient side', () => {
     for (const field of ['ask_release_note', 'task_id', 'accepted_release_id', 'release_id']) {
       expect(RECIPIENT_REQUEST_FIELDS).not.toContain(field);
     }
@@ -222,7 +222,7 @@ describe('the release privacy rule survives the new columns', () => {
 });
 
 describe('decideAnswerEffect', () => {
-  it('starts a shared rollout for a manager ask and links a task for a crew ask with one', () => {
+  it('starts a shared drop for a manager ask and links a task for a crew ask with one', () => {
     expect(decideAnswerEffect({ kind: 'manager', taskId: null, status: 'interested' })).toBe('start_share');
     expect(decideAnswerEffect({ kind: 'crew', taskId: 't1', status: 'interested' })).toBe('assign_task');
   });

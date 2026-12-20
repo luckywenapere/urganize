@@ -148,7 +148,7 @@ export async function runSpendCreditsSweep(
         .is('deleted_at', null)
         .in('id', ids);
       if (error || !Array.isArray(data)) {
-        console.error('[release-spend] could not read the rollouts:', error?.message);
+        console.error('[release-spend] could not read the drops:', error?.message);
         return { ...summary, skipped: 'usage_unreadable' };
       }
       for (const release of data as Row[]) {

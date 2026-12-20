@@ -84,7 +84,7 @@ export const SPEND_COPY = {
   // Home's card with nothing spent yet (2026-10-11): the brief's empty line,
   // without "on this release", since the card is for every rollout.
   homeEmpty: 'Nothing logged yet. Add what you pay for, so you can see where the money went.',
-  homePickerLabel: 'Rollout',
+  homePickerLabel: 'Drop',
   paybackLabels: {
     amount: 'Amount (₦)',
     note: 'Anything to add?',
@@ -100,7 +100,7 @@ export const SPEND_COPY = {
   // The task picker's empty choice.
   noTask: 'No task',
   // Shown instead of the section when a signed-in person cannot see spend.
-  noAccess: 'Only the rollout owner and team managers can see spend.',
+  noAccess: 'Only the drop owner and team managers can see spend.',
   // The label on the payback row in the CSV.
   csvPaybackLabel: 'Paid back',
   csvPaybackNoteLabel: 'Payback note',
@@ -132,7 +132,7 @@ export const SPEND_COPY = {
 /** The payback question, the brief's wording. An untitled rollout is "this rollout". */
 export function paybackQuestion(releaseTitle: string | null | undefined): string {
   const title = (releaseTitle ?? '').trim();
-  return `What did ${title || 'this rollout'} pay back?`;
+  return `What did ${title || 'this drop'} pay back?`;
 }
 
 // ---------------------------------------------------------------------------
@@ -293,7 +293,7 @@ export const SPEND_ERRORS = {
   date: 'Enter a real date.',
   paidTo: 'Paid to is too long.',
   note: 'The note is too long.',
-  task: 'Pick a task from this rollout.',
+  task: 'Pick a task from this drop.',
   nothing: 'Nothing to change.',
 } as const;
 

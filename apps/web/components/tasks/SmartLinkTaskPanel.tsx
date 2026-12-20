@@ -26,7 +26,7 @@ type View = {
 const NEEDS_CODE = 'Your smart link appears once the song has a UPC or ISRC. You get one when you send it to stores.';
 const NOT_READY: Record<string, string> = {
   no_date: 'Set a release date first. Then your smart link appears once the song has a UPC or ISRC.',
-  no_title: 'Name the rollout and the link makes itself.',
+  no_title: 'Name the drop and the link makes itself.',
   no_artist: 'Add the artist and the link makes itself.',
   no_code: NEEDS_CODE,
   missing_identifier: NEEDS_CODE,
@@ -141,7 +141,7 @@ export function SmartLinkTaskPanel({ releaseId }: { releaseId: string }) {
               ? 'Making your smart link now.'
               : phase === 'failed'
                 ? 'The link was not made. Open it to try again.'
-                : (view.notReady && NOT_READY[view.notReady]) ?? 'The link makes itself once the rollout is ready.'}
+                : (view.notReady && NOT_READY[view.notReady]) ?? 'The link makes itself once the drop is ready.'}
           </p>
           {view.notReady && WAITS_FOR_STORES.has(view.notReady) ? (
             <Link href={href('stores')} className={`${BUTTON} mt-3 border border-stroke-control text-content-primary hover:bg-bg-hover`}>

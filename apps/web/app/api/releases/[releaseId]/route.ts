@@ -100,7 +100,7 @@ async function loadReleaseRetentionSummary(
       : 0;
 
   if (tasksResult.error && !isMissingOptionalFeatureTable(tasksResult.error)) {
-    throw new Error(tasksResult.error.message || 'Could not load rollout tasks.');
+    throw new Error(tasksResult.error.message || 'Could not load drop tasks.');
   }
 
   if (workspaceResult.error && !isMissingOptionalFeatureTable(workspaceResult.error)) {
@@ -118,7 +118,7 @@ async function loadReleaseRetentionSummary(
       suggestedAction: {
         type: 'add_task',
         title: 'Add your first task to stay on track',
-        description: 'Tasks give the rollout a real plan instead of leaving important work floating in your head.',
+        description: 'Tasks give the drop a real plan instead of leaving important work floating in your head.',
         ctaLabel: 'Open tasks',
         href: `/home?release=${releaseId}`,
       },
@@ -132,7 +132,7 @@ async function loadReleaseRetentionSummary(
       suggestedAction: {
         type: 'invite_team',
         title: 'Invite your team to assign work',
-        description: 'Bring managers, publicists and collaborators into your team so the rollout stops depending on one person.',
+        description: 'Bring managers, publicists and collaborators into your team so the drop stops depending on one person.',
         ctaLabel: 'Invite artists, freelancers and team members',
         href: `/settings`,
       },
@@ -159,7 +159,7 @@ export async function GET(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   // Read path allows any member of the owner's workspace (whole-workspace
@@ -175,7 +175,7 @@ export async function GET(
       .then((summary) => ({ summary }))
       .catch((error: unknown) => ({
         retentionError:
-          error instanceof Error ? error.message : 'Could not load rollout retention state.',
+          error instanceof Error ? error.message : 'Could not load drop retention state.',
       })),
   ]);
   if ('error' in commandCenter) return commandCenter.error;
@@ -233,7 +233,7 @@ export async function PATCH(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const adminClient = createAdminClient(auth.supabaseUrl);
   const ownership = await ensureReleaseOwnership(adminClient, releaseId, auth.user.id);
@@ -251,7 +251,7 @@ export async function PATCH(
     .maybeSingle();
   if (dateRow.error) {
     return NextResponse.json(
-      { error: dateRow.error.message || 'Could not load rollout.' },
+      { error: dateRow.error.message || 'Could not load drop.' },
       { status: 500 }
     );
   }
@@ -300,7 +300,7 @@ export async function PATCH(
 
   if (releaseUpdate.error) {
     if (isOptionalTableMissingError(releaseUpdate.error)) return buildMissingTableResponse();
-    return NextResponse.json({ error: releaseUpdate.error.message || 'Could not update rollout.' }, { status: 500 });
+    return NextResponse.json({ error: releaseUpdate.error.message || 'Could not update drop.' }, { status: 500 });
   }
 
   // The metadata row mirrors the title and artist a distributor sees. Written
@@ -414,7 +414,7 @@ export async function DELETE(
     if ('error' in auth) return auth.error;
 
     const { releaseId } = await context.params;
-    if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+    if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
     const adminClient = createAdminClient(auth.supabaseUrl);
     const ownership = await ensureReleaseOwnership(adminClient, releaseId, auth.user.id, { ownerOnly: true });
@@ -433,7 +433,7 @@ export async function DELETE(
       const decision = await checkUntouchedDraft(adminClient!, releaseId, createdTitle);
       if (!decision.discard) {
         return NextResponse.json(
-          { error: 'This rollout has work in it, so it was kept.', reason: decision.reason },
+          { error: 'This drop has work in it, so it was kept.', reason: decision.reason },
           { status: 409 }
         );
       }
@@ -454,7 +454,7 @@ export async function DELETE(
       const body = (await request.json().catch(() => null)) as { confirmation?: unknown } | null;
       if (!matchesDeleteConfirmation(body?.confirmation, ownership.release.title)) {
         return NextResponse.json(
-          { error: 'Type the rollout name or DELETE to confirm.', code: 'confirmation_required' },
+          { error: 'Type the drop name or DELETE to confirm.', code: 'confirmation_required' },
           { status: 400 }
         );
       }

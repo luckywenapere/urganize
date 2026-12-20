@@ -74,7 +74,7 @@ describe('dates', () => {
 describe('wallHeading: a first plan', () => {
   it('names the song, the steps and drop day', () => {
     expect(wallHeading({ situation: 'first_plan', facts: { nextRelease: release() }, now: NOW })).toEqual({
-      headline: 'Your rollout for “Lagos Love” is ready.',
+      headline: 'Your drop for “Lagos Love” is ready.',
       line: '64 steps to drop day, 14 Feb 2027. Pick a plan to open it.',
     });
   });
@@ -87,7 +87,7 @@ describe('wallHeading: a first plan', () => {
     expect(line({ stepsTotal: 0, releaseDate: null })).toBe('Pick a plan to open it.');
     expect(line({ stepsTotal: 1 })).toBe('1 step to drop day, 14 Feb 2027. Pick a plan to open it.');
   });
-  it('keeps today’s headline for a team with no rollout', () => {
+  it('keeps today’s headline for a team with no drop', () => {
     expect(wallHeading({ situation: 'first_plan', facts: null, now: NOW })).toEqual({
       headline: 'Run your music like a pro.',
       line: 'Pick a plan to start.',
@@ -102,9 +102,9 @@ describe('wallHeading: a first plan', () => {
 });
 
 describe('wallHeading: trial ended and lapsed', () => {
-  it('says the rollout is waiting and counts the steps left', () => {
+  it('says the drop is waiting and counts the steps left', () => {
     expect(wallHeading({ situation: 'trial_ended', facts: { nextRelease: release() }, now: NOW })).toEqual({
-      headline: 'Your rollout for “Lagos Love” is waiting.',
+      headline: 'Your drop for “Lagos Love” is waiting.',
       line: '41 steps left to drop day, 14 Feb 2027. Pick a plan to carry on.',
     });
     expect(wallHeading({ situation: 'trial_ended', facts: {}, now: NOW }).headline).toBe('Pick up where you left off.');
@@ -133,8 +133,8 @@ describe('wallHeading: moving up', () => {
       `You have ${pro.seats} of ${pro.seats} people on your team.`
     );
     expect(up({ need: 'active_releases', usage: { artists: 1, seats: 1, activeReleases: pro.activeReleases } })).toEqual({
-      headline: `You have ${pro.activeReleases} of ${pro.activeReleases} rollouts running.`,
-      line: `Pro Plus runs ${plus.activeReleases} rollouts at once.`,
+      headline: `You have ${pro.activeReleases} of ${pro.activeReleases} drops running.`,
+      line: `Pro Plus runs ${plus.activeReleases} drops at once.`,
     });
     expect(up({ need: 'urgans_monthly_actions' }).line).toBe(
       `Pro Plus gives you ${PRICING_TIERS.pro.urgansMonthlyCredits} a month, up from ${PRICING_TIERS.manager.urgansMonthlyCredits}.`
@@ -159,7 +159,7 @@ describe('the plan rows', () => {
       expect(planRowWho(tier).length).toBeLessThanOrEqual(30);
     }
     expect(planTicks('manager', 'monthly')[1]).toBe(
-      `${PRICING_TIERS.manager.limits.seats} people, ${PRICING_TIERS.manager.limits.activeReleases} rollouts at once`
+      `${PRICING_TIERS.manager.limits.seats} people, ${PRICING_TIERS.manager.limits.activeReleases} drops at once`
     );
   });
   it('only says stores are included on the period that includes them', () => {
@@ -238,7 +238,7 @@ describe('pickWallRelease', () => {
     const rows = [row('late', '2027-03-01', '2026-12-01'), row('soon', '2027-01-10', '2026-11-01'), row('past', '2026-10-01', '2026-12-10')];
     expect(pickWallRelease(rows, NOW)?.id).toBe('soon');
   });
-  it('falls back to the newest rollout when none has a day ahead', () => {
+  it('falls back to the newest drop when none has a day ahead', () => {
     const rows = [row('old', null, '2026-10-01'), row('new', '2026-11-01', '2026-12-10')];
     expect(pickWallRelease(rows, NOW)?.id).toBe('new');
     expect(pickWallRelease([], NOW)).toBeNull();

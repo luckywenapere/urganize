@@ -22,7 +22,7 @@ import { useShellStore } from '@/stores/useShellStore';
 
 type Result = {
   key: string;
-  group: 'Ask' | 'Activities' | 'Pages' | 'Rollouts';
+  group: 'Ask' | 'Activities' | 'Pages' | 'Drops';
   label: string;
   hint?: string;
   /** Keys that do the same thing, shown on the right (URG-92). */
@@ -159,7 +159,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       for (const { release } of found) {
         out.push({
           key: `release-${release.id}`,
-          group: 'Rollouts',
+          group: 'Drops',
           label: release.title,
           hint: release.artistName ?? undefined,
           run: () => router.push(`/home?release=${release.id}`),
@@ -179,7 +179,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     result.run();
   };
 
-  const groups = ['Ask', 'Activities', 'Pages', 'Rollouts'] as const;
+  const groups = ['Ask', 'Activities', 'Pages', 'Drops'] as const;
 
   return (
     <div className="fixed inset-0 z-[170] flex items-start justify-center px-4 pt-[12vh]">
@@ -217,8 +217,8 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
                 choose(results[active]);
               }
             }}
-            placeholder="Search activities, rollouts and pages, or ask AI"
-            aria-label="Search activities, rollouts and pages, or ask AI"
+            placeholder="Search activities, drops and pages, or ask AI"
+            aria-label="Search activities, drops and pages, or ask AI"
             className="h-14 min-w-0 flex-1 bg-transparent text-base text-content-primary outline-none focus:outline-none focus-visible:outline-none focus-visible:shadow-none placeholder:text-content-tertiary"
           />
         </div>
@@ -238,7 +238,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
                   {items.map((result) => {
                     const index = results.indexOf(result);
                     const isActive = index === active;
-                    const Icon = group === 'Ask' ? Sparkles : group === 'Rollouts' ? Disc3 : group === 'Activities' ? ListChecks : ArrowRight;
+                    const Icon = group === 'Ask' ? Sparkles : group === 'Drops' ? Disc3 : group === 'Activities' ? ListChecks : ArrowRight;
                     return (
                       <li key={result.key}>
                         <button

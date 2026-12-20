@@ -71,7 +71,7 @@ export const PROFILE_GROWTH_COPY = {
   collaboratorLead: 'Work in music?',
   collaboratorCta: 'Get your own page',
   managerLead: 'Manage artists?',
-  managerCta: 'Run your rollouts on Urganize',
+  managerCta: 'Run your drops on Urganize',
   shareHeading: 'Share your page',
   shareHint: 'Send it to people who might hire you.',
   copyLink: 'Copy link',

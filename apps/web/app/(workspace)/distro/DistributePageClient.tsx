@@ -135,7 +135,7 @@ export default function DistributePageClient() {
     <div>
       <div className="pt-5 sm:pt-6" />
       <p className="mb-4 text-sm text-content-secondary">
-        Send each rollout to stores and share its smart link.
+        Send each drop to stores and share its smart link.
       </p>
 
       {loading ? (
@@ -147,8 +147,8 @@ export default function DistributePageClient() {
       ) : rows.length === 0 ? (
         <NeedsRolloutEmpty
           icon={<Send className="h-6 w-6" aria-hidden />}
-          title="No rollouts yet"
-          body="Sending to stores needs a rollout. Plan one and it shows up here."
+          title="No drops yet"
+          body="Sending to stores needs a drop. Plan one and it shows up here."
         />
       ) : (
         <ul className="divide-y divide-stroke-subtle overflow-hidden rounded-2xl border border-stroke-default bg-bg-surface">

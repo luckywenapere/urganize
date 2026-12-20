@@ -69,7 +69,7 @@ export const releaseDraftBriefAction: UrgansActionDefinition<Input, Output, Resu
       loadPlanSeed(admin, objectId),
     ]);
     if (releaseResult.error || !releaseResult.data) {
-      return { ok: false, status: 404, error: 'Rollout not found.' };
+      return { ok: false, status: 404, error: 'Drop not found.' };
     }
     const release = asRow(releaseResult.data);
     const metadata = asRow(metadataResult.error ? null : metadataResult.data);

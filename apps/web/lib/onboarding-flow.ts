@@ -385,7 +385,7 @@ export function musicPromise(form: MusicForm): string {
   if (form.stage === 'ready') {
     return form.noDate || !isYmd(form.date)
       ? "We'll ask a few questions, then build your plan."
-      : "We'll build your rollout plan, week by week.";
+      : "We'll build your drop plan, week by week.";
   }
   return "We'll build the plan for after the release.";
 }

@@ -16,8 +16,8 @@ const HEADINGS: Array<{ key: WeekKey; label: string; info: string }> = [
   { key: 'claimed', label: 'Claimed', info: 'Profiles somebody took over, by the week they claimed them.' },
   {
     key: 'startedRollout',
-    label: 'Started a rollout',
-    info: 'Claimed people who made their first real rollout after claiming, by the week of that rollout. Once per person.',
+    label: 'Started a drop',
+    info: 'Claimed people who made their first real drop after claiming, by the week of that drop. Once per person.',
   },
   {
     key: 'searches',
@@ -86,7 +86,7 @@ export function DirectoryGrowthPanel({ growth }: { growth: DirectoryGrowth }) {
         <h2 className="text-base font-semibold text-content-primary">Live from the directory</h2>
         <InfoTip
           label="Live from the directory"
-          text="Rollouts that a directory request named when it was accepted. Started is by the month the request was made; Live is by the month the rollout went live. Each rollout counts once."
+          text="Drops that a directory request named when it was accepted. Started is by the month the request was made; Live is by the month the drop went live. Each drop counts once."
         />
       </div>
       {months ? (
@@ -124,7 +124,7 @@ export function DirectoryGrowthPanel({ growth }: { growth: DirectoryGrowth }) {
         </div>
       ) : (
         <p className="mt-3 text-sm text-content-secondary">
-          Not tracked yet. Requests do not record which rollout they started.
+          Not tracked yet. Requests do not record which drop they started.
         </p>
       )}
     </section>

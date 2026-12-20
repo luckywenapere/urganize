@@ -324,7 +324,7 @@ export function AdminOverviewView({ overview }: { overview: AdminOverview }) {
             info={
               <InfoTip
                 label="Today"
-                text={`Lagos calendar day; "this week" is the last 7 days. Our own accounts are left out. Rollouts leave out test rollouts. Activities ticked uses the time an activity was ticked, recorded since 18 Oct 2026; older ticks are dated by their last edit${ticked.datedByEdit7d > 0 ? ` (${fmt(ticked.datedByEdit7d)} of this week's)` : ''}. Visits are app opens, one per session.`}
+                text={`Lagos calendar day; "this week" is the last 7 days. Our own accounts are left out. Drops leave out test drops. Activities ticked uses the time an activity was ticked, recorded since 18 Oct 2026; older ticks are dated by their last edit${ticked.datedByEdit7d > 0 ? ` (${fmt(ticked.datedByEdit7d)} of this week's)` : ''}. Visits are app opens, one per session.`}
               />
             }
             action={<HeaderLink href="/admin/metrics" label="Metrics" />}
@@ -334,7 +334,7 @@ export function AdminOverviewView({ overview }: { overview: AdminOverview }) {
           <Rows>
             {[
               <Row key="s" label="New sign-ups" value={fmt(overview.today.signups.today)} note={`${fmt(overview.today.signups.week)} this week`} />,
-              <Row key="r" label="Rollouts made" value={fmt(overview.today.rollouts.today)} note={`${fmt(overview.today.rollouts.week)} this week`} />,
+              <Row key="r" label="Drops made" value={fmt(overview.today.rollouts.today)} note={`${fmt(overview.today.rollouts.week)} this week`} />,
               <Row key="t" label="Activities ticked" value={fmt(ticked.today)} note={`${fmt(ticked.week)} this week`} />,
             ]}
           </Rows>

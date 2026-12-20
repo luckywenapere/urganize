@@ -140,10 +140,10 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
     // the one list there is.
     catalogueTabs.push({
       key: 'releases',
-      label: 'Rollouts',
+      label: 'Drops',
       href: CATALOGUE_HREF,
       isActive: (p) => p === '/home' || startsWithPath(p, '/drops'),
-      action: { label: 'New rollout', press: 'openCreate' },
+      action: { label: 'New drop', press: 'openCreate' },
     });
   }
   // Distribute left the tab row (founder call, 2026-10-15): it is reached from
@@ -232,7 +232,7 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
     // docs/mocks/desktop-nav): one chat per rollout. Team moved into Settings.
     {
       key: 'rollouts',
-      label: 'Rollouts',
+      label: 'Drops',
       href: ROLLOUT_CHATS_HREF,
       live: true,
       subTabs: [],
@@ -312,7 +312,7 @@ export function buildMobileTabs(areas?: ShellArea[]): MobileTab[] {
     { key: 'urgans', label: CHAT_NAV_LABEL, href: URGANS_HREF, area: 'urgans' },
   ];
   if (!areas || areas.some((area) => area.key === 'rollouts')) {
-    tabs.push({ key: 'rollouts', label: 'Rollouts', href: ROLLOUT_CHATS_HREF, area: 'rollouts' });
+    tabs.push({ key: 'rollouts', label: 'Drops', href: ROLLOUT_CHATS_HREF, area: 'rollouts' });
   }
   // Crew (#1546) gets a tab of its own when its area exists.
   if (areas?.some((area) => area.key === 'crew')) {

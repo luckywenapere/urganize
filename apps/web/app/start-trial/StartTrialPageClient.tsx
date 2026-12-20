@@ -62,8 +62,8 @@ type AccessSnapshot = {
 };
 
 const VALUE_BULLETS = [
-  'A full rollout plan for your rollout, built from a proven playbook.',
-  'Every activity, file and teammate for the rollout in one place.',
+  'A full drop plan for your drop, built from a proven playbook.',
+  'Every activity, file and teammate for the drop in one place.',
   'You will not be charged during the trial. Cancel anytime in Settings.',
 ];
 
@@ -221,7 +221,7 @@ export default function StartTrialPageClient() {
               Start your {TRIAL_DAYS}-day free trial.
             </h1>
             <p className="text-sm text-content-secondary">
-              Everything you need to run a rollout, from the plan to the tasks to the
+              Everything you need to run a drop, from the plan to the tasks to the
               team, is free for {TRIAL_DAYS} days. Add a card to begin. Nothing
               is charged until your trial ends.
             </p>

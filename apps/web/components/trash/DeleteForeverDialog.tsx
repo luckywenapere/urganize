@@ -98,7 +98,7 @@ export function DeleteForeverDialog({ open, item, onConfirm, onClose }: DeleteFo
             Delete &ldquo;{item.title}&rdquo; forever?
           </h2>
           <p className="mt-2 text-sm leading-6 text-content-secondary">
-            This removes the rollout, its {activities} and its files. It can&rsquo;t be undone.
+            This removes the drop, its {activities} and its files. It can&rsquo;t be undone.
           </p>
         </div>
         {error ? (

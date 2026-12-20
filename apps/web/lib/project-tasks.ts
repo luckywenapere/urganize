@@ -16,13 +16,13 @@ export function decideTaskOwner(body: { releaseId?: unknown; recordId?: unknown 
   | { error: string } {
   const releaseId = text(body.releaseId);
   const recordId = text(body.recordId);
-  if (releaseId && recordId) return { error: 'A task belongs to a rollout or a project, not both.' };
+  if (releaseId && recordId) return { error: 'A task belongs to a drop or a project, not both.' };
   if (recordId) {
     if (!isUuid(recordId)) return { error: 'That project was not found.' };
     return { value: { releaseId: null, recordId } };
   }
   if (releaseId) return { value: { releaseId, recordId: null } };
-  return { error: 'Choose a rollout or a project for this task.' };
+  return { error: 'Choose a drop or a project for this task.' };
 }
 
 /** Where a task's notification, push and email link to. */

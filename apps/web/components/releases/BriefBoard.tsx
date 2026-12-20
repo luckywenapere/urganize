@@ -264,7 +264,7 @@ function CoverCard({ brief, wide }: { brief: BriefPayload; wide: boolean }) {
         // sized so its longest word fits, and wraps only at spaces, so it never
         // breaks mid-word ("Owa / mbe / Seas / on").
         <div className="absolute inset-x-[18px] bottom-[18px] text-[#f7ecd8] [container-type:inline-size]">
-          <p className="truncate text-[12px] font-bold uppercase tracking-[0.06em] opacity-85">{board.artistName || 'Rollout'}</p>
+          <p className="truncate text-[12px] font-bold uppercase tracking-[0.06em] opacity-85">{board.artistName || 'Drop'}</p>
           <h2
             className="mt-1 font-display leading-[1.12] tracking-[-0.01em] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
             style={{ fontSize: coverTitleFontSize(board.title) }}
@@ -275,7 +275,7 @@ function CoverCard({ brief, wide }: { brief: BriefPayload; wide: boolean }) {
         </div>
       ) : (
         <div className="absolute inset-x-5 bottom-5 text-[#f7ecd8] lg:inset-x-6 lg:bottom-6">
-          <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] opacity-85">{board.artistName || 'Rollout'}</p>
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] opacity-85">{board.artistName || 'Drop'}</p>
           <h2
             className={`mt-1.5 break-words font-display leading-[0.92] tracking-[-0.03em] ${
               board.title.length > 14 ? 'text-[48px] lg:text-[60px]' : 'text-[64px] lg:text-[88px]'
@@ -650,7 +650,7 @@ function PaletteCard({
       ) : canEdit ? (
         <div className="mt-3 flex flex-col items-start gap-2">
           <button type="button" onClick={open} className="motion-focus text-left text-[13.5px] text-content-tertiary hover:text-content-primary">
-            + The colours of this rollout, so every post matches.
+            + The colours of this drop, so every post matches.
           </button>
           {coverButton}
         </div>
@@ -1022,7 +1022,7 @@ function PeopleCard({ brief }: { brief: BriefPayload }) {
     <section aria-label="Who's on what" className={CARD}>
       <CardLabel>Who’s on what</CardLabel>
       {brief.people.length === 0 ? (
-        <EmptyLine>Nobody has work on this rollout yet. Give tasks an owner in the plan.</EmptyLine>
+        <EmptyLine>Nobody has work on this drop yet. Give tasks an owner in the plan.</EmptyLine>
       ) : (
         <ul className="mt-1.5">
           {brief.people.map((person) => (

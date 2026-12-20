@@ -18,7 +18,7 @@ import type { CreditClaimRow } from '@/lib/claim-owner-server';
 // link, and the row says so and when, so the owner does not send a second one.
 
 const TIP =
-  'When a rollout is out, each credited person gets a page. Send them a link so they can claim it and add their own details.';
+  'When a drop is out, each credited person gets a page. Send them a link so they can claim it and add their own details.';
 
 type Shared = { name: string; url: string; whatsappText: string; message: string | null };
 

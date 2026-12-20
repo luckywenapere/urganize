@@ -75,7 +75,7 @@ export const ROLLOUT_TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'menu',
     anchor: 'rollout-menu',
-    title: 'Everything else about this rollout.',
+    title: 'Everything else about this drop.',
     body: 'Cover art, details, pitching and more.',
     loop: 'menu',
   },

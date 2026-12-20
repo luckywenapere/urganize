@@ -105,8 +105,8 @@ describe('the brief\'s words', () => {
   it('asks the payback question as the brief words it', () => {
     expect(paybackQuestion('Midnight EP')).toBe('What did Midnight EP pay back?');
     expect(paybackQuestion('  Midnight EP  ')).toBe('What did Midnight EP pay back?');
-    expect(paybackQuestion('')).toBe('What did this rollout pay back?');
-    expect(paybackQuestion(null)).toBe('What did this rollout pay back?');
+    expect(paybackQuestion('')).toBe('What did this drop pay back?');
+    expect(paybackQuestion(null)).toBe('What did this drop pay back?');
   });
 
   it('puts no em dash, "ship" or "workspace" in anything a person reads', () => {
@@ -484,7 +484,7 @@ describe('the spreadsheet', () => {
     expect(unanswered.some((r) => r.startsWith('"Paid back"'))).toBe(false);
   });
 
-  it('is only the header and a zero total for a rollout with no lines', () => {
+  it('is only the header and a zero total for a drop with no lines', () => {
     const rows = parse(buildSpendCsv({ lines: [], payback: null }));
     expect(rows).toEqual(['"Date","What for","How much (₦)","Paid to","Task","Note","Source"', '', '"Spent on this release","0"']);
   });
@@ -519,7 +519,7 @@ describe('the spreadsheet', () => {
     }
   });
 
-  it('names the file for the rollout and the day', () => {
+  it('names the file for the drop and the day', () => {
     expect(spendCsvFileName('Midnight EP', '2026-10-09')).toBe('midnight-ep-spend-2026-10-09.csv');
     expect(spendCsvFileName('  Ọmọ & the Band!! ', '2026-10-09')).toBe('m-the-band-spend-2026-10-09.csv');
     expect(spendCsvFileName('', '2026-10-09')).toBe('rollout-spend-2026-10-09.csv');
@@ -548,7 +548,7 @@ describe('the payback window', () => {
     expect(paybackWindow('2026-09-01', new Date('2026-10-03T07:00:00Z'))).toBe('open');
   });
 
-  it('is past from the fourth day on, so a rollout from months ago is never asked', () => {
+  it('is past from the fourth day on, so a drop from months ago is never asked', () => {
     expect(paybackWindow('2026-09-01', new Date('2026-10-04T07:00:00Z'))).toBe('past');
     expect(paybackWindow('2025-01-01', new Date('2026-10-09T07:00:00Z'))).toBe('past');
   });
@@ -582,7 +582,7 @@ describe('the credits line', () => {
     expect(creditsLineNote(12)).toBe('12 AI credits');
   });
 
-  it('keys a line by rollout and day, so the same day is one line', () => {
+  it('keys a line by drop and day, so the same day is one line', () => {
     expect(creditsDedupeKey('rel-1', '2026-10-08')).toBe('credits:rel-1:2026-10-08');
     expect(creditsDedupeKey('rel-1', '2026-10-08')).not.toBe(creditsDedupeKey('rel-2', '2026-10-08'));
     expect(creditsDedupeKey('rel-1', '2026-10-08')).not.toBe(creditsDedupeKey('rel-1', '2026-10-07'));
@@ -599,10 +599,10 @@ describe('the credits line', () => {
     expect(lagosDayStartIso('nope')).toBeNull();
   });
 
-  describe('adding a day\'s usage up per rollout', () => {
+  describe('adding a day\'s usage up per drop', () => {
     const usage = (releaseId: string, createdAt: string, creditsCharged: number) => ({ releaseId, createdAt, creditsCharged });
 
-    it('sums one rollout\'s credits for one Lagos day', () => {
+    it('sums one drop\'s credits for one Lagos day', () => {
       const result = groupCreditsByReleaseDay([
         usage('r1', '2026-10-08T08:00:00Z', 5),
         usage('r1', '2026-10-08T15:00:00Z', 7),
@@ -621,7 +621,7 @@ describe('the credits line', () => {
       ]);
     });
 
-    it('keeps rollouts apart', () => {
+    it('keeps drops apart', () => {
       const result = groupCreditsByReleaseDay([
         usage('r2', '2026-10-08T08:00:00Z', 3),
         usage('r1', '2026-10-08T08:00:00Z', 4),
@@ -640,7 +640,7 @@ describe('the credits line', () => {
       expect(result).toEqual([{ releaseId: 'r1', day: '2026-10-08', credits: 2 }]);
     });
 
-    it('ignores a call that cost nothing, a bad date and a call with no rollout', () => {
+    it('ignores a call that cost nothing, a bad date and a call with no drop', () => {
       const result = groupCreditsByReleaseDay([
         usage('r1', '2026-10-08T08:00:00Z', 0),
         usage('r1', 'not a date', 5),

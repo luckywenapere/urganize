@@ -102,16 +102,16 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
   pages.push(
     {
       key: 'catalog',
-      label: 'Rollouts',
+      label: 'Drops',
       href: '/home',
-      keywords: ['catalogue', 'catalog', 'rollouts', 'releases', 'all rollouts', 'all releases'],
+      keywords: ['catalogue', 'catalog', 'drops', 'rollouts', 'releases', 'all drops', 'all rollouts', 'all releases'],
       leavesRelease: true,
     },
     {
       key: 'urgans',
       label: 'AI',
       href: '/chappi',
-      keywords: ['assistant', 'chat', 'ai', 'ask', 'session', 'sessions', 'urgans', 'rollout chat', 'rollout chats'],
+      keywords: ['assistant', 'chat', 'ai', 'ask', 'session', 'sessions', 'urgans', 'drop chat', 'drop chats', 'rollout chat', 'rollout chats'],
     }
   );
 

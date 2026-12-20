@@ -23,7 +23,7 @@ export function couldNotCheckSpend(): NextResponse {
 }
 
 export function missingReleaseId(): NextResponse {
-  return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 }
 
 export function notConfigured(): NextResponse {

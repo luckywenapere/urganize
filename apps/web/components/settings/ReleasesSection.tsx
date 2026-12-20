@@ -104,14 +104,14 @@ export function ReleasesSection() {
     <>
       <section id="delete-rollouts" className={`${panelClass} scroll-mt-4`}>
         <h2 className="mb-1 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-content-tertiary">
-          Delete rollout
+          Delete drop
           <InfoTip
-            label="Delete rollout"
-            text="Deleting a rollout moves it to Trash with its activities and files. You can restore it for 30 days, then it is removed for good."
+            label="Delete drop"
+            text="Deleting a drop moves it to Trash with its activities and files. You can restore it for 30 days, then it is removed for good."
           />
         </h2>
         <p className="mb-4 text-sm text-content-secondary">
-          Deleting a rollout moves it to Trash. You can restore it for 30 days.
+          Deleting a drop moves it to Trash. You can restore it for 30 days.
         </p>
         {isLoadingReleases ? (
           <div className="space-y-2">
@@ -120,7 +120,7 @@ export function ReleasesSection() {
             ))}
           </div>
         ) : ownedReleases.length === 0 ? (
-          <p className="text-sm text-content-secondary">No rollouts yet.</p>
+          <p className="text-sm text-content-secondary">No drops yet.</p>
         ) : (
           <div className="space-y-2">
             {[...ownedReleases]
@@ -152,11 +152,11 @@ export function ReleasesSection() {
                   <button
                     type="button"
                     onClick={() => setReleaseToDelete({ id: release.id, title: displayReleaseTitle(release.title) })}
-                    aria-label={`Delete rollout ${displayReleaseTitle(release.title)}`}
+                    aria-label={`Delete drop ${displayReleaseTitle(release.title)}`}
                     className="hit-44 relative inline-flex items-center gap-1.5 rounded-lg border border-status-error/40 bg-status-error/10 px-3 py-1.5 text-xs font-semibold text-status-error transition-colors hover:bg-status-error/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Delete rollout
+                    Delete drop
                   </button>
                 </div>
               ))}

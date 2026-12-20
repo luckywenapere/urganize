@@ -75,7 +75,7 @@ export function UrgansPlanPreview({ planner }: { planner: boolean }) {
 export function EmptyRolloutPreview() {
   return (
     <span aria-hidden="true" className={PANEL}>
-      <span className={LABEL}>Empty rollout</span>
+      <span className={LABEL}>Empty drop</span>
       <span className="mt-2 flex flex-col gap-2">
         <span className="flex h-[34px] items-center gap-2 rounded-lg border border-dashed border-content-tertiary/45 px-3 text-[13px] text-content-secondary">
           <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />

@@ -12,7 +12,7 @@ export async function DELETE(
   if ('error' in auth) return auth.error;
 
   const { releaseId } = await context.params;
-  if (!releaseId) return NextResponse.json({ error: 'Rollout id is required.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Drop id is required.' }, { status: 400 });
 
   const { adminClient } = auth;
   const found = await adminClient
@@ -23,9 +23,9 @@ export async function DELETE(
     .not('deleted_at', 'is', null)
     .maybeSingle();
   if (found.error) {
-    return NextResponse.json({ error: found.error.message || 'Could not load rollout.' }, { status: 500 });
+    return NextResponse.json({ error: found.error.message || 'Could not load drop.' }, { status: 500 });
   }
-  if (!found.data) return NextResponse.json({ error: 'Rollout not found in Trash.' }, { status: 404 });
+  if (!found.data) return NextResponse.json({ error: 'Drop not found in Trash.' }, { status: 404 });
 
   const result = await purgeRelease(adminClient, releaseId, auth.user.id);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });

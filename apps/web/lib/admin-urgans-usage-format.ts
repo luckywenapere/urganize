@@ -69,7 +69,7 @@ export function formatSecondReleaseFact(summary: UrgansUsage['secondRelease']): 
   const waiting =
     summary.waiting > 0 ? `${number.format(summary.waiting)} still inside ${summary.waiting === 1 ? 'its' : 'their'} 90 days` : '';
   if (summary.eligible === 0) {
-    return waiting ? `No paying team is past 90 days yet; ${waiting}` : 'No paying team has had a rollout live yet';
+    return waiting ? `No paying team is past 90 days yet; ${waiting}` : 'No paying team has had a drop live yet';
   }
   const counted = `${number.format(summary.started)} of ${number.format(summary.eligible)} paying ${summary.eligible === 1 ? 'team' : 'teams'}`;
   return waiting ? `${counted}, ${waiting}` : counted;

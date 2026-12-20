@@ -153,7 +153,7 @@ export function SentRequestsList({
                   href={`/home?release=${request.accepted_release_id}`}
                   className="motion-focus font-medium text-brand hover:underline"
                 >
-                  Open the shared rollout
+                  Open the shared drop
                 </Link>
               </p>
             ) : null}

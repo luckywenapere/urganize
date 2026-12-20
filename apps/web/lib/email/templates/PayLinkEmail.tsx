@@ -36,7 +36,7 @@ export function PayLinkEmail({ firstName, payUrl, planLine }: PayLinkEmailProps)
         <>
           <Paragraph>
             Here is the link you asked for. Open it on any phone or computer to pick a plan and pick
-            your rollouts back up.
+            your drops back up.
           </Paragraph>
           <Paragraph>
             <a href={payUrl} style={{ color: '#1f7a4d', fontWeight: 600 }}>

@@ -209,24 +209,24 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
             </span>
           }
           title="Ask about everything"
-          detail="All your artists and rollouts"
+          detail="All your artists and drops"
         />
 
         {ROLLOUT_CHATS ? (
           <>
             <p className="px-2 pb-1.5 pt-3.5 text-xs font-semibold text-content-secondary">
-              {TEAM_CHAT ? 'Team chats' : 'Rollout chats'}
+              {TEAM_CHAT ? 'Team chats' : 'Drop chats'}
             </p>
             {rows.length === 0 ? (
               <div className="px-2">
-                <p className="text-[13px] text-content-secondary">No rollouts yet. Plan one and its chat shows here.</p>
+                <p className="text-[13px] text-content-secondary">No drops yet. Plan one and its chat shows here.</p>
                 <button
                   type="button"
                   onClick={onNewRelease}
                   className="motion-focus motion-press mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-stroke-strong px-3 text-[13px] font-semibold text-content-primary"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Plan a rollout
+                  Plan a drop
                 </button>
               </div>
             ) : (
@@ -273,9 +273,9 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
               {' · '}
               {openRelease
                 ? TEAM_CHAT
-                  ? `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. Everyone on this rollout sees this chat.`
-                  : `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. This chat stays on this rollout.`
-                : 'AI can see all your artists and rollouts'}
+                  ? `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. Everyone on this drop sees this chat.`
+                  : `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. This chat stays on this drop.`
+                : 'AI can see all your artists and drops'}
             </span>
           </p>
           {!openRelease ? (
@@ -317,7 +317,7 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
                 headingLevel="h2"
                 emptyHero={{
                   title: `What do you need for ${openTitle}?`,
-                  subtitle: 'This chat stays on this rollout. Ask anything about it.',
+                  subtitle: 'This chat stays on this drop. Ask anything about it.',
                   prompts: [
                     `What's left before ${openTitle} drops?`,
                     `Who still owes me something on ${openTitle}?`,
@@ -330,7 +330,7 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
                 key="main"
                 onNewRelease={onNewRelease}
                 headingLevel="h2"
-                emptySubtitle="Ask about any artist or rollout, or open a rollout's chat on the left."
+                emptySubtitle="Ask about any artist or drop, or open a drop's chat on the left."
                 emptyFooter={<InviteTeamBanner variant="line" />}
               />
             )}

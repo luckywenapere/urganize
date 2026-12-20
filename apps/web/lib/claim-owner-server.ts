@@ -253,7 +253,7 @@ export async function inviteCreditedPerson(
   }
 ): Promise<InviteOutcome> {
   const release = await resolveReleaseWorkspace(admin, input.releaseId);
-  if (!release) return { ok: false, status: 404, error: 'Rollout not found.' };
+  if (!release) return { ok: false, status: 404, error: 'Drop not found.' };
 
   const submission = await admin
     .from('release_credit_submissions')
@@ -268,7 +268,7 @@ export async function inviteCreditedPerson(
     return {
       ok: false,
       status: 409,
-      error: 'Their page is made once this rollout is out. Try again then.',
+      error: 'Their page is made once this drop is out. Try again then.',
     };
   }
 

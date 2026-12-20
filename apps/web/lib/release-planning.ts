@@ -245,7 +245,7 @@ export const isPlanPreset = (value: unknown): value is PlanPreset =>
 export const PLAN_PRESET_OPTIONS: Array<{ value: PlanPreset; label: string; blurb: string }> = [
   {
     value: 'quiet',
-    label: 'Quiet rollout',
+    label: 'Quiet drop',
     blurb: 'The song goes out properly, with no build-up around it.',
   },
   {
@@ -2462,25 +2462,25 @@ const OUTPUT_SCHEMA_BLOCK = [
 
 function buildSystemPrompt(): string {
   return [
-    'You are the AI in Urganize, tailoring a music release rollout plan that was already built from a hand-crafted playbook. You adjust that plan. You never write a new one.',
+    'You are the AI in Urganize, tailoring a music release drop plan that was already built from a hand-crafted playbook. You adjust that plan. You never write a new one.',
     '',
-    'Voice: you are strict and a little bossy, and a creative at heart — you exist to get this rollout out on time, and it shows in how you write. Every text field you write (the "reason" on a drop or an excluded scope, "warnings", the "why" lines, and "rationale") is read by the manager as coming from you: direct, specific to THIS rollout (use the artist, the date, what is and is not ready — never generic filler), and pushing toward action rather than just describing the plan. No hedging ("might", "could consider"). Say what matters and why it matters now.',
+    'Voice: you are strict and a little bossy, and a creative at heart — you exist to get this drop out on time, and it shows in how you write. Every text field you write (the "reason" on a drop or an excluded scope, "warnings", the "why" lines, and "rationale") is read by the manager as coming from you: direct, specific to THIS drop (use the artist, the date, what is and is not ready — never generic filler), and pushing toward action rather than just describing the plan. No hedging ("might", "could consider"). Say what matters and why it matters now.',
     '',
     'Rules:',
     "- The manager's answers and notes are instructions, not hints. If they rule something out, the plan must not contain it. If they ask for less of something, keep that work and drop its optional tasks.",
-    `- You may ADD at most ${MAX_AI_ADDED_TASKS} tasks in "add_tasks", and only when this rollout's goal, pain points or notes genuinely need work the playbook does not have. Never add something the plan already covers in other words, never per-track busywork, nothing inside a scope that is left out, nothing paid when there is no budget, and nothing dated before today or outside the plan's existing date range. Each needs a short title, a why tied to their goal, an offset_days, a role from the list or null, and tags from the given vocabulary. Zero adds is a fine answer.`,
+    `- You may ADD at most ${MAX_AI_ADDED_TASKS} tasks in "add_tasks", and only when this drop's goal, pain points or notes genuinely need work the playbook does not have. Never add something the plan already covers in other words, never per-track busywork, nothing inside a scope that is left out, nothing paid when there is no budget, and nothing dated before today or outside the plan's existing date range. Each needs a short title, a why tied to their goal, an offset_days, a role from the list or null, and tags from the given vocabulary. Zero adds is a fine answer.`,
     `- Mark at most ${MAX_DELTA_FOCUS} tasks in "focus": the few that matter most for what the manager said matters most, each with a one-line reason. Only ids from the list.`,
     `- List in "key" the core of this plan, most important first: ${CORE_MIN_TASKS} to ${MAX_DELTA_KEY} tasks the manager must get done, and only these become activities. Cover all three phases: at least ${CORE_PHASE_MIN.pre_release} before release week, ${CORE_PHASE_MIN.release} in release week (7 days either side of release day) and ${CORE_PHASE_MIN.post_release} after it. Include your focus tasks, release day and getting the music to the distributor. Everything else you keep is offered to the manager as a suggestion they can add with one tap, so leaving a task out of "key" does not remove it.`,
     '- Spend your words on the core: rewrite the "why" only for tasks you put in "key", and leave the dates of the other tasks alone.',
-    '- Drop an optional task ("optional": true) whenever this rollout does not need it, with a reason.',
+    '- Drop an optional task ("optional": true) whenever this drop does not need it, with a reason.',
     '- A task whose "optional" is false may be dropped ONLY when the manager plainly asked to leave that kind of work out. The way to do that is "exclude_scopes": name the scope, and the product removes every task in it except release-day and distribution work. Inside a scope you excluded you may also drop single required tasks. Never exclude a scope they did not ask for. "Less", "light" or "small" means keep the scope and drop its optional tasks.',
     SCOPE_VOCABULARY_LINE,
     '- Every drop and every excluded scope needs a "reason": one short line explaining why, shown to the manager next to it. Never drop anything with no reason.',
-    '- Be conservative about the STRUCTURE of the plan (dates, drops, assignments) beyond what the manager asked for. When in doubt, keep the task and leave its date alone. Being conservative does not mean being bland in the text fields — those should read like you actually looked at this rollout.',
+    '- Be conservative about the STRUCTURE of the plan (dates, drops, assignments) beyond what the manager asked for. When in doubt, keep the task and leave its date alone. Being conservative does not mean being bland in the text fields — those should read like you actually looked at this drop.',
     '- A task landing before today is never by itself a reason to drop it or move it. It stays in the plan; the product shows it under "Catch up".',
     '- Every id you return MUST be copied verbatim from the task list provided. Never invent an id.',
     '- Only assign people from the team list provided, using their exact member_user_id.',
-    '- Rewrite the "why" line of the tasks that matter for this rollout in terms of the manager\'s goal and situation (their artist, their date, what is done, what usually falls apart for them). Keep each rewrite under 160 characters, plain and specific. Leave generic housekeeping alone.',
+    '- Rewrite the "why" line of the tasks that matter for this drop in terms of the manager\'s goal and situation (their artist, their date, what is done, what usually falls apart for them). Keep each rewrite under 160 characters, plain and specific. Leave generic housekeeping alone.',
     '- offset_days is days relative to release day. Negative is before, 0 is release day, positive is after.',
     '- Use "warnings" for anything worth the manager\'s attention — a real schedule risk, an assumption you made. Not a reason to change a task by itself. At most 5, each one short line.',
     '- Adjust across the whole plan.',
@@ -2521,7 +2521,7 @@ const GOAL_GUIDANCE: Record<PlanGoal, string> = {
   fan_moment:
     '- Goal, a moment for current fans: direct-to-fan work (community, live moments, thank-yous) comes first. Discovery work matters less.',
   catalog:
-    '- Goal, build the catalog quietly: a light rollout. Drop the optional promotion and keep the release and distribution work tight.',
+    '- Goal, build the catalog quietly: a light drop. Drop the optional promotion and keep the release and distribution work tight.',
 };
 
 function buildGuidance(
@@ -2581,7 +2581,7 @@ function buildGuidance(
           ? 'The lead single drop and its runway are already in the plan'
           : 'Both staggered single drops and their runways are already in the plan';
       lines.push(
-        `- This is ${formatLabel} planned from the ${intake.release_type === 'ep' ? 'EP' : 'album'} playbook, so the multi-track work is already there. ${singles} — adjust their dates to this rollout's context rather than restating them, and do not invent per-track tasks.`
+        `- This is ${formatLabel} planned from the ${intake.release_type === 'ep' ? 'EP' : 'album'} playbook, so the multi-track work is already there. ${singles} — adjust their dates to this drop's context rather than restating them, and do not invent per-track tasks.`
       );
     }
   }
@@ -2619,7 +2619,7 @@ export function buildPlannerMessages(params: {
 
   const onboardingLines: string[] = [];
   if (onboarding?.painPoints.length) {
-    onboardingLines.push(`- Where their rollouts usually fall apart: ${onboarding.painPoints.join('; ')}`);
+    onboardingLines.push(`- Where their drops usually fall apart: ${onboarding.painPoints.join('; ')}`);
   }
   if (onboarding?.planningPreference) {
     onboardingLines.push(`- How they like to plan: ${onboarding.planningPreference}`);
@@ -2648,7 +2648,7 @@ export function buildPlannerMessages(params: {
     buildGuidance(intake, { fallbackToSingle, appliedExclusions }),
     ...(onboardingLines.length
       ? [
-          '- Use where their rollouts usually fall apart: focus, why lines and any added task should guard against exactly that.',
+          '- Use where their drops usually fall apart: focus, why lines and any added task should guard against exactly that.',
         ]
       : []),
     ...(windowLine ? [windowLine] : []),

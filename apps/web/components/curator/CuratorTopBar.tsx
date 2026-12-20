@@ -170,7 +170,7 @@ export function CuratorTopBar({ tabs, waiting, displayName, teamAction, activati
                     className={`${SHEET_ROW} disabled:opacity-60 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:shrink-0 [&_svg]:text-content-primary/55`}
                   >
                     <LayoutGrid aria-hidden="true" />
-                    <span className="flex-1">{teamAction.busy ? 'Setting up…' : 'Run your rollouts'}</span>
+                    <span className="flex-1">{teamAction.busy ? 'Setting up…' : 'Run your drops'}</span>
                   </button>
                 ) : (
                   <Link
@@ -178,7 +178,7 @@ export function CuratorTopBar({ tabs, waiting, displayName, teamAction, activati
                     className={`${SHEET_ROW} [&_svg]:h-5 [&_svg]:w-5 [&_svg]:shrink-0 [&_svg]:text-content-primary/55`}
                   >
                     <LayoutGrid aria-hidden="true" />
-                    <span className="flex-1">Your rollouts</span>
+                    <span className="flex-1">Your drops</span>
                   </Link>
                 )}
                 <button

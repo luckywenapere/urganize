@@ -160,7 +160,7 @@ export function MetricsView({
       <Section
         id="metrics-active"
         title="Active people"
-        info="Growth this week compares people active this calendar week (Monday to Sunday, Lagos time) with all of last week, so mid-week it shows progress toward the target and it settles on Sunday night. It is the number YC asks for: 5 to 7% a week is good, 10% is exceptional. Our own team's accounts are left out of every number here. A person counts on a day if the app was open on their screen, they did something (an activity, a rollout, AI, a note and so on), they opened the app, or they signed in. Days are Lagos days. The check-in that sees people who only look around started on the day this page went live, so earlier days only count people who did something or opened the app."
+        info="Growth this week compares people active this calendar week (Monday to Sunday, Lagos time) with all of last week, so mid-week it shows progress toward the target and it settles on Sunday night. It is the number YC asks for: 5 to 7% a week is good, 10% is exceptional. Our own team's accounts are left out of every number here. A person counts on a day if the app was open on their screen, they did something (an activity, a drop, AI, a note and so on), they opened the app, or they signed in. Days are Lagos days. The check-in that sees people who only look around started on the day this page went live, so earlier days only count people who did something or opened the app."
       >
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Stat label="Today" value={number.format(active.today)} />
@@ -217,14 +217,14 @@ export function MetricsView({
 
       <Section
         id="metrics-rollouts"
-        title="Rollouts"
-        info="Every rollout ever made, test rollouts left out. Going out means a release date in the next 30 days; out means a date in the last 30. Real or test is read from what people did: real means it has a name, a release date and at least one activity somebody worked on; it looks like a test when it was marked as one, or when it is a week old, nobody has worked on it, and it has no name or no date. How plans were made: Planned by AI is a plan AI tailored; Playbook plan is the playbook with no AI changes; Their own plan has only activities people added by hand; No plan yet has no activities, or is still waiting for a plan or a date."
+        title="Drops"
+        info="Every drop ever made, test drops left out. Going out means a release date in the next 30 days; out means a date in the last 30. Real or test is read from what people did: real means it has a name, a release date and at least one activity somebody worked on; it looks like a test when it was marked as one, or when it is a week old, nobody has worked on it, and it has no name or no date. How plans were made: Planned by AI is a plan AI tailored; Playbook plan is the playbook with no AI changes; Their own plan has only activities people added by hand; No plan yet has no activities, or is still waiting for a plan or a date."
       >
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Stat
             label="Made, all time"
             value={number.format(rollouts.total)}
-            fact={rollouts.tests > 0 ? `plus ${number.format(rollouts.tests)} test ${rollouts.tests === 1 ? 'rollout' : 'rollouts'}` : undefined}
+            fact={rollouts.tests > 0 ? `plus ${number.format(rollouts.tests)} test ${rollouts.tests === 1 ? 'drop' : 'drops'}` : undefined}
           />
           <Stat label="Last 7 days" value={number.format(rollouts.last7d)} />
           <Stat label="Last 30 days" value={number.format(rollouts.last30d)} />
@@ -234,9 +234,9 @@ export function MetricsView({
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="rounded-xl border border-stroke-default bg-bg-surface p-4">
             <AdminBarChart
-              title="Rollouts made each week, last 12 weeks"
+              title="Drops made each week, last 12 weeks"
               bars={rollouts.weekly}
-              formatValue={(value) => `${number.format(value)} ${value === 1 ? 'rollout' : 'rollouts'} made`}
+              formatValue={(value) => `${number.format(value)} ${value === 1 ? 'drop' : 'drops'} made`}
             />
           </div>
           <div className="flex flex-col gap-3">
@@ -247,7 +247,7 @@ export function MetricsView({
             <div className="mt-3">
               <BarList
                 formatShare={formatShare}
-                label="Rollouts that are real, too early to tell, or look like tests"
+                label="Drops that are real, too early to tell, or look like tests"
                 rows={(Object.keys(REALITY_LABELS) as ReleaseReality[]).map((key) => ({
                   key,
                   label: REALITY_LABELS[key],
@@ -263,7 +263,7 @@ export function MetricsView({
             <div className="mt-3">
               <BarList
                 formatShare={formatShare}
-                label="How rollout plans were made"
+                label="How drop plans were made"
                 rows={(Object.keys(PLAN_LABELS) as Array<keyof PlanSplit>).map((key) => ({
                   key,
                   label: PLAN_LABELS[key],
@@ -339,9 +339,9 @@ export function MetricsView({
         <Section
           id="metrics-between"
           title={`Between releases (${number.format(metrics.betweenReleasesCount)})`}
-          info="People active in the last 30 days whose teams have no rollout coming up: no release date ahead, and nothing undated still being worked on. This is the moment people stop coming back, so these are the people to talk to."
+          info="People active in the last 30 days whose teams have no drop coming up: no release date ahead, and nothing undated still being worked on. This is the moment people stop coming back, so these are the people to talk to."
         >
-          <PersonList rows={metrics.betweenReleases} now={now} empty="Everyone active has a rollout on the go." />
+          <PersonList rows={metrics.betweenReleases} now={now} empty="Everyone active has a drop on the go." />
         </Section>
         <Section
           id="metrics-quiet"

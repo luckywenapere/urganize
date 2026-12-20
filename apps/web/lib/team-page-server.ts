@@ -185,7 +185,7 @@ async function loadOwnerReleases(
   if (error) throw error;
   return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
     id: String(row.id),
-    title: String(row.title || 'Untitled rollout'),
+    title: String(row.title || 'Untitled drop'),
     artistId: String(row.artist_id || ''),
     artistName: String(row.artist_name || ''),
   }));

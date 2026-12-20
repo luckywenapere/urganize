@@ -36,7 +36,7 @@ export function TourOfferCard({
     >
       <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-content-primary">Your rollout is planned</p>
+        <p className="text-sm font-semibold text-content-primary">Your drop is planned</p>
         <p className="mt-1 text-sm leading-6 text-content-secondary">
           Want a quick look around? Three short clips.
         </p>

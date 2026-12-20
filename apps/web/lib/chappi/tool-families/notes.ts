@@ -26,13 +26,13 @@ export const NOTE_TOOLS: ChappiTool[] = [
     kind: 'read',
     level: 'read',
     description:
-      "List the user's notes (most recent first, pinned first). Returns each note's id, title line, and whether it is linked to a rollout — not the full text.",
+      "List the user's notes (most recent first, pinned first). Returns each note's id, title line, and whether it is linked to a drop — not the full text.",
     inputSchema: {
       type: 'object',
       properties: {
         releaseId: {
           type: 'string',
-          description: 'Only notes linked to this rollout.',
+          description: 'Only notes linked to this drop.',
         },
       },
     },
@@ -65,7 +65,7 @@ export const NOTE_TOOLS: ChappiTool[] = [
     kind: 'mutate',
     level: 'auto',
     description:
-      "Edit a note's text, pin or unpin it, or link it to a rollout. Pass only what is changing. To unlink a note from its rollout, pass releaseId as an empty string.",
+      "Edit a note's text, pin or unpin it, or link it to a drop. Pass only what is changing. To unlink a note from its drop, pass releaseId as an empty string.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -74,7 +74,7 @@ export const NOTE_TOOLS: ChappiTool[] = [
         pinned: { type: 'boolean' },
         releaseId: {
           type: 'string',
-          description: 'Rollout to link the note to. Empty string unlinks it.',
+          description: 'Drop to link the note to. Empty string unlinks it.',
         },
       },
       required: ['noteId'],
@@ -94,7 +94,7 @@ export const NOTE_TOOLS: ChappiTool[] = [
         patch.releaseId = argString(args, 'releaseId') || null;
       }
       if (Object.keys(patch).length === 0) {
-        return fail('Nothing to update — provide text, a pin state, or a rollout to link.');
+        return fail('Nothing to update — provide text, a pin state, or a drop to link.');
       }
 
       const res = await callInternalApi(ctx, `/api/notes/${noteId}`, { method: 'PATCH', body: patch });

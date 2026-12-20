@@ -63,12 +63,12 @@ export async function countActiveReleases(
       // treats an unrecognised value.
       .not('status', 'in', `(${INACTIVE_RELEASE_STATUSES.join(',')})`);
     if (error) {
-      console.error('[release-cap] could not count active rollouts:', error.message);
+      console.error('[release-cap] could not count active drops:', error.message);
       return null;
     }
     return count ?? 0;
   } catch (error) {
-    console.error('[release-cap] could not count active rollouts:', error);
+    console.error('[release-cap] could not count active drops:', error);
     return null;
   }
 }

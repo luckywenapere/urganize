@@ -4,7 +4,7 @@
 
 export const CLAIM_COPY = {
   heading: 'This is you? Claim it.',
-  intro: 'A team credited you on a rollout, so a page for you already exists. Claim it to check your credits, add a bio and choose who can see it.',
+  intro: 'A team credited you on a drop, so a page for you already exists. Claim it to check your credits, add a bio and choose who can see it.',
   confirmHeading: 'Confirm it is you',
   confirmHint: 'Type the email or phone number you gave on the credit.',
   confirmLabel: 'Email or phone on the credit',
@@ -17,8 +17,8 @@ export const CLAIM_COPY = {
   publishLabel: 'Show my page to anyone with the link',
   publishButton: 'Save my page',
   nextHeading: 'Your page is saved.',
-  nextText: 'Start a rollout of your own, or bring your team in.',
-  startRollout: 'Start a rollout',
+  nextText: 'Start a drop of your own, or bring your team in.',
+  startRollout: 'Start a drop',
   inviteTeam: 'Invite your team',
   closed: {
     used: 'This page has already been claimed.',
@@ -56,7 +56,7 @@ export function whatsappInviteText(input: {
 }): string {
   const hello = input.firstName.trim() ? `Hi ${input.firstName.trim()},` : 'Hi,';
   const owner = input.ownerName.trim() || 'I';
-  const title = input.releaseTitle.trim() || 'our rollout';
+  const title = input.releaseTitle.trim() || 'our drop';
   const who = owner === 'I' ? 'I credited you' : `This is ${owner}. I credited you`;
   return `${hello} ${who} on ${title}. Your credit has a page on Urganize that is yours to claim: ${input.claimUrl}`;
 }

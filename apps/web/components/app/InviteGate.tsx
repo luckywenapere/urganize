@@ -446,7 +446,7 @@ function InviteGateDialog({
             </h2>
             <p className="mt-2 text-sm text-content-secondary">
               Your plan works when your team can see it. Invite your artist, a manager or anyone helping
-              with this rollout to {workspaceName ? `“${workspaceName}”` : 'your team'}, and your plan opens
+              with this drop to {workspaceName ? `“${workspaceName}”` : 'your team'}, and your plan opens
               right back up.
             </p>
 

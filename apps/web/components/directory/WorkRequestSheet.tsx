@@ -135,7 +135,7 @@ export function WorkRequestSheet({
             <p className="mt-1 text-sm text-content-secondary">
               {isManagerAsk
                 ? 'They see your name, your note and your links. Your next release line only after they say yes.'
-                : 'They see your name, the job and your note. Nothing about the rollout.'}
+                : 'They see your name, the job and your note. Nothing about the drop.'}
             </p>
           </div>
           <button

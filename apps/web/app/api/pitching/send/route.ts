@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     ? Array.from(new Set(payload.playlistIds.filter((id): id is string => typeof id === 'string' && id.length > 0)))
     : [];
   if (!releaseId || playlistIds.length === 0) {
-    return NextResponse.json({ error: 'Pick a rollout and at least one curator.' }, { status: 400 });
+    return NextResponse.json({ error: 'Pick a drop and at least one curator.' }, { status: 400 });
   }
   if (playlistIds.length > MAX_CREDIT_PITCHES_PER_SEND) {
     return NextResponse.json({ error: `Pick up to ${MAX_CREDIT_PITCHES_PER_SEND} curators at a time.` }, { status: 400 });
@@ -221,14 +221,14 @@ export async function POST(request: NextRequest) {
     case 'at_limit':
       return NextResponse.json(
         {
-          error: `This rollout already has ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting. Wait for replies before sending more.`,
+          error: `This drop already has ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting. Wait for replies before sending more.`,
           code: 'at_limit',
         },
         { status: 409 }
       );
     case 'duplicate':
       return NextResponse.json(
-        { error: 'One of these curators already has a pitch waiting for this rollout.', code: 'duplicate' },
+        { error: 'One of these curators already has a pitch waiting for this drop.', code: 'duplicate' },
         { status: 409 }
       );
     case 'paused':
@@ -294,7 +294,7 @@ async function sendFreeBeforeMigration(input: {
   if ((count || 0) + input.playlists.length > MAX_WAITING_PITCHES_PER_RELEASE) {
     return NextResponse.json(
       {
-        error: `This rollout already has ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting. Wait for replies before sending more.`,
+        error: `This drop already has ${MAX_WAITING_PITCHES_PER_RELEASE} pitches waiting. Wait for replies before sending more.`,
         code: 'at_limit',
       },
       { status: 409 }
@@ -357,7 +357,7 @@ async function resolvePickedSong(
   const songs = await listReleaseSongs(admin, releaseId);
   if (!songs) return { error: NextResponse.json({ error: 'Could not load the songs.' }, { status: 500 }) };
   const picked = songs.find((entry) => entry.id === songId);
-  if (!picked) return { error: NextResponse.json({ error: 'That song is not on this rollout.' }, { status: 404 }) };
+  if (!picked) return { error: NextResponse.json({ error: 'That song is not on this drop.' }, { status: 404 }) };
   const { data } = await admin.from('releases').select('release_date').eq('id', releaseId).maybeSingle();
   const out = isSongOut((data as { release_date?: string | null } | null)?.release_date ?? null, Date.now());
   const decision = decidePitchSong({

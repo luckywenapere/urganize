@@ -119,7 +119,7 @@ describe('pitchReminderCopy', () => {
   });
 
   it('never goes negative and survives a blank title', () => {
-    expect(pitchReminderCopy(3, '  ')).toBe('Your Spotify pitch for your rollout is due in 0 days.');
+    expect(pitchReminderCopy(3, '  ')).toBe('Your Spotify pitch for your drop is due in 0 days.');
   });
 });
 
@@ -173,7 +173,7 @@ describe('decideBackfill: once-only rules', () => {
     expect(decideBackfill({ ...base, hasDoneLegacyPitch: true })).toBe('already_pitched');
   });
 
-  it('records nothing for a rollout with no usable date, so a later date still gets the task', () => {
+  it('records nothing for a drop with no usable date, so a later date still gets the task', () => {
     expect(decideBackfill({ ...base, daysToRelease: null })).toBeNull();
   });
 

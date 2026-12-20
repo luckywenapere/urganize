@@ -134,7 +134,7 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
       authorId: currentUserId ?? '',
     });
     if (everyone && userIds.length) {
-      onToast(`Sent. Emailing everyone on this rollout (${userIds.length}).`, 'success');
+      onToast(`Sent. Emailing everyone on this drop (${userIds.length}).`, 'success');
     } else if (userIds.length) {
       const names = userIds
         .map((id) => people.find((person) => person.userId === id)?.name)
@@ -269,7 +269,7 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
           ref={listRef}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1"
           role="log"
-          aria-label="Rollout chat"
+          aria-label="Drop chat"
           aria-live="polite"
         >
           <ThreadMessageList
@@ -280,7 +280,7 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
             onEdit={handleEdit}
             onDelete={handleDelete}
             emptyTitle="No messages yet. Say hi to the team below."
-            emptyBody="Start the conversation. Anyone with access to this rollout can see it here."
+            emptyBody="Start the conversation. Anyone with access to this drop can see it here."
             renderContent={renderContent}
           />
         </div>

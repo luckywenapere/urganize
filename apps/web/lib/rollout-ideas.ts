@@ -144,7 +144,7 @@ export const ROLLOUT_IDEAS_COPY = {
   working: 'Writing it down',
   orType: 'or type it',
   addAnother: 'Add another',
-  placeholder: 'Say what you see for this rollout',
+  placeholder: 'Say what you see for this drop',
   add: 'Add note',
   cancel: 'Cancel',
   whoTitle: 'Who should chime in?',
@@ -158,7 +158,7 @@ export const ROLLOUT_IDEAS_COPY = {
   writeMyself: 'Write it myself',
   soloInviteTitle: 'Get your manager or team to chime in',
   asked: (count: number) => (count === 1 ? 'Asked 1 person' : `Asked ${count} people`),
-  empty: 'Nobody else is on this rollout yet.',
+  empty: 'Nobody else is on this drop yet.',
   noIdea: 'No idea yet? Ask your team',
   inviteTitle: 'Who should help shape it?',
   inviteBody: 'They add ideas. AI turns all of it into your plan.',
@@ -281,18 +281,18 @@ export function chimeInShareText(input: { senderName: string; releaseTitle: stri
 
 export function chimeInAskLine(senderName: string, releaseTitle: string): string {
   const name = String(senderName || '').trim() || 'Your teammate';
-  const title = String(releaseTitle || '').trim() || 'a rollout';
+  const title = String(releaseTitle || '').trim() || 'a drop';
   return `${name} wants you to chime in on ${title}`;
 }
 
 export function chimedInLine(authorName: string, releaseTitle: string): string {
   const name = String(authorName || '').trim() || 'Your teammate';
-  const title = String(releaseTitle || '').trim() || 'your rollout';
+  const title = String(releaseTitle || '').trim() || 'your drop';
   return `${name} chimed in on ${title}`;
 }
 
 export function planReadyLine(releaseTitle: string): string {
-  const title = String(releaseTitle || '').trim() || 'your rollout';
+  const title = String(releaseTitle || '').trim() || 'your drop';
   return `Your plan for ${title} is ready`;
 }
 

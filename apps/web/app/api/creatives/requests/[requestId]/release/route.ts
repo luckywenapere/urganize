@@ -40,7 +40,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ re
 
   await noticeToCreative(adminClient, row, {
     title: 'The team chose someone else',
-    body: `The team put the job for ${String(row.release_title || 'their rollout')} back on the list. Nothing is owed either way.`,
+    body: `The team put the job for ${String(row.release_title || 'their drop')} back on the list. Nothing is owed either way.`,
     trigger: 'creative_job_let_go',
     dedupe: `${requestId}:${String(row.picked_at)}`,
   });

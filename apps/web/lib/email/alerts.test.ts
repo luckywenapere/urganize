@@ -60,7 +60,7 @@ describe('buildFounderAlertFacts', () => {
     expect(factValue(facts, 'Owner')).toBe('Ada Obi');
     expect(factValue(facts, 'Contact')).toBe('ada@midnight.example');
     expect(factValue(facts, 'Days since signup')).toBe('12');
-    expect(factValue(facts, 'Rollouts in trial')).toBe('3');
+    expect(factValue(facts, 'Drops in trial')).toBe('3');
     expect(factValue(facts, 'Tasks in trial')).toBe('64');
     expect(factValue(facts, 'Plan viewed')).toBe('annual');
   });
@@ -72,7 +72,7 @@ describe('buildFounderAlertFacts', () => {
       tasksDuringTrial: null,
       daysSinceSignup: null,
     });
-    expect(factValue(facts, 'Rollouts in trial')).toBe('unknown');
+    expect(factValue(facts, 'Drops in trial')).toBe('unknown');
     expect(factValue(facts, 'Tasks in trial')).toBe('unknown');
     expect(factValue(facts, 'Days since signup')).toBe('unknown');
   });

@@ -287,7 +287,7 @@ export function CreditPitchPicker({
     if (sending || picked.length === 0 || atLimit) return;
     setError('');
     if (!songTitle.trim()) {
-      setError('This rollout needs a title first.');
+      setError('This drop needs a title first.');
       return;
     }
     if (!songChoice?.ready) {

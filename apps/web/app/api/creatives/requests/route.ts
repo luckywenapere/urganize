@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const releaseId = typeof body.releaseId === 'string' ? body.releaseId.trim() : '';
-  if (!releaseId) return NextResponse.json({ error: 'Pick a rollout first.' }, { status: 400 });
+  if (!releaseId) return NextResponse.json({ error: 'Pick a drop first.' }, { status: 400 });
 
   const parsed = parseCreativeRequest(body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error, field: parsed.field }, { status: 400 });

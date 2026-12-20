@@ -48,7 +48,7 @@ export function TrashDesk<T extends TrashDeskItem>({
     <SettingsDesk
       active="trash"
       title="Trash"
-      lead="Deleted rollouts stay here for 30 days, then they are gone for good."
+      lead="Deleted drops stay here for 30 days, then they are gone for good."
     >
       {restoredTitle ? (
         <p role="status" className="mb-4 rounded-xl border border-stroke-default bg-bg-surface px-4 py-3 text-sm text-content-primary">
@@ -61,7 +61,7 @@ export function TrashDesk<T extends TrashDeskItem>({
 
       <div className="rounded-2xl border border-stroke-default bg-bg-surface">
         <div className={`${COLUMNS} border-b border-stroke-default py-3 text-xs font-semibold text-content-tertiary`}>
-          <span>Rollout</span>
+          <span>Drop</span>
           <span>Artist</span>
           <span>Activities</span>
           <span>Gone in</span>
@@ -88,10 +88,10 @@ export function TrashDesk<T extends TrashDeskItem>({
         ) : items.length === 0 ? (
           <div className="px-5 py-10 text-center">
             <p className="font-display text-lg text-content-primary">Trash is empty</p>
-            <p className="mt-1 text-sm text-content-secondary">Deleted rollouts show up here for 30 days.</p>
+            <p className="mt-1 text-sm text-content-secondary">Deleted drops show up here for 30 days.</p>
           </div>
         ) : (
-          <ul aria-label="Deleted rollouts">
+          <ul aria-label="Deleted drops">
             {sorted.map((item) => {
               const daysLeft = trashDaysLeft(item.deletedAt, now);
               const restoring = restoringId === item.id;

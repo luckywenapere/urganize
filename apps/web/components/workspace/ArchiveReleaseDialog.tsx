@@ -110,7 +110,7 @@ export function ArchiveReleaseDialog({
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
         throw new Error(
-          payload.error || (nextArchived ? 'Could not archive rollout.' : 'Could not restore rollout.')
+          payload.error || (nextArchived ? 'Could not archive drop.' : 'Could not restore drop.')
         );
       }
 
@@ -120,8 +120,8 @@ export function ArchiveReleaseDialog({
         caught instanceof Error
           ? caught.message
           : nextArchived
-            ? 'Could not archive rollout.'
-            : 'Could not restore rollout.'
+            ? 'Could not archive drop.'
+            : 'Could not restore drop.'
       );
     } finally {
       setIsSaving(false);
@@ -135,7 +135,7 @@ export function ArchiveReleaseDialog({
     >
       <button
         type="button"
-        aria-label={nextArchived ? 'Close archive rollout dialog' : 'Close restore rollout dialog'}
+        aria-label={nextArchived ? 'Close archive drop dialog' : 'Close restore drop dialog'}
         className="absolute inset-0"
         onClick={() => {
           if (!isSaving) onClose();
@@ -152,7 +152,7 @@ export function ArchiveReleaseDialog({
       >
         <div className="p-4 sm:p-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-content-tertiary">
-            {nextArchived ? 'Archive rollout' : 'Restore rollout'}
+            {nextArchived ? 'Archive drop' : 'Restore drop'}
           </p>
           <h2
             id="archive-release-title"
@@ -185,7 +185,7 @@ export function ArchiveReleaseDialog({
             isLoading={isSaving}
             leftIcon={isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined}
           >
-            {nextArchived ? 'Archive rollout' : 'Restore rollout'}
+            {nextArchived ? 'Archive drop' : 'Restore drop'}
           </Button>
         </div>
       </div>

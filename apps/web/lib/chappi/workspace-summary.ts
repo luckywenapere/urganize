@@ -187,15 +187,15 @@ export function formatWorkspaceSummary(input: {
   smartLinks?: SmartLinkPromptFacts[];
 }): string {
   const { tasks, members, today } = input;
-  if (input.releases.length === 0) return 'The user has no rollouts yet.';
+  if (input.releases.length === 0) return 'The user has no drops yet.';
 
   const shown = selectSnapshotReleases(input.releases, tasks);
   const sections: string[] = [];
 
   const heading =
     shown.length < input.releases.length
-      ? `Current rollouts (${input.releases.length}, showing the ${shown.length} most recently worked on):`
-      : `Current rollouts (${input.releases.length}):`;
+      ? `Current drops (${input.releases.length}, showing the ${shown.length} most recently worked on):`
+      : `Current drops (${input.releases.length}):`;
 
   sections.push(
     `${heading}\n${shown

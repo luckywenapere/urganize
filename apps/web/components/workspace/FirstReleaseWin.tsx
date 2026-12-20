@@ -141,7 +141,7 @@ export function FirstReleaseWin({ releaseId, onDone }: FirstReleaseWinProps) {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Your first rollout is planned"
+        aria-label="Your first drop is planned"
         className={`relative max-h-full w-full max-w-lg overflow-y-auto urg-cartouche rounded-2xl border border-stroke-default bg-bg-surface p-6 shadow-[0_30px_90px_-46px_rgb(var(--shadow-ink)/calc(0.76*var(--shadow-alpha-scale)))] transition-all duration-500 sm:p-8 ${
           isMounted ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
         }`}
@@ -149,7 +149,7 @@ export function FirstReleaseWin({ releaseId, onDone }: FirstReleaseWinProps) {
         {!ready ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <Loader2 className="h-6 w-6 animate-spin text-brand" aria-hidden="true" />
-            <p className="text-sm text-content-secondary">Structuring your rollout…</p>
+            <p className="text-sm text-content-secondary">Structuring your drop…</p>
           </div>
         ) : step === 'reveal' ? (
           <div>
@@ -160,7 +160,7 @@ export function FirstReleaseWin({ releaseId, onDone }: FirstReleaseWinProps) {
               </span>
             </div>
             <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-content-primary sm:text-3xl">
-              “{release?.title || 'Your rollout'}” is planned.
+              “{release?.title || 'Your drop'}” is planned.
             </h2>
 
             <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -193,7 +193,7 @@ export function FirstReleaseWin({ releaseId, onDone }: FirstReleaseWinProps) {
               </p>
             ) : null}
             <p className="mt-2 text-sm text-content-secondary">
-              Your whole rollout, structured in seconds.
+              Your whole drop, structured in seconds.
             </p>
 
             <div className="mt-7 flex flex-col gap-2 sm:flex-row">
@@ -226,7 +226,7 @@ export function FirstReleaseWin({ releaseId, onDone }: FirstReleaseWinProps) {
               Assign activities to your team
             </h2>
             <p className="mt-2 text-sm text-content-secondary">
-              Invite an artist, freelancer or team member to “{release?.title || 'this rollout'}” so you
+              Invite an artist, freelancer or team member to “{release?.title || 'this drop'}” so you
               can hand off activities, or do it later from Settings.
             </p>
 
