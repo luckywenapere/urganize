@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AltlinkError, type AltlinkClient } from './client';
-import { applyAltlinkWebhook, loadLiveSmartLinkUrl, syncSmartLink } from './server';
+import { applyAltlinkWebhook, loadLiveSmartLinkUrl, refreshLinkPlatforms, syncSmartLink } from './server';
 
 // A small in-memory stand-in for the PostgREST calls the server code makes.
 // Unique keys behave like the migration's: a clash answers 23505.
@@ -300,5 +300,42 @@ describe('applyAltlinkWebhook', () => {
     expect(
       await applyAltlinkWebhook(db, { eventId: 'e4', type: 'link.converted', linkId: 'other', externalReleaseId: null, platforms: null, link: null })
     ).toBe('no_link');
+  });
+});
+
+describe('refreshLinkPlatforms (#1645)', () => {
+  const row = (platforms: unknown) =>
+    ({ id: 'sl-1', release_id: RELEASE_ID, altlink_link_id: 'lnk_1', platforms }) as unknown as Parameters<typeof refreshLinkPlatforms>[1];
+  const clientWith = (getLink: AltlinkClient['getLink']) => ({ getLink }) as unknown as AltlinkClient;
+
+  it('saves the stores Altlink has now', async () => {
+    const db = fakeDb({ release_smart_links: [{ id: 'sl-1', platforms: [] }] });
+    const client = clientWith(async () => ({
+      id: 'lnk_1', slug: null, url: null, externalReleaseId: null, type: null, releaseDate: null, status: null, claimUrl: null,
+      platforms: [{ id: 'spotify', name: 'Spotify', url: 'https://open.spotify.com/x', isActive: true }],
+    }));
+    const stores = await refreshLinkPlatforms(db.client, row([]), client);
+    expect(stores.map((s) => s.name)).toEqual(['Spotify']);
+    expect((db.tables.release_smart_links[0].platforms as { id: string }[])[0].id).toBe('spotify');
+  });
+
+  it('keeps what it had when Altlink fails or has none', async () => {
+    const known = [{ id: 'apple', name: 'Apple Music', url: 'https://music.apple.com/x', isActive: true }];
+    const db = fakeDb({ release_smart_links: [{ id: 'sl-1', platforms: known }] });
+    const failing = clientWith(async () => {
+      throw new AltlinkError(503, 'down', 'down');
+    });
+    expect(await refreshLinkPlatforms(db.client, row(known), failing)).toEqual(known);
+    const empty = clientWith(async () => null);
+    expect(await refreshLinkPlatforms(db.client, row(known), empty)).toEqual(known);
+    expect(db.tables.release_smart_links[0].platforms).toEqual(known);
+  });
+
+  it('asks nothing for a link Altlink never made', async () => {
+    const getLink = vi.fn();
+    const db = fakeDb({ release_smart_links: [] });
+    const r = { ...row([]), altlink_link_id: null } as Parameters<typeof refreshLinkPlatforms>[1];
+    expect(await refreshLinkPlatforms(db.client, r, clientWith(getLink))).toEqual([]);
+    expect(getLink).not.toHaveBeenCalled();
   });
 });

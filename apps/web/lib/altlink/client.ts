@@ -159,6 +159,11 @@ export function createAltlinkClient(options: AltlinkClientOptions = {}) {
       const json = (await call('PATCH', `/v1/links/${encodeURIComponent(id)}`, patch)) as Record<string, unknown> | null;
       return readLink(json?.link ?? json);
     },
+    /** GET /v1/links/:id: the link with its current stores (destinations). */
+    async getLink(id: string): Promise<AltlinkLink | null> {
+      const json = (await call('GET', `/v1/links/${encodeURIComponent(id)}`)) as Record<string, unknown> | null;
+      return readLink(json?.link ?? json);
+    },
     async getStats(id: string): Promise<SmartLinkStats | null> {
       return readStats(await call('GET', `/v1/links/${encodeURIComponent(id)}/stats`));
     },

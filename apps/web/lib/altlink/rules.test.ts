@@ -129,6 +129,35 @@ describe('payloads', () => {
     });
     expect(link).toMatchObject({ id: 'lnk_1', url: 'https://altlink.co/free-mind', claimUrl: 'https://altlink.co/claim/x' });
   });
+  it('reads the documented stores field, destinations, with proper names', () => {
+    // docs.altlink.co, The Link object: destinations: [{ platform, url, cta_label }].
+    const link = readLink({
+      id: 'lnk_2',
+      url: 'https://altlink.co/honest',
+      destinations: [
+        { platform: 'spotify', url: 'https://open.spotify.com/track/x', cta_label: 'Play' },
+        { platform: 'apple', url: 'https://music.apple.com/ng/album/x' },
+        { platform: 'youtube_music', url: 'https://music.youtube.com/x' },
+        { platform: 'amazon_music', url: 'http://amazon.com/x' },
+        { platform: 'some_new_store', url: 'https://new.example/x' },
+      ],
+    });
+    expect(link?.platforms.map((p) => [p.id, p.name, p.isActive])).toEqual([
+      ['spotify', 'Spotify', true],
+      ['apple', 'Apple Music', true],
+      ['youtube_music', 'YouTube Music', true],
+      ['amazon_music', 'Amazon Music', false],
+      ['some_new_store', 'Some New Store', true],
+    ]);
+  });
+  it('reads destinations on a webhook event too', () => {
+    const event = readAltlinkEvent({
+      event_id: 'evt_10',
+      type: 'link.platforms_updated',
+      data: { link_id: 'lnk_2', destinations: [{ platform: 'boomplay', url: 'https://boomplay.com/x' }] },
+    });
+    expect(event?.platforms?.[0]).toMatchObject({ id: 'boomplay', name: 'Boomplay', isActive: true });
+  });
   it('reads a platforms_updated event', () => {
     const event = readAltlinkEvent({
       event_id: 'evt_9',

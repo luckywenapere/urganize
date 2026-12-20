@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.325.1",
+    date: "December 22, 2026",
+    title: "Your fan page shows every store",
+    tag: "App",
+    highlights: [
+      "Your drop's page and smart link now list every store your song is on, like Spotify, Apple Music and Boomplay, instead of one button.",
+    ],
+  },
+  {
     version: "1.325.0",
     date: "December 22, 2026",
     tag: "App",
