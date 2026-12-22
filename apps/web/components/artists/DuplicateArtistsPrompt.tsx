@@ -60,7 +60,7 @@ function After({ pair }: { pair: DuplicatePair }) {
               <>
                 {' · '}
                 <span className="font-semibold text-brand">
-                  +{plural(drop.pastReleases, 'past release', 'past releases')}
+                  +{plural(drop.pastReleases, 'past drop', 'past drops')}
                 </span>
               </>
             ) : null}

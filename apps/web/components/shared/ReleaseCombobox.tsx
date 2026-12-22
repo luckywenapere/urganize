@@ -274,7 +274,7 @@ export function ReleaseCombobox({
         aria-expanded={isOpen}
         aria-controls={isOpen ? listboxId : undefined}
         aria-activedescendant={activeOptionId}
-        aria-label="Release"
+        aria-label="Drop"
         className="input h-12 w-full rounded-[18px]"
         placeholder="Search drops or type a new title"
         autoComplete="off"

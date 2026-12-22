@@ -162,7 +162,7 @@ export const HOME_FOUR_COPY = {
   done: 'Done',
   of: (total: number) => `of ${total}`,
   late: (n: number) => `${n} late`,
-  noRelease: 'No release in flight.',
+  noRelease: 'No drop in flight.',
   startTitle: 'Start the next one early.',
   startLine: 'Sessions, songwriting, mix and master.',
   startAction: 'Start the next drop',

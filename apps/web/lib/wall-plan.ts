@@ -127,7 +127,7 @@ export function wallPlanReason(plan: WallPlan, input: Pick<WallPlanInput, 'curre
     const from = PRICING_TIERS[input.currentTier];
     const was = from.limits;
     if (input.need === 'active_releases') {
-      return `Up to ${limitWord(limits.activeReleases, 'rollout', 'rollouts')} at a time, up from ${was.activeReleases ?? 'unlimited'} on ${from.label}.`;
+      return `Up to ${limitWord(limits.activeReleases, 'drop', 'drops')} at a time, up from ${was.activeReleases ?? 'unlimited'} on ${from.label}.`;
     }
     if (input.need === 'urgans_monthly_actions') {
       return `${PRICING_TIERS[plan.tier].urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month, up from ${from.urgansMonthlyCredits.toLocaleString('en-US')} on ${from.label}.`;

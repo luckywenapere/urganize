@@ -237,7 +237,7 @@ export function planRowWho(tier: PricingTierId): string {
   const { artists } = PRICING_TIERS[tier].limits;
   switch (tier) {
     case 'solo':
-      return 'You and your next release';
+      return 'You and your next drop';
     case 'solo_plus':
       return 'You, dropping often';
     case 'manager':

@@ -494,9 +494,9 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
     // moves. Card checkout reads the _V3_ env vars (apps/web/lib/billing-plans.ts).
     label: 'Solo',
     audience: 'For an artist with new music coming.',
-    outcomeHeading: 'Structure from your first rollout',
+    outcomeHeading: 'Structure from your first drop',
     outcomes: [
-      'A rollout plan made for you, every step and date',
+      'A drop plan made for you, every step and date',
       'An AI assistant for the music business',
       'Find collaborators in the Urganize directory',
     ],
@@ -520,7 +520,7 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
     audience: 'For an artist who puts out music often. The first plan with distribution.',
     outcomeHeading: 'Keep releasing without the busywork',
     outcomes: [
-      'A rollout plan made for you, every step and date',
+      'A drop plan made for you, every step and date',
       'Singles and EPs to stores, included',
     ],
     monthlyPrice: tierPrice(12_000),
@@ -540,7 +540,7 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
     audience: 'For a manager with a few artists.',
     outcomeHeading: 'Run your roster with your team',
     outcomes: [
-      'Every artist and rollout in one view',
+      'Every artist and drop in one view',
       'Your team knows their job till drop day. Nobody chases anybody.',
       'WhatsApp reminders for every task owner',
     ],
@@ -563,9 +563,9 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
     audience: 'For a manager running a roster.',
     outcomeHeading: 'Run your roster at the next level',
     outcomes: [
-      'Every artist and rollout in one view',
+      'Every artist and drop in one view',
       'Your team knows their job till drop day. Nobody chases anybody.',
-      'Order distribution inside the rollout',
+      'Order distribution inside the drop',
     ],
     monthlyPrice: tierPrice(40_000),
     includesDistribution: true,
@@ -760,8 +760,8 @@ export function tierFeatures(
   const credits = `${urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month`;
   const rollouts =
     limits.activeReleases === null
-      ? 'Unlimited rollouts at a time'
-      : `${limits.activeReleases} ${limits.activeReleases === 1 ? 'rollout' : 'rollouts'} at a time`;
+      ? 'Unlimited drops at a time'
+      : `${limits.activeReleases} ${limits.activeReleases === 1 ? 'drop' : 'drops'} at a time`;
   const roster = `${limits.artists ?? 'Unlimited'} artists, ${limits.seats ?? 'unlimited'} people`;
   const stores = tierStoresLine(id, currency, interval);
   switch (id) {
@@ -772,7 +772,7 @@ export function tierFeatures(
         heading: 'What you get:',
         lines: [
           rollouts,
-          'Your rollout plan, written for you',
+          'Your drop plan, written for you',
           `Add ${helpers} ${helpers === 1 ? 'person' : 'people'} to help you`,
           credits,
           'A press kit',
@@ -792,7 +792,7 @@ export function tierFeatures(
     case 'label':
       return {
         heading: `Everything in ${PRICING_TIERS.pro.label}, plus:`,
-        lines: ['Unlimited artists, people and rollouts', credits, stores, 'A person who sets it up with you'],
+        lines: ['Unlimited artists, people and drops', credits, stores, 'A person who sets it up with you'],
       };
     default:
       return { heading: `Everything in ${PRICING_TIERS.label.label}, plus:`, lines: tierHighlights(id, { currency }) };
@@ -1156,8 +1156,8 @@ export function tierHighlights(
   );
   lines.push(
     limits.activeReleases === null
-      ? 'Unlimited rollouts at a time'
-      : `${limits.activeReleases} ${limits.activeReleases === 1 ? 'rollout' : 'rollouts'} at a time`
+      ? 'Unlimited drops at a time'
+      : `${limits.activeReleases} ${limits.activeReleases === 1 ? 'drop' : 'drops'} at a time`
   );
   // Credits, the unit the app actually meters (lib/credits/allowance.ts reads
   // the same field). Group's amount is agreed per deal, so it names no number.

@@ -25,7 +25,7 @@ export const metadata: Metadata =
         ...buildPageMetadata({
           title: "Planning for AI artists",
           description:
-            "Making the song got fast. The rollout did not. Tell Urganize your goals and get a plan that fits, or make your own, with an owner on every task.",
+            "Making the song got fast. The drop did not. Tell Urganize your goals and get a plan that fits, or make your own, with an owner on every task.",
           path: "/for-ai-artists",
           shareCard: "for-ai-artists",
         }),
@@ -66,7 +66,7 @@ const AI_ARTISTS_PAGE_ENABLED =
 const valueBlocks = [
   {
     kicker: "The plan",
-    title: "The song took an afternoon. The rollout still takes weeks.",
+    title: "The song took an afternoon. The drop still takes weeks.",
     body: "Urganize asks about your goals and makes a plan that fits: up to 64 tasks for a single, 90 for an EP and 113 for an album. Or make your own, and delete whatever does not apply to how you work.",
     points: [
       "A plan shaped to your goals, or your own",
@@ -80,7 +80,7 @@ const valueBlocks = [
     body: "Set the date you actually have. Every task is dated from release day, so a shorter runway moves the whole plan with it instead of leaving you a list of dates that already passed. Cut the tasks that do not fit and keep the ones that do.",
     points: [
       "Move the release date and the plan moves with it",
-      "Run several rollouts at once, each on its own plan",
+      "Run several drops at once, each on its own plan",
       "Nothing assumes a label, a budget or a team of ten",
     ],
   },
@@ -105,7 +105,7 @@ const compactBlocks = [
   {
     kicker: "Status",
     title: "Know what is late before it is late.",
-    body: "One list shows every rollout you have going: progress, what is overdue and what is due this week. Volume stops being the thing that breaks you.",
+    body: "One list shows every drop you have going: progress, what is overdue and what is due this week. Volume stops being the thing that breaks you.",
   },
 ] as const;
 
@@ -190,7 +190,7 @@ export default function ForAiArtistsPage() {
             <ResponsiveProductShot
               desktop={rolloutsShot}
               phone={rolloutsShotPhone}
-              alt="A rollout in Urganize for Night Swim by Vela Nine, out Friday 20 November: a week-by-week timeline with today three weeks out, an owner on each task, and in front the rollouts list showing Night Swim in 19 days, Paper Moons with 2 late and Low Tide with 3 due this week."
+              alt="A drop in Urganize for Night Swim by Vela Nine, out Friday 20 November: a week-by-week timeline with today three weeks out, an owner on each task, and in front the drops list showing Night Swim in 19 days, Paper Moons with 2 late and Low Tide with 3 due this week."
               sizes="(min-width: 1024px) 944px, calc(100vw - 64px)"
               fetchPriority="auto"
             />
@@ -296,7 +296,7 @@ export default function ForAiArtistsPage() {
           containerClassName="max-w-[56rem] px-6 sm:px-8 lg:px-10"
         >
           <p className="text-center text-sm text-[var(--marketing-text-subtle)]">
-            Running other people&apos;s rollouts too?{" "}
+            Running other people&apos;s drops too?{" "}
             <Link
               href="/for-managers"
               className="text-[var(--marketing-text)] underline underline-offset-4 hover:text-[var(--marketing-accent)]"

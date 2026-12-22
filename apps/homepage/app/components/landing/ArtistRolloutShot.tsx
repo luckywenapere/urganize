@@ -15,7 +15,7 @@ const TASKS = [
 ] as const;
 
 const LABEL =
-  "A drawing of a rollout in Urganize. Kemi Rose's single Lagos at Night comes out Friday 16 January, 24 of 64 tasks are done. This week: send the final mix to mastering (1 day late), book the cover art shoot (Dayo, due Thursday), write the Spotify editorial pitch (due Friday), fill in the song details (Dayo, due Saturday). Urganize asks how the finished lyric video shoot went. Next up: pitch to playlist curators.";
+  "A drawing of a drop in Urganize. Kemi Rose's single Lagos at Night comes out Friday 16 January, 24 of 64 tasks are done. This week: send the final mix to mastering (1 day late), book the cover art shoot (Dayo, due Thursday), write the Spotify editorial pitch (due Friday), fill in the song details (Dayo, due Saturday). Urganize asks how the finished lyric video shoot went. Next up: pitch to playlist curators.";
 
 export function ArtistRolloutShot() {
   return (

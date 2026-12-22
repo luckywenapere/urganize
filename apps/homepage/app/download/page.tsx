@@ -86,7 +86,7 @@ export default async function DownloadPage() {
             <ResponsiveProductShot
               desktop={androidHome}
               phone={androidHomePhone}
-              alt="An Android phone on Urganize's Home. It says Good morning, Dami. What is on your mind? above a box to ask Chappi, with Plan a rollout and Add an artist under it."
+              alt="An Android phone on Urganize's Home. It says Good morning, Dami. What is on your mind? above a box to ask Chappi, with Plan a drop and Add an artist under it."
               sizes="(min-width: 640px) 544px, calc(100vw - 48px)"
             />
           </div>

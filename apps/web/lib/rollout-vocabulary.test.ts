@@ -371,9 +371,7 @@ describe('the object is a drop: guarded UI files never call it a rollout (2026-1
     expect(findRolloutWordViolations('// the rollout is late\nconst a = 1;')).toEqual([]);
   });
 
-  // packages/pricing is left out: the marketing site's /pricing page reads the
-  // same plan lines, and the site is not part of this rename yet (#1634).
-  for (const relative of GUARDED_FILES.filter((file) => !file.includes('packages/pricing'))) {
+  for (const relative of GUARDED_FILES) {
     it(`${relative} says drop, not rollout, in its copy`, () => {
       const source = readFileSync(join(APP_ROOT, relative), 'utf8');
       const violations = findRolloutWordViolations(source);

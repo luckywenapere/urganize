@@ -196,7 +196,7 @@ function HomeView({ s, compact }: { s: S; compact: boolean }) {
     <div className="ug-artists">
       {!compact && (
         <div className="ug-arow ug-arow--head">
-          <span>Artist</span><span>Next rollout</span><span>Drops</span><span>Tasks</span>
+          <span>Artist</span><span>Next drop</span><span>Drops</span><span>Tasks</span>
         </div>
       )}
       <ArtistRow r={ROWS[0]} compact={compact} />

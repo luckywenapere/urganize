@@ -71,8 +71,8 @@ const executiveRosterPhone: ProductShot = {
 const valueBlocks = [
   {
     kicker: "The plan",
-    title: "Every rollout runs the same way, whoever runs it.",
-    body: "Urganize asks about each artist's goals and makes a plan that fits: up to 64 tasks for a single, 90 for an EP and 113 for an album. Or make your own. Your newest manager delivers a rollout the same way your best one does, and anyone can edit or delete a task that does not apply.",
+    title: "Every drop runs the same way, whoever runs it.",
+    body: "Urganize asks about each artist's goals and makes a plan that fits: up to 64 tasks for a single, 90 for an EP and 113 for an album. Or make your own. Your newest manager delivers a drop the same way your best one does, and anyone can edit or delete a task that does not apply.",
     points: [
       "A plan shaped to each artist’s goals",
       "Every task dated around that release day",
@@ -90,7 +90,7 @@ const compactBlocks = [
   {
     kicker: "Status",
     title: "Walk into the meeting already knowing.",
-    body: "One list shows every rollout you have going: progress, what is overdue and what is due this week. You stop booking a call just to find out where things stand.",
+    body: "One list shows every drop you have going: progress, what is overdue and what is due this week. You stop booking a call just to find out where things stand.",
   },
   {
     kicker: "Feedback",
@@ -169,7 +169,7 @@ export default function ForExecutivesPage() {
             <ResponsiveProductShot
               desktop={executiveRoster}
               phone={executiveRosterPhone}
-              alt="The Urganize Home page for a team running five artists: Harmattan Blue by Ebi Marlow drops in 12 days with 1 task late, and below it one row per artist with the next rollout, its date, progress and what is due or late. Kezia Dune's EP has 2 late."
+              alt="The Urganize Home page for a team running five artists: Harmattan Blue by Ebi Marlow drops in 12 days with 1 task late, and below it one row per artist with the next drop, its date, progress and what is due or late. Kezia Dune's EP has 2 late."
               sizes="(min-width: 1024px) 944px, calc(100vw - 64px)"
               fetchPriority="auto"
             />
@@ -248,7 +248,7 @@ export default function ForExecutivesPage() {
           <SectionShell containerClassName="max-w-[56rem] px-6 sm:px-8 lg:px-10">
             <div className="text-center">
               <h2 className={PERSONA_HEADLINE_CLASS}>
-                See every rollout without asking.
+                See every drop without asking.
               </h2>
               <p className="mx-auto mt-6 max-w-[32rem] text-balance text-base leading-7 text-[var(--marketing-text-muted)]">
                 Create your account and pick the plan that fits. See{" "}
@@ -288,7 +288,7 @@ export default function ForExecutivesPage() {
           containerClassName="max-w-[56rem] px-6 sm:px-8 lg:px-10"
         >
           <p className="text-center text-sm text-[var(--marketing-text-subtle)]">
-            Running the rollouts yourself?{" "}
+            Running the drops yourself?{" "}
             <Link
               href="/for-managers"
               className="text-[var(--marketing-text)] underline underline-offset-4 hover:text-[var(--marketing-accent)]"

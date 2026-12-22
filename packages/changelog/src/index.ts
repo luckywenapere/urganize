@@ -1,5 +1,5 @@
 // The areas /changelog filters by (2026-10-19, URG-388). One per entry.
-export const RELEASE_TAGS = ["Rollouts", "Pitching", "Team", "AI", "Account", "App"] as const;
+export const RELEASE_TAGS = ["Drops", "Pitching", "Team", "AI", "Account", "App"] as const;
 export type ReleaseTag = (typeof RELEASE_TAGS)[number];
 
 // Small pictures the in-app What's new panel can draw beside an entry (#977).
@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.324.4",
+    date: "December 22, 2026",
+    tag: "Drops",
+    highlights: [
+      "Plans, plan lists and the last few screens say drop too.",
+    ],
+  },
+  {
     version: "1.324.3",
     date: "December 22, 2026",
     tag: "Account",
@@ -87,7 +95,7 @@ export const changelog: Release[] = [
   {
     version: "1.324.1",
     date: "December 22, 2026",
-    tag: "Rollouts",
+    tag: "Drops",
     highlights: [
       "Rollouts are called drops now, everywhere in the app.",
     ],
@@ -329,7 +337,7 @@ export const changelog: Release[] = [
     version: "1.310.3",
     date: "December 4, 2026",
     title: "A shorter review after a release",
-    tag: "Rollouts",
+    tag: "Drops",
     highlights: [
       "The review after a release is now short: one line on how it went, one optional question, and Done. It no longer asks you to start the next one.",
     ],
@@ -454,7 +462,7 @@ export const changelog: Release[] = [
   {
     version: "1.303.1",
     date: "December 2, 2026",
-    tag: "Rollouts",
+    tag: "Drops",
     highlights: [
       "On a phone, a rollout's title bar now sits right under the top bar. The empty strip above it is gone.",
     ],
@@ -491,7 +499,7 @@ export const changelog: Release[] = [
   {
     version: "1.301.2",
     date: "November 29, 2026",
-    tag: "Rollouts",
+    tag: "Drops",
     highlights: [
       "In a release review, long activity names no longer push the notes off the edge of the card on your phone.",
     ],
@@ -543,7 +551,7 @@ export const changelog: Release[] = [
   {
     version: "1.299.0",
     date: "November 28, 2026",
-    tag: "Rollouts",
+    tag: "Drops",
     highlights: [
       "Just trying things out? Mark a rollout as a test from the rollout menu.",
       "A rollout you made a week ago and never touched, with no name or no date, is now marked as a test for you. If it is real, tap \"It's real, undo\" and it stays real.",
@@ -967,7 +975,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.284.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 14, 2026",
     highlights: [
       "On an artist's page, older songs now show their smart link in the same box as new ones. Tap it to copy.",
@@ -1023,7 +1031,7 @@ export const changelog: Release[] = [
   {
     version: "1.281.0",
     title: "Task details on a computer",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 13, 2026",
     highlights: [
       "On a computer, a task opens wider, in two columns: what to do on the left, status, who, due date and phase on the right.",
@@ -1111,7 +1119,7 @@ export const changelog: Release[] = [
   {
     version: "1.276.0",
     title: "The brief and the store details on a computer",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 12, 2026",
     highlights: [
       "On a computer, the brief fills the screen in four columns, and the song's name on the cover no longer breaks in the middle of a word.",
@@ -1186,7 +1194,7 @@ export const changelog: Release[] = [
   {
     version: "1.270.0",
     title: "Distribute is one page on a computer",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 12, 2026",
     highlights: [
       "On a computer, Distribute now shows everything that goes to the stores in one list: the master, cover art, details, credits and rights.",
@@ -1197,7 +1205,7 @@ export const changelog: Release[] = [
   {
     version: "1.269.0",
     title: "Your plan as a list is easier to read on a computer",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 12, 2026",
     highlights: [
       "On a computer, your plan as a list now lines up in columns: the activity, its kind, who has it and when it is due.",
@@ -1253,7 +1261,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.266.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 11, 2026",
     highlights: [
       "The steps on a song now read Song, Rollout, Out.",
@@ -1262,7 +1270,7 @@ export const changelog: Release[] = [
   {
     version: "1.266.0",
     title: "Pick a release day right from your song",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 11, 2026",
     highlights: [
       "Tap Pick a release day on a song and choose one of three Fridays. The plan is built back from that day.",
@@ -1271,7 +1279,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.265.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 11, 2026",
     highlights: [
       "The top of a rollout's plan is tidier on a computer. The rollout's name now shows in full.",
@@ -1282,7 +1290,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.265.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 11, 2026",
     highlights: [
       "On a computer, the song checklist has Add beside its title again, with how many tasks are open and done.",
@@ -1291,7 +1299,7 @@ export const changelog: Release[] = [
   {
     version: "1.265.0",
     title: "Every new song comes with its checklist",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 11, 2026",
     highlights: [
       "Start a song and the whole job is there: 15 tasks for the idea, recording, finishing and paperwork. No dates until you pick a release day.",
@@ -1413,7 +1421,7 @@ export const changelog: Release[] = [
   {
     version: "1.260.0",
     title: "Paste an artist's link",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 8, 2026",
     highlights: [
       "Can't find your artist when you search? Paste the link to their artist page on Apple Music or Deezer instead.",
@@ -1423,7 +1431,7 @@ export const changelog: Release[] = [
   {
     version: "1.259.0",
     title: "Change a release date",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 8, 2026",
     highlights: [
       "You can change a rollout's release date. Open the rollout menu and pick Change release date, or on your phone tap the date under the title.",
@@ -1457,7 +1465,7 @@ export const changelog: Release[] = [
   {
     version: "1.256.0",
     title: "Send EPs and albums to stores",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 7, 2026",
     highlights: [
       "A rollout can now hold several songs. Add a second song and it becomes an EP; add a seventh and it is an album.",
@@ -1480,7 +1488,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.254.5",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 6, 2026",
     highlights: [
       "The buttons at the top of a released song work again. They were all copying the smart link.",
@@ -1489,7 +1497,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.254.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 6, 2026",
     highlights: [
       "Songs under Out now keep their task count, so you can still track what's left after release.",
@@ -1516,7 +1524,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.254.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 6, 2026",
     highlights: [
       "Opening a rollout that's out now also looks for the song, so its smart link shows up there, not only on Home.",
@@ -1525,7 +1533,7 @@ export const changelog: Release[] = [
   {
     version: "1.254.0",
     title: "Out now has its place",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 6, 2026",
     highlights: [
       "On release day, a song moves from Rolling out to the top of Out now on the artist page, with its smart link.",
@@ -1535,7 +1543,7 @@ export const changelog: Release[] = [
   {
     version: "1.253.0",
     title: "Release day runs itself",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 6, 2026",
     highlights: [
       "When your artist is linked to streaming, we find the song on release day and make the smart link. Your team gets an email that it's out, with the link.",
@@ -1546,7 +1554,7 @@ export const changelog: Release[] = [
   {
     version: "1.252.0",
     title: "Link your artists to streaming",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 6, 2026",
     highlights: [
       "Link each artist to their streaming page once. Home asks about artists who are not linked yet, with our best guess ready.",
@@ -1664,7 +1672,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.243.3",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 2, 2026",
     highlights: [
       "On a computer, the brief has its back button again, so you can get back to the plan.",
@@ -1727,7 +1735,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.241.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 2, 2026",
     highlights: [
       "The brief and the ideas on a rollout show straight away when you come back to it.",
@@ -1820,7 +1828,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.237.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 2, 2026",
     highlights: [
       "On a phone, Approve and build the plan floats above the chat box.",
@@ -1839,7 +1847,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.236.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 2, 2026",
     highlights: [
       "A new rollout asks for your idea in the chat box. Say it or type it.",
@@ -1869,7 +1877,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.234.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 2, 2026",
     highlights: [
       "After you approve a brief, you land on the plan page when the plan is ready.",
@@ -1902,7 +1910,7 @@ export const changelog: Release[] = [
   {
     version: "1.234.0",
     title: "See how it works as you start",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "November 1, 2026",
     highlights: [
       "A new team sees how one sentence becomes a dated plan, right beside Add artist.",
@@ -1991,7 +1999,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.229.6",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "On your phone, a rollout's title sits right under the tabs again, with no big gap above it.",
@@ -2024,7 +2032,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.229.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "On your phone, a rollout's top is now one slim line: the name, how much is done, and the menu. It stays put as you scroll.",
@@ -2035,7 +2043,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.229.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "When you fold away a rollout's menu, the Menu button now floats at the bottom of the screen, out of the way of your plan.",
@@ -2082,7 +2090,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.226.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "Release day close and you still want it? Tap Keep date and the store-timing warning goes away for your whole team.",
@@ -2091,7 +2099,7 @@ export const changelog: Release[] = [
   {
     version: "1.226.0",
     title: "Skip the Spotify pitch",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "Missed the time for a Spotify pitch? Tap Skip pitch and the warning goes away for your whole team on that rollout.",
@@ -2099,7 +2107,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.225.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "On your phone, when you swipe a plan up, the slim bar at the top no longer lets the plan show through above it.",
@@ -2137,7 +2145,7 @@ export const changelog: Release[] = [
   {
     version: "1.223.0",
     title: "Present the brief",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 31, 2026",
     highlights: [
       "Tap Present to show the brief full screen in a meeting: the idea, the look, the sound, what you are making and the key dates. Use the arrow keys or a clicker.",
@@ -2147,7 +2155,7 @@ export const changelog: Release[] = [
   {
     version: "1.222.0",
     title: "What we're making",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "The brief now lists what the rollout makes, like cover art, teasers and the press release, with who has each one, when it is due and if it is late.",
@@ -2157,7 +2165,7 @@ export const changelog: Release[] = [
   {
     version: "1.221.0",
     title: "Photos and notes on the brief",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "Add photos to the brief's Look, or drop them anywhere on the board. Give each one a caption.",
@@ -2167,7 +2175,7 @@ export const changelog: Release[] = [
   {
     version: "1.220.0",
     title: "The plan comes first",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "A rollout opens on its plan again. Tap Brief at the top of the plan to read the brief on the whole screen.",
@@ -2177,7 +2185,7 @@ export const changelog: Release[] = [
   {
     version: "1.219.0",
     title: "Arrange the brief",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "Owners and admins can now arrange the brief. Tap Arrange, then drag a card to move it or pull its corner to make it bigger.",
@@ -2187,7 +2195,7 @@ export const changelog: Release[] = [
   {
     version: "1.218.0",
     title: "More room for your plan",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "Swipe up a little on Work the plan and the menu folds away, so the timeline and checklist get the room.",
@@ -2197,7 +2205,7 @@ export const changelog: Release[] = [
   {
     version: "1.217.0",
     title: "The brief is a board",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "The brief is now a board: the cover, the idea, how it should feel, its colours, the look and the sound, then key moments and who is on what.",
@@ -2206,7 +2214,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.216.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "The Altlink credit now shows when you grab a smart link, not on the artist page.",
@@ -2214,7 +2222,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.216.3",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "Bringing in an artist's older songs is a one-time step for music out before Urganize. New songs come through your rollouts.",
@@ -2231,7 +2239,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.216.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "On an artist page, the Altlink credit is now a small line under your songs that says it makes the smart links.",
@@ -2240,7 +2248,7 @@ export const changelog: Release[] = [
   {
     version: "1.216.0",
     title: "Add an artist, bring their music",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "Adding an artist starts with a search. Pick them and their photo and released music come with them.",
@@ -2278,7 +2286,7 @@ export const changelog: Release[] = [
   {
     version: "1.214.0",
     title: "Artists shows what is next",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 30, 2026",
     highlights: [
       "Artists now opens with your next drop: its cover, its title and how many days are left.",
@@ -2306,7 +2314,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.212.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Fan emails are gone from rollouts. Your smart link lives in Distribute.",
@@ -2315,7 +2323,7 @@ export const changelog: Release[] = [
   {
     version: "1.212.0",
     title: "Finished work out of the way",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Done activities now hide on the timeline, so what's left to do sits at the top.",
@@ -2397,7 +2405,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.207.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Your smart link's numbers now show where your fans are, country by country.",
@@ -2406,7 +2414,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.207.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Until your song has a UPC or ISRC, the rollout menu shows Fan emails. Once it has one, the same spot becomes your Smart link.",
@@ -2432,7 +2440,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.206.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Your smart link now shows the Altlink logo under it, and tapping it opens Altlink's site.",
@@ -2440,7 +2448,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.206.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Your smart link and its numbers show up once your song has a UPC or ISRC. Before that, the task tells you when it is coming.",
@@ -2450,7 +2458,7 @@ export const changelog: Release[] = [
   {
     version: "1.206.0",
     title: "Your smart link, in every plan and in Distribute",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Every new plan has a task to set up and share your smart link. Open it to copy or share the link.",
@@ -2461,7 +2469,7 @@ export const changelog: Release[] = [
   {
     version: "1.205.0",
     title: "Getting ready for the stores is part of your plan",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "Genre, credits and cover art are now tasks in your plan, each with a due date. They tick off by themselves when they're done.",
@@ -2480,7 +2488,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.203.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     highlights: [
       "To change a cover, hover over it on the artist page and tap the pencil. The rollout menu is shorter now.",
@@ -2488,7 +2496,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.203.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 29, 2026",
     listed: false,
     highlights: [
@@ -2508,7 +2516,7 @@ export const changelog: Release[] = [
   {
     version: "1.202.0",
     title: "List and Timeline in one place",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 28, 2026",
     highlights: [
       "Work the plan now has a small switch for List and Timeline. The separate Timeline menu row is gone.",
@@ -2545,7 +2553,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.200.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 28, 2026",
     listed: false,
     highlights: [
@@ -2563,7 +2571,7 @@ export const changelog: Release[] = [
   {
     version: "1.200.0",
     title: "Your record has a cover, and a way to its rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 27, 2026",
     highlights: [
       "Each record now has a cover in its own colour. Add a picture or pick a colour any time.",
@@ -2636,7 +2644,7 @@ export const changelog: Release[] = [
   {
     version: "1.197.0",
     title: "Keep track of the next record",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 27, 2026",
     highlights: [
       "Start the next record from the artist page and keep its songs, sessions and people in one place.",
@@ -2657,7 +2665,7 @@ export const changelog: Release[] = [
   {
     version: "1.195.0",
     title: "A posting plan for each artist",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 27, 2026",
     highlights: [
       "Each artist has a posting plan: what to post, which day, where, and who posts it. It works with no release coming.",
@@ -2679,7 +2687,7 @@ export const changelog: Release[] = [
   {
     version: "1.193.0",
     title: "Ideas first, then the brief, then the plan",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 27, 2026",
     highlights: [
       "Ask your team for ideas on a rollout. Each person sees only their own until you close the round.",
@@ -2716,7 +2724,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.192.9",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "You can scroll the page again with your mouse over the timeline.",
@@ -2724,7 +2732,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.192.8",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "The Brief opens once your rollout has a plan or an idea. Until then, it asks for your idea first.",
@@ -2748,7 +2756,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.192.5",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "On a computer, your rollout page now scrolls as one page. The tabs slide up and stay just under the top bar.",
@@ -2756,7 +2764,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.192.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "The \"New idea for this plan?\" box is gone. Tap Add idea at the top of your rollout instead.",
@@ -2782,7 +2790,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.192.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Plans now say clearly how many of your artists get distribution.",
@@ -2792,7 +2800,7 @@ export const changelog: Release[] = [
   {
     version: "1.192.0",
     title: "Distribution limits, and paying for one more release",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Manager now includes distribution for 1 artist and 7 releases a month. Label includes 5 artists and 10 releases a month.",
@@ -2832,7 +2840,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.190.6",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2841,7 +2849,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.190.5",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2850,7 +2858,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.190.4",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2859,7 +2867,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.190.3",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2868,7 +2876,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.190.2",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2887,7 +2895,7 @@ export const changelog: Release[] = [
   {
     version: "1.190.0",
     title: "Ask for ideas by email",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "When you ask for ideas on a rollout, you can now invite someone by email, even if they are not on Urganize yet. They land on your rollout after they join.",
@@ -2925,7 +2933,7 @@ export const changelog: Release[] = [
   {
     version: "1.188.0",
     title: "Ask your team when you have no idea yet",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2934,7 +2942,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.187.2",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2943,7 +2951,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.187.1",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2974,7 +2982,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.185.1",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -2992,7 +3000,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.184.1",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3012,7 +3020,7 @@ export const changelog: Release[] = [
   {
     version: "1.183.0",
     title: "Voice notes and the share sheet",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Record a voice note, or bring ones from WhatsApp. Urganize writes them down and sorts them like any other note.",
@@ -3022,7 +3030,7 @@ export const changelog: Release[] = [
   {
     version: "1.182.0",
     title: "Photos and UrgAns in Bring your notes",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Bring in a photo or screenshot of your notes. It reads the writing and sorts it.",
@@ -3031,7 +3039,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.181.3",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3040,7 +3048,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.181.2",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3049,7 +3057,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.181.1",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3059,7 +3067,7 @@ export const changelog: Release[] = [
   {
     version: "1.181.0",
     title: "Bring your notes",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Bring in a WhatsApp chat, a file or pasted text. Urganize finds the songs, to-dos, dates and money in it.",
@@ -3070,7 +3078,7 @@ export const changelog: Release[] = [
   {
     version: "1.180.0",
     title: "A new rollout starts with its plan",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "On a new rollout the plan comes first, with the idea and first steps below it.",
@@ -3080,7 +3088,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.179.4",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3089,7 +3097,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.179.3",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3098,7 +3106,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.179.2",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3107,7 +3115,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.179.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "You can skip the planning questions and go straight to your rollout.",
@@ -3117,7 +3125,7 @@ export const changelog: Release[] = [
   {
     version: "1.179.0",
     title: "The brief starts from your plan",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Your brief now starts from the plan UrgAns built. The idea is written for you, and the goal, spend and channels show up as decisions you can keep or drop.",
@@ -3127,7 +3135,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.178.5",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3136,7 +3144,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.178.4",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3145,7 +3153,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.178.3",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3154,7 +3162,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.178.2",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3185,7 +3193,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.177.1",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 26, 2026",
     highlights: [
@@ -3206,7 +3214,7 @@ export const changelog: Release[] = [
   {
     version: "1.176.0",
     title: "Talk through a rollout and let your team chime in",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 26, 2026",
     highlights: [
       "Hold the mic on a rollout and say your idea, or type it.",
@@ -3235,7 +3243,7 @@ export const changelog: Release[] = [
   {
     version: "1.174.0",
     title: "Look around before you plan a rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 24, 2026",
     highlights: [
       "Nothing planned yet? Pick that when you sign up. You land on Home and can plan a rollout later.",
@@ -3247,7 +3255,7 @@ export const changelog: Release[] = [
   {
     version: "1.173.0",
     title: "A simpler way to start a rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 24, 2026",
     highlights: [
       "Starting a rollout is one short form now: artist, format and an optional title. No more fields showing twice.",
@@ -3279,7 +3287,7 @@ export const changelog: Release[] = [
   {
     version: "1.170.0",
     title: "Mark many done on the Timeline, or ask UrgAns",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 24, 2026",
     highlights: [
       "The Timeline has Select too. Pick the activities you've finished and tap Mark done.",
@@ -3288,7 +3296,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.169.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 24, 2026",
     highlights: [
       "Delete rollout is now in each rollout's own menu, last and in red, not only in Settings.",
@@ -3298,7 +3306,7 @@ export const changelog: Release[] = [
   {
     version: "1.169.0",
     title: "Mark many activities done at once",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 24, 2026",
     highlights: [
       "Tap Select in your activity list, pick the ones you've finished, then tap Mark done.",
@@ -3326,7 +3334,7 @@ export const changelog: Release[] = [
   {
     version: "1.167.0",
     title: "Deleted rollouts go to Trash",
-    tag: "Rollouts",
+    tag: "Drops",
     listed: false,
     date: "October 23, 2026",
     highlights: [
@@ -3374,7 +3382,7 @@ export const changelog: Release[] = [
   {
     version: "1.165.0",
     title: "Distribution included on Manager and Label",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 22, 2026",
     highlights: [
       "Manager and Label now include sending your releases to stores through TRM, at no extra cost.",
@@ -3396,7 +3404,7 @@ export const changelog: Release[] = [
   {
     version: "1.163.0",
     title: "Pre-save links that make themselves",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 22, 2026",
     highlights: [
       "Once your rollout has a UPC or ISRC, Urganize makes its pre-save link for you. No button to press.",
@@ -3490,7 +3498,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.162.8",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 21, 2026",
     highlights: [
       "Once a rollout is out, Distribute and Pitch now say \"Out on\" the date and stop listing things to do before release.",
@@ -3498,7 +3506,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.162.7",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 21, 2026",
     highlights: [
       "On your phone, the Rollouts list now has an Add rollout button right at the top.",
@@ -3583,7 +3591,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.161.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 19, 2026",
     highlights: [
       "Send to TRM now goes through: Urganize sends TRM's exact list of stores, so a single is no longer refused before it leaves.",
@@ -3663,7 +3671,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.160.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 19, 2026",
     listed: false,
     highlights: [
@@ -3682,7 +3690,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.160.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 19, 2026",
     listed: false,
     highlights: [
@@ -3702,7 +3710,7 @@ export const changelog: Release[] = [
   {
     version: "1.160.0",
     title: "Send to TRM from Distribute",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 19, 2026",
     highlights: [
       "Distribute now says in one line whether a single is ready for stores, and lists exactly what TRM still needs, each with its owner and a Fix button.",
@@ -3714,7 +3722,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.159.1",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 19, 2026",
     highlights: [
       "A cancelled task no longer asks you to find someone for it, and it's never shown as your next task.",
@@ -3723,7 +3731,7 @@ export const changelog: Release[] = [
   {
     version: "1.159.0",
     title: "Cancelled tasks step aside",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 19, 2026",
     highlights: [
       "Cancelled tasks are hidden from your timeline and task list. Tap \"Show cancelled\" to see them again, and search still finds them.",
@@ -3824,7 +3832,7 @@ export const changelog: Release[] = [
   {
     version: "1.158.0",
     title: "Activities remember when they were done",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 18, 2026",
     highlights: [
       "Ticking an activity now saves the day you ticked it, and unticking it clears that again, so a rollout's review can tell which activities were done on time and which were late.",
@@ -3833,7 +3841,7 @@ export const changelog: Release[] = [
   {
     version: "1.157.18",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 18, 2026",
     highlights: [
       "On a rollout, a suggestion you already dismissed on another device no longer flashes up while the page loads. The next moves wait until they know what you dismissed, then appear once, and the rest of the rollout shows straight away.",
@@ -3842,7 +3850,7 @@ export const changelog: Release[] = [
   {
     version: "1.157.17",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 18, 2026",
     highlights: [
       "The cover art grid on a public profile now loads from small copies too, so the covers show up fast and all at once instead of filling in from the top. Your original files are unchanged.",
@@ -3878,7 +3886,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.157.13",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 18, 2026",
     highlights: [
       "Cover art and artist photos in lists now load from a small copy instead of the full image, so they show up fast and all at once instead of filling in from the top. Your original files are unchanged.",
@@ -3955,7 +3963,7 @@ export const changelog: Release[] = [
   {
     version: "1.157.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 17, 2026",
     highlights: [
       "A freshly planned rollout now opens on the plan itself. The \"plan built\" card is gone, so your first steps sit right above the timeline.",
@@ -4020,7 +4028,7 @@ export const changelog: Release[] = [
   {
     version: "1.156.7",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 17, 2026",
     highlights: [
       "A new rollout's first steps no longer list Invite your team once you already have a teammate. If nothing is left to do, the first steps card does not show.",
@@ -4039,7 +4047,7 @@ export const changelog: Release[] = [
   {
     version: "1.156.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 17, 2026",
     highlights: [
       "Urganize now describes itself the same way everywhere: every release, on plan. Emails end with it, and UrgAns says it when you ask what Urganize is.",
@@ -4138,7 +4146,7 @@ export const changelog: Release[] = [
   {
     version: "1.154.15",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 17, 2026",
     highlights: [
       "The old per-release EPK is switched off. Each rollout's press kit and pitch live in Pitch this!, and an old EPK link inside the app now takes you to that rollout.",
@@ -4176,7 +4184,7 @@ export const changelog: Release[] = [
   {
     version: "1.154.11",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 17, 2026",
     highlights: [
       "The note UrgAns shows after building a plan no longer lists what it left out, so there is less to read above your activities.",
@@ -4212,7 +4220,7 @@ export const changelog: Release[] = [
   {
     version: "1.154.7",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 16, 2026",
     highlights: [
       "A rollout's menu now runs in the order you do the work: upload the song, add cover art, fill in details, distribute, then pitch.",
@@ -4285,7 +4293,7 @@ export const changelog: Release[] = [
   {
     version: "1.153.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 16, 2026",
     highlights: [
       "A rollout in pre-production now lists its activities on the timeline before it has a release date.",
@@ -4304,7 +4312,7 @@ export const changelog: Release[] = [
   {
     version: "1.153.0",
     title: "A Brief for every rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 16, 2026",
     highlights: [
       "Every rollout has a Brief: the idea, references, dates, who's on what and decisions on one page. UrgAns can draft it.",
@@ -4314,7 +4322,7 @@ export const changelog: Release[] = [
   {
     version: "1.152.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 16, 2026",
     highlights: [
       "On the distributor handoff, the Metadata row's button now reads Upload, like the master and cover art rows.",
@@ -4335,7 +4343,7 @@ export const changelog: Release[] = [
   {
     version: "1.151.0",
     title: "A clear handoff to your distributor",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 16, 2026",
     highlights: [
       "The Distribute step now opens with the handoff to your distributor: the final master, the cover art and the metadata, each with an owner, a due date counted back from release day, and where it stands (Missing, Uploaded, Approved, Sent). Upload opens the step that holds it, Approve and Mark sent are one tap, and your whole team sees the same thing.",
@@ -4346,7 +4354,7 @@ export const changelog: Release[] = [
   {
     version: "1.150.0",
     title: "A review after every release",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 16, 2026",
     highlights: [
       "After a release, your rollout opens with a review: how many activities got done, how many on time and late, what worked, what slipped, and a short take from UrgAns. If you didn't track much in the app, UrgAns asks what happened first instead of grading the plan.",
@@ -4410,7 +4418,7 @@ export const changelog: Release[] = [
   {
     version: "1.147.9",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "In full-screen timeline on a computer, the legend button now sits in the top bar beside Exit full screen, so the phases start higher.",
@@ -4461,7 +4469,7 @@ export const changelog: Release[] = [
   {
     version: "1.147.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "In full-screen timeline on desktop, search and filters now sit in the top bar, next to the title, so the timeline gets more room.",
@@ -4500,7 +4508,7 @@ export const changelog: Release[] = [
   {
     version: "1.146.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "The old Shows list now opens Artists, where each artist's shows live. Back on a show takes you to its artist's page.",
@@ -4552,7 +4560,7 @@ export const changelog: Release[] = [
   {
     version: "1.142.4",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "The plan's tools (Filter, Group by, Legend and Full screen) now sit on a rollout's top line beside its name, artist and status, so the plan starts right under the tabs.",
@@ -4571,7 +4579,7 @@ export const changelog: Release[] = [
   {
     version: "1.142.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "A rollout's top line now carries everything: Rollouts > its name, the artist, its status, how much is done and New activity. The big header under it is gone, so the plan starts higher.",
@@ -4591,7 +4599,7 @@ export const changelog: Release[] = [
     version: "1.142.0",
     listed: false,
     title: "Start a rollout from an artist's page",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Start a new rollout from an artist's page: the plus on their Rollouts card opens the new rollout form with that artist already chosen.",
@@ -4601,7 +4609,7 @@ export const changelog: Release[] = [
   {
     version: "1.141.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Distribute is no longer in the Catalogue menu. Open a rollout and use its Distribute page instead.",
@@ -4611,7 +4619,7 @@ export const changelog: Release[] = [
     version: "1.141.0",
     listed: false,
     title: "Add a show from an artist's page",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Add a show straight from an artist's page: tap Add a show in their Shows section, and the booking form opens with that artist already picked. The new show appears on their page and in Shows.",
@@ -4640,7 +4648,7 @@ export const changelog: Release[] = [
   {
     version: "1.139.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Small fixes behind the scenes. Phases you folded on a rollout's task list open again once, then remember how you leave them.",
@@ -4668,7 +4676,7 @@ export const changelog: Release[] = [
     version: "1.138.0",
     listed: false,
     title: "A cleaner Distribute step",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Distribute now shows each partner's logo and sign-up button, with no long paragraphs, and the two cards stack on your phone.",
@@ -4679,7 +4687,7 @@ export const changelog: Release[] = [
   {
     version: "1.137.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Full screen timeline now keeps the top menu on screen, so you can jump to Home, Rollouts or anywhere else without leaving full screen first. On your phone the bottom bar stays too.",
@@ -4700,7 +4708,7 @@ export const changelog: Release[] = [
   {
     version: "1.136.0",
     title: "A short checklist to start each rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "A new rollout now opens with one clear next step and a short checklist: add the song, add the cover art, invite your team.",
@@ -4710,7 +4718,7 @@ export const changelog: Release[] = [
   {
     version: "1.135.0",
     title: "Three phases for every rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 15, 2026",
     highlights: [
       "Every rollout is now split into three phases: Pre-release, Release and Post-release. Each shows its dates, how much is done, and which phase you are in now.",
@@ -4782,7 +4790,7 @@ export const changelog: Release[] = [
   {
     version: "1.132.4",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Opening the app shows one loading screen, the Urganize mark on its own, with no second loader or Opening Urganize line.",
@@ -4800,7 +4808,7 @@ export const changelog: Release[] = [
   {
     version: "1.132.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Distribute shows Therealmusic Distro and fan payments side by side, without the store checks in between.",
@@ -4810,7 +4818,7 @@ export const changelog: Release[] = [
   {
     version: "1.132.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Tapping a rollout in Distribute now opens its distribution step right there, so you stay in the Distribute tab.",
@@ -4832,7 +4840,7 @@ export const changelog: Release[] = [
     version: "1.131.0",
     listed: false,
     title: "Distribute gets its own tab",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Distribute now has its own tab in Catalogue, next to Rollouts and Artists. Pick a rollout and go straight to sending it to stores.",
@@ -4924,7 +4932,7 @@ export const changelog: Release[] = [
     version: "1.128.0",
     listed: false,
     title: "A cleaner rollout page on a computer",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "A cleaner rollout page on a computer. The timeline now starts much higher, with less above it.",
@@ -4967,7 +4975,7 @@ export const changelog: Release[] = [
   {
     version: "1.125.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Before your first rollout, tapping a locked page now just shows why it's locked. It no longer opens the page by itself a few seconds later.",
@@ -4985,7 +4993,7 @@ export const changelog: Release[] = [
   {
     version: "1.125.0",
     title: "Shorter plans, with search and filters",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Rollout plans are shorter now. You see the handful of tasks that matter most, and Show all brings back the rest.",
@@ -4996,7 +5004,7 @@ export const changelog: Release[] = [
   {
     version: "1.124.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Upcoming milestones on the rollout timeline now show as solid green diamonds, and scheduled tasks are easier to see on the dark background.",
@@ -5024,7 +5032,7 @@ export const changelog: Release[] = [
   {
     version: "1.122.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "A rollout with no plan yet no longer opens onto an empty full-screen timeline. The timeline goes full screen once the plan is built.",
@@ -5033,7 +5041,7 @@ export const changelog: Release[] = [
   {
     version: "1.122.0",
     title: "Next moves after every step",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 14, 2026",
     highlights: [
       "Next moves: after something happens on a rollout, Home and the rollout page show up to three things to do next, each one tap. Build the plan, run the distribution check, pitch Spotify editorial, start the next block of work, pitch more curators or invite your team. Tap the cross and that one never comes back.",
@@ -5052,7 +5060,7 @@ export const changelog: Release[] = [
   },
   {
     version: "1.120.4",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 13, 2026",
     highlights: [
       "Help me pick now shows you three Fridays to choose from. Each one says how many weeks you get, whether there is time to pitch Spotify editorial, and whether another of your rollouts lands that week.",
@@ -5070,7 +5078,7 @@ export const changelog: Release[] = [
   {
     version: "1.120.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 13, 2026",
     highlights: [
       "After your first rollout, the \"Tell people it’s coming\" sheet now waits for your next visit, on Home, instead of popping up before you have a plan. The Share button on every rollout works any time.",
@@ -5099,7 +5107,7 @@ export const changelog: Release[] = [
   {
     version: "1.119.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 11, 2026",
     highlights: [
       "Opening an activity now shows its full title. The Delete and Close bar no longer covers the top of it.",
@@ -5253,7 +5261,7 @@ export const changelog: Release[] = [
     version: "1.112.0",
     listed: false,
     title: "See where the money went",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 11, 2026",
     highlights: [
       "Tap \"Where the money went\" on Home to see a rollout's spend, or tap Add spend to log a cost straight away. The card now shows even before you have logged anything.",
@@ -5409,7 +5417,7 @@ export const changelog: Release[] = [
     version: "1.102.0",
     listed: false,
     title: "Get paid by fans directly",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 11, 2026",
     highlights: [
       "On the Distribute step, you can now sign up with Fanlly to get paid by fans directly. Upload a track, share one link, and fans tip you by bank transfer or card. You keep 75% of every tip.",
@@ -5562,7 +5570,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.12",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "When you assign or update an activity, the alert to your teammate no longer gets lost when the app is busy.",
@@ -5582,7 +5590,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.10",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "Your data export now includes every activity, comment and file, no matter how big your team is.",
@@ -5612,7 +5620,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.7",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "The bell now says the same thing on screen and out loud, and a pile of \"overdue\" alerts shows as one line you can open.",
@@ -5630,7 +5638,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "A rollout that has already come out no longer asks you to fix things before you order distribution.",
@@ -5639,7 +5647,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.4",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "The guided tour now shows \"Step 2 of 3\" with a small progress bar, and its Skip and Next buttons are bigger and easier to tap.",
@@ -5657,7 +5665,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "When you go to delete a rollout, Urganize now checks how many activities it has before you confirm, so a full rollout never looks empty.",
@@ -5667,7 +5675,7 @@ export const changelog: Release[] = [
   {
     version: "1.92.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "Starting a rollout from the + New rollout button and closing UrgAns before it finished no longer leaves an empty \"Untitled rollout\" in your catalogue. Anything you've already added to it is kept.",
@@ -5686,7 +5694,7 @@ export const changelog: Release[] = [
   {
     version: "1.91.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "You can name a rollout as you create it. Leave the name empty and it stays Untitled rollout.",
@@ -5696,7 +5704,7 @@ export const changelog: Release[] = [
   {
     version: "1.91.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "Rollouts in your Catalogue now say Released once release day comes, or once every activity is done. Before, they all said Draft.",
@@ -5719,7 +5727,7 @@ export const changelog: Release[] = [
     version: "1.91.0",
     listed: false,
     title: "Log what each rollout costs",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "You can now log what you pay for on each rollout. Open Spend, add the cost, and see the total.",
@@ -5731,7 +5739,7 @@ export const changelog: Release[] = [
   {
     version: "1.90.0",
     title: "A check before you order distribution",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "Before you order distribution, Urganize now checks your rollout and lists what the stores still need. Each item has a Fix button that takes you to the right spot.",
@@ -5754,7 +5762,7 @@ export const changelog: Release[] = [
   {
     version: "1.88.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 9, 2026",
     highlights: [
       "Each task on Home now reads as one sentence, like \"Send the press release in Midnight EP by Dorian, 3 days overdue.\"",
@@ -5826,7 +5834,7 @@ export const changelog: Release[] = [
     version: "1.86.0",
     listed: false,
     title: "Timeline gets its own tab",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 7, 2026",
     highlights: [
       "Timeline now has its own tab in a rollout, so you can get back to it from Notes or Content.",
@@ -6083,7 +6091,7 @@ export const changelog: Release[] = [
   {
     version: "1.63.0",
     title: "A Distribute step on every rollout",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "October 2, 2026",
     highlights: [
       "New Distribute step on every rollout. It checks you have what the stores need, then takes you to sign up with our distribution partner.",
@@ -6212,7 +6220,7 @@ export const changelog: Release[] = [
     version: "1.51.0",
     listed: false,
     title: "One menu for your rollout on a computer",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 30, 2026",
     highlights: [
       "On a computer, everything for your rollout now sits in one menu on the right, with UrgAns right under it.",
@@ -6246,7 +6254,7 @@ export const changelog: Release[] = [
   {
     version: "1.48.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 25, 2026",
     highlights: [
       "Renaming a rollout used to quietly clear its release date, which could hide your whole plan and ask you to pick a date again. That's fixed now: renaming only changes the name.",
@@ -6278,7 +6286,7 @@ export const changelog: Release[] = [
     version: "1.46.0",
     listed: false,
     title: "Shows is out of beta",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 25, 2026",
     highlights: [
       "Shows is out of beta. The DJ pack you send now carries the actual tracks, and your run of show is yours to edit.",
@@ -6394,7 +6402,7 @@ export const changelog: Release[] = [
     version: "1.37.0",
     listed: false,
     title: "Releases are now rollouts",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 9, 2026",
     highlights: [
       "Releases are now called rollouts. Same thing, clearer name. You will see it everywhere in the app.",
@@ -6455,7 +6463,7 @@ export const changelog: Release[] = [
   {
     version: "1.32.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 8, 2026",
     highlights: [
       "Tapping \"Review your draft plan\" opens your plan again. Some people were being sent to the Metadata page instead.",
@@ -6476,7 +6484,7 @@ export const changelog: Release[] = [
     version: "1.31.0",
     listed: false,
     title: "Notes are back",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 8, 2026",
     highlights: [
       "Notes are back on. Park a thought mid-call with nothing to fill in first, then link it to a release whenever you want.",
@@ -6488,7 +6496,7 @@ export const changelog: Release[] = [
     version: "1.30.0",
     listed: false,
     title: "Metadata collection is back",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 7, 2026",
     highlights: [
       "Metadata collection is back on. Fill in the details music stores need, and send collaborators a link so they can add their own credits and splits.",
@@ -6597,7 +6605,7 @@ export const changelog: Release[] = [
   {
     version: "1.23.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 5, 2026",
     highlights: [
       "Opening an activity is calmer. Its name comes first now, with the status, release and due date on one quiet line underneath.",
@@ -6631,7 +6639,7 @@ export const changelog: Release[] = [
     version: "1.21.0",
     listed: false,
     title: "Three release tools paused",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 3, 2026",
     highlights: [
       "We turned off three release tools for now: Metadata collection, the fan email capture page, and the content calendar. Any links you shared for these will stop working until we turn them back on.",
@@ -6651,7 +6659,7 @@ export const changelog: Release[] = [
     version: "1.20.0",
     listed: false,
     title: "Shows are here",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 2, 2026",
     highlights: [
       "Shows are here. Book a date, keep its run of show, and build the set against the minutes you were given. The total tells you if it fits.",
@@ -6696,7 +6704,7 @@ export const changelog: Release[] = [
   {
     version: "1.16.0",
     title: "Try a test release",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "September 1, 2026",
     highlights: [
       "Just want to look around first? Try a test release. One tap sets up a full plan you can play with, and you can delete it whenever you are done.",
@@ -6758,7 +6766,7 @@ export const changelog: Release[] = [
   {
     version: "1.11.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 31, 2026",
     highlights: [
       "Shows has its own microphone icon now. It used to share the calendar icon with your content calendar, so on a big screen the two were hard to tell apart.",
@@ -6798,7 +6806,7 @@ export const changelog: Release[] = [
   {
     version: "1.10.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 31, 2026",
     highlights: [
       "Notes and Shows now open straight away instead of loading when you tap them. The app gets them ready in the background while you read, the same way it already did for your catalog and UrgAns.",
@@ -6816,7 +6824,7 @@ export const changelog: Release[] = [
   {
     version: "1.10.0",
     title: "A whole release on one timeline",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 31, 2026",
     highlights: [
       "See a whole release on one screen. Every activity sits on a week line with today marked, so you can tell what is late and what is coming without reading a list.",
@@ -6826,7 +6834,7 @@ export const changelog: Release[] = [
   {
     version: "1.9.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 30, 2026",
     highlights: [
       "The back arrow next to a release name now always takes you to your list of releases. It used to guess where you came from, and it guessed wrong a lot.",
@@ -6856,7 +6864,7 @@ export const changelog: Release[] = [
     version: "1.7.0",
     listed: false,
     title: "Move a release to another artist",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 30, 2026",
     highlights: [
       "Filed a release under the wrong artist? You can move it now, from the release itself.",
@@ -6875,7 +6883,7 @@ export const changelog: Release[] = [
   {
     version: "1.5.4",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 29, 2026",
     highlights: [
       "The back arrow on a release always takes you somewhere now. Before, it could bounce you between the same two screens and you could never get out.",
@@ -6884,7 +6892,7 @@ export const changelog: Release[] = [
   {
     version: "1.5.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 29, 2026",
     highlights: [
       "Picking who does an activity is now a simple dropdown. Tap it and the list of your team opens: no keyboard pops up over it any more.",
@@ -6893,7 +6901,7 @@ export const changelog: Release[] = [
   {
     version: "1.5.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 29, 2026",
     highlights: [
       "The assignee box shows your whole team again. If an activity was already assigned to someone, opening the box only showed that one person, so you could not hand the work to anybody else.",
@@ -6955,7 +6963,7 @@ export const changelog: Release[] = [
     version: "1.4.0",
     listed: false,
     title: "Hear when credits come in",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 27, 2026",
     highlights: [
       "When someone sends their credits, you hear about it straight away, with what they filled in. No more checking the page to see if anyone answered.",
@@ -6966,7 +6974,7 @@ export const changelog: Release[] = [
   {
     version: "1.3.0",
     title: "Close and reopen a credits link",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 27, 2026",
     highlights: [
       "You can now close a credits link when you are done collecting, and open it again later. Anyone who opens a closed link sees a short note instead of the form.",
@@ -7020,7 +7028,7 @@ export const changelog: Release[] = [
   {
     version: "1.1.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 25, 2026",
     highlights: [
       "The Collect metadata page is easier to read. You now see three small steps: tap one to open it.",
@@ -7030,7 +7038,7 @@ export const changelog: Release[] = [
   {
     version: "1.1.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 25, 2026",
     highlights: [
       "The back arrow above a release now takes you back. If you have a page open like Cover art or Song, it closes that first and puts you back on your activities. Press it again and you go to wherever you were before.",
@@ -7144,7 +7152,7 @@ export const changelog: Release[] = [
   {
     version: "0.56.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 18, 2026",
     highlights: [
       "Creating a release with a rollout plan no longer asks twice whether it's a single, EP or album. You answer once in the create window, and the planner walkthrough carries that answer forward: it now starts at the artist question, six questions instead of seven.",
@@ -7187,7 +7195,7 @@ export const changelog: Release[] = [
   },
   {
     version: "0.55.2",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 15, 2026",
     highlights: [
       "Your activities are grouped by what state they're in, not only by when they're due. In Progress, Blocked, In Review, Backlog and Locked each get their own group now, so the work you've actually started is visible at a glance instead of sitting unmarked among everything else.",
@@ -7198,7 +7206,7 @@ export const changelog: Release[] = [
   {
     version: "0.55.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 15, 2026",
     highlights: [
       "Your activities list now shows all five time groups, Overdue, Due today, Due this week, Upcoming and No due date, from the moment a release has work in it, so you can read at a glance how the release is spread across the weeks ahead instead of only seeing the groups that happen to be occupied.",
@@ -7207,7 +7215,7 @@ export const changelog: Release[] = [
   {
     version: "0.55.0",
     title: "Plan EPs and albums",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 14, 2026",
     highlights: [
       "You can plan EPs and albums now, not just singles. Creating a release asks what you're putting out, and each one gets a playbook built for its shape rather than a single's plan stretched to fit.",
@@ -7219,7 +7227,7 @@ export const changelog: Release[] = [
   {
     version: "0.54.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 14, 2026",
     highlights: [
       "Every group in your activities list now carries a slim progress bar showing how much of it is underway. Work you've started fills the bar, so you can read a release's momentum at a glance without opening a single group.",
@@ -7228,7 +7236,7 @@ export const changelog: Release[] = [
   {
     version: "0.54.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 14, 2026",
     highlights: [
       "Amber warning notices are much easier to read in the light theme. The amber was too pale against the cream background to read comfortably even on its own, so the notices that tell you a release has no date yet, or that an invite is about to expire, were harder to read than the ordinary text around them.",
@@ -7248,7 +7256,7 @@ export const changelog: Release[] = [
   {
     version: "0.53.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 14, 2026",
     highlights: [
       "Delete buttons look like delete buttons again. The red fill behind them was never actually being drawn, so anything asking you to confirm deleting a release or a note, or the card UrgAns shows before it does something it can't undo, came out as a thin outline with red writing inside it, far fainter than a warning should look.",
@@ -7281,7 +7289,7 @@ export const changelog: Release[] = [
   },
   {
     version: "0.51.3",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 14, 2026",
     highlights: [
       "Collecting metadata is three plain steps now: fill in the song's details, send one link to everyone who worked on it, then watch their answers land. The page used to open on three blocks of industry jargon at once with nothing saying what to do first, or that any of it could wait.",
@@ -7292,7 +7300,7 @@ export const changelog: Release[] = [
   {
     version: "0.51.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 14, 2026",
     highlights: [
       "The Calendar button under your activities now sits on the left, lined up with the lists above it, instead of floating in the middle of the column.",
@@ -7324,7 +7332,7 @@ export const changelog: Release[] = [
   {
     version: "0.50.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 13, 2026",
     highlights: [
       "When something in the app breaks, it now says so and offers you a way on. A page that hit a problem used to just stop where it was, half drawn, with nothing to click and no hint that anything had gone wrong. You get a short explanation, a Try again, and a way back to your releases: and the menus and the UrgAns button stay put, so a broken page costs you the page and not your way out of it.",
@@ -7366,7 +7374,7 @@ export const changelog: Release[] = [
     version: "0.49.0",
     listed: false,
     title: "One release opens straight in",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 12, 2026",
     highlights: [
       "With one release, Urganize opens straight into its activities. A catalog of one was a screen with a single card on it and one thing to click, standing between you and the only work you had. It comes back the moment you start a second release, which is the point at which there is actually a choice to make.",
@@ -7375,7 +7383,7 @@ export const changelog: Release[] = [
   {
     version: "0.48.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 12, 2026",
     highlights: [
       "Metadata, Files, Press kit and Pitch now name the release you have open, right under the heading: \"for Best · Babyboy Dorian\". Collecting credits or sending a pitch without a visible reminder of which release you were in meant taking it on trust, which is a bad thing to guess at when the details go out to a distributor.",
@@ -7404,7 +7412,7 @@ export const changelog: Release[] = [
   {
     version: "0.47.0",
     title: "Earlier deadline reminders",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 12, 2026",
     highlights: [
       "Deadline reminders reach you earlier. Until now you only heard about an activity the day before it was due, which is late if the thing takes a week. You get a nudge seven days out, another three days out, then one the day before.",
@@ -7446,7 +7454,7 @@ export const changelog: Release[] = [
     version: "0.45.0",
     listed: false,
     title: "First release, no detours",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 12, 2026",
     highlights: [
       "First release, no detours: if you haven't created a release yet, the New release screen now opens on its own and stays open until you make one: there's nothing else to do on an empty dashboard anyway. Signing out is still always available.",
@@ -7466,7 +7474,7 @@ export const changelog: Release[] = [
   {
     version: "0.44.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 10, 2026",
     highlights: [
       "Metadata is no longer marked Beta. Distribution fields and collaborator credits have been in real use long enough to stand on their own.",
@@ -7475,7 +7483,7 @@ export const changelog: Release[] = [
   {
     version: "0.44.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 10, 2026",
     highlights: [
       "Fixed the row of buttons above your release's activities (Metadata, Calendar, Notes, and the rest) on phones: it used to crop the first one off the edge of the screen and could wrap a button's own label across it. It now scrolls as one line, so every button is there and reads correctly.",
@@ -7484,7 +7492,7 @@ export const changelog: Release[] = [
   {
     version: "0.44.0",
     title: "A recap card for every release",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 10, 2026",
     highlights: [
       "Finished a release? You can now get a recap card for it: a poster built from your own numbers, the activities you completed, the days of work behind it and the size of your team. It appears on a release once its date has passed or every activity is done.",
@@ -7506,7 +7514,7 @@ export const changelog: Release[] = [
   {
     version: "0.42.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 9, 2026",
     highlights: [
       "A release with no date set no longer shows a date line at all. It used to read \"Date not set\" on every card, which said nothing you couldn't already see: the prompt to add one still sits in the release's activity list, where you can actually set it.",
@@ -7516,7 +7524,7 @@ export const changelog: Release[] = [
     version: "0.42.0",
     listed: false,
     title: "Notes",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 9, 2026",
     highlights: [
       "Added Notes: a private place to jot things down the moment they come up, mid-call or mid-DM, with no setup and nothing to fill in first. Link a note to a release whenever it's relevant, or leave it as-is; either way it saves as you type.",
@@ -7546,7 +7554,7 @@ export const changelog: Release[] = [
   {
     version: "0.41.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 6, 2026",
     highlights: [
       "A new activity now shows up in your list the moment you create it, instead of only after a refresh.",
@@ -7555,7 +7563,7 @@ export const changelog: Release[] = [
   {
     version: "0.41.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 6, 2026",
     highlights: [
       "A release with no date now makes it clear you can add activities right away: the date card offers it directly, and an empty activity list has its own \"Add your first activity\" button. Setting a date was never required to add your own work; it just looked that way.",
@@ -7566,7 +7574,7 @@ export const changelog: Release[] = [
     version: "0.41.0",
     listed: false,
     title: "Create a release with nothing up front",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 6, 2026",
     highlights: [
       "Creating a release no longer asks for anything up front. Skip the name and we'll call it \"Untitled release\"; skip the date and add it whenever it's confirmed: both are marked optional.",
@@ -7612,7 +7620,7 @@ export const changelog: Release[] = [
   {
     version: "0.40.8",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 6, 2026",
     highlights: [
       "Your workspace card now shows the Urganize mark until you upload your own logo, instead of your workspace initials.",
@@ -7621,7 +7629,7 @@ export const changelog: Release[] = [
   {
     version: "0.40.7",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 6, 2026",
     highlights: [
       "Your release cards now line up exactly with the workspace card and UrgAns panel: the last fix nudged them slightly too high.",
@@ -7630,7 +7638,7 @@ export const changelog: Release[] = [
   {
     version: "0.40.6",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 5, 2026",
     highlights: [
       "Your releases now really do fit 4 across when UrgAns is closed and your screen has the room: the cards were a touch too wide to ever manage it, so they're slightly slimmer at their widest.",
@@ -7643,7 +7651,7 @@ export const changelog: Release[] = [
     // actually delivered rather than left standing as a false entry.
     version: "0.40.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 5, 2026",
     highlights: [
       "Your release cards now line up with the workspace card and UrgAns panel instead of sitting lower than both.",
@@ -7679,7 +7687,7 @@ export const changelog: Release[] = [
   {
     version: "0.40.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 5, 2026",
     highlights: [
       "Fixed the release grid showing only one narrow column when both the workspace card and UrgAns were open on screen: it now uses the available space and shows two.",
@@ -7698,7 +7706,7 @@ export const changelog: Release[] = [
   {
     version: "0.39.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 5, 2026",
     highlights: [
       "Metadata, Calendar, Files, and Press kit now open right where your activity list sits, instead of floating on top of the workspace. The buttons above stay put so you can switch between them, the open one stays lit, and clicking it again brings your activities back. The calendar tucks your other releases aside while it's open so its month grid has room.",
@@ -7717,7 +7725,7 @@ export const changelog: Release[] = [
   {
     version: "0.38.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 4, 2026",
     highlights: [
       "The Motion progress bar on your releases was hard to see against the background: it now stands out clearly in both light and dark mode.",
@@ -7735,7 +7743,7 @@ export const changelog: Release[] = [
   {
     version: "0.38.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "August 4, 2026",
     highlights: [
       "Release pages got simpler: everything now happens right where you're already working, without an extra page to click into. The Metadata shortcut also moved to the front of the row so it's the first thing you see.",
@@ -7791,7 +7799,7 @@ export const changelog: Release[] = [
   {
     version: "0.37.0",
     title: "Release metadata",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 31, 2026",
     highlights: [
       "Release metadata is here: every release gets a Metadata page (next to Press kit) where you fill in distribution details, ISRC, UPC, genre, label, copyright lines, and generate a shareable link for collaborators. Send it to producers, co-writers, and engineers so they can submit their own publishing credits (splits, PRO, IPI, socials) without needing an Urganize account, and watch their submissions land on the page as they come in.",
@@ -7846,7 +7854,7 @@ export const changelog: Release[] = [
   {
     version: "0.35.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 31, 2026",
     highlights: [
       "Activities: the Status and Assignee fields dropped their Beta tags: they're no longer experimental.",
@@ -7902,7 +7910,7 @@ export const changelog: Release[] = [
   {
     version: "0.33.5",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 30, 2026",
     highlights: [
       "The release menu now has a Dashboard link at the top, so you can always get back home from any release page: no more hunting for the way out.",
@@ -8009,7 +8017,7 @@ export const changelog: Release[] = [
   {
     version: "0.29.0",
     title: "Start from the proven plan or blank",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Creating a release now starts with a choice: begin from the proven rollout plan (recommended) or from a blank release you build up yourself: two clear cards, pick one, then name and date it.",
@@ -8039,7 +8047,7 @@ export const changelog: Release[] = [
   {
     version: "0.28.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Sharing an app.urganize.app link now shows the current branded card: the share image was stale and its URL could resolve to an address social crawlers couldn't reach.",
@@ -8069,7 +8077,7 @@ export const changelog: Release[] = [
   {
     version: "0.26.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "The Releases list in Settings no longer labels every release \"draft\": the status shows only once a release has actually moved past its starting point, same as the catalog cards.",
@@ -8120,7 +8128,7 @@ export const changelog: Release[] = [
   {
     version: "0.24.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "The activity view now names the release it belongs to, right between the status and the due date: no more guessing which release an activity is part of.",
@@ -8144,7 +8152,7 @@ export const changelog: Release[] = [
   {
     version: "0.23.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Fixed the single-release view scrolling the whole page when your roster is large: the screen now stays locked and the release rails scroll on their own, which also makes switching between releases reliable.",
@@ -8155,7 +8163,7 @@ export const changelog: Release[] = [
   {
     version: "0.23.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Opening a release now keeps everything on one screen: the page stays put and the activities list scrolls on its own, so the back button and your other releases never leave view.",
@@ -8177,7 +8185,7 @@ export const changelog: Release[] = [
   {
     version: "0.22.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "The new-release form is down to its essentials: the rollout-timing explainer now appears after you create the release, inside the dismissible guide, where it's actually useful.",
@@ -8186,7 +8194,7 @@ export const changelog: Release[] = [
   {
     version: "0.22.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "The release row in the top bar now reads like the card it replaced: artist name over the title, with the release date alongside.",
@@ -8197,7 +8205,7 @@ export const changelog: Release[] = [
   {
     version: "0.22.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Opening a release now puts the whole release, cover art and all, into the top bar, and the activities take over the page. The duplicate \"showing activities for\" pill is gone.",
@@ -8209,7 +8217,7 @@ export const changelog: Release[] = [
     version: "0.22.0",
     listed: false,
     title: "Tasks are now activities",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Tasks are now called activities everywhere: and the release you're working on now lives in the top bar (artist and title), so the page below is all activities and actions.",
@@ -8234,7 +8242,7 @@ export const changelog: Release[] = [
     version: "0.20.0",
     listed: false,
     title: "A shorter new-release form",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "The new-release form is shorter: the description field is gone. Once you're in your new release, a quick dismissible guide points you to what matters: the tasks below.",
@@ -8245,7 +8253,7 @@ export const changelog: Release[] = [
   {
     version: "0.19.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "The release completion label now reads \"Motion\": how much of the release is moving, at a glance.",
@@ -8254,7 +8262,7 @@ export const changelog: Release[] = [
   {
     version: "0.19.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Releases without cover art now wear the Urganize \"U\" mark as their default artwork, on every release, past and future, in both light and dark mode, until you upload the real thing.",
@@ -8265,7 +8273,7 @@ export const changelog: Release[] = [
   {
     version: "0.19.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Task edits now show up in your list instantly: reassign or unassign someone, rename a task, or move a date, and the row updates the moment you do it. New and deleted tasks appear and disappear right away too.",
@@ -8297,7 +8305,7 @@ export const changelog: Release[] = [
     version: "0.18.0",
     listed: false,
     title: "Tasks open in a pop-up",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Tasks now open in a smooth pop-up right over your list instead of taking over the whole page: close it and you're exactly where you left off.",
@@ -8308,7 +8316,7 @@ export const changelog: Release[] = [
   {
     version: "0.17.2",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Cleaned up the task panel: the priority and status filter dropdowns are gone: the task sections themselves are the filter now.",
@@ -8318,7 +8326,7 @@ export const changelog: Release[] = [
   {
     version: "0.17.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 23, 2026",
     highlights: [
       "Task sections now only show up when there's something in them. No more empty \"Overdue (0)\" or \"Upcoming (0)\" rows: a section appears when a task moves into it and disappears when it empties out.",
@@ -8339,7 +8347,7 @@ export const changelog: Release[] = [
   {
     version: "0.16.4",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 22, 2026",
     highlights: [
       "Removed the Files section from the release page and the workspace while we rework file storage. Nothing you've uploaded was touched or deleted, it's just hidden from the app for now.",
@@ -8348,7 +8356,7 @@ export const changelog: Release[] = [
   {
     version: "0.16.3",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 21, 2026",
     highlights: [
       "Deleting a release now lives in one place: Settings, where you can see every release and delete deliberately. Removed the quick-delete icon from the workspace so it's no longer one accidental tap away.",
@@ -8366,7 +8374,7 @@ export const changelog: Release[] = [
   {
     version: "0.16.1",
     listed: false,
-    tag: "Rollouts",
+    tag: "Drops",
     date: "July 20, 2026",
     highlights: [
       "Files now have their own page instead of sitting nested under the task list, so it's clear they're their own thing.",
@@ -8476,7 +8484,7 @@ export const changelog: Release[] = [
   {
     version: "0.9.0",
     title: "The release workspace",
-    tag: "Rollouts",
+    tag: "Drops",
     date: "May–June 2026",
     highlights: [
       "The release workspace: create a release and instantly get a hand-crafted 64-task rollout plan spanning 11 weeks of pre- and post-release work.",

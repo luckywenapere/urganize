@@ -134,7 +134,7 @@ export function WorkRequestSheet({
             </h2>
             <p className="mt-1 text-sm text-content-secondary">
               {isManagerAsk
-                ? 'They see your name, your note and your links. Your next release line only after they say yes.'
+                ? 'They see your name, your note and your links. Your next drop line only after they say yes.'
                 : 'They see your name, the job and your note. Nothing about the drop.'}
             </p>
           </div>
@@ -193,7 +193,7 @@ export function WorkRequestSheet({
             </label>
             <label className="mt-3 block">
               <span className="mb-1 block text-xs text-content-tertiary">
-                Your next release, if you have one ({ASK_RELEASE_NOTE_MAX_CHARS - nextRelease.length} left)
+                Your next drop, if you have one ({ASK_RELEASE_NOTE_MAX_CHARS - nextRelease.length} left)
               </span>
               <input
                 value={nextRelease}

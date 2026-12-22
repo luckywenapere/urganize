@@ -131,7 +131,7 @@ export const PAYWALL_CARDS: Record<OnboardingWhereStuck, PaywallCard> = {
   },
   managing_multiple_releases: {
     id: 'managing_multiple_releases',
-    title: 'Every release, artist and teammate in one place',
+    title: 'Every drop, artist and teammate in one place',
     line: 'Switch between drops without losing track of any of them.',
     testimonial: PAYWALL_TESTIMONIALS.adenaiye,
   },

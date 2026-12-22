@@ -355,7 +355,7 @@ export function MenuBody({
         className="motion-focus mb-3 flex h-[46px] w-full items-center gap-2.5 rounded-[14px] bg-content-primary/[0.06] px-3.5 text-left text-[15.5px] text-content-primary/45"
       >
         <Search className="h-[19px] w-[19px] text-content-primary/50" aria-hidden="true" />
-        <span className="flex-1">{desktop ? 'Search' : 'Search releases, people, tasks'}</span>
+        <span className="flex-1">{desktop ? 'Search' : 'Search drops, people, tasks'}</span>
         {desktop ? <kbd className="font-mono text-[11px] text-content-primary/40">⌘K</kbd> : null}
       </button>
       )}

@@ -41,7 +41,7 @@ import type { Template } from './types';
 export const ALBUM_RELEASE_TEMPLATE: Template = {
   id: 'album_v0.1',
   release_type: 'album',
-  name: 'Album Release: 21 Week Rollout',
+  name: 'Album Drop: 21 Week Plan',
   description:
     '17 weeks of pre-release work plus 4 weeks of post-release follow-up, built around two staggered singles at 12 and 6 weeks out. Designed for independent managers running a full album campaign.',
   default_duration_days: 148,
@@ -115,7 +115,7 @@ export const ALBUM_RELEASE_TEMPLATE: Template = {
       id: 'w17_map_campaign_timeline',
       title: 'Map the full campaign timeline backwards from release day',
       description:
-        'Lay out both single rollouts and the album rollout on one calendar and check they do not collide. The common failure is single 2 landing so close to the album that the two compete for the same attention.',
+        'Lay out both single drops and the album drop on one calendar and check they do not collide. The common failure is single 2 landing so close to the album that the two compete for the same attention.',
       role: 'manager',
       type: 'task',
       offset_days: -119,
@@ -138,7 +138,7 @@ export const ALBUM_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w17_set_budget',
-      title: 'Set the rollout budget across both singles and the album',
+      title: 'Set the drop budget across both singles and the album',
       description:
         'Split the budget three ways and hold the album share back. Two singles will consume everything you let them, and the album itself is the release that needs support most.',
       role: 'manager',
@@ -369,7 +369,7 @@ export const ALBUM_RELEASE_TEMPLATE: Template = {
       id: 'w14_trim_footage',
       title: 'Begin trimming shoot footage into promo edits',
       description:
-        'Cut the shoot into edits tagged by track and by which drop they belong to. Rolling work across the week. This library has to carry three separate rollouts, so organising it now is what makes the rest cheap.',
+        'Cut the shoot into edits tagged by track and by which drop they belong to. Rolling work across the week. This library has to carry three separate drops, so organising it now is what makes the rest cheap.',
       role: 'marketing_lead',
       type: 'task',
       offset_days: -98,
@@ -638,7 +638,7 @@ export const ALBUM_RELEASE_TEMPLATE: Template = {
       id: 'w10_adjust_album_plan',
       title: 'Adjust the album plan based on what single 1 proved',
       description:
-        'Move budget, content, and targeting toward what single 1 actually rewarded rather than what was planned 10 weeks ago. This mid-campaign correction is the advantage a staggered album rollout has over a single drop.',
+        'Move budget, content, and targeting toward what single 1 actually rewarded rather than what was planned 10 weeks ago. This mid-campaign correction is the advantage a staggered album drop has over a single drop.',
       role: 'manager',
       type: 'task',
       offset_days: -70,
@@ -1041,7 +1041,7 @@ export const ALBUM_RELEASE_TEMPLATE: Template = {
     // -----------------------------------------------------------------------
     {
       id: 'w3_album_teaser_rollout',
-      title: 'Album teaser content rollout begins',
+      title: 'Album teaser content drops begin',
       description:
         'Start the album teaser cadence: one piece every 2 to 3 days. Rolling work across the week. This is what carries the audience from the announcement to release day.',
       role: 'marketing_lead',
@@ -1291,7 +1291,7 @@ export const ALBUM_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w0_top_content',
-      title: 'Identify the top-performing content from the rollout',
+      title: 'Identify the top-performing content from the drop',
       description:
         'Find the content that moved people across 21 weeks, and note the format so it can be repeated.',
       role: 'marketing_lead',

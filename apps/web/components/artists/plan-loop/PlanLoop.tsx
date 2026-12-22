@@ -105,7 +105,7 @@ export default function PlanLoop({ still }: { still?: boolean }) {
                   {!s.sent ? <span className="mpl-caret" /> : null}
                 </>
               ) : (
-                <span className="mpl-ask-ph">Your next release</span>
+                <span className="mpl-ask-ph">Your next drop</span>
               )}
             </span>
             <span className="mpl-send" data-on={s.draft ? true : undefined}>

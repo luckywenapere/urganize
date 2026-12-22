@@ -128,7 +128,7 @@ describe('feedbackAlert', () => {
     );
     expect(alert.subject).toBe('Feedback: Kemi, Rainfall Music (very disappointed)');
     expect(alert.facts[0]).toEqual(['If Urganize went away', 'Very disappointed']);
-    expect(alert.facts).toContainEqual(['Will help with', 'A short call about your last release']);
+    expect(alert.facts).toContainEqual(['Will help with', 'A short call about your last drop']);
     expect(alert.facts).toContainEqual(['Reach on', '+234 803 555 0142']);
     expect(alert.facts).toContainEqual(['Better if', 'Cheaper seats']);
   });
@@ -157,7 +157,7 @@ describe('feedbackCsv', () => {
       'When,Name or team,Account email,If Urganize went away,Main thing it helps with,Who gets the most out of it,Better if,Will help with,Reach on'
     );
     expect(line).toBe(
-      '2026-12-02T10:00:00.000Z,"Kemi, Rainfall",,Very disappointed,,,"Say ""hi""\nplease",A short call about your last release; Give feedback on new screens,'
+      '2026-12-02T10:00:00.000Z,"Kemi, Rainfall",,Very disappointed,,,"Say ""hi""\nplease",A short call about your last drop; Give feedback on new screens,'
     );
   });
 

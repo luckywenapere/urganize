@@ -17,7 +17,7 @@ import { HOME_PATH } from '@/lib/home-path';
 import { offersSetupCall, setupCallUrl } from '@/lib/self-serve';
 import { readStoredFlag, writeStoredFlag } from '@/lib/self-serve-client';
 
-const STEPS = ['Add your release and its date', 'Get a week-by-week plan', 'Bring in the people doing the work'];
+const STEPS = ['Add your drop and its date', 'Get a week-by-week plan', 'Bring in the people doing the work'];
 
 function firstNameOf(name: string | null | undefined): string {
   return String(name || '').trim().split(/\s+/)[0] || '';
@@ -98,7 +98,7 @@ export default function WelcomePageClient() {
           {firstName ? `Welcome, ${firstName}. ` : 'Welcome. '}Let&apos;s make your plan.
         </h1>
         <p className="text-content-secondary">
-          Add the release you&apos;re working on. AI writes the plan in under a minute, and you change anything you
+          Add the drop you&apos;re working on. AI writes the plan in under a minute, and you change anything you
           like.
         </p>
         <ol className="divide-y divide-stroke-subtle rounded-2xl border border-stroke-default bg-bg-surface px-5">

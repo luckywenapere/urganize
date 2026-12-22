@@ -142,7 +142,7 @@ function titleFor(row: UrgansActivityRow): string {
     case 'generate_status_update':
       return with_('Wrote a status update for', 'Wrote a status update');
     case 'update_release_metadata':
-      return with_('Filled in details for', 'Filled in release details');
+      return with_('Filled in details for', 'Filled in drop details');
     case 'create_credits_link':
       return 'Made a credits link';
     case 'close_credits_link':

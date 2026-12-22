@@ -118,7 +118,7 @@ const SHARE_CARDS_VERSION = "2026-11-15-dm-sans";
 const SHARE_CARDS = {
   pricing: "Urganize pricing. Pay for the roster, not the headcount. The Northline Music team list on one plan.",
   features: "Urganize features. One plan. Every task has an owner. A task list where every task has an owner and a due date.",
-  "for-managers": "Urganize for artist managers. Every artist’s plan. One screen, not five chats. Five artists’ rollouts on one list, with progress.",
+  "for-managers": "Urganize for artist managers. Every artist’s plan. One screen, not five chats. Five artists’ drops on one list, with progress.",
   "for-executives": "Urganize for record labels. Your whole roster. Every task tracked. The roster with what is next for each artist and its status.",
   "for-curators": "Urganize for curators. People pitch you all day. Answer in one tap. The pitch inbox with one pitch marked Added.",
   "for-ai-artists": "Urganize for AI artists. You can make a song in an hour. Releasing one still takes weeks. A three-week plan up to release day.",

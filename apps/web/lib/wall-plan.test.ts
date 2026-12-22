@@ -143,7 +143,7 @@ describe('the copy', () => {
 
   it('speaks to rollouts when that is the limit', () => {
     const text = wallPlanReason({ tier: 'solo_plus', kind: 'upgrade' }, { currentTier: 'solo', need: 'active_releases' });
-    expect(text).toBe('Up to 3 rollouts at a time, up from 1 on Solo.');
+    expect(text).toBe('Up to 3 drops at a time, up from 1 on Solo.');
   });
 
   it('reads credits from the plans when that is the limit', () => {

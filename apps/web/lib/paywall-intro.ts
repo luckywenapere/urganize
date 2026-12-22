@@ -39,7 +39,7 @@ export function paywallIntro(draft: CareerDraft | null, displayName: string): Pa
       busyTitle = self ? 'Getting your drop ready' : `Getting ${name}’s drop ready`;
       title = self ? 'Your drop is ready to start.' : `${name}’s drop is ready to start.`;
       const day = shortDay(artist.date);
-      lead = day ? `Your release on ${day}, week by week` : 'Your release, week by week';
+      lead = day ? `Your release on ${day}, week by week` : 'Your drop, week by week';
     } else {
       busyTitle = self ? 'Getting you set up' : `Getting ${name} set up`;
       title = self ? 'You’re ready for a plan.' : `${name} is ready for a plan.`;
@@ -48,7 +48,7 @@ export function paywallIntro(draft: CareerDraft | null, displayName: string): Pa
   } else {
     busyTitle = 'Getting your team ready';
     title = 'Your team is ready to start.';
-    lead = 'Every release, week by week';
+    lead = 'Every drop, week by week';
   }
 
   return { eyebrow, busyTitle, title, lines: [lead, TEAM_LINE, REMINDER_LINE] };

@@ -85,12 +85,12 @@ const LOGO_DOWNLOADS = [
 const OTHER_ASSETS = [
   { label: "Social share image (JPG)", href: "/opengraph-image.jpg", note: "1200×630" },
   {
-    label: "Product screenshot: rollouts",
+    label: "Product screenshot: drops",
     href: "/images/product/workspace-releases.png",
     note: "The live app",
   },
   {
-    label: "Product screenshot: rollouts (dark)",
+    label: "Product screenshot: drops (dark)",
     href: "/images/product/workspace-releases-dark.png",
     note: "The live app",
   },

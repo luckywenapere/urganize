@@ -52,7 +52,7 @@ export const PRIMARY_CTA = SIGNUP_OPEN
        *  true of the app: Settings > Billing has a self-serve cancel flow and
        *  plan changes (#1217). The bare "PUBLIC BETA" left people guessing
        *  what beta meant for them. */
-      note: `Public beta. Pick a plan to start your first rollout. Full refund within ${MONEY_BACK_GUARANTEE_DAYS} days if it is not for you.`,
+      note: `Public beta. Pick a plan to start your first drop. Full refund within ${MONEY_BACK_GUARANTEE_DAYS} days if it is not for you.`,
       /** The small caps line under the hero button. The money-back guarantee
        *  replaced the free trial (2026-12-05, #1549). */
       hint: `Public beta · ${MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee`,
