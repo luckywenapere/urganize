@@ -16,6 +16,7 @@ import { useTaskStore } from '@/stores/useTaskStore';
 import { HOME_CARD, HOME_ROW_RULE, HOME_RULE } from '@/components/home-desktop/home-style';
 import { MyTasksCard, type HomeTaskPlace } from '@/components/home-desktop/HomeTaskCards';
 import { showMain } from './main-thread';
+import { TeamFeedCard } from './TeamFeedCard';
 
 const HISTORY_ENABLED = isChappiHistoryEnabled();
 
@@ -30,8 +31,8 @@ function lagosHour(): number {
  * docs/notes/2026-12-18-phone-three-tabs-plan.md, mock docs/mocks/phone-three-tabs).
  * Top to bottom: today's morning brief (two lines, "Read the brief" opens the
  * assistant) or a plain greeting, then your activities (the same pick as Home
- * on a computer, cut to three, ticked the usual way). What your team did is
- * step 4. The path from #1614 will fill the activities slot while a rollout is
+ * on a computer, cut to three, ticked the usual way). Last, what your team did (TeamFeedCard,
+ * step 4). The path from #1614 will fill the activities slot while a rollout is
  * before its release day, so that slot keeps one skeleton height.
  */
 export function HomeTabPane() {
@@ -110,6 +111,7 @@ export function HomeTabPane() {
           <ActivitiesSkeleton />
         )}
       </div>
+      <TeamFeedCard viewerId={viewerId} today={today} />
     </div>
   );
 }
