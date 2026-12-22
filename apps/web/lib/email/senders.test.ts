@@ -9,14 +9,17 @@ import {
 } from './registry';
 import type { EmailTemplateId } from './templates/props';
 
-// The founder-approved sender mapping (2026-10-16). Changing a sender is a
-// deliberate act: update this table with it.
-const NOTIFY = { from: 'Urganize <notifications@urganize.co>', replyTo: 'support@urganize.co' };
-const VERIFY = { from: 'Urganize <verify@urganize.co>', replyTo: 'support@urganize.co' };
-const BILLING = { from: 'Urganize Billing <billing@urganize.co>', replyTo: 'support@urganize.co' };
-const FOUNDER = { from: 'Oyin at Urganize <wenapere@urganize.co>', replyTo: 'wenapere@urganize.co' };
-const HELLO = { from: 'Urganize <hello@urganize.co>', replyTo: 'hello@urganize.co' };
-const ALERTS = { from: 'Urganize Alerts <alerts@urganize.co>', replyTo: null };
+// The founder-approved sender mapping (2026-10-16; everyday mail moved to the
+// team subdomain 2026-12-22). Changing a sender is a deliberate act: update
+// this table with it.
+const NOTIFY = { from: 'Urganize <notifications@team.urganize.co>', replyTo: 'support@urganize.co' };
+const VERIFY = { from: 'Urganize <verify@team.urganize.co>', replyTo: 'support@urganize.co' };
+const BILLING = { from: 'Urganize Billing <billing@team.urganize.co>', replyTo: 'support@urganize.co' };
+// Admin notices go to many people at once, so they go out from hello, not team.
+const BILLING_BULK = { from: 'Urganize Billing <updates@hello.urganize.co>', replyTo: 'support@urganize.co' };
+const FOUNDER = { from: 'Oyin at Urganize <wenapere@hello.urganize.co>', replyTo: 'wenapere@urganize.co' };
+const HELLO = { from: 'Urganize <updates@hello.urganize.co>', replyTo: 'support@urganize.co' };
+const ALERTS = { from: 'Urganize Alerts <alerts@team.urganize.co>', replyTo: null };
 
 const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }> = {
   workspace_invite: NOTIFY,
@@ -33,13 +36,13 @@ const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }
   curator_application_approved: NOTIFY,
   notify_admin: NOTIFY,
   pitch_notice: NOTIFY,
-  front_desk_digest: { from: 'Urganize AI <notifications@urganize.co>', replyTo: 'support@urganize.co' },
+  front_desk_digest: { from: 'Urganize AI <notifications@team.urganize.co>', replyTo: 'support@urganize.co' },
   release_payback_question: NOTIFY,
   release_out_now: NOTIFY,
   claim_code: VERIFY,
   pay_link: BILLING,
   song_purchase: NOTIFY,
-  team_admin_notice: BILLING,
+  team_admin_notice: BILLING_BULK,
   artist_verification: NOTIFY,
   referral_reward: BILLING,
   waitlist_joined: NOTIFY,
@@ -49,7 +52,7 @@ const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }
   self_serve_nudge: FOUNDER,
   renewal_reminder: BILLING,
   card_trial_reminder: FOUNDER,
-  help_request: { from: 'Urganize Help <notifications@urganize.co>', replyTo: null },
+  help_request: { from: 'Urganize Help <notifications@team.urganize.co>', replyTo: null },
   announcement: HELLO,
   founder_billing_alert: ALERTS,
   founder_ops_alert: ALERTS,
@@ -68,12 +71,12 @@ describe('per-template senders', () => {
     }
   });
 
-  it('only names allowlisted addresses, all on the root domain', () => {
+  it('only names allowlisted addresses, all on urganize.co or its team and hello subdomains', () => {
     for (const meta of Object.values(EMAIL_TEMPLATES)) {
       expect(meta.fromAddress && isAllowedSender(meta.fromAddress)).toBe(true);
       if (meta.replyTo) expect(isAllowedSender(meta.replyTo)).toBe(true);
     }
-    for (const address of SENDER_ALLOWLIST) expect(address.endsWith('@urganize.co')).toBe(true);
+    for (const address of SENDER_ALLOWLIST) expect(/@((team|hello)\.)?urganize\.co$/.test(address)).toBe(true);
   });
 
   it('sends a template with no sender of its own from notifications@, replies to support@', () => {
@@ -94,7 +97,7 @@ describe('per-template senders', () => {
 
   it('keeps the per-send display-name override on the template address', () => {
     const sender = resolveTemplateSender(getEmailTemplateMeta('task_assigned'), CONFIG);
-    expect(composeFromHeader(sender.from, 'Oyin via Urganize')).toBe('Oyin via Urganize <notifications@urganize.co>');
+    expect(composeFromHeader(sender.from, 'Oyin via Urganize')).toBe('Oyin via Urganize <notifications@team.urganize.co>');
   });
 });
 
@@ -134,10 +137,10 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
     const { sendEmail } = await import('./index');
     await sendEmail({} as never, notifyAdmin);
     const input = sendViaResend.mock.calls[0][1];
-    expect(input.from).toBe('Urganize <notifications@urganize.co>');
+    expect(input.from).toBe('Urganize <notifications@team.urganize.co>');
     expect(input.replyTo).toBe('support@urganize.co');
     const log = insertPending.mock.calls[0][1] as { fromAddress: string; replyTo: string | null };
-    expect(log.fromAddress).toBe('notifications@urganize.co');
+    expect(log.fromAddress).toBe('notifications@team.urganize.co');
     expect(log.replyTo).toBe('support@urganize.co');
   });
 
@@ -145,7 +148,7 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
     const { sendEmail } = await import('./index');
     await sendEmail({} as never, { ...notifyAdmin, fromLabel: 'Oyin via Urganize', replyTo: 'bo@example.com' });
     const input = sendViaResend.mock.calls[0][1];
-    expect(input.from).toBe('Oyin via Urganize <notifications@urganize.co>');
+    expect(input.from).toBe('Oyin via Urganize <notifications@team.urganize.co>');
     expect(input.replyTo).toBe('bo@example.com');
   });
 
@@ -158,7 +161,7 @@ describe('sendEmail uses the template sender', { timeout: 30_000 }, () => {
       trigger: 'test',
     });
     const input = sendViaResend.mock.calls[0][1];
-    expect(input.from).toBe('Urganize Alerts <alerts@urganize.co>');
+    expect(input.from).toBe('Urganize Alerts <alerts@team.urganize.co>');
     expect(input.replyTo).toBeNull();
   });
 
