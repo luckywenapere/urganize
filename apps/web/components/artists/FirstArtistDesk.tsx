@@ -53,7 +53,9 @@ export function FirstArtistDesk({ userId, onLater }: { userId: string | null; on
   };
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-bg-base text-content-primary">
+    // A full-screen step, so it is marked as a dialog: that is what keeps its
+    // field above the phone keyboard (globals.css, #1662).
+    <div role="dialog" aria-modal="true" aria-label="Add your first artist" className="fixed inset-0 z-[60] overflow-y-auto bg-bg-base text-content-primary">
       <header className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-6 px-10 pt-2">
         <Logo size="sm" className="opacity-95" />
         <SetupSteps current={3} />

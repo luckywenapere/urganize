@@ -243,6 +243,52 @@ function clearRoot() {
   root.style.removeProperty('--app-visual-top');
 }
 
+/**
+ * Whether the field being typed in should be scrolled into view inside its
+ * sheet now (#1662). Only while the keyboard is up, only for a field inside a
+ * dialog (the sheet the globals.css rule shrinks to the visible region), and
+ * only once per field and visible height, so it never fights a person
+ * scrolling the sheet while they type. Plain values, testable without a DOM.
+ */
+export function shouldRevealField(input: {
+  open: boolean;
+  editable: boolean;
+  inDialog: boolean;
+  sameField: boolean;
+  sameHeight: boolean;
+}): boolean {
+  if (!input.open || !input.editable || !input.inDialog) return false;
+  return !(input.sameField && input.sameHeight);
+}
+
+let revealedField: Element | null = null;
+let revealedHeight = 0;
+function revealFocusedField() {
+  const field = document.activeElement as HTMLElement | null;
+  const editable = isEditableElement(field);
+  const inDialog = Boolean(field?.closest('[aria-modal="true"]'));
+  if (!snapshot.open || !editable || !inDialog || !field) {
+    revealedField = null;
+    return;
+  }
+  const reveal = shouldRevealField({
+    open: snapshot.open,
+    editable,
+    inDialog,
+    sameField: field === revealedField,
+    sameHeight: snapshot.viewportHeightPx === revealedHeight,
+  });
+  if (!reveal) return;
+  revealedField = field;
+  revealedHeight = snapshot.viewportHeightPx;
+  // Next frame: the sheet has to have taken its new size before "nearest"
+  // means anything. "nearest" moves the sheet's own scroll only as far as it
+  // takes, and does nothing at all when the field is already in view.
+  window.requestAnimationFrame(() => {
+    if (document.activeElement === field) field.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
+
 function update() {
   // Undo the pan BEFORE measuring, so the numbers written describe the page
   // as it will paint, not the pan being taken back.
@@ -254,6 +300,9 @@ function update() {
     next.insetPx === snapshot.insetPx &&
     next.offsetTopPx === snapshot.offsetTopPx
   ) {
+    // Same keyboard, maybe a different field: tapping the next field in a
+    // sheet still has to bring it into view.
+    revealFocusedField();
     return;
   }
   const closed = snapshot.open && !next.open;
@@ -262,6 +311,7 @@ function update() {
   // Closing puts the page back exactly where it was: a locked frame has no
   // scroll position of its own to return to, so that is the top.
   if (closed) undoPan();
+  revealFocusedField();
   for (const listener of listeners) listener();
 }
 
