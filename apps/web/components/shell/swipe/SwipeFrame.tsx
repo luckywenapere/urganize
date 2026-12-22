@@ -51,6 +51,7 @@ import { SessionsPane } from './SessionsPane';
 import { SettingsPane } from './SettingsPane';
 import { BackPill } from './BackPill';
 import { HomeTabPane } from './HomeTabPane';
+import { TeamTabCards } from './TeamTabCards';
 
 const TeamChatPanel = dynamic(() => import('@/components/team-chat/TeamChatPanel').then((m) => m.TeamChatPanel));
 const CommandBar = dynamic(() => import('@/components/shell/CommandBar').then((m) => m.CommandBar));
@@ -168,6 +169,7 @@ export function SwipeFrame({
                         team: (
                           <div className="swipe-page mx-auto w-full max-w-[40rem] px-5">
                             <TeamPageClient />
+                            <TeamTabCards />
                           </div>
                         ),
                       }
