@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.326.1",
+    date: "December 22, 2026",
+    title: "Big stores first on your fan page",
+    tag: "App",
+    highlights: [
+      "Spotify, Apple Music, Audiomack and Boomplay now sit at the top of your drop's store list, with every store named properly.",
+    ],
+  },
+  {
     version: "1.326.0",
     date: "December 22, 2026",
     title: "Tell Chappi about a show and it adds it",
