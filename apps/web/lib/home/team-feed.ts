@@ -2,18 +2,44 @@
 // step 4 of docs/notes/2026-12-18-phone-three-tabs-plan.md, #1621).
 //
 // Pure. Turns what the team did into one line per person, per rollout, per
-// day: "Tolu finished “Cover art” and 2 more", under it "Lagos Nights · Ayo
+// day (reviews and playlist adds get a line each): "Tolu finished “Cover art” and 2 more", under it "Lagos Nights · Ayo
 // Lane · 2:10 pm". Only today and yesterday, newest first. Your own work is
 // left out, and so is anything on a rollout the viewer cannot open (the
 // server sends only tasks the viewer can see; a rollout missing from
 // `releases` is dropped here too). Days are Lagos days (UTC+1, no DST).
 
-export type TeamFeedEvent = {
-  kind: 'finished' | 'commented';
-  actorId: string;
-  taskId: string;
-  /** ISO time. */
-  at: string;
+export type TeamFeedRating = 'went_well' | 'went_okay' | 'not_to_plan';
+
+export type TeamFeedEvent =
+  | {
+      kind: 'finished' | 'commented';
+      actorId: string;
+      taskId: string;
+      /** ISO time. */
+      at: string;
+    }
+  | {
+      /** How an activity went (task_outcomes). */
+      kind: 'reviewed';
+      actorId: string;
+      taskId: string;
+      rating: TeamFeedRating;
+      at: string;
+    }
+  | {
+      /** A curator added the drop's song to a playlist (playlist_pitches). */
+      kind: 'playlisted';
+      /** Who sent the pitch. */
+      actorId: string;
+      releaseId: string;
+      playlistName: string;
+      at: string;
+    };
+
+const RATING_WORDS: Record<TeamFeedRating, string> = {
+  went_well: 'went well',
+  went_okay: 'went okay',
+  not_to_plan: 'did not go to plan',
 };
 
 export type TeamFeedInput = {
@@ -68,10 +94,41 @@ export function buildTeamFeed(input: TeamFeedInput): TeamFeedDay[] {
   const days: Record<string, 'Today' | 'Yesterday'> = { [input.today]: 'Today', [yesterday]: 'Yesterday' };
   const releases = new Map(input.releases.map((release) => [release.id, release]));
 
-  type Group = { key: string; kind: TeamFeedEvent['kind']; actorId: string; releaseId: string; day: string; items: { taskId: string; ms: number; time: string }[] };
+  type Group = { key: string; kind: 'finished' | 'commented'; actorId: string; releaseId: string; day: string; items: { taskId: string; ms: number; time: string }[] };
   const groups = new Map<string, Group>();
+  // Reviews and playlist adds are news on their own: one line each.
+  const single: { day: string; ms: number; line: TeamFeedLine }[] = [];
   for (const event of input.events) {
     if (event.actorId === input.viewerId) continue;
+    if (event.kind === 'playlisted' || event.kind === 'reviewed') {
+      const releaseId = event.kind === 'playlisted' ? event.releaseId : input.tasks[event.taskId]?.releaseId;
+      const release = releaseId ? releases.get(releaseId) : undefined;
+      const when = lagos(event.at);
+      if (!release || !when || !days[when.day]) continue;
+      const person = firstName(input.people[event.actorId]);
+      const line: TeamFeedLine =
+        event.kind === 'playlisted'
+          ? {
+              id: `playlisted:${event.actorId}:${release.id}:${event.playlistName}:${event.at}`,
+              personId: event.actorId,
+              person,
+              text: `${person} got ${quoted(release.title)} on a playlist`,
+              sub: [`${event.playlistName} playlist`, release.artistName, when.time].filter(Boolean).join(' · '),
+              taskId: null,
+              releaseId: release.id,
+            }
+          : {
+              id: `reviewed:${event.actorId}:${event.taskId}`,
+              personId: event.actorId,
+              person,
+              text: `${person} said ${quoted(input.tasks[event.taskId].title)} ${RATING_WORDS[event.rating]}`,
+              sub: [release.title, release.artistName, when.time].filter(Boolean).join(' · '),
+              taskId: event.taskId,
+              releaseId: release.id,
+            };
+      single.push({ day: when.day, ms: when.ms, line });
+      continue;
+    }
     const task = input.tasks[event.taskId];
     if (!task?.releaseId || !releases.has(task.releaseId)) continue;
     const when = lagos(event.at);
@@ -89,6 +146,11 @@ export function buildTeamFeed(input: TeamFeedInput): TeamFeedDay[] {
   }
 
   const byDay = new Map<string, { ms: number; line: TeamFeedLine }[]>();
+  for (const entry of single) {
+    const list = byDay.get(entry.day) ?? [];
+    list.push({ ms: entry.ms, line: entry.line });
+    byDay.set(entry.day, list);
+  }
   for (const group of groups.values()) {
     group.items.sort((a, b) => b.ms - a.ms);
     const newest = group.items[0];
