@@ -8,7 +8,12 @@
 
 export type ScheduleReleaseOutcome =
   /** Date saved; plan built (or nothing was pending). `message` is the toast. */
-  | { kind: 'saved'; message: string }
+  | {
+      kind: 'saved';
+      message: string;
+      /** True when this save built the plan that was waiting for a date (#1614: Home's path then skips the planner). */
+      planBuilt?: true;
+    }
   /** HTTP 207: the date IS saved but the plan build failed. Show `message`
    * in place — throwing here would misrepresent what happened. */
   | { kind: 'partial'; message: string }
@@ -61,7 +66,7 @@ export function interpretScheduleResponse(
   }
   const created = count(payload.activitiesCreated);
   if (created > 0) {
-    return { kind: 'saved', message: `Release date set. ${created} activities scheduled.` };
+    return { kind: 'saved', message: `Release date set. ${created} activities scheduled.`, planBuilt: true };
   }
   const moved = count(payload.activitiesMoved);
   const notMoved = count(payload.activitiesNotMoved);

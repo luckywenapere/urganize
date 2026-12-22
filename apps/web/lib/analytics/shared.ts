@@ -300,7 +300,7 @@ export interface AnalyticsEventPropertiesMap {
   // model got to tailor the rest. (Until 2026-09-15 the intake produced a
   // draft to review and approve; the scene, approve and discard events went
   // with that step.)
-  planner_intake_opened: { source: 'empty_state' | 'note' | 'chip' | 'onboarding' | 'ideas' | 'record'; has_release: boolean };
+  planner_intake_opened: { source: 'empty_state' | 'note' | 'chip' | 'onboarding' | 'ideas' | 'record' | 'home_path'; has_release: boolean };
   planner_intake_step: { step: number };
   planner_intake_dismissed: { step: number };
   planner_intake_skipped: { step: number };
@@ -312,7 +312,7 @@ export interface AnalyticsEventPropertiesMap {
   plan_auto_failed: { release_id: string; code: string };
   plan_auto_retry: { release_id: string };
   planner_plan_created: {
-    source: 'empty_state' | 'note' | 'chip' | 'onboarding' | 'ideas' | 'record';
+    source: 'empty_state' | 'note' | 'chip' | 'onboarding' | 'ideas' | 'record' | 'home_path';
     release_type: 'single' | 'ep' | 'album';
     task_count: number;
     tasks_removed: number;
