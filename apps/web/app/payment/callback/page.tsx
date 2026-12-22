@@ -16,6 +16,8 @@ import {
 import { LoadingMark, LoadingScreen } from '@urganize/ui';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { createPostHogEvent } from '@/lib/analytics/shared';
+import { PAID_ROLLOUT_KEY, isPlanWallV2Enabled, paidScreen, readPaidRollout } from '@/lib/plan-wall-v2';
+import { PaidScreenCard } from '@/components/billing/PaidScreenCard';
 import {
   SELF_SERVE_COPY,
   checkoutPath,
@@ -51,6 +53,8 @@ type PaymentStatus = 'verifying' | 'success' | 'failed' | 'pending';
 type VerifyResponse = {
   status?: string;
   plan?: string | null;
+  /** payments.amount, in kobo. */
+  amount?: number | null;
   reference?: string;
   error?: string;
   /** Card-trial failures only: which side the failure was on. Absent for
@@ -65,6 +69,9 @@ type VerifyResponse = {
 
 const POLL_INTERVAL_MS = 1_500;
 const POLL_TIMEOUT_MS = 30_000;
+
+// Plan wall v2 (#1683): a payment from the new wall lands on "You are on Pro".
+const PLAN_WALL_V2 = isPlanWallV2Enabled();
 
 function PaymentCallbackContent() {
   const searchParams = useSearchParams();
@@ -148,6 +155,23 @@ function PaymentCallbackContent() {
               // The date line is a nicety; the plan is live either way.
             }
             return;
+          }
+          if (PLAN_WALL_V2) {
+            // The paid screen's "Next payment" line. Best-effort: left out without it.
+            try {
+              const { data: sessionData } = await supabase.auth.getSession();
+              const token = sessionData.session?.access_token;
+              if (token) {
+                const statusRes = await fetch('/api/subscription-status', {
+                  headers: { Authorization: `Bearer ${token}` },
+                  cache: 'no-store',
+                });
+                const statusPayload = (await statusRes.json().catch(() => ({}))) as { expiresAt?: string | null };
+                if (!cancelled && typeof statusPayload.expiresAt === 'string') setActiveUntil(statusPayload.expiresAt);
+              }
+            } catch {
+              // The plan is live either way.
+            }
           }
           if (payload.plan === TRIAL_CARD_PLAN) {
             // Render the "first charge on <date>" line from the authoritative
@@ -238,6 +262,35 @@ function PaymentCallbackContent() {
         email={userEmail}
         onContinue={() => router.replace('/checkout/welcome')}
         onRetry={(path) => router.replace(path)}
+      />
+    );
+  }
+
+  if (PLAN_WALL_V2 && status === 'success' && !isTrialCard) {
+    let rollout = null;
+    try {
+      rollout = readPaidRollout(window.sessionStorage.getItem(PAID_ROLLOUT_KEY));
+    } catch {
+      rollout = null;
+    }
+    const screen = paidScreen({
+      plan: result.plan ?? null,
+      amountMinor: result.amount ?? null,
+      nextPaymentAt: activeUntil,
+      rollout,
+      now: new Date(),
+    });
+    return (
+      <PaidScreenCard
+        screen={screen}
+        onOpen={() => {
+          try {
+            window.sessionStorage.removeItem(PAID_ROLLOUT_KEY);
+          } catch {
+            // Nothing to clear.
+          }
+          router.replace(screen.href);
+        }}
       />
     );
   }

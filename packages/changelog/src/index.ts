@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.328.1",
+    date: "December 22, 2026",
+    tag: "Account",
+    highlights: [
+      "After you pay for a plan, you see which plan you are on, what you paid, your next payment day and a button back to your drop.",
+    ],
+  },
+  {
     version: "1.328.0",
     date: "December 22, 2026",
     title: "Three tabs on your phone",

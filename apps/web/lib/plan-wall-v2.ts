@@ -22,6 +22,7 @@ import {
   type PricingTierId,
 } from '@urganize/pricing';
 import type { CountableLimitKey } from './entitlements';
+import { HOME_PATH } from './home-path';
 
 /** On by default since 2026-12-22 (Oyin). NEXT_PUBLIC_FEATURE_PLAN_WALL_V2=false brings back the wall from before. */
 export const isPlanWallV2Enabled = (): boolean =>
@@ -31,6 +32,8 @@ export const isPlanWallV2Enabled = (): boolean =>
 
 /** The rollout the headline names: the team's next one. */
 export type WallRelease = {
+  /** The release id, for the paid screen's button (#1683). */
+  id?: string;
   title: string;
   /** YYYY-MM-DD, or null when no date is set. */
   releaseDate: string | null;
@@ -488,4 +491,59 @@ export function pickWallRelease<Row extends WallReleaseRow>(rows: readonly Row[]
     .sort((a, b) => String(a.release_date).localeCompare(String(b.release_date)));
   if (upcoming.length > 0) return upcoming[0];
   return [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+}
+
+// ---------------------------------------------------------------- after paying (screen 8, #1683)
+
+/** The rollout the wall named, kept in the tab while the person pays. */
+export type PaidRollout = { id: string; title: string };
+
+/** sessionStorage key: the wall writes it before checkout, the payment page reads it. */
+export const PAID_ROLLOUT_KEY = 'urganize.wall.paid_rollout';
+
+export function keepPaidRollout(rollout: PaidRollout): string {
+  return JSON.stringify({ id: rollout.id, title: rollout.title });
+}
+
+export function readPaidRollout(raw: string | null | undefined): PaidRollout | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<PaidRollout> | null;
+    if (!value || typeof value.id !== 'string' || !value.id || typeof value.title !== 'string' || !value.title.trim()) {
+      return null;
+    }
+    return { id: value.id, title: value.title };
+  } catch {
+    return null;
+  }
+}
+
+export type PaidScreen = { title: string; line: string; button: string; href: string };
+
+/** "You are on Pro": what was paid, the next payment, and one way into the work.
+ *  Anything not known is left out rather than guessed. */
+export function paidScreen(input: {
+  plan: string | null | undefined;
+  /** payments.amount, in kobo. Naira only: the wall's dollar path is Bachs. */
+  amountMinor: number | null | undefined;
+  /** ISO: the paid-through date the server set. */
+  nextPaymentAt: string | null | undefined;
+  rollout: PaidRollout | null | undefined;
+  now: Date;
+}): PaidScreen {
+  const tier = input.plan && input.plan in PRICING_TIERS ? PRICING_TIERS[input.plan as PricingTierId] : null;
+  const parts: string[] = [];
+  if (typeof input.amountMinor === 'number' && Number.isFinite(input.amountMinor) && input.amountMinor > 0) {
+    parts.push(`We received ${formatMoney(Math.round(input.amountMinor / 100), 'NGN')}.`);
+  }
+  const next = wallDate(input.nextPaymentAt, input.now);
+  if (next) parts.push(`Next payment: ${next}.`);
+  parts.push('Your receipt is in your email.');
+  const rollout = input.rollout ?? null;
+  return {
+    title: tier ? `You are on ${tier.label}` : 'Your plan is active',
+    line: parts.join(' '),
+    button: rollout ? `Open “${wallTitle(rollout.title)}”` : 'Open Home',
+    href: rollout ? `/home?release=${encodeURIComponent(rollout.id)}` : HOME_PATH,
+  };
 }

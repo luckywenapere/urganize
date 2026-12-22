@@ -51,7 +51,14 @@ import {
 } from '@/lib/wall-summary';
 import { isWallNeed, pickWallPlan, wallPlanBadge, wallPlanReason } from '@/lib/wall-plan';
 import { isOnboardingPersona } from '@/lib/onboarding';
-import { isPlanWallV2Enabled, isWallFirstPlan, plansAbove, resolveWallSituation } from '@/lib/plan-wall-v2';
+import {
+  PAID_ROLLOUT_KEY,
+  isPlanWallV2Enabled,
+  isWallFirstPlan,
+  keepPaidRollout,
+  plansAbove,
+  resolveWallSituation,
+} from '@/lib/plan-wall-v2';
 import { PlanWallV2, PlanWallV2Skeleton } from '@/components/billing/PlanWallV2';
 import { AppWallpaperMark } from '@/components/app/AppWallpaper';
 
@@ -350,6 +357,17 @@ export function TeamWall() {
     // The plan card's own button passes its plan (X-style wall, 2026-10-26);
     // the older single button uses the selection.
     const tier = tierArg ?? effectiveTier;
+    // The paid screen (#1683) opens the rollout the wall named. Kept in this tab
+    // only; the payment page falls back to Home when it is missing.
+    if (PLAN_WALL_V2 && typeof window !== 'undefined') {
+      try {
+        const named = summaryCounts?.v2?.nextRelease;
+        if (named?.id) window.sessionStorage.setItem(PAID_ROLLOUT_KEY, keepPaidRollout({ id: named.id, title: named.title }));
+        else window.sessionStorage.removeItem(PAID_ROLLOUT_KEY);
+      } catch {
+        // Private mode or storage off: the paid screen opens Home instead.
+      }
+    }
     setBusyTier(tier);
     setCheckoutError(null);
     setChangeResult(null);
@@ -474,6 +492,7 @@ export function TeamWall() {
     selectedInterval,
     router,
     userId,
+    summaryCounts,
   ]);
 
   const trackTalkToUs = useCallback(async () => {
