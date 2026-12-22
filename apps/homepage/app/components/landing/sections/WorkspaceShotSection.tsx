@@ -49,7 +49,7 @@ export function WorkspaceShotSection() {
           <ResponsiveProductShot
             desktop={workspaceRoster}
             phone={workspaceRosterPhone}
-            alt="The Urganize Artists page for Northline Music: several artists, each with a current rollout at a different stage, and Harmattan Gold by Kanmi Gold opened in place with its pre-release, release and post-release progress and its next task."
+            alt="The Urganize Artists page for Northline Music: several artists, each with a current drop at a different stage, and Harmattan Gold by Kanmi Gold opened in place with its pre-release, release and post-release progress and its next task."
             sizes="(min-width: 1440px) 1344px, (min-width: 1024px) calc(100vw - 80px), 100vw"
             className="h-auto w-full"
             fetchPriority="auto"

@@ -470,7 +470,7 @@ export function ProjectSteps({
     actions = primary;
   } else if (current === 'ahead') {
     const ahead = aheadSummary(form, today);
-    const title_ = form.name.trim() || 'your release';
+    const title_ = form.name.trim() || 'your drop';
     title = `Here’s what’s ahead for ${title_}.`;
     const segments = Math.min(Math.max(ahead?.weeks ?? 1, 1), 26);
     body = ahead ? (

@@ -23,7 +23,7 @@ type Choice = 'idea' | 'song' | 'release' | 'video' | 'deal' | 'show';
 const CHOICES: ReadonlyArray<readonly [Choice, string]> = [
   ['idea', 'Just an idea'],
   ['song', 'Song'],
-  ['release', 'Release'],
+  ['release', 'Drop'],
   // A show (#1623): Chappi plans the prep for it from its day.
   ['show', 'Show'],
 ];

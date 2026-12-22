@@ -26,7 +26,7 @@ describe('paywallIntro', () => {
   it('has no day to name when music is out with no day yet', () => {
     const intro = paywallIntro(draft({ who: 'manager', artists: [artist({ next: 'music_out' })] }), '');
     expect(intro.eyebrow).toBe('Almost there');
-    expect(intro.lines[0]).toBe('Your release, week by week');
+    expect(intro.lines[0]).toBe('Your drop, week by week');
   });
 
   it('promises no plan when nothing is coming out', () => {
@@ -48,6 +48,6 @@ describe('paywallIntro', () => {
     const intro = paywallIntro(null, '');
     expect(intro.title).toBe('Your team is ready to start.');
     expect(intro.busyTitle).toBe('Getting your team ready');
-    expect(intro.lines[0]).toBe('Every release, week by week');
+    expect(intro.lines[0]).toBe('Every drop, week by week');
   });
 });

@@ -122,7 +122,7 @@ export default function DemoLoopScene({ theme, compact, onReady }: Props) {
               <Collapse open={!s.sent}>
                 <div className="urg-hero">
                   <div className="urg-hero__title">What do you need?</div>
-                  <Text className="urg-hero__sub">One thread for every rollout. Ask anything.</Text>
+                  <Text className="urg-hero__sub">One thread for every drop. Ask anything.</Text>
                   <div className="urg-prompts">
                     {PROMPTS.map((p) => (
                       <span key={p} className="urg-prompt">{p}</span>

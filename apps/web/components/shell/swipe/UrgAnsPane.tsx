@@ -138,7 +138,7 @@ export function UrgAnsPane({ active }: { active: boolean }) {
       title ? `What's left before ${title} drops?` : "What's left this week?",
       "Who hasn't replied?",
       title ? `Draft the pitch for ${title}` : 'Draft a pitch',
-      'How did my last release do?',
+      'How did my last drop do?',
     ];
   }, [releases, openedAt]);
 

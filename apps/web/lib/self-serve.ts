@@ -464,9 +464,9 @@ export function nudgeEmailCopy(input: NudgeEmailInput): LifecycleEmailCopy {
     case 'rollout': {
       const plan = input.plan ? planName(input.plan) : 'Urganize';
       return {
-        subject: "Start with the release you're on",
+        subject: "Start with the drop you're on",
         preview: 'It takes two minutes, and AI writes the plan.',
-        body: `${plan} is set up for your team. The quickest way to see what Urganize does is to add the release you're working on now. It takes two minutes, and AI writes the plan.`,
+        body: `${plan} is set up for your team. The quickest way to see what Urganize does is to add the drop you're working on now. It takes two minutes, and AI writes the plan.`,
         cta: 'Start your first drop',
       };
     }

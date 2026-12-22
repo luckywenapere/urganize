@@ -191,7 +191,7 @@ export function TaskQuickCreateModal({
           <div className="grid gap-5 md:grid-cols-2">
             <div className="block">
               <span className="mb-2 block text-sm font-semibold text-content-primary">
-                Release<span className="text-status-error"> *</span>
+                Drop<span className="text-status-error"> *</span>
               </span>
               <ReleaseCombobox
                 releases={releases}

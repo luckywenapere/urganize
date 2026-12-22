@@ -174,7 +174,7 @@ export const calculateReleaseReadiness = (input: {
       label: 'Ready for distribution',
       status: readyForDistributionStatus,
       detail: readyForDistribution
-        ? 'This release is ready for distribution'
+        ? 'This drop is ready for distribution'
         : 'Waiting for metadata review',
     },
   ];
@@ -189,13 +189,13 @@ export const calculateReleaseReadiness = (input: {
     (checklist.reduce((sum, item) => sum + statusWeight[item.status], 0) / checklist.length) * 100
   );
 
-  let nextStep = 'Your release is ready for distribution';
+  let nextStep = 'Your drop is ready for distribution';
   let nextAction: ReadinessNextAction = {
     type: 'none',
     label: '',
   };
   if (!collaboratorsAdded) {
-    nextStep = 'Add collaborators to your release';
+    nextStep = 'Add collaborators to your drop';
   } else if (!metadataComplete) {
     nextStep = 'Review your metadata before distribution';
     nextAction = { type: 'view_metadata', label: 'View Metadata' };

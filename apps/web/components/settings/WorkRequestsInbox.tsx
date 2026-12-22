@@ -201,7 +201,7 @@ export function WorkRequestsInbox() {
 
             {request.status === 'interested' && request.ask_release_note ? (
               <p className="mt-2 text-sm text-content-secondary">
-                Next release: {request.ask_release_note}
+                Next drop: {request.ask_release_note}
               </p>
             ) : null}
 

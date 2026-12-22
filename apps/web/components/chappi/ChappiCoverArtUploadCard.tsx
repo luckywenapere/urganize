@@ -63,7 +63,7 @@ export function ChappiCoverArtUploadCard({
           </p>
           <p className="mt-1.5 text-sm leading-6 text-content-secondary">
             Square, at least {DSP_MIN_EDGE} x {DSP_MIN_EDGE}, {COVER_ART_FORMATS_LABEL}, up to{' '}
-            {formatFileSize(COVER_ART_MAX_BYTES)}. This replaces the artwork on the release.
+            {formatFileSize(COVER_ART_MAX_BYTES)}. This replaces the artwork on the drop.
           </p>
         </div>
         <button

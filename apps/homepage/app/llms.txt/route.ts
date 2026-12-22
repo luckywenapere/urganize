@@ -12,7 +12,7 @@ export const dynamic = "force-static";
 
 const PAGES: ReadonlyArray<readonly [string, string, string]> = [
   ["Features", "/features", "What Urganize does, screen by screen."],
-  ["Pricing", "/pricing", "The plans, what each includes, and the limits on artists, team size and rollouts."],
+  ["Pricing", "/pricing", "The plans, what each includes, and the limits on artists, team size and drops."],
   ["For managers", "/for-managers", "How a manager runs several artists and a team in Urganize."],
   ["For independent artists", "/for-artists", "How an independent artist plans, pitches and releases music in Urganize."],
   ["For record labels", "/for-executives", "How a label runs its roster in Urganize."],

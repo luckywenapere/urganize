@@ -35,7 +35,7 @@ import type { Template } from './types';
 export const EP_RELEASE_TEMPLATE: Template = {
   id: 'ep_v0.1',
   release_type: 'ep',
-  name: 'EP Release: 16 Week Rollout',
+  name: 'EP Drop: 16 Week Plan',
   description:
     '13 weeks of pre-release work plus 3 weeks of post-release follow-up, built around a lead single that drops 6 weeks ahead of the EP. Designed for independent managers handling a multi-track project.',
   default_duration_days: 113,
@@ -107,7 +107,7 @@ export const EP_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w13_set_budget',
-      title: 'Set the rollout budget across the lead single and the EP',
+      title: 'Set the drop budget across the lead single and the EP',
       description:
         'Split the budget (ads, design, PR, content) between the lead single push and the EP push. The common mistake is spending it all on the single and having nothing left for the project it was meant to sell.',
       role: 'manager',
@@ -309,7 +309,7 @@ export const EP_RELEASE_TEMPLATE: Template = {
       id: 'w10_content_shoot',
       title: 'EP content shoot executed',
       description:
-        'Shoot the whole project in one go: promo videos, photos, social clips, and per-track material. Come away with enough to cover the single rollout, the EP rollout, and the post-release tail.',
+        'Shoot the whole project in one go: promo videos, photos, social clips, and per-track material. Come away with enough to cover the single drop, the EP drop, and the post-release tail.',
       role: 'artist',
       type: 'task',
       offset_days: -70,
@@ -802,7 +802,7 @@ export const EP_RELEASE_TEMPLATE: Template = {
     // -----------------------------------------------------------------------
     {
       id: 'w3_ep_teaser_rollout',
-      title: 'EP teaser content rollout begins',
+      title: 'EP teaser content drops begin',
       description:
         'Start the EP teaser cadence: one piece every 2 to 3 days. Rolling work across the week. This is what carries the audience from the announcement to release day.',
       role: 'marketing_lead',
@@ -816,7 +816,7 @@ export const EP_RELEASE_TEMPLATE: Template = {
       id: 'w3_track_by_track',
       title: 'Track-by-track teaser plan executed',
       description:
-        'Give each track its own moment in the run-up using the per-track edits from the shoot. Rolling work across the week. This is the EP-specific move a single rollout has no equivalent for.',
+        'Give each track its own moment in the run-up using the per-track edits from the shoot. Rolling work across the week. This is the EP-specific move a single drop has no equivalent for.',
       role: 'marketing_lead',
       type: 'task',
       offset_days: -21,
@@ -1029,7 +1029,7 @@ export const EP_RELEASE_TEMPLATE: Template = {
       id: 'w0_team_debrief',
       title: "Debrief with the team: what worked, what didn't",
       description:
-        'Run the debrief while it is fresh, and cover both halves: the single rollout and the EP rollout.',
+        'Run the debrief while it is fresh, and cover both halves: the single drop and the EP drop.',
       role: 'manager',
       type: 'task',
       offset_days: 1,
@@ -1039,7 +1039,7 @@ export const EP_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w0_top_content',
-      title: 'Identify the top-performing content from the rollout',
+      title: 'Identify the top-performing content from the drop',
       description:
         'Find the content that actually moved people across the whole campaign, and note the format so it can be repeated.',
       role: 'marketing_lead',

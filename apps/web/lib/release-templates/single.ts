@@ -22,7 +22,7 @@ import type { Template } from './types';
 export const SINGLE_RELEASE_TEMPLATE: Template = {
   id: 'single_v0.3',
   release_type: 'single',
-  name: 'Single Release: 11 Week Rollout',
+  name: 'Single Drop: 11 Week Plan',
   description:
     '8 weeks of pre-release work plus 3 weeks of post-release follow-up. Designed for independent managers handling a single drop.',
   default_duration_days: 84,
@@ -81,9 +81,9 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w8_set_rollout_budget',
-      title: 'Set rollout budget',
+      title: 'Set drop budget',
       description:
-        'Decide spend allocation across ads, design, PR, content, and any miscellaneous rollout costs. The budget drives downstream decisions on physical formats, ads, and PR scope.',
+        'Decide spend allocation across ads, design, PR, content, and any miscellaneous drop costs. The budget drives downstream decisions on physical formats, ads, and PR scope.',
       role: 'manager',
       type: 'task',
       offset_days: -56,
@@ -123,7 +123,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'w7_plan_content_shoot',
       title: 'Plan content shoot day',
       description:
-        'Plan the content shoot day: behind-the-scenes, performance clips, promo. Pick a date, location, and shot list so the shoot in Week 6 produces the assets needed for the rollout.',
+        'Plan the content shoot day: behind-the-scenes, performance clips, promo. Pick a date, location, and shot list so the shoot in Week 6 produces the assets needed for the drop.',
       role: 'manager',
       type: 'task',
       offset_days: -49,
@@ -199,7 +199,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'w6_content_shoot',
       title: 'Content shoot executed',
       description:
-        'Run the content shoot: promo videos, photos, social clips. The footage feeds the entire rollout. Assigned to whoever on the team is running the shoot.',
+        'Run the content shoot: promo videos, photos, social clips. The footage feeds the entire drop. Assigned to whoever on the team is running the shoot.',
       role: 'team',
       type: 'task',
       offset_days: -42,
@@ -261,7 +261,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'w6_setup_presave',
       title: 'Set up smart link',
       description:
-        'Urganize makes the smart link from your rollout details, before the distributor delivers. Check it, then share it so fans can pre-save.',
+        'Urganize makes the smart link from your drop details, before the distributor delivers. Check it, then share it so fans can pre-save.',
       role: 'manager',
       type: 'task',
       offset_days: -42,
@@ -367,9 +367,9 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w4_teaser_rollout',
-      title: 'Begin teaser content rollout (1 piece every 2-3 days)',
+      title: 'Begin teaser content drops (1 piece every 2-3 days)',
       description:
-        'Open the teaser content rollout: short clips, behind-the-scenes, mood pieces. Cadence of one piece every 2-3 days across the week.',
+        'Open the teaser content drops: short clips, behind-the-scenes, mood pieces. Cadence of one piece every 2-3 days across the week.',
       role: 'marketing_lead',
       type: 'task',
       offset_days: -28,
@@ -554,7 +554,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'w1_final_push_ads',
       title: '3 days out: final push, ads start (if budget allows)',
       description:
-        'Final marketing push: heaviest posting cadence of the rollout, plus paid ads if budget allows (Meta, TikTok, YouTube pre-roll, etc.).',
+        'Final marketing push: heaviest posting cadence of the drop, plus paid ads if budget allows (Meta, TikTok, YouTube pre-roll, etc.).',
       role: 'marketing_lead',
       type: 'task',
       offset_days: -3,
@@ -630,7 +630,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'w0_debrief_with_team',
       title: "Debrief with team: what worked, what didn't",
       description:
-        "Hold a short debrief covering what worked, what didn't, and what to change for the next rollout. Capture decisions while context is fresh.",
+        "Hold a short debrief covering what worked, what didn't, and what to change for the next drop. Capture decisions while context is fresh.",
       role: 'manager',
       type: 'task',
       offset_days: 1,
@@ -640,9 +640,9 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
     },
     {
       id: 'w0_identify_top_content',
-      title: 'Identify top-performing content from the rollout',
+      title: 'Identify top-performing content from the drop',
       description:
-        'Identify the best-performing rollout content (teasers, snippets, ads). Drives the Week +1/+2/+3 follow-up content choices and informs the next single.',
+        'Identify the best-performing drop content (teasers, snippets, ads). Drives the Week +1/+2/+3 follow-up content choices and informs the next single.',
       role: 'marketing_lead',
       type: 'task',
       offset_days: 1,
@@ -678,7 +678,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'w0_update_release_tracker',
       title: 'Update master release tracker',
       description:
-        'Update the master release tracker with final rollout details: dates, partners, numbers, learnings. The next rollout draws from this record.',
+        'Update the master release tracker with final drop details: dates, partners, numbers, learnings. The next drop draws from this record.',
       role: 'manager',
       type: 'task',
       offset_days: 1,
@@ -730,7 +730,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'post_w1_amplify_press',
       title: 'Check for blog/press pickup and amplify any that landed',
       description:
-        'Sweep for blog/press pickup from the rollout and amplify any that landed (repost, link, thank). Press signal compounds when the artist amplifies it.',
+        'Sweep for blog/press pickup from the drop and amplify any that landed (repost, link, thank). Press signal compounds when the artist amplifies it.',
       role: 'marketing_lead',
       type: 'task',
       offset_days: 8,
@@ -770,7 +770,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'post_w2_review_analytics',
       title: 'Review Spotify for Artists / Apple Music for Artists analytics',
       description:
-        'Review Spotify for Artists / Apple Music for Artists analytics: where listeners are coming from, who they are. Profiles the audience for the next rollout.',
+        'Review Spotify for Artists / Apple Music for Artists analytics: where listeners are coming from, who they are. Profiles the audience for the next drop.',
       role: 'manager',
       type: 'task',
       offset_days: 15,
@@ -834,7 +834,7 @@ export const SINGLE_RELEASE_TEMPLATE: Template = {
       id: 'post_w3_document_lessons',
       title: 'Document lessons learned in master release tracker',
       description:
-        'Document the lessons learned in the master release tracker for the next rollout. Concrete enough that the next single avoids the same mistakes.',
+        'Document the lessons learned in the master release tracker for the next drop. Concrete enough that the next single avoids the same mistakes.',
       role: 'manager',
       type: 'task',
       offset_days: 22,

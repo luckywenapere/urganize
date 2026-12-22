@@ -155,7 +155,7 @@ function CallStep({
   const monthlyPlan: CheckoutPlan = intent.plan === 'label' ? 'pro' : intent.plan;
   const steps = [
     'Pick a time. It takes 15 minutes.',
-    'We talk through your team and your releases.',
+    'We talk through your team and your drops.',
     'After the call, we email you a payment link.',
   ];
   return (

@@ -237,7 +237,7 @@ export const GUIDES: readonly Guide[] = [
               "Try mood and genre playlists. They are less competitive than editorial ones.",
               "Look at where your listeners are coming from. Your strongest market may deserve content made for it.",
               "Decide when the next release is and what builds on this one.",
-              "Write down what you learned, so the next rollout starts ahead.",
+              "Write down what you learned, so the next drop starts ahead.",
             ],
           },
         ],
@@ -251,7 +251,7 @@ export const GUIDES: readonly Guide[] = [
           },
           {
             type: "p",
-            text: "Urganize builds this plan for you when you create a rollout: up to 64 tasks for a single, 90 for an EP and 113 for an album. It asks about your goals first, and you can also make your own. Every task has an owner and a due date, and you can edit or delete any of them.",
+            text: "Urganize builds this plan for you when you create a drop: up to 64 tasks for a single, 90 for an EP and 113 for an album. It asks about your goals first, and you can also make your own. Every task has an owner and a due date, and you can edit or delete any of them.",
           },
         ],
       },
@@ -368,7 +368,7 @@ export const GUIDES: readonly Guide[] = [
           },
           {
             type: "p",
-            text: "Urganize turns this into your rollout. Each task is assigned to a person, dated and tracked, and one list shows what is done, what is overdue and what is due this week.",
+            text: "Urganize turns this into your drop. Each task is assigned to a person, dated and tracked, and one list shows what is done, what is overdue and what is due this week.",
           },
         ],
       },
@@ -482,7 +482,7 @@ export const GUIDES: readonly Guide[] = [
           },
           {
             type: "p",
-            text: "Curators who have joined Urganize can be pitched from inside your rollout. They answer with one tap, and you see the answer on your release. It is free for curators.",
+            text: "Curators who have joined Urganize can be pitched from inside your drop. They answer with one tap, and you see the answer on your drop. It is free for curators.",
           },
         ],
       },

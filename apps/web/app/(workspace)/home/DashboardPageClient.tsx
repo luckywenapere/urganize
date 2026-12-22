@@ -150,7 +150,7 @@ function LegacyDashboard() {
 
         {releases.length > 0 ? (
           <section className="mt-8">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-content-tertiary">Releases</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-content-tertiary">Drops</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {releases.map((release) => {
                 const releaseTasks = tasks.filter((t) => t.releaseId === release.id);

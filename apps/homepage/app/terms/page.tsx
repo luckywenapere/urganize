@@ -87,7 +87,7 @@ export default function TermsPage() {
             <Section number="04" title="Subscriptions and billing">
               <p>
                 Urganize is in public beta, so features may change as we
-                improve it. Anyone can create an account. To plan rollouts and
+                improve it. Anyone can create an account. To plan drops and
                 run tasks, your team needs a paid plan. Without a plan, you can
                 still buy credits and use them for AI. Paid plans are a
                 subscription, priced per team and paid monthly or once a year

@@ -33,7 +33,7 @@ const GROUPS: Group[] = [
     rows: [
       { label: "Artists", value: (tier) => count(getTier(tier).limits.artists) },
       { label: "People", value: (tier) => count(getTier(tier).limits.seats) },
-      { label: "Rollouts at once", value: (tier) => count(getTier(tier).limits.activeReleases) },
+      { label: "Drops at once", value: (tier) => count(getTier(tier).limits.activeReleases) },
     ],
   },
   {

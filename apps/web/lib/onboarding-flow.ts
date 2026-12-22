@@ -278,7 +278,7 @@ export const MUSIC_STAGES: ReadonlyArray<{ value: MusicStage; label: string; lin
   { value: 'idea', label: 'Just an idea', line: 'No date. Nothing recorded yet.', stamp: 'Idea' },
   { value: 'recording', label: 'Recording', line: 'In the studio.', stamp: 'Recording' },
   { value: 'mixing', label: 'Mixing or mastering', line: 'Recorded, being finished.', stamp: 'Mixing' },
-  { value: 'ready', label: 'Ready to release', line: 'Mastered. Time to plan the release.', stamp: 'Ready' },
+  { value: 'ready', label: 'Ready to release', line: 'Mastered. Time to plan the drop.', stamp: 'Ready' },
   { value: 'out', label: 'Already out', line: 'Keep it going after release day.', stamp: 'Out' },
 ];
 

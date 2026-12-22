@@ -23,8 +23,8 @@ export const FEEDBACK_HELPS = ['call', 'plan_release', 'new_screens'] as const;
 export type FeedbackHelp = (typeof FEEDBACK_HELPS)[number];
 
 export const FEEDBACK_HELP_LABEL: Record<FeedbackHelp, string> = {
-  call: 'A short call about your last release',
-  plan_release: 'Plan a real release in Urganize with us',
+  call: 'A short call about your last drop',
+  plan_release: 'Plan a real drop in Urganize with us',
   new_screens: 'Give feedback on new screens',
 };
 

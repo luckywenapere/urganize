@@ -364,7 +364,7 @@ export function OnboardingArtistImportStep({
           }}
           className={primaryButton}
         >
-          Plan the next release
+          Plan the next drop
         </button>
         <button type="button" onClick={onDone} className={secondaryButton}>
           Not now

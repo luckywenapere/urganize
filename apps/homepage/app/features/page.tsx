@@ -70,7 +70,7 @@ const features = [
     ],
     still: {
       ...featureStill("plan"),
-      alt: "A rollout in Urganize grouped by week, counted back from release day, with the playbook card showing Single 64 tasks, EP 90 tasks picked, and Album 113 tasks.",
+      alt: "A drop in Urganize grouped by week, counted back from release day, with the playbook card showing Single 64 tasks, EP 90 tasks picked, and Album 113 tasks.",
     },
   },
 ] as const;
@@ -115,7 +115,7 @@ const compactFeatures = [
     body: "Listening party, shoot, drop day, all dated on the timeline the whole team sees.",
     still: {
       ...featureStill("milestones"),
-      alt: "A rollout timeline in Urganize with today marked, the listening party and the video shoot dated, and release day on Dec 13.",
+      alt: "A drop timeline in Urganize with today marked, the listening party and the video shoot dated, and release day on Dec 13.",
     },
   },
   {
@@ -124,7 +124,7 @@ const compactFeatures = [
     body: "One list shows every release, with progress, what\u2019s overdue and what\u2019s due this week.",
     still: {
       ...featureStill("visibility"),
-      alt: "Every rollout on the roster in one list with progress bars, one with 2 late and one with 3 due this week, and a card saying 2 tasks are late and 7 are due this week.",
+      alt: "Every drop on the roster in one list with progress bars, one with 2 late and one with 3 due this week, and a card saying 2 tasks are late and 7 are due this week.",
     },
   },
 ] as const;

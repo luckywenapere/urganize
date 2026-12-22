@@ -88,7 +88,7 @@ function StartNextCard() {
   return (
     <section className="rounded-[20px] border border-stroke-default bg-bg-surface p-5" data-home-block="start-next">
       <span className="inline-flex h-6 items-center rounded-full border border-stroke-default px-2.5 text-[11px] font-semibold text-content-secondary">
-        Next release
+        Next drop
       </span>
       <p className="mt-3 font-display text-[1.4rem] leading-[1.25] text-content-primary">{HOME_FOUR_COPY.startTitle}</p>
       <p className="mt-1.5 text-sm text-content-secondary">{HOME_FOUR_COPY.startLine}</p>
