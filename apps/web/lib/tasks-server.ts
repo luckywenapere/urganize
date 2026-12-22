@@ -1,3 +1,4 @@
+import { isShowPlanTask } from '@/lib/shows/weekly';
 import { type Db, asJson } from '@/lib/supabase/database';
 import { readUndatedTaskMeta, relativeWhenLabel } from '@/lib/planner-v2/when';
 import type { Timings } from '@/lib/server-timing';
@@ -2106,14 +2107,19 @@ export async function logTaskActivity(
 async function loadTaskProject(
   adminClient: Db,
   recordId: unknown
-): Promise<{ id: string; artistId: string; title: string } | null> {
+): Promise<{ id: string; artistId: string; title: string; type: string | null } | null> {
   const id = typeof recordId === 'string' ? recordId : '';
   if (!id) return null;
   try {
-    const result = await adminClient.from('projects').select('id,artist_id,title').eq('id', id).maybeSingle();
-    const row = result.data as { artist_id?: unknown; title?: unknown } | null;
+    const result = await adminClient.from('projects').select('id,artist_id,title,type').eq('id', id).maybeSingle();
+    const row = result.data as { artist_id?: unknown; title?: unknown; type?: unknown } | null;
     if (!row) return null;
-    return { id, artistId: String(row.artist_id || ''), title: String(row.title || 'Untitled') };
+    return {
+      id,
+      artistId: String(row.artist_id || ''),
+      title: String(row.title || 'Untitled'),
+      type: typeof row.type === 'string' ? row.type : null,
+    };
   } catch {
     return null;
   }
@@ -2125,9 +2131,11 @@ function buildTaskPushPayload(
   taskId: string,
   releaseId: string | null,
   copyOverrides?: Partial<Record<NotificationType, { title: string; body: string }>>,
-  record: { id: string; artistId: string } | null = null
+  record: { id: string; artistId: string; title?: string; type?: string | null } | null = null
 ): PushPayload {
-  const quoted = taskTitle ? `“${taskTitle}”` : 'An activity';
+  // A show's step names the show (#1661): "Pick your set" alone does not say which.
+  const forShow = record?.type === 'show' && record.title ? ` for ${record.title}` : '';
+  const quoted = taskTitle ? `“${taskTitle}”${forShow}` : 'An activity';
   const copy: Partial<Record<NotificationType, { title: string; body: string }>> = {
     task_assigned: { title: 'New activity for you', body: `${quoted} was assigned to you.` },
     task_status_changed: { title: 'Activity update', body: `${quoted} changed status.` },
@@ -2385,6 +2393,12 @@ export async function createDueDateNotificationsForAllUsers(adminClient: Db) {
       continue;
     }
     if (tier !== 'task_overdue' && !deadlineRemindersEnabled) {
+      continue;
+    }
+    // A show's prep steps get one Monday push for the week instead of a push
+    // 7 and 3 days before each step (#1661, lib/shows/weekly.ts). The day
+    // before and the late one still go out.
+    if ((tier === 'task_due_7d' || tier === 'task_due_3d') && isShowPlanTask((row as { metadata?: unknown }).metadata)) {
       continue;
     }
 

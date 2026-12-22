@@ -394,6 +394,7 @@ type TaskRow = {
   due_date: string | null;
   status: string;
   release_id: string | null;
+  record_id?: string | null;
   assigned_to_user_id: string | null;
 };
 
@@ -487,7 +488,7 @@ async function chaseOneContact(
   const { data: taskData } = await ownedBy(
     admin
       .from('tasks')
-      .select('id,title,due_date,status,release_id,assigned_to_user_id')
+      .select('id,title,due_date,status,release_id,record_id,assigned_to_user_id')
       .eq('workspace_id', contact.workspaceId)
       .in('status', CHASEABLE_STATUSES)
       .not('due_date', 'is', null),
@@ -523,13 +524,20 @@ async function chaseOneContact(
   const pick = candidates[0];
   if (!pick) return 'none';
 
-  const [name, releaseRow] = await Promise.all([
+  const [name, releaseRow, showRow] = await Promise.all([
     contactFirstName(admin, contact),
     pick.task.release_id
       ? admin.from('releases').select('title').eq('id', pick.task.release_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // A show's prep step names the show (#1661), through the same approved template.
+    !pick.task.release_id && pick.task.record_id
+      ? admin.from('projects').select('title').eq('id', pick.task.record_id).eq('type', 'show').maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
-  const releaseTitle = ((releaseRow.data as { title?: string } | null)?.title || '').trim() || null;
+  const releaseTitle =
+    ((releaseRow.data as { title?: string } | null)?.title || '').trim() ||
+    ((showRow.data as { title?: string } | null)?.title || '').trim() ||
+    null;
   const title = (pick.task.title || 'Your task').trim();
   const dueDay = lagosDay(new Date(pick.task.due_date as string));
   const text = buildChaseText(name, title, releaseTitle, pick.kind, dueDay);

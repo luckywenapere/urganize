@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.329.0",
+    date: "December 23, 2026",
+    title: "One reminder a week before your show",
+    tag: "App",
+    highlights: [
+      "Every Monday before a show, you get one reminder with that week's prep steps, instead of a reminder for every step.",
+      "Reminders the day before a step is due now say which show it is for.",
+    ],
+  },
+  {
     version: "1.328.5",
     date: "December 23, 2026",
     tag: "App",
