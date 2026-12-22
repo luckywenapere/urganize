@@ -248,6 +248,8 @@ export type ChappiToolName =
   | 'list_artist_facts'
   | 'save_artist_fact'
   | 'forget_artist_fact'
+  // shows from chat, after one tap (2026-12-22, #1650)
+  | 'add_show'
   // the next record, one line in (2026-10-27)
   | 'add_to_record'
   | 'get_project'
