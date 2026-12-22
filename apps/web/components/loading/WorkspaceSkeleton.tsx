@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { usePageBarCrumbSlot, usePageBarEndSlot } from '@/components/shell/PageBar';
 import { SkeletonBlock } from './SkeletonBlock';
-import { PitchDeskSkeleton } from './PitchDeskSkeleton';
+import { PitchDeskSkeleton, PitchPhoneSkeleton } from './PitchDeskSkeleton';
 import { ACTIVITY_GRID_CLASS } from '@/lib/activity-columns';
 import { useKnownReleaseCount } from './known-counts';
 import {
@@ -235,9 +235,7 @@ function TasksPanelSkeleton({ panelBody }: { panelBody: PanelBody }) {
           if (body === 'pitch') {
             return (
               <>
-                <div className="lg:hidden">
-                  <SceneBodySkeleton />
-                </div>
+                <PitchPhoneSkeleton className="lg:hidden" />
                 <PitchDeskBodySkeleton />
               </>
             );

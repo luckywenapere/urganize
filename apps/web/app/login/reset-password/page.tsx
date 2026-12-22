@@ -1,249 +1,157 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@urganize/ui';
-import { Input } from '@urganize/ui';
-import { Card } from '@urganize/ui';
-import { Logo } from '@urganize/ui';
-import { ArrowLeft, Lock, CheckCircle, AlertCircle } from '@/components/icons';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from '@/components/icons';
+import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
+import { fieldClass, primaryButtonClass } from '@/components/auth/auth-form-classes';
 import { supabase } from '@/lib/supabase/client';
-import { errorMessage } from "@/lib/errors";
 import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT_ERROR, isPasswordLongEnough } from '@/lib/password-rules';
+
+// #1675: the sign-in page's layout (AuthFormLayout), like forgot password.
+// The form is on screen from the first frame. While the reset link is being
+// checked the button waits; a link that turns out to be expired swaps the form
+// for a way to get a new one.
+
+const SAVE_FAILED = 'We could not save your new password. Check your connection and try again.';
+const NO_MATCH = 'The two passwords are different. Type the same one twice.';
+const SAME_PASSWORD = 'That is your old password. Choose a new one.';
+
+/** Supabase says why it refused a password; only the rest is a failed save. */
+function saveErrorLine(error: { code?: string; message: string }): string {
+  if (error.code === 'same_password') return SAME_PASSWORD;
+  if (error.code === 'weak_password') return error.message;
+  return SAVE_FAILED;
+}
+
+type LinkState = 'checking' | 'valid' | 'expired';
+type Phase = 'form' | 'saving' | 'saved';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const [linkState, setLinkState] = useState<LinkState>('checking');
+  const [phase, setPhase] = useState<Phase>('form');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [isValidSession, setIsValidSession] = useState<boolean | null>(null);
+  const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Check if user has a valid recovery session
+  // The reset link signs the person in for recovery. A session (or the
+  // PASSWORD_RECOVERY event a moment later) means the link worked.
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      // User should have a session from clicking the reset link
-      if (session) {
-        setIsValidSession(true);
-      } else {
-        setIsValidSession(false);
-      }
-    };
-
-    checkSession();
-
-    // Listen for auth state changes (when user clicks reset link)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, _session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        setIsValidSession(true);
-      }
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (cancelled) return;
+      setLinkState((current) => (current === 'valid' ? current : session ? 'valid' : 'expired'));
+    }).catch(() => {
+      if (!cancelled) setLinkState((current) => (current === 'valid' ? current : 'expired'));
     });
-
-    return () => subscription.unsubscribe();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') setLinkState('valid');
+    });
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+      if (redirectTimer.current) clearTimeout(redirectTimer.current);
+    };
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (phase !== 'form' || linkState !== 'valid') return;
     setError('');
-
-    // Validate passwords match
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(NO_MATCH);
       return;
     }
-
-    // Validate password length
     if (!isPasswordLongEnough(password)) {
       setError(PASSWORD_TOO_SHORT_ERROR);
       return;
     }
-
-    setIsLoading(true);
-
-    try {
-      const { error: updateError } = await supabase.auth.updateUser({
-        password: password
-      });
-
-      if (updateError) throw updateError;
-
-      setIsSuccess(true);
-
-      // Redirect to login after 3 seconds
-      setTimeout(() => {
-        router.push('/login');
-      }, 3000);
-    } catch (err) {
-      setError(errorMessage(err, 'Failed to reset password. Please try again.'));
-    } finally {
-      setIsLoading(false);
+    setPhase('saving');
+    // A crash counts as a failed save too, or the button would stay on Saving.
+    const updateError = await supabase.auth.updateUser({ password }).then(
+      (result) => result.error,
+      () => ({ message: SAVE_FAILED }),
+    );
+    if (updateError) {
+      setError(saveErrorLine(updateError));
+      setPhase('form');
+      return;
     }
+    setPhase('saved');
+    redirectTimer.current = setTimeout(() => router.push('/login'), 3000);
   };
 
-  // Loading state while checking session
-  if (isValidSession === null) {
+  if (linkState === 'expired') {
     return (
-      <div role="main" className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-bg-base" />
-        <div className="urg-blob absolute top-0 left-1/4 w-[600px] h-[600px] bg-brand/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-brand/3 rounded-full blur-[100px]" />
-        
-        <div className="w-full max-w-[420px] relative z-10 text-center">
-          <Logo size="xl" className="justify-center mb-4" priority />
-          <p className="text-sm uppercase tracking-[0.22em] text-content-tertiary">Password reset</p>
-          <p className="mt-3 text-content-secondary">Verifying reset link...</p>
-        </div>
-      </div>
+      <AuthFormLayout heading="This link has expired" line="Reset links work once and only for a short time. Ask for a new one.">
+        <Link href="/login/forgot-password" className={primaryButtonClass}>
+          Send me a new link
+        </Link>
+      </AuthFormLayout>
     );
   }
 
-  // Invalid or expired link
-  if (isValidSession === false) {
+  if (phase === 'saved') {
     return (
-      <div role="main" className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-bg-base" />
-        <div className="urg-blob absolute top-0 left-1/4 w-[600px] h-[600px] bg-brand/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-brand/3 rounded-full blur-[100px]" />
-        
-        <div className="w-full max-w-[420px] relative z-10">
-          <div className="text-center mb-8 animate-in">
-            <Logo size="xl" className="justify-center mb-4" priority />
-            <p className="text-sm uppercase tracking-[0.22em] text-content-tertiary">Password reset</p>
-          </div>
-
-          <Card
-            className="animate-in delay-1 rounded-3xl border border-stroke-default bg-bg-surface/95 shadow-[0_20px_80px_-46px_rgb(var(--shadow-ink)/calc(0.62*var(--shadow-alpha-scale)))] backdrop-blur-xl"
-            padding="lg"
-          >
-            <div className="text-center space-y-5">
-              <div className="w-12 h-12 rounded-full bg-status-error/15 flex items-center justify-center mx-auto">
-                <AlertCircle className="w-6 h-6 text-status-error" />
-              </div>
-              
-              <div>
-                <h1 className="text-xl font-semibold text-content-primary mb-1">
-                  Invalid or expired link
-                </h1>
-                <p className="text-sm text-content-tertiary">
-                  This reset link is invalid or expired. Request a new one.
-                </p>
-              </div>
-
-              <Link href="/login/forgot-password">
-                <Button className="w-full">
-                  Request new link
-                </Button>
-              </Link>
-
-              <Link 
-                href="/login"
-                className="hit-44 relative inline-flex items-center justify-center gap-1.5 text-sm text-content-tertiary hover:text-content-primary transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to login
-              </Link>
-            </div>
-          </Card>
-        </div>
-      </div>
+      <AuthFormLayout heading="Password changed" line="Taking you to sign in.">
+        <Link href="/login" className={primaryButtonClass}>
+          Sign in now
+        </Link>
+      </AuthFormLayout>
     );
   }
+
+  const checking = linkState === 'checking';
+  const saving = phase === 'saving';
 
   return (
-    <div role="main" className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background effects */}
-      <div className="absolute inset-0 bg-bg-base" />
-      <div className="urg-blob absolute top-0 left-1/4 w-[600px] h-[600px] bg-brand/5 rounded-full blur-[120px]" />
-      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-brand/3 rounded-full blur-[100px]" />
-      
-      <div className="w-full max-w-[420px] relative z-10">
-        {/* Logo */}
-        <div className="text-center mb-8 animate-in">
-          <Logo size="xl" className="justify-center mb-4" priority />
-          <p className="text-sm uppercase tracking-[0.22em] text-content-tertiary">Password reset</p>
+    <AuthFormLayout heading="Set a new password" line={`Use at least ${MIN_PASSWORD_LENGTH} characters.`}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="reset-password" className="text-sm font-semibold text-content-primary">
+            New password
+          </label>
+          <input
+            id="reset-password"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'reset-error' : undefined}
+            className={fieldClass}
+          />
         </div>
-
-        {/* Reset Password Card */}
-        <Card
-          className="animate-in delay-1 rounded-3xl border border-stroke-default bg-bg-surface/95 shadow-[0_20px_80px_-46px_rgb(var(--shadow-ink)/calc(0.62*var(--shadow-alpha-scale)))] backdrop-blur-xl"
-          padding="lg"
-        >
-          {!isSuccess ? (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="text-center mb-6">
-                <h1 className="text-xl font-semibold text-content-primary mb-1">
-                  Set new password
-                </h1>
-                <p className="text-sm text-content-tertiary">
-                  Your new password must be at least {MIN_PASSWORD_LENGTH} characters.
-                </p>
-              </div>
-
-              {error && (
-                <div role="alert" className="p-3 rounded-lg bg-status-error/10 border border-status-error/20 text-status-error text-sm animate-bounce-in">
-                  {error}
-                </div>
-              )}
-
-              <Input
-                label="New password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                leftIcon={<Lock className="w-4 h-4" />}
-                required
-              />
-
-              <Input
-                label="Confirm password"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-                leftIcon={<Lock className="w-4 h-4" />}
-                required
-              />
-
-              <Button type="submit" className="w-full" isLoading={isLoading}>
-                Reset password
-              </Button>
-            </form>
-          ) : (
-            <div className="text-center space-y-5">
-              <div className="w-12 h-12 rounded-full bg-brand/15 flex items-center justify-center mx-auto">
-                <CheckCircle className="w-6 h-6 text-brand" />
-              </div>
-              
-              <div>
-                <h1 className="text-xl font-semibold text-content-primary mb-1">
-                  Password reset successful
-                </h1>
-                <p className="text-sm text-content-tertiary">
-                  Your password has been updated. Redirecting to login...
-                </p>
-              </div>
-
-              <Link href="/login">
-                <Button variant="secondary" className="w-full">
-                  Go to login
-                </Button>
-              </Link>
-            </div>
-          )}
-        </Card>
-
-        <p className="text-center text-xs text-content-tertiary mt-6">
-          By continuing, you agree to our Terms of Service and Privacy Policy
-        </p>
-      </div>
-    </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="reset-password-again" className="text-sm font-semibold text-content-primary">
+            Type it again
+          </label>
+          <input
+            id="reset-password-again"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'reset-error' : undefined}
+            className={fieldClass}
+          />
+          {error ? (
+            <p id="reset-error" role="alert" className="text-sm text-status-error">
+              {error}
+            </p>
+          ) : null}
+        </div>
+        <button type="submit" disabled={checking || saving} className={`${primaryButtonClass} gap-2`}>
+          {checking || saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {checking ? 'Checking your link' : saving ? 'Saving' : 'Save password'}
+        </button>
+      </form>
+    </AuthFormLayout>
   );
 }
-
