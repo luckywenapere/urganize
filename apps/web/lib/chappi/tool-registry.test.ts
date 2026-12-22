@@ -71,6 +71,17 @@ describe('Chappi tool registry', () => {
     }
   });
 
+  // Oyin, 18 Dec 2026 (#1614): ask "Yes, do it?" before setting or moving a
+  // release day; tick an activity straight away.
+  it('asks before a release day changes, and ticks activities without asking', () => {
+    expect(getChappiTool('schedule_release')?.level).toBe('confirm');
+    expect(isConfirmationGated('schedule_release')).toBe(true);
+    expect(isMcpToolName('schedule_release')).toBe(false);
+    for (const name of ['complete_task', 'complete_tasks'] as const) {
+      expect(getChappiTool(name)?.level, name).toBe('auto');
+    }
+  });
+
   it('reports gated tools through isConfirmationGated', () => {
     expect(isConfirmationGated('delete_release')).toBe(true);
     expect(isConfirmationGated('list_releases')).toBe(false);

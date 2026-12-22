@@ -23,6 +23,7 @@
 
 import { TaskService } from '@/lib/services/task-service';
 import { listOwnedReleases } from '../release-scope';
+import { describeScheduleCard } from '../schedule-card';
 import {
   apiError,
   argBoolean,
@@ -142,9 +143,10 @@ export const RELEASE_TOOLS: ChappiTool[] = [
   {
     name: 'schedule_release',
     kind: 'mutate',
-    level: 'auto',
+    // Asks first (Oyin, 18 Dec 2026, #1614): a release day moves the whole plan.
+    level: 'confirm',
     description:
-      "Set or change a drop's date. If the drop was waiting on a date to build its drop activities, this also creates them.",
+      "Propose setting or changing a drop's release day. Shows the user a card; nothing changes until they tap Yes, do it, so do not ask in words first. If the drop was waiting on a date to build its drop activities, approving also creates them; an existing plan moves with the new day.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -152,6 +154,22 @@ export const RELEASE_TOOLS: ChappiTool[] = [
         releaseDate: { type: 'string', description: 'YYYY-MM-DD' },
       },
       required: ['releaseId', 'releaseDate'],
+    },
+    confirm: async (ctx, args) => {
+      const releaseId = argString(args, 'releaseId');
+      const releaseDate = argString(args, 'releaseDate');
+      if (!releaseId || !releaseDate) return { ok: false, summary: 'releaseId and releaseDate are required.' };
+      if (!isIsoDate(releaseDate)) return { ok: false, summary: 'releaseDate must be a real date in YYYY-MM-DD form.' };
+      // Owner-only, like delete_release: POST /api/releases/[id]/schedule runs
+      // ensureReleaseOwnership on the caller, so a teammate gets an honest
+      // refusal now rather than a card that fails once they approve it.
+      const releases = await listOwnedReleases(ctx);
+      const release = releases.find((r) => r.id === releaseId);
+      if (!release) return { ok: false, summary: 'Only the drop’s owner can set its release day, and that drop is not one of yours.' };
+      const tasks = release.releaseDate
+        ? await new TaskService(ctx.adminClient).getTasksForUser(ctx.user.id, ctx, { releaseId })
+        : [];
+      return describeScheduleCard({ title: release.title, releaseDate: release.releaseDate ?? null }, releaseDate, tasks.length);
     },
     execute: async (ctx, args) => {
       const releaseId = argString(args, 'releaseId');
