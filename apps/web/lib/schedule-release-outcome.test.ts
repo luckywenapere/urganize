@@ -7,6 +7,7 @@ describe('interpretScheduleResponse', () => {
     expect(interpretScheduleResponse(200, { activitiesCreated: 64 })).toEqual({
       kind: 'saved',
       message: 'Release date set. 64 activities scheduled.',
+      planBuilt: true,
     });
   });
 

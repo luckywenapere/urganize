@@ -1,6 +1,6 @@
 # Your path on Home: build plan (2026-12-18, #1614)
 
-Oyin said yes to the mock `docs/mocks/home-with-path/mock.html` on 18 Dec 2026: Home on a phone is the morning brief, then **your path**, then what your team did. The path shows only your activities, going up the screen toward release day. Every step can be done by tapping, typing to the assistant or talking. He said yes to the plan on 22 Dec. Step 1 (the rules, #1655) is merged; step 2 (the card, not on Home yet) is built.
+Oyin said yes to the mock `docs/mocks/home-with-path/mock.html` on 18 Dec 2026: Home on a phone is the morning brief, then **your path**, then what your team did. The path shows only your activities, going up the screen toward release day. Every step can be done by tapping, typing to the assistant or talking. He said yes to the plan on 22 Dec. Step 1 (the rules, #1655) and step 2 (the card, #1682) are merged; step 3 (the sheets, `components/home/RolloutPathSheets.tsx` with the rules in `lib/home/rollout-path-sheets.ts`) is built, not on Home yet. The sheets add one planner source, `home_path`, and `scheduleRelease` now says when its save built the waiting plan (`planBuilt`), so the date sheet only opens the planner when there is still no plan. The invite sheet was not in the mock: it is the existing email and link invite in the same sheet style.
 
 ## What changes, in plain words
 

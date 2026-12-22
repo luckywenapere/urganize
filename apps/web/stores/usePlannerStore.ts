@@ -28,7 +28,8 @@ import type { CreatedPlan, PlanBudget, PlanReleaseType, ReadyItem } from '@/lib/
 /** 'onboarding' (2026-10-11): the first plan, opened straight after signup. */
 /** 'ideas' (2026-10-26): Draft with AI on a rollout's Ideas card; the notes ride in as extraNotes. */
 /** 'record' (2026-10-27): Plan the rollout on a record in the making. */
-export type PlannerIntakeSource = 'empty_state' | 'note' | 'chip' | 'onboarding' | 'ideas' | 'record';
+/** 'home_path' (2026-12-22, #1614): Continue on Home's path, after the release day is picked. */
+export type PlannerIntakeSource = 'empty_state' | 'note' | 'chip' | 'onboarding' | 'ideas' | 'record' | 'home_path';
 
 export type PlannerIntakePrefill = {
   releaseType?: PlanReleaseType;
