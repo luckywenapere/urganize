@@ -22,12 +22,13 @@ import {
 // the assistant only as the box at the bottom. Off unless the account asks.
 
 describe('the three-tabs switch', () => {
-  it('is off unless the account says three, and the kill switch wins', () => {
-    expect(resolvePhoneTabs({ metadata: {} })).toBe('two');
-    expect(resolvePhoneTabs({ metadata: null })).toBe('two');
-    expect(resolvePhoneTabs({ metadata: { phone_tabs: 'two' } })).toBe('two');
-    expect(resolvePhoneTabs({ metadata: { phone_tabs: true } })).toBe('two');
+  it('is on for everyone unless the account says two, and the kill switch wins', () => {
+    expect(resolvePhoneTabs({ metadata: {} })).toBe('three');
+    expect(resolvePhoneTabs({ metadata: null })).toBe('three');
+    expect(resolvePhoneTabs({ metadata: { phone_tabs: true } })).toBe('three');
     expect(resolvePhoneTabs({ metadata: { phone_tabs: 'three' } })).toBe('three');
+    expect(resolvePhoneTabs({ metadata: { phone_tabs: 'two' } })).toBe('two');
+    expect(resolvePhoneTabs({ allOff: true, metadata: {} })).toBe('two');
     expect(resolvePhoneTabs({ allOff: true, metadata: { phone_tabs: 'three' } })).toBe('two');
   });
 

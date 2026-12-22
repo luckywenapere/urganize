@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.328.0",
+    date: "December 22, 2026",
+    title: "Three tabs on your phone",
+    tag: "App",
+    highlights: [
+      "On your phone, the app now has three tabs: Home, Artists and Team.",
+      "Home shows your morning brief, your activities and what your team did. The chat box sits at the bottom of every tab.",
+    ],
+  },
+  {
     version: "1.327.0",
     date: "December 22, 2026",
     title: "A clearer page for picking a plan",
