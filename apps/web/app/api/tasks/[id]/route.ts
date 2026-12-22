@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { finishedStatusOf } from '@/lib/home/team-feed';
 import { guestMayChangeTask } from '@/lib/brief-guests';
 import {
   TASK_ATTACHMENTS_TABLE,
@@ -265,7 +266,8 @@ export async function PATCH(
         taskId: id,
         actorId: auth.user.id,
         message: 'Updated the activity',
-        metadata: { kind: 'update', fields: Object.keys(mapped.updates) },
+        // The new status too, so "finished" on Home's team feed is exact (#1621).
+        metadata: { kind: 'update', fields: Object.keys(mapped.updates), ...finishedStatusOf(mapped.updates) },
       })
     );
 
