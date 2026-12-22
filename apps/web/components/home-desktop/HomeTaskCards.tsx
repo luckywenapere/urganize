@@ -176,7 +176,10 @@ export function DelegatedCard({
   alone,
   inviteHref,
   holders,
+  title = 'Delegated',
 }: CardProps & {
+  /** The card's name; the phone Team tab says "You delegated". */
+  title?: string;
   /** People holding the open tasks. */
   holders: number;
   /** Faces and names by user id, from the team. */
@@ -187,7 +190,7 @@ export function DelegatedCard({
   inviteHref: string | null;
 }) {
   return (
-    <TaskCard title="Delegated" open={pick.open} sub={homeTaskSubline('delegated', holders)} seeAllHref={seeAllHref} block="delegated">
+    <TaskCard title={title} open={pick.open} sub={homeTaskSubline('delegated', holders)} seeAllHref={seeAllHref} block="delegated">
       {pick.rows.length === 0 ? (
         <EmptyLine>
           {alone ? 'It is just you for now, so there is nobody to hand work to.' : 'You have not given anyone a task.'}
