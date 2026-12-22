@@ -6,6 +6,7 @@ import {
   focusMyTasks,
   homeDueLabel,
   homeTaskSubline,
+  isMyTask,
   selectDelegated,
   selectMyTasks,
   type HomeFocusTask,
@@ -216,6 +217,45 @@ describe('focusMyTasks', () => {
   it('leaves done and cancelled work out', () => {
     const tasks = [plan({ id: 'done', planKey: true, status: 'done' }), plan({ id: 'open', planKey: true })];
     expect(ids(focusMyTasks(tasks, ME, new Map(), TODAY))).toEqual(['open']);
+  });
+
+  // Oyin, 18 Dec 2026 (#1614): work given to nobody is the owner's.
+  it('counts work given to nobody as mine on a drop I own', () => {
+    const tasks = [
+      plan({ id: 'nobody-owned', planKey: true, assignedToUserId: null, releaseId: 'mine' }),
+      plan({ id: 'nobody-not-owned', planKey: true, assignedToUserId: null, releaseId: 'theirs' }),
+      plan({ id: 'given-to-chi', planKey: true, assignedToUserId: CHI, releaseId: 'mine' }),
+    ];
+    expect(ids(focusMyTasks(tasks, ME, new Map(), TODAY, new Set(['mine'])))).toEqual(['nobody-owned']);
+  });
+
+  it('leaves work given to nobody out when no owned drops are passed', () => {
+    const tasks = [plan({ id: 'nobody', planKey: true, assignedToUserId: null })];
+    expect(focusMyTasks(tasks, ME, new Map(), TODAY)).toEqual([]);
+  });
+});
+
+describe('isMyTask', () => {
+  it('is mine when given to me, or given to nobody on a drop I own', () => {
+    const owned = new Set(['r1']);
+    expect(isMyTask(task({ id: 'a' }), ME, owned)).toBe(true);
+    expect(isMyTask(task({ id: 'b', assignedToUserId: null, releaseId: 'r1' }), ME, owned)).toBe(true);
+    expect(isMyTask(task({ id: 'c', assignedToUserId: null, releaseId: 'r2' }), ME, owned)).toBe(false);
+    expect(isMyTask(task({ id: 'd', assignedToUserId: null, releaseId: null }), ME, owned)).toBe(false);
+    expect(isMyTask(task({ id: 'e', assignedToUserId: CHI, releaseId: 'r1' }), ME, owned)).toBe(false);
+    expect(isMyTask(task({ id: 'f' }), '', owned)).toBe(false);
+  });
+});
+
+describe('selectMyTasks with owned drops', () => {
+  it('lists work given to nobody on a drop I own', () => {
+    const picked = selectMyTasks(
+      [task({ id: 'mine' }), task({ id: 'nobody', assignedToUserId: null, releaseId: 'r1' })],
+      ME,
+      TODAY,
+      new Set(['r1'])
+    );
+    expect(picked.rows.map((row) => row.id).sort()).toEqual(['mine', 'nobody']);
   });
 });
 
