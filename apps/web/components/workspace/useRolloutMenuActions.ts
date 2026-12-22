@@ -9,6 +9,7 @@ import {
   CalendarDays,
   ClipboardList,
   FolderOpen,
+  Heart,
   Globe,
   Image as ImageIcon,
   ListChecks,
@@ -38,6 +39,7 @@ import { ROLLOUT_MENU_FLAGS } from '@/lib/rollout-menu-flags';
 import { resolvePanelBody, type SceneName } from '@/lib/scene-cache';
 import { useCanViewSpend } from '@/stores/useSpendAccessStore';
 import { useReleaseStore } from '@/stores/useReleaseStore';
+import { useFanPageSheetStore } from '@/stores/useFanPageSheetStore';
 import { useSceneOverlay } from './useSceneOverlay';
 import { useSmartLinkReady } from '@/components/releases/useSmartLinkReady';
 import { captureRowLabel } from '@/lib/smart-link-task';
@@ -68,6 +70,8 @@ const ICONS: Record<ReleaseMenuKey, ComponentType<LucideProps>> = {
   metadata: ClipboardList,
   // Their own mark is a globe ("upload once, distribute everywhere").
   distribute: Globe,
+  // The fan page (#1676): what fans see, a heart.
+  'fan-page': Heart,
   // Songs on Urganize music: a note.
   music: Music,
   // Money, in a wallet. The shim carries Wallet2 already.
@@ -178,7 +182,7 @@ export function useRolloutMenuActions({
   });
   // A rollout with no date lands on Work the plan, so that row is the lit one.
   const activeScene = resolvePanelBody(urlScene, dateMissing);
-  const NEEDS_DATE: ReadonlyArray<ReleaseMenuKey> = ['distribute', 'pitch', 'capture'];
+  const NEEDS_DATE: ReadonlyArray<ReleaseMenuKey> = ['distribute', 'fan-page', 'pitch', 'capture'];
 
   const toggle = (scene: SceneName, id: string) => {
     if (activeScene === scene) {
@@ -202,6 +206,7 @@ export function useRolloutMenuActions({
     markTest,
     archive,
     deleteRollout,
+    fanPage: releaseId ? { label: 'Fan page' } : null,
   });
 
   // Timeline is not a row of its own: it is the other view of Work the plan,
@@ -212,7 +217,7 @@ export function useRolloutMenuActions({
     .map((entry) => (entry.key === 'activities' ? { ...entry, isActive: isPlanView(activeScene) } : entry));
 
   const dialogFor =(key: ReleaseMenuKey): RolloutMenuDialogInput | null | undefined =>
-    key === 'share' ? share : key === 'add-idea' ? addIdea : key === 'release-date' ? releaseDate : key === 'change-artist' ? changeArtist : key === 'mark-test' ? markTest : key === 'archive' ? archive : key === 'delete' ? deleteRollout : null;
+    key === 'share' ? share : key === 'add-idea' ? addIdea : key === 'release-date' ? releaseDate : key === 'change-artist' ? changeArtist : key === 'mark-test' ? markTest : key === 'archive' ? archive : key === 'delete' ? deleteRollout : key === 'fan-page' && releaseId ? { label: 'Fan page', onClick: () => useFanPageSheetStore.getState().open(releaseId) } : null;
 
   return entries.map((entry): RolloutMenuAction => {
     const base = { key: entry.key, label: entry.label, icon: ICONS[entry.key] };

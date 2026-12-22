@@ -28,6 +28,7 @@ const ALL_ON: RolloutMenuFlags = {
  *  disabled flag — never a handler. */
 const MODALS = {
   share: { label: 'Share' },
+  fanPage: { label: 'Fan page' },
   addIdea: { label: 'Add idea' },
   releaseDate: { label: 'Change release date' },
   changeArtist: { label: 'Change artist' },
@@ -143,6 +144,7 @@ describe('buildRolloutMenu', () => {
     expect(keysOf(build({ flags: allOff, showSpend: false }))).toEqual([
       'add-idea',
       'distribute',
+      'fan-page',
       'share',
       'release-date',
       'change-artist',
@@ -150,6 +152,13 @@ describe('buildRolloutMenu', () => {
       'archive',
       'delete',
     ]);
+  });
+
+  it('puts Fan page right under Distribute now, and only when asked for (#1676)', () => {
+    const keys = keysOf(build());
+    expect(keys[keys.indexOf('distribute') + 1]).toBe('fan-page');
+    expect(build().find((entry) => entry.key === 'fan-page')).toMatchObject({ label: 'Fan page', target: { kind: 'modal' } });
+    expect(keysOf(build({ fanPage: null }))).not.toContain('fan-page');
   });
 
   it('never shows Fill in details: it opens from inside Distribute (#848)', () => {

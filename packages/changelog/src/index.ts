@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.332.0",
+    date: "December 22, 2026",
+    title: "Your fan page, one tap away",
+    tag: "App",
+    highlights: [
+      "Tap Fan page in your drop's menu to copy or open your fan page. It now shows the apps your fans use most: Audiomack, Boomplay, Spotify, Apple Music and YouTube.",
+    ],
+  },
+  {
     version: "1.331.1",
     date: "December 23, 2026",
     tag: "Account",

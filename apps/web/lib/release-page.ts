@@ -4,7 +4,7 @@
 // (lib/release-page.test.ts). The I/O is lib/release-page-server.ts.
 
 import reservedSlugs from './release-page-reserved.json';
-import { isReleasedOn, orderPlatforms, type SmartLinkPlatform } from '@/lib/altlink/rules';
+import { isReleasedOn, type SmartLinkPlatform } from '@/lib/altlink/rules';
 
 /** Where release pages are shared from (#1615: the app answers on urganize.co). */
 export const RELEASE_PAGE_ORIGIN = 'https://urganize.co';
@@ -76,12 +76,29 @@ export function releasePhase(releaseDate: string | null | undefined, nowMs: numb
 
 export type StoreRow = { name: string; url: string };
 
-/** The stores Altlink has found, found ones only, in Altlink's order. */
+/**
+ * The stores a fan page lists: only the six African fans use, in this order
+ * (#1676). Altlink finds up to 18; the rest stay on the team's Distribute
+ * screen. Each key Altlink may send for a store maps to its row.
+ */
+export const FAN_PAGE_STORES: { keys: string[]; name: string }[] = [
+  { keys: ['audiomack'], name: 'Audiomack' },
+  { keys: ['boomplay'], name: 'Boomplay' },
+  { keys: ['spotify'], name: 'Spotify' },
+  { keys: ['apple', 'apple_music', 'apple-music'], name: 'Apple Music' },
+  { keys: ['youtube_music', 'youtube-music'], name: 'YouTube Music' },
+  { keys: ['youtube'], name: 'YouTube' },
+];
+
+/** Found stores with a safe https link, cut to FAN_PAGE_STORES and in its order. */
 export function storeRows(platforms: SmartLinkPlatform[] | null | undefined): StoreRow[] {
   if (!platforms?.length) return [];
-  return orderPlatforms(platforms)
-    .filter((p) => p.isActive && p.url && /^https:\/\//.test(p.url))
-    .map((p) => ({ name: p.name, url: p.url as string }));
+  const rows: StoreRow[] = [];
+  for (const store of FAN_PAGE_STORES) {
+    const found = platforms.find((p) => store.keys.includes(p.id) && p.isActive && p.url && /^https:\/\//.test(p.url));
+    if (found) rows.push({ name: store.name, url: found.url as string });
+  }
+  return rows;
 }
 
 export type PageSong = {

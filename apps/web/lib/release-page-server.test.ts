@@ -95,3 +95,4 @@ describe('shouldAskAltlink', () => {
     expect(shouldAskAltlink('lnk_x', t0 + 10 * 60_000)).toBe(true);
   });
 });
+

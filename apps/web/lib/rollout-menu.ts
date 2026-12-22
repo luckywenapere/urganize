@@ -93,6 +93,8 @@ export type RolloutMenuInput = {
   /** Delete rollout (moves it to Trash). Owner-only; the caller passes it only
    *  for the owner, so a teammate never sees a row the server would refuse. */
   deleteRollout?: RolloutMenuDialogAction | null;
+  /** The Fan page row (#1676): opens a sheet with the drop's public address. */
+  fanPage?: RolloutMenuDialogAction | null;
   /**
    * Show the Spend row. NOT a feature flag: spend is always built, and who may
    * see it is a per-person, per-rollout answer from the database (the owner and
@@ -143,7 +145,7 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
   });
 
   const dialog = (
-    key: 'share' | 'add-idea' | 'release-date' | 'change-artist' | 'mark-test' | 'archive' | 'delete',
+    key: 'share' | 'add-idea' | 'release-date' | 'change-artist' | 'mark-test' | 'archive' | 'delete' | 'fan-page',
     action: RolloutMenuDialogAction
   ): RolloutMenuEntry => ({
     key,
@@ -194,6 +196,7 @@ export function buildRolloutMenu(input: RolloutMenuInput): RolloutMenuEntry[] {
       ...scene('distribute', 'Distribute now'),
       isActive: activeScene === 'distribute' || activeScene === 'metadata' || activeScene === 'coverart',
     },
+    input.fanPage ? dialog('fan-page', input.fanPage) : null,
     // Urganize music (2026-11-21) has no row while the public music side is
     // closed (#1460): its songs had nowhere anyone could hear them. An old
     // ?scene=music link still opens the scene.

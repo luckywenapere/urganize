@@ -45,6 +45,8 @@ const TEAM_ACCESS_GROUPS = [
   // Share to socials (2026-09-23). A read, so any member of the team (and a
   // read-only guest) can make the posters for a rollout they can see.
   'share-card',
+  // Fan page address (2026-12-22, #1676): the menu's Fan page sheet.
+  'fan-page',
   'generate-status',
   'content-calendars',
   'content-posts',

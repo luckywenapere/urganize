@@ -82,20 +82,27 @@ describe('releasePhase', () => {
 });
 
 describe('storeRows', () => {
-  it('keeps only found stores with a real https link, in order', () => {
+  const store = (id: string, name: string, url: string | null = `https://x.example/${id}`) => ({ id, name, url, isActive: Boolean(url) });
+  it('shows only the six stores African fans use, in fan order (#1676)', () => {
     const rows = storeRows([
-      { id: 'a', name: 'Apple Music', url: null, isActive: false },
-      { id: 's', name: 'Spotify', url: 'https://open.spotify.com/x', isActive: true },
-      { id: 'b', name: 'Boomplay', url: 'javascript:alert(1)', isActive: true },
-      { id: 'y', name: 'YouTube Music', url: 'https://music.youtube.com/x', isActive: true },
+      store('amazon', 'Amazon'), store('spotify', 'Spotify'), store('youtube', 'YouTube'), store('kkbox', 'Kkbox'),
+      store('apple', 'Apple Music'), store('youtube-music', 'Youtube Music'), store('boomplay', 'Boomplay'),
+      store('audiomack', 'Audiomack'), store('deezer', 'Deezer'), store('tidal', 'TIDAL'),
     ]);
-    expect(rows).toEqual([
-      { name: 'Spotify', url: 'https://open.spotify.com/x' },
-      { name: 'YouTube Music', url: 'https://music.youtube.com/x' },
-    ]);
+    expect(rows.map((r) => r.name)).toEqual(['Audiomack', 'Boomplay', 'Spotify', 'Apple Music', 'YouTube Music', 'YouTube']);
+    expect(rows[0]).toEqual({ name: 'Audiomack', url: 'https://x.example/audiomack' });
   });
-  it('is empty with nothing found', () => {
+  it('drops missing stores and unsafe links', () => {
+    const rows = storeRows([
+      store('apple', 'Apple Music', null),
+      store('spotify', 'Spotify', 'https://open.spotify.com/x'),
+      { id: 'boomplay', name: 'Boomplay', url: 'javascript:alert(1)', isActive: true },
+    ]);
+    expect(rows).toEqual([{ name: 'Spotify', url: 'https://open.spotify.com/x' }]);
+  });
+  it('is empty with nothing found, or none of the six', () => {
     expect(storeRows(null)).toEqual([]);
+    expect(storeRows([store('tidal', 'TIDAL'), store('deezer', 'Deezer')])).toEqual([]);
   });
 });
 
