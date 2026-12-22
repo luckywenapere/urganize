@@ -119,6 +119,9 @@ export const RELEASE_MENU_ORDER = [
   // After the cover art too (2026-10-16), since its handoff checklist hands it
   // to the distributor.
   'distribute',
+  // Fan page (2026-12-22, #1676): the public page distributing and selling
+  // produce, so it sits right under Distribute now.
+  'fan-page',
   // Urganize music (2026-11-21): put a song from this rollout where anyone can
   // listen. After Distribute, because that is the paperwork for the streaming
   // services and this is the quick one, and before the general file cabinet.
@@ -276,6 +279,7 @@ const GROUP_BY_KEY: Record<ReleaseMenuKey, RolloutMenuGroupKey> = {
   coverart: 'release',
   files: 'release',
   distribute: 'release',
+  'fan-page': 'release',
   music: 'release',
   pitch: 'promote',
   pitchkit: 'promote',

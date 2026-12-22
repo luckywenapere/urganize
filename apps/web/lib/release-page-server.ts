@@ -67,6 +67,33 @@ export async function loadReleasePage(
     .maybeSingle();
   const row = (error ? null : data) as Row | null;
   if (!row) return null;
+  return buildReleasePage(admin, row, now, options);
+}
+
+/**
+ * The team's view of its fan page (#1676): the address when the page has
+ * something to show, else null. Someone who may write claims the address the
+ * first time; a read-only guest only reads it.
+ */
+export async function loadFanPageLink(
+  admin: Db,
+  releaseId: string,
+  canWrite: boolean,
+  now = Date.now(),
+  options: { client?: AltlinkClient } = {}
+): Promise<{ url: string | null }> {
+  const { data, error } = await admin.from('releases').select(RELEASE_COLUMNS).eq('id', releaseId).maybeSingle();
+  const row = (error ? null : data) as Row | null;
+  if (!row || !(await buildReleasePage(admin, row, now, options))) return { url: null };
+  return { url: canWrite ? await ensureReleasePageUrl(admin, releaseId) : await readReleasePageUrl(admin, releaseId) };
+}
+
+async function buildReleasePage(
+  admin: Db,
+  row: Row,
+  now: number,
+  options: { client?: AltlinkClient }
+): Promise<ReleasePageData | null> {
   const releaseId = text(row.id);
 
   const [summaries, smartLink, covers] = await Promise.all([
@@ -107,10 +134,11 @@ export async function loadReleasePage(
 
   const live = smartLink && smartLink.url && smartLink.status !== 'failed' && smartLink.status !== 'pending';
   const smartLinkUrl = live && /^https:\/\//.test(smartLink!.url as string) ? (smartLink!.url as string) : null;
-  let stores = storeRows(Array.isArray(smartLink?.platforms) ? (smartLink!.platforms as SmartLinkPlatform[]) : null);
+  const saved = Array.isArray(smartLink?.platforms) ? (smartLink!.platforms as SmartLinkPlatform[]) : [];
+  let stores = storeRows(saved);
   // A live link with no stores saved yet (#1645): ask Altlink once, at most
   // every 10 minutes per link on this server, so fans never trigger a burst.
-  if (smartLinkUrl && !stores.length && smartLink?.altlink_link_id && shouldAskAltlink(smartLink.altlink_link_id, now)) {
+  if (smartLinkUrl && !saved.length && smartLink?.altlink_link_id && shouldAskAltlink(smartLink.altlink_link_id, now)) {
     const client = options.client ?? (isAltlinkConfigured() ? createAltlinkClient() : null);
     if (client) stores = storeRows(await refreshLinkPlatforms(admin, smartLink, client));
   }

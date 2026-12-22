@@ -180,6 +180,11 @@ const ShareSheet = dynamic(
   () => import('@/components/share/ShareSheet').then((m) => m.ShareSheet),
   { ssr: false }
 );
+// The drop menu's Fan page row (#1676). Renders nothing until a row opens it.
+const FanPageSheet = dynamic(
+  () => import('@/components/releases/FanPageSheet').then((m) => m.FanPageSheet),
+  { ssr: false }
+);
 // NOTE: the release scenes (Metadata / Calendar / Files / Press kit) are NOT
 // mounted here. They were briefly overlay windows mounted app-wide from this
 // file (2026-08-04), but the founder corrected that to an inline panel that
@@ -670,6 +675,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {SOCIAL_SHARE_ENABLED && isAuthenticated && !isAuthLoading && showWorkspaceChrome ? (
         <ShareSheet />
       ) : null}
+      {isAuthenticated && !isAuthLoading && showWorkspaceChrome ? <FanPageSheet /> : null}
       {/* Settings. Same gate as the share sheet: signed in, auth resolved, on a
           page with app chrome. showWorkspaceChrome already excludes a
           curator-only account, whose settings live under /curator. */}
