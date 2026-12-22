@@ -16,10 +16,14 @@
 //   pnpm check            everything
 //   pnpm check --only=web-test,web-lint   a subset, by name
 //   pnpm check --parallel                 lint and types side by side, then tests
+//
+// Only one check runs on a machine at a time (#1668, scripts/check-lock.mjs):
+// a second one waits and says which folder it is waiting for.
 
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { takeCheckLock } from './check-lock.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -63,6 +67,8 @@ if (only && selected.length !== only.length) {
   process.exit(2);
 }
 
+// One check at a time on this machine, whichever folder it runs from (#1668).
+await takeCheckLock({ folder: root });
 console.log(`Checking: ${selected.map((check) => check.name).join(', ')}`);
 const parallel = process.argv.includes('--parallel');
 const report = (result) => {
