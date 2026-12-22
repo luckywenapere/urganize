@@ -55,3 +55,4 @@ Each step goes live on its own, in order, after `pnpm check` passes and Oyin app
 - **All six steps live (22 Dec 2026, v1.326.3).** Deployed on Oyin's word. Still only for accounts that turn three tabs on with `?tabs=three` (`?tabs=two` turns it off); `NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS=false` turns it off for everyone.
 - **On for everyone (22 Dec 2026, v1.328.0, Oyin).** `resolvePhoneTabs` now answers three unless the account set `phone_tabs: 'two'` (`?tabs=two`); the store starts on three. `NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS=false` still turns it off for everyone.
 - **Project chats in Team chats (22 Dec 2026, v1.328.2, Oyin).** `GET /api/home/open-projects` lists open projects (Idea or Making) with `listRecordsInMaking`, the same scope as the assistant's project tools; `teamTabRooms` (tested) joins them to the drop chats, and `teamTabChats` orders both kinds by newest talk.
+- **Project chats live (22 Dec 2026, v1.328.2).** Deployed on Oyin's word.
