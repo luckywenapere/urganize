@@ -4,7 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, ChevronRight, Plus } from '@/components/icons';
-import { initialsFor } from '@/lib/swipe-nav';
+import { artistsTabAsksFirst, initialsFor } from '@/lib/swipe-nav';
+import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
+import { ROLLOUT_OFFER_COPY } from '@/lib/rollout-offer';
+import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { useAuthStore } from '@/lib/auth-store';
 import { artistsList } from '@/lib/artists-list';
 import { artistHref, isArtistPageEnabled } from '@/lib/artist-page';
@@ -355,7 +358,13 @@ function SwipeArtists({ loading, list, today }: { loading: boolean; list: Artist
   // after Linear's phone screen): the greeting, the box, three Try one cards,
   // then the artists under their own label. The pinned box at the bottom of
   // the screen is not drawn on this tab (SwipeFrame), so there is one box.
-  const askFirst = PHONE_ASK_ENABLED && rows.length > 0;
+  // With three tabs (#1621 step 5) the box sits at the bottom of every tab, so
+  // this tab opens on the next drop and ends with one main button.
+  const layout = useSwipeNavStore((state) => state.phoneTabs);
+  const three = layout === 'three';
+  const askFirst = artistsTabAsksFirst({ layout, chappiOn: PHONE_ASK_ENABLED, artistCount: rows.length });
+  const openPlanChoice = useShellStore((state) => state.openPlanChoice);
+  const showLabel = askFirst || three;
 
   return (
     <div className="pb-6">
@@ -368,16 +377,20 @@ function SwipeArtists({ loading, list, today }: { loading: boolean; list: Artist
       </div>
       {loading ? (
         <>
-          {PHONE_ASK_ENABLED ? (
+          {PHONE_ASK_ENABLED || three ? (
             <>
-              <HomeChatCardPhoneSkeleton />
+              {three ? (
+                <span aria-hidden="true" className="block h-[88px] animate-pulse rounded-2xl bg-bg-hover" />
+              ) : (
+                <HomeChatCardPhoneSkeleton />
+              )}
               {/* The Artists label above the rows, as the live Home draws it. */}
               <span aria-hidden="true" className="mt-6 flex h-6 items-center px-1.5">
                 <span className="h-4 w-16 animate-pulse rounded bg-bg-hover" />
               </span>
             </>
           ) : null}
-          <ul className={PHONE_ASK_ENABLED ? 'mt-2' : 'mt-[18px]'} aria-busy="true">
+          <ul className={PHONE_ASK_ENABLED || three ? 'mt-2' : 'mt-[18px]'} aria-busy="true">
           {[0, 1, 2].map((key) => (
             <li key={key} className="flex h-[76px] items-center gap-3.5 border-b border-content-primary/[0.07] px-1.5">
               <span className="h-[42px] w-[42px] shrink-0 animate-pulse rounded-full bg-bg-hover" />
@@ -385,6 +398,7 @@ function SwipeArtists({ loading, list, today }: { loading: boolean; list: Artist
             </li>
           ))}
         </ul>
+          {three ? <span aria-hidden="true" className="mt-5 block h-11 animate-pulse rounded-xl bg-bg-hover" /> : null}
         </>
       ) : rows.length === 0 ? (
         <div className="mt-2">
@@ -393,14 +407,15 @@ function SwipeArtists({ loading, list, today }: { loading: boolean; list: Artist
       ) : (
         <>
           {askFirst ? <HomeChatCard rows={rows} spotlight={spotlight} today={today} layout="phone" /> : null}
+          {three && spotlight ? <NextDropCard row={spotlight} /> : null}
           <OutNowCards className="mt-4" />
           <NextShowCard className="mt-4" />
-          {spotlight ? (
+          {spotlight && !three ? (
             <div className="mt-4">
               <NextDropCard row={spotlight} />
             </div>
           ) : null}
-          {askFirst ? (
+          {showLabel ? (
             <div className="mt-6 flex items-baseline justify-between px-1.5">
               <h2 className="text-base font-semibold text-content-primary">Artists</h2>
               <span className="text-[13px] text-content-secondary">{rows.length}</span>
@@ -439,6 +454,18 @@ function SwipeArtists({ loading, list, today }: { loading: boolean; list: Artist
               );
             })}
           </ul>
+          {three ? (
+            <button
+              type="button"
+              onClick={() => {
+                captureAnalyticsEvent({ name: 'rollout_offer_plan', properties: { from: 'artists_tab' } });
+                openPlanChoice();
+              }}
+              className="motion-focus motion-press mt-5 flex h-11 w-full items-center justify-center rounded-xl bg-content-primary text-[15px] font-semibold text-bg-base"
+            >
+              {ROLLOUT_OFFER_COPY.planCta}
+            </button>
+          ) : null}
         </>
       )}
     </div>

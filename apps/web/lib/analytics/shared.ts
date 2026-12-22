@@ -196,7 +196,7 @@ export interface AnalyticsEventPropertiesMap {
   /** "Bring your team in" was skipped (URG-274). */
   onboarding_invite_skipped: EmptyAnalyticsProperties;
   /** A rollout offer's "Plan a rollout" (2026-10-24, lib/rollout-offer.ts). */
-  rollout_offer_plan: { from: 'home' | 'empty_state' };
+  rollout_offer_plan: { from: 'home' | 'empty_state' | 'artists_tab' };
   /** Not now on Home's "Got a release coming?". */
   rollout_offer_dismissed: { from: 'home' };
   /** Rollout ideas (2026-10-26, lib/rollout-ideas.ts). A note was added on a

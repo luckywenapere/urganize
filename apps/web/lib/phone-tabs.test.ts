@@ -138,3 +138,17 @@ describe('the chat box with three tabs', () => {
     expect(chatCloseTarget(null)).toBe('home');
   });
 });
+
+describe('the Artists tab with three tabs (step 5)', () => {
+  it('draws no ask card: the box at the bottom does that job', async () => {
+    const { artistsTabAsksFirst } = await import('./swipe-nav');
+    expect(artistsTabAsksFirst({ layout: 'three', chappiOn: true, artistCount: 3 })).toBe(false);
+  });
+
+  it('keeps the ask card in the two-tab layout, as today', async () => {
+    const { artistsTabAsksFirst } = await import('./swipe-nav');
+    expect(artistsTabAsksFirst({ layout: 'two', chappiOn: true, artistCount: 3 })).toBe(true);
+    expect(artistsTabAsksFirst({ layout: 'two', chappiOn: true, artistCount: 0 })).toBe(false);
+    expect(artistsTabAsksFirst({ layout: 'two', chappiOn: false, artistCount: 3 })).toBe(false);
+  });
+});

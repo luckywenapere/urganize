@@ -464,3 +464,10 @@ export function initialsFor(name: string | null | undefined): string {
   const last = words.length > 1 ? words[words.length - 1][0] ?? '' : words[0][1] ?? '';
   return (first + last).toUpperCase();
 }
+
+/** Whether the phone Artists list opens with the ask card (#1339). With three
+ *  tabs (#1621 step 5) the box at the bottom of every tab does that job, so
+ *  the tab opens on the next drop instead. */
+export function artistsTabAsksFirst(input: { layout: PhoneTabs; chappiOn: boolean; artistCount: number }): boolean {
+  return input.layout === 'two' && input.chappiOn && input.artistCount > 0;
+}

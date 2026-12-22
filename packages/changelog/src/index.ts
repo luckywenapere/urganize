@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.324.5",
+    date: "December 22, 2026",
+    tag: "Team",
+    listed: false,
+    highlights: [
+      "With the new phone tabs, Artists opens on your next drop and ends with one button to plan a drop.",
+    ],
+  },
+  {
     version: "1.324.4",
     date: "December 22, 2026",
     tag: "Drops",
