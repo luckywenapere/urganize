@@ -65,6 +65,22 @@ function toRows<T extends HomeTaskInput>(open: T[], today: string): HomeTaskRow<
 export type HomeFocusTask = HomeTaskInput & PlanFocusTask;
 
 /**
+ * Is this task the viewer's? Given to them, or given to nobody on a drop the
+ * viewer owns (Oyin, 18 Dec 2026, #1614: someone has to do it, and the owner is
+ * who a team would ask). Home's list on a phone and the path both read this, so
+ * they never disagree. Without `ownedReleaseIds`, only work given to the viewer.
+ */
+export function isMyTask(
+  task: Pick<HomeTaskInput, 'assignedToUserId' | 'releaseId'>,
+  viewerId: string,
+  ownedReleaseIds?: ReadonlySet<string>
+): boolean {
+  if (!viewerId) return false;
+  if (task.assignedToUserId) return task.assignedToUserId === viewerId;
+  return Boolean(task.releaseId && ownedReleaseIds?.has(task.releaseId));
+}
+
+/**
  * The viewer's tasks worth showing on Home (#1206). A plan assigns every task
  * it makes to the rollout's owner (lib/release-templates/instantiate.ts), so
  * "assigned to me" alone is the whole plan: an owner with ten rollouts saw
@@ -77,27 +93,35 @@ export type HomeFocusTask = HomeTaskInput & PlanFocusTask;
  *     without it; it is history, not a late task.
  *
  * `releaseDayById` is each rollout's release day (YYYY-MM-DD, or null).
+ * `ownedReleaseIds`, when passed, also counts work given to nobody on those
+ * drops (isMyTask).
  */
 export function focusMyTasks<T extends HomeFocusTask>(
   tasks: readonly T[],
   viewerId: string,
   releaseDayById: ReadonlyMap<string, string | null>,
-  today: string
+  today: string,
+  ownedReleaseIds?: ReadonlySet<string>
 ): T[] {
   if (!viewerId) return [];
   const key = selectKeyTaskIds(tasks as T[]);
   return tasks.filter((task) => {
-    if (task.assignedToUserId !== viewerId || !isOpen(task) || !key.has(task.id)) return false;
+    if (!isMyTask(task, viewerId, ownedReleaseIds) || !isOpen(task) || !key.has(task.id)) return false;
     const releaseDay = task.releaseId ? dayOf(releaseDayById.get(task.releaseId) ?? null) : null;
     const due = dayOf(task.dueDate);
     return !(releaseDay && releaseDay < today && due && due < releaseDay);
   });
 }
 
-/** Open tasks assigned to the viewer, across every rollout they can see. */
-export function selectMyTasks<T extends HomeTaskInput>(tasks: readonly T[], viewerId: string, today: string): HomeTaskPick<T> {
+/** Open tasks that are the viewer's (isMyTask), across every rollout they can see. */
+export function selectMyTasks<T extends HomeTaskInput>(
+  tasks: readonly T[],
+  viewerId: string,
+  today: string,
+  ownedReleaseIds?: ReadonlySet<string>
+): HomeTaskPick<T> {
   if (!viewerId) return { open: 0, rows: [] };
-  const open = tasks.filter((task) => task.assignedToUserId === viewerId && isOpen(task));
+  const open = tasks.filter((task) => isMyTask(task, viewerId, ownedReleaseIds) && isOpen(task));
   return { open: open.length, rows: toRows(open, today).slice(0, HOME_TASK_LIMIT) };
 }
 
