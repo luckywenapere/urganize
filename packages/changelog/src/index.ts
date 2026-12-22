@@ -66,6 +66,14 @@ export type SiteStill = {
 // informally versioned until then. From v0.10.0 on, every release increments
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
+  {
+    version: "1.328.5",
+    date: "December 23, 2026",
+    tag: "App",
+    highlights: [
+      "On your phone, the keyboard no longer covers the box you are typing in. Every sheet and pop-up now moves above it.",
+    ],
+  },
   { version: "1.328.4", date: "December 23, 2026", tag: "Account", highlights: ["Settings are easier to read. Row names are darker, rows that open show an arrow, and the settings menu on a computer sits on a card."] },
   {
     version: "1.328.3",

@@ -2972,6 +2972,49 @@ body:focus-within .keyboard-hint {
   min-height: var(--app-viewport-height, 100dvh);
 }
 
+/* ── Sheets and pop-ups stay above the keyboard (#1662) ──────────────────
+   ONE rule for every sheet and pop-up, so no sheet has to remember it. It
+   applies only to the dialog that holds the field being typed in (the
+   :focus-within), and only while the keyboard is up, so nothing else moves.
+
+   A dialog is anything marked aria-modal="true" (DialogPanel does it). Its
+   FRAME is the position: fixed box that is the dialog itself or holds it
+   one or two levels down. On iOS that frame is sized to the layout viewport,
+   whose bottom is behind the keyboard, so a panel pinned to its bottom sat
+   under the keyboard with the field in it. Lifting the frame's bottom by the
+   measured inset, and pulling its top to wherever the visible region starts,
+   makes the frame exactly the part of the screen you can still see. Frames
+   sized with h-[100dvh] get height: auto, or the new bottom would do nothing.
+   Only frames that start at the top of the screen get a new top: a sheet
+   pinned to the bottom alone would otherwise be stretched to full height.
+
+   The panel then gets a max height of the visible region and scrolls, and
+   lib/keyboard-viewport.ts scrolls the field into view inside it. On Android
+   the viewport itself shrinks (interactiveWidget: resizes-content), the
+   inset is about 0, and only the max height and the scroll matter.
+
+   lib/keyboard-sheet-guard.test.ts fails if a sheet with a field is not
+   marked aria-modal, which is the only thing this rule needs. */
+:root[data-keyboard-open='true'] .fixed[aria-modal='true']:focus-within,
+:root[data-keyboard-open='true'] .fixed:has(> [aria-modal='true']:focus-within),
+:root[data-keyboard-open='true'] .fixed:has(> * > [aria-modal='true']:focus-within) {
+  bottom: var(--app-keyboard-inset, 0px);
+}
+:root[data-keyboard-open='true'] :is(.inset-0, .inset-y-0, .top-0):is(
+    .fixed[aria-modal='true']:focus-within,
+    .fixed:has(> [aria-modal='true']:focus-within),
+    .fixed:has(> * > [aria-modal='true']:focus-within)
+  ) {
+  top: var(--app-visual-top, 0px);
+  height: auto;
+  min-height: 0;
+}
+:root[data-keyboard-open='true'] [aria-modal='true']:focus-within {
+  max-height: var(--app-viewport-height, 100dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* The floating dock panel (the below-lg assistant surface when the mobile
    tab bar is off) has the same problem in its `fixed` form: `bottom: 1.25rem`
    is measured from the LAYOUT viewport's bottom edge, which on iOS is behind
