@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.4",
+    date: "December 24, 2026",
+    tag: "Account",
+    highlights: [
+      "Setting a new password looks like the sign-in page now, and shows at once.",
+      "On your phone, Pitch shows its outline while it loads, instead of a grey block.",
+    ],
+  },
+  {
     version: "1.334.3",
     date: "December 24, 2026",
     tag: "Drops",

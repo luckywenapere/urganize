@@ -1,8 +1,6 @@
-import { LoadingScreen } from '@urganize/ui';
+import { AuthFormSkeleton } from '@/components/loading/AuthFormSkeleton';
 
+// Shaped like the reset page (#1675): two password fields, a one-line sentence.
 export default function ResetPasswordLoading() {
-  return (
-    <LoadingScreen variant="form" eyebrow="Password reset" title="Opening reset form" />
-  );
+  return <AuthFormSkeleton fields={2} lines={1} />;
 }
-

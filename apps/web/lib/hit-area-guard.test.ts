@@ -19,7 +19,9 @@ const FILES = [
   'components/settings/WorkspaceArtistSection.tsx',
   'components/settings/ReferralInviteSection.tsx',
   'app/login/forgot-password/page.tsx',
-  'app/login/reset-password/page.tsx',
+  // Reset password's small control, Back to sign in, moved into the shared
+  // password-page frame (#1675).
+  'components/auth/AuthFormLayout.tsx',
   'app/curator/CuratorInboxPageClient.tsx',
   'components/directory/WorkRequestSheet.tsx',
   'components/home/NpsPrompt.tsx',
