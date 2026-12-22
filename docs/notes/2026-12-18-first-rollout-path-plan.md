@@ -1,6 +1,6 @@
-# Your path on Home: build plan (2026-12-18, #1614, plan only)
+# Your path on Home: build plan (2026-12-18, #1614)
 
-Oyin said yes to the mock `docs/mocks/home-with-path/mock.html` on 18 Dec 2026: Home on a phone is the morning brief, then **your path**, then what your team did. The path shows only your activities, going up the screen toward release day. Every step can be done by tapping, typing to the assistant or talking. This is the plan. No code is written until he says yes to it.
+Oyin said yes to the mock `docs/mocks/home-with-path/mock.html` on 18 Dec 2026: Home on a phone is the morning brief, then **your path**, then what your team did. The path shows only your activities, going up the screen toward release day. Every step can be done by tapping, typing to the assistant or talking. He said yes to the plan on 22 Dec. Step 1 (the rules, #1655) is merged; step 2 (the card, not on Home yet) is built.
 
 ## What changes, in plain words
 
