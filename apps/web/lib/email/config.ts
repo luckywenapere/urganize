@@ -45,6 +45,15 @@ export const SENDER_ALLOWLIST = [
   'wenapere@urganize.co',
   'alerts@urganize.co',
   'support@urganize.co',
+  // Everyday app mail, on its own subdomain (2026-12-22): a bad day for bulk
+  // mail on the root domain cannot hurt sign-in codes or notifications.
+  'notifications@team.urganize.co',
+  'verify@team.urganize.co',
+  'billing@team.urganize.co',
+  'alerts@team.urganize.co',
+  // Mail to many people at once, and Oyin's notes (2026-12-22).
+  'updates@hello.urganize.co',
+  'wenapere@hello.urganize.co',
 ] as const;
 
 export type AllowedSender = (typeof SENDER_ALLOWLIST)[number];

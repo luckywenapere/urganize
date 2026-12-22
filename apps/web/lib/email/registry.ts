@@ -48,13 +48,17 @@ export type EmailTemplateMeta = {
   replyTo?: AllowedSender | null;
 };
 
-/** Per-template senders (founder-approved mapping, 2026-10-16). Every address is
- *  on the ROOT domain urganize.co, which is verified in Resend (production had
- *  been sending from lucky@urganize.co). A template without its own sender
- *  goes out from notifications@ with replies to support@. */
+/** Per-template senders (founder-approved mapping, 2026-10-16; subdomains
+ *  2026-12-22). Everyday app mail (sign-in codes, notifications, billing,
+ *  alerts) goes out from team.urganize.co. Mail sent to many people at once
+ *  (announcements, admin notices) and Oyin's notes go out from
+ *  hello.urganize.co. Two subdomains, so a bad day for bulk mail can never stop
+ *  a sign-in code arriving. Replies go to root addresses, which Namecheap
+ *  forwards to Oyin. A template without its own sender goes out from
+ *  notifications@team with replies to support@. */
 export const DEFAULT_TEMPLATE_SENDER = {
   fromName: 'Urganize',
-  fromAddress: 'notifications@urganize.co',
+  fromAddress: 'notifications@team.urganize.co',
   replyTo: 'support@urganize.co',
 } as const satisfies { fromName: string; fromAddress: AllowedSender; replyTo: AllowedSender };
 
@@ -66,7 +70,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'The founder-note welcome, sent once when a self-signup finishes onboarding.',
     placeholderCopy: false,
     fromName: 'Oyin at Urganize',
-    fromAddress: 'wenapere@urganize.co',
+    fromAddress: 'wenapere@hello.urganize.co',
     replyTo: 'wenapere@urganize.co',
   },
   workspace_invite: {
@@ -76,7 +80,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Sent when someone is invited to a team, carrying the single-use accept link.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   credit_submission: {
@@ -86,7 +90,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells the release owner a collaborator submitted their credits.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   task_assigned: {
@@ -96,7 +100,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells someone an activity was assigned to them.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   work_request: {
@@ -106,7 +110,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells a directory member someone is asking them to work on a release.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   claim_invite: {
@@ -116,7 +120,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Sent when a drop owner invites a credited collaborator to claim their unclaimed profile.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   claim_code: {
@@ -126,7 +130,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'The six-digit code that proves a claim, sent to the email already on the credit (URG-305).',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'verify@urganize.co',
+    fromAddress: 'verify@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   claim_auto_invite: {
@@ -137,7 +141,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Sent once, on its own, to a credited collaborator with an unclaimed page when the drop has come out. Behind NEXT_PUBLIC_FEATURE_CLAIM_AUTO_EMAIL. Copy in lib/claim-email-copy.ts.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   claim_reminder: {
@@ -148,7 +152,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'The one reminder, 7 days after the automatic claim email, if the page is still unclaimed and nobody sent a newer link. Copy in lib/claim-email-copy.ts.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   directory_invite: {
@@ -159,7 +163,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Sent when a manager invites someone they work with into the Directory and types their email. Carries the /welcome link to their private profile.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   work_request_answer: {
@@ -169,7 +173,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells the asker whether the person is interested, and hands over contact on yes.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   referral_reward: {
@@ -179,7 +183,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells a team it earned credits because a team it invited made its first payment.',
     placeholderCopy: false,
     fromName: 'Urganize Billing',
-    fromAddress: 'billing@urganize.co',
+    fromAddress: 'billing@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   waitlist_joined: {
@@ -189,7 +193,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells a held account its place in line and asks it to share its link. Sent once.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   artist_verification: {
@@ -199,7 +203,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells the team where an artist stands: screenshot received, verified, needs a new screenshot, badge removed, taken down or brought back.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   team_admin_notice: {
@@ -209,7 +213,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Tells a team owner the founder gave the team free access or extended its free trial. Sent for every such change, including earlier ones.',
     placeholderCopy: false,
     fromName: 'Urganize Billing',
-    fromAddress: 'billing@urganize.co',
+    fromAddress: 'updates@hello.urganize.co',
     replyTo: 'support@urganize.co',
   },
   release_out_now: {
@@ -220,7 +224,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Sent once to each person on the artist team on release day, when the smart link exists: the song is out, with the link (#1090).',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   release_payback_question: {
@@ -232,7 +236,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     // The question is the brief's; the sentence after it is marked TODO(copy).
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   founder_billing_alert: {
@@ -242,7 +246,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Operational billing alerts to the founder.',
     placeholderCopy: false,
     fromName: 'Urganize Alerts',
-    fromAddress: 'alerts@urganize.co',
+    fromAddress: 'alerts@team.urganize.co',
     replyTo: null,
   },
   notify_admin: {
@@ -252,7 +256,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'A walled teammate asking their admin to activate the plan.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   pay_link: {
@@ -262,7 +266,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Emailed to the owner on request from the iPhone app, where payment cannot be taken.',
     placeholderCopy: false,
     fromName: 'Urganize Billing',
-    fromAddress: 'billing@urganize.co',
+    fromAddress: 'billing@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   song_purchase: {
@@ -272,7 +276,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Sent to a fan when they buy a song on its buy page (#1544): the download link.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   pitch_notice: {
@@ -285,7 +289,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     // placeholder. The feature is switched off until launch regardless.
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   front_desk_digest: {
@@ -296,7 +300,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'AI front desk: once a day, the questions artists asked a curator that AI could not answer from their terms. Never sent when there are none.',
     placeholderCopy: false,
     fromName: 'Urganize AI',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   founder_ops_alert: {
@@ -306,7 +310,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'Curator pitch payment problems that need the founder (reviews, mismatches, failed refunds), and each answer to the feedback form.',
     placeholderCopy: false,
     fromName: 'Urganize Alerts',
-    fromAddress: 'alerts@urganize.co',
+    fromAddress: 'alerts@team.urganize.co',
     replyTo: null,
   },
   onboarding_step: {
@@ -319,7 +323,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     // EMAIL_ONBOARDING_SEQUENCE=on, which is the approval.
     placeholderCopy: false,
     fromName: 'Oyin at Urganize',
-    fromAddress: 'wenapere@urganize.co',
+    fromAddress: 'wenapere@hello.urganize.co',
     replyTo: 'wenapere@urganize.co',
   },
   self_serve_nudge: {
@@ -330,7 +334,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Self-serve checkout: one note on day 1, 3 or 7 to a team that paid at checkout, only while that step is undone. Copy in lib/self-serve.ts (nudgeEmailCopy).',
     placeholderCopy: false,
     fromName: 'Oyin at Urganize',
-    fromAddress: 'wenapere@urganize.co',
+    fromAddress: 'wenapere@hello.urganize.co',
     replyTo: 'wenapere@urganize.co',
   },
   renewal_reminder: {
@@ -341,7 +345,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Self-serve checkout: 7, 3 and 1 days before a period paid by bank transfer ends, with the payer account number. Copy in lib/self-serve.ts (renewalEmailCopy).',
     placeholderCopy: false,
     fromName: 'Urganize Billing',
-    fromAddress: 'billing@urganize.co',
+    fromAddress: 'billing@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   signup_nudge: {
@@ -352,7 +356,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'One note the next morning to someone who made an account and did not finish sign-up, once. From the morning cron. Copy in lib/email/signup-nudge.ts.',
     placeholderCopy: false,
     fromName: 'Oyin at Urganize',
-    fromAddress: 'wenapere@urganize.co',
+    fromAddress: 'wenapere@hello.urganize.co',
     replyTo: 'wenapere@urganize.co',
   },
   card_trial_reminder: {
@@ -363,7 +367,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Card trial for customers abroad: the day before the first charge, once, with the way to cancel. Copy in lib/bachs-trial.ts (cardTrialReminderCopy).',
     placeholderCopy: false,
     fromName: 'Oyin at Urganize',
-    fromAddress: 'wenapere@urganize.co',
+    fromAddress: 'wenapere@hello.urganize.co',
     replyTo: 'wenapere@urganize.co',
   },
   curator_application_approved: {
@@ -374,7 +378,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Sent when an admin approves a playlist owner who applied at /curator/apply with an email address. Carries the single-use /curator/join link.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   help_request: {
@@ -385,7 +389,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Self-serve checkout: a customer’s message from the in-app Help, sent to the founder with their team, plan, page and version. Reply-To is the customer.',
     placeholderCopy: false,
     fromName: 'Urganize Help',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: null,
   },
   chat_mention: {
@@ -396,7 +400,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Sent when someone tags a teammate with @Name, or the whole team with @everyone, in a drop chat.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   chime_in: {
@@ -410,7 +414,7 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
       'Sent when someone is asked to chime in on a drop, and to the owner when someone adds a note to its ideas.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'notifications@urganize.co',
+    fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },
   announcement: {
@@ -420,8 +424,8 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     description: 'An email the founder wrote and sent from /admin/emails/new.',
     placeholderCopy: false,
     fromName: 'Urganize',
-    fromAddress: 'hello@urganize.co',
-    replyTo: 'hello@urganize.co',
+    fromAddress: 'updates@hello.urganize.co',
+    replyTo: 'support@urganize.co',
   },
 };
 
