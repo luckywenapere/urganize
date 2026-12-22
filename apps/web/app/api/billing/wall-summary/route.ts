@@ -89,7 +89,7 @@ async function readWallV2Facts(
             .not('status', 'in', '(done,cancelled)')
         ),
       ]);
-      facts.nextRelease = { title: picked.title, releaseDate: picked.release_date, stepsTotal, stepsOpen };
+      facts.nextRelease = { id: picked.id, title: picked.title, releaseDate: picked.release_date, stepsTotal, stepsOpen };
     }
   } catch {
     // The headline has a line for a team with no rollout.

@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRICING_TIERS, type PricingTierId } from '@urganize/pricing';
+import { HOME_PATH } from './home-path';
 import {
+  keepPaidRollout,
+  paidScreen,
+  readPaidRollout,
   nextPaymentDay,
   pickWallRelease,
   planRowPrice,
@@ -313,5 +317,59 @@ describe('isWallFirstPlan', () => {
     expect(isWallFirstPlan({ ...base, isReadOnly: true })).toBe(false);
     expect(isWallFirstPlan({ ...base, isUpgradeIntent: true })).toBe(false);
     expect(isWallFirstPlan({ ...base, state: 'paid' })).toBe(false);
+  });
+});
+
+describe('paidScreen (screen 8, #1683)', () => {
+  const now = new Date('2026-12-22T10:00:00Z');
+  const rollout = { id: 'rel 1', title: 'Lagos Love' };
+
+  it('names the plan, the amount, the next payment and the rollout', () => {
+    expect(paidScreen({ plan: 'manager', amountMinor: 1_500_000, nextPaymentAt: '2027-01-22T10:00:00Z', rollout, now })).toEqual({
+      title: 'You are on Pro',
+      line: 'We received ₦15,000. Next payment: 22 Jan 2027. Your receipt is in your email.',
+      button: 'Open “Lagos Love”',
+      href: '/home?release=rel%201',
+    });
+  });
+
+  it('uses the on-screen name, not the code id', () => {
+    expect(paidScreen({ plan: 'pro', amountMinor: null, nextPaymentAt: null, rollout: null, now }).title).toBe(
+      `You are on ${PRICING_TIERS.pro.label}`
+    );
+  });
+
+  it('leaves out what it does not know and opens Home without a rollout', () => {
+    expect(paidScreen({ plan: 'legacy_thing', amountMinor: null, nextPaymentAt: null, rollout: null, now })).toEqual({
+      title: 'Your plan is active',
+      line: 'Your receipt is in your email.',
+      button: 'Open Home',
+      href: HOME_PATH,
+    });
+  });
+
+  it('never states a zero or broken amount', () => {
+    expect(paidScreen({ plan: 'solo', amountMinor: 0, nextPaymentAt: 'not a date', rollout: null, now }).line).toBe(
+      'Your receipt is in your email.'
+    );
+  });
+
+  it('shortens a long rollout title on the button', () => {
+    const long = { id: 'x', title: 'A very very long song title that goes on' };
+    expect(paidScreen({ plan: 'solo', amountMinor: null, nextPaymentAt: null, rollout: long, now }).button).toBe(
+      `Open “${wallTitle(long.title)}”`
+    );
+  });
+});
+
+describe('the rollout kept for the paid screen', () => {
+  it('reads back what was kept', () => {
+    expect(readPaidRollout(keepPaidRollout({ id: 'a', title: 'Song' }))).toEqual({ id: 'a', title: 'Song' });
+  });
+  it('ignores anything broken', () => {
+    expect(readPaidRollout(null)).toBeNull();
+    expect(readPaidRollout('{oops')).toBeNull();
+    expect(readPaidRollout(JSON.stringify({ id: '', title: 'x' }))).toBeNull();
+    expect(readPaidRollout(JSON.stringify({ id: 'a' }))).toBeNull();
   });
 });
