@@ -23,8 +23,9 @@ import {
 } from '@urganize/pricing';
 import type { CountableLimitKey } from './entitlements';
 
-/** Off unless set. With it off the wall is exactly the one from before. */
-export const isPlanWallV2Enabled = (): boolean => process.env.NEXT_PUBLIC_FEATURE_PLAN_WALL_V2 === 'true';
+/** On by default since 2026-12-22 (Oyin). NEXT_PUBLIC_FEATURE_PLAN_WALL_V2=false brings back the wall from before. */
+export const isPlanWallV2Enabled = (): boolean =>
+  String(process.env.NEXT_PUBLIC_FEATURE_PLAN_WALL_V2 ?? '').trim().toLowerCase() !== 'false';
 
 // ---------------------------------------------------------------- the facts
 

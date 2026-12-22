@@ -41,10 +41,11 @@ describe('the switch', () => {
     if (value !== undefined) vi.stubEnv('NEXT_PUBLIC_FEATURE_PLAN_WALL_V2', value);
     return (await import('./plan-wall-v2')).isPlanWallV2Enabled();
   };
-  it('is off unless set to true', async () => {
-    expect(await load()).toBe(false);
-    expect(await load('false')).toBe(false);
+  it('is on unless set to false', async () => {
+    expect(await load()).toBe(true);
     expect(await load('true')).toBe(true);
+    expect(await load('false')).toBe(false);
+    expect(await load(' FALSE ')).toBe(false);
   });
 });
 
