@@ -30,3 +30,30 @@ describe('you delegated on the Team tab', () => {
     expect(teamTabDelegated({ open: 7, rows })).toEqual({ open: 7, rows: rows.slice(0, 3) });
   });
 });
+
+describe('the rooms the Team tab reads', () => {
+  it('lists every drop and every open project as a chat', async () => {
+    const { teamTabRooms } = await import('./team-tab');
+    expect(
+      teamTabRooms({
+        releases: [{ id: 'r1', title: 'Lagos Nights' }],
+        projects: [{ id: 'p1', title: 'Water Sign EP' }],
+      })
+    ).toEqual([
+      { kind: 'rollout', id: 'r1', title: 'Lagos Nights' },
+      { kind: 'project', id: 'p1', title: 'Water Sign EP' },
+    ]);
+  });
+
+  it('orders project and drop chats together by newest talk', () => {
+    const rooms = [
+      { kind: 'rollout' as const, id: 'r1', title: 'Lagos Nights' },
+      { kind: 'project' as const, id: 'p1', title: 'Water Sign EP' },
+    ];
+    const summaries = {
+      'rollout:r1': { unread: 0, last: { text: 'a', at: '2026-12-21T10:00:00Z' } },
+      'project:p1': { unread: 1, last: { text: 'b', at: '2026-12-22T10:00:00Z' } },
+    };
+    expect(teamTabChats(rooms, summaries).map((room) => room.id)).toEqual(['p1', 'r1']);
+  });
+});
