@@ -146,7 +146,7 @@ export async function sendEmail<Id extends EmailTemplateId>(
   let text: string;
   try {
     const { renderEmail } = await import('./render');
-    const rendered = await renderEmail(element);
+    const rendered = await renderEmail(element, { title: subject });
     html = rendered.html;
     text = rendered.text;
   } catch (error) {
