@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { authHeaders } from '@/components/press-kits/press-kit-client';
 import { getInitials } from '@/lib/tasks';
 import { countDelegatedPeople, selectDelegated } from '@/lib/home-desktop/tasks';
-import { TEAM_TAB_LIMIT, teamTabChats, teamTabDelegated } from '@/lib/home/team-tab';
+import { TEAM_TAB_LIMIT, teamTabChats, teamTabDelegated, teamTabRooms } from '@/lib/home/team-tab';
 import { lagosToday } from '@/lib/next-records';
 import { TEAM_HREF } from '@/lib/team-page';
-import { isTeamChatOn, teamChatRoomKey, type TeamChatRoom } from '@/lib/team-chat';
+import { isTeamChatOn, teamChatRoomKey } from '@/lib/team-chat';
 import { useAuthStore } from '@/lib/auth-store';
 import { displayReleaseTitle } from '@/types/releases';
 import { useReleaseStore } from '@/stores/useReleaseStore';
@@ -18,11 +19,9 @@ import { TEAM_INVITE_HREF } from '@/components/home-desktop/HomeTeamRow';
 import { useTeamPage } from '@/components/team/useTeamPage';
 import { useTeamChatSummaries } from '@/components/team-chat/useTeamChatSummaries';
 
-type DropRoom = TeamChatRoom & { title: string };
-
 /**
  * The phone Team tab's two cards under the people (#1621 step 6, mock
- * docs/mocks/phone-three-tabs): the team chats people talked in, newest first,
+ * docs/mocks/phone-three-tabs): the drop and project chats people talked in, newest first,
  * and what you handed out. Each keeps three rows.
  */
 export function TeamTabCards() {
@@ -36,9 +35,33 @@ export function TeamTabCards() {
 
 function TeamChatsCard() {
   const releases = useReleaseStore((state) => state.releases);
-  const rooms = useMemo<DropRoom[]>(
-    () => releases.map((release) => ({ kind: 'rollout' as const, id: release.id, title: displayReleaseTitle(release.title) })),
-    [releases]
+  // Open projects have their own chats too (#1621); they are not in any store.
+  const [projects, setProjects] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const headers = await authHeaders();
+      if (!headers) return;
+      try {
+        const response = await fetch('/api/home/open-projects', { headers, cache: 'no-store' });
+        if (!response.ok) return;
+        const data = (await response.json()) as { projects?: { id: string; title: string }[] };
+        if (live) setProjects(data.projects ?? []);
+      } catch {
+        // Drop chats still show.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+  const rooms = useMemo(
+    () =>
+      teamTabRooms({
+        releases: releases.map((release) => ({ id: release.id, title: displayReleaseTitle(release.title) })),
+        projects,
+      }),
+    [releases, projects]
   );
   const { summaries, loaded, clear } = useTeamChatSummaries(rooms);
   const openChat = useTeamChatPanelStore((state) => state.open);

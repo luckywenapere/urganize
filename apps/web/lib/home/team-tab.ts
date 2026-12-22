@@ -19,3 +19,14 @@ export function teamTabChats<T extends TeamChatRoom>(rooms: T[], summaries: Reco
 export function teamTabDelegated<P extends { open: number; rows: readonly unknown[] }>(pick: P): P {
   return { ...pick, rows: pick.rows.slice(0, TEAM_TAB_LIMIT) };
 }
+
+/** Every chat the Team tab can show: one per drop, one per open project. */
+export function teamTabRooms(input: {
+  releases: { id: string; title: string }[];
+  projects: { id: string; title: string }[];
+}): (TeamChatRoom & { title: string })[] {
+  return [
+    ...input.releases.map((release) => ({ kind: 'rollout' as const, id: release.id, title: release.title })),
+    ...input.projects.map((project) => ({ kind: 'project' as const, id: project.id, title: project.title })),
+  ];
+}
