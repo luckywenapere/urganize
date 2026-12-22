@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.328.3",
+    date: "December 22, 2026",
+    tag: "Team",
+    highlights: [
+      "What your team did now shows when someone says how an activity went, and when a song gets onto a playlist.",
+    ],
+  },
+  {
     version: "1.328.2",
     date: "December 22, 2026",
     tag: "Team",

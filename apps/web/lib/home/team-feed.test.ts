@@ -108,3 +108,50 @@ describe('the finished status in the update log', () => {
     expect(finishedStatusOf({ title: 'x' })).toEqual({});
   });
 });
+
+describe('reviews and playlist adds in what your team did', () => {
+  it('says how an activity went, in plain words', () => {
+    const feed = buildTeamFeed(
+      base({
+        events: [
+          { kind: 'reviewed', actorId: 'kemi', taskId: 't1', rating: 'went_well', at: '2026-12-22T10:20:00Z' },
+          { kind: 'reviewed', actorId: 'tolu', taskId: 't2', rating: 'not_to_plan', at: '2026-12-22T09:00:00Z' },
+        ],
+      })
+    );
+    expect(feed[0].lines.map((line) => line.text)).toEqual([
+      'Kemi said “Cover art” went well',
+      'Tolu said “Press photos” did not go to plan',
+    ]);
+    expect(feed[0].lines[0].taskId).toBe('t1');
+  });
+
+  it('names the playlist a song got onto, and opens the drop', () => {
+    const feed = buildTeamFeed(
+      base({
+        events: [
+          { kind: 'playlisted', actorId: 'kemi', releaseId: 'r1', playlistName: 'Naija Fresh', at: '2026-12-22T15:30:00Z' },
+        ],
+      })
+    );
+    expect(feed[0].lines[0]).toMatchObject({
+      text: 'Kemi got “Lagos Nights” on a playlist',
+      sub: 'Naija Fresh playlist · Ayo Lane · 4:30 pm',
+      taskId: null,
+      releaseId: 'r1',
+    });
+  });
+
+  it('drops a playlist add on a drop you cannot open, and your own', () => {
+    const feed = buildTeamFeed(
+      base({
+        events: [
+          { kind: 'playlisted', actorId: 'kemi', releaseId: 'nope', playlistName: 'X', at: '2026-12-22T15:30:00Z' },
+          { kind: 'playlisted', actorId: 'me', releaseId: 'r1', playlistName: 'Y', at: '2026-12-22T15:30:00Z' },
+        ],
+        releases: [base().releases[0]],
+      })
+    );
+    expect(feed).toEqual([]);
+  });
+});

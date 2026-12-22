@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   TASK_ACTIVITY_TABLE,
+  TASK_OUTCOMES_TABLE,
   loadProfilesByIds,
   loadWorkspaceAccessContext,
   requireAuthenticatedAdmin,
 } from '@/lib/tasks-server';
 import { TaskService } from '@/lib/services/task-service';
+import { ReleaseService } from '@/lib/services/release-service';
 import type { TeamFeedEvent } from '@/lib/home/team-feed';
 
 // What your team did (#1621 step 4, #1613 mock): the raw events of the last
@@ -14,8 +16,11 @@ import type { TeamFeedEvent } from '@/lib/home/team-feed';
 //
 // Visibility: only tasks returned by getTasksForUser (the same access rules as
 // every task list) are read, so nothing here widens what anyone sees. Two
-// sources, both existing tables: an update that set the status to done
-// (task_activity, metadata.status since #1621) and comments (task_comments).
+// existing tables: an update that set the status to done (task_activity,
+// metadata.status since #1621), comments (task_comments), how an activity
+// went (task_outcomes) and playlist adds on the viewer's drops
+// (playlist_pitches with status added; the drops come from the same release
+// read as Home, so a pitch on a drop you cannot open never leaves).
 // No new table, no migration. Never breaks Home: a failure answers empty.
 
 export const dynamic = 'force-dynamic';
@@ -52,7 +57,7 @@ export async function GET(request: NextRequest) {
     const events: TeamFeedEvent[] = [];
     for (let i = 0; i < ids.length; i += CHUNK) {
       const chunk = ids.slice(i, i + CHUNK);
-      const [updates, comments] = await Promise.all([
+      const [updates, comments, outcomes] = await Promise.all([
         adminClient
           .from(TASK_ACTIVITY_TABLE)
           .select('task_id,actor_id,metadata,created_at')
@@ -67,7 +72,19 @@ export async function GET(request: NextRequest) {
           .gte('created_at', since)
           .order('created_at', { ascending: false })
           .limit(ROW_LIMIT),
+        adminClient
+          .from(TASK_OUTCOMES_TABLE)
+          .select('task_id,created_by,outcome,updated_at')
+          .in('task_id', chunk)
+          .gte('updated_at', since)
+          .limit(ROW_LIMIT),
       ]);
+      for (const row of (outcomes.data ?? []) as { task_id: string; created_by: string; outcome: string; updated_at: string }[]) {
+        if (row.outcome === 'went_well' || row.outcome === 'went_okay' || row.outcome === 'not_to_plan') {
+          events.push({ kind: 'reviewed', actorId: row.created_by, taskId: row.task_id, rating: row.outcome, at: row.updated_at });
+        }
+      }
+      if (outcomes.error) console.warn('[home/team-feed] reviews read failed:', outcomes.error.message);
       for (const row of (updates.data ?? []) as { task_id: string; actor_id: string | null; metadata: unknown; created_at: string }[]) {
         const metadata = (row.metadata ?? {}) as { status?: unknown };
         if (row.actor_id && metadata.status === 'done') {
@@ -81,8 +98,43 @@ export async function GET(request: NextRequest) {
       if (comments.error) console.warn('[home/team-feed] comments read failed:', comments.error.message);
     }
 
+    // Playlist adds on drops the viewer can open, from the same release read as Home.
+    const releases = (await new ReleaseService(adminClient).getReleasesForUser(
+      user.id,
+      access.releaseOwnerIds,
+      access.artistScopeByOwnerId,
+      access.releaseScopeByOwnerId
+    )) as { id: string }[];
+    const releaseIds = releases.map((release) => release.id);
+    for (let i = 0; i < releaseIds.length; i += CHUNK) {
+      const pitches = await adminClient
+        .from('playlist_pitches')
+        .select('release_id,created_by,playlist_name,responded_at,updated_at')
+        .in('release_id', releaseIds.slice(i, i + CHUNK))
+        .eq('status', 'added')
+        .gte('updated_at', since)
+        .limit(ROW_LIMIT);
+      if (pitches.error) console.warn('[home/team-feed] pitches read failed:', pitches.error.message);
+      for (const row of (pitches.data ?? []) as {
+        release_id: string | null;
+        created_by: string | null;
+        playlist_name: string;
+        responded_at: string | null;
+        updated_at: string;
+      }[]) {
+        if (!row.release_id || !row.created_by) continue;
+        events.push({
+          kind: 'playlisted',
+          actorId: row.created_by,
+          releaseId: row.release_id,
+          playlistName: row.playlist_name,
+          at: row.responded_at ?? row.updated_at,
+        });
+      }
+    }
+
     // Only the tasks the events name travel back.
-    const named = new Set(events.map((event) => event.taskId));
+    const named = new Set(events.flatMap((event) => ('taskId' in event ? [event.taskId] : [])));
     const sent: typeof tasks = {};
     for (const id of named) sent[id] = tasks[id];
     const profiles = await loadProfilesByIds(adminClient, events.map((event) => event.actorId));
