@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.326.0",
+    date: "December 22, 2026",
+    title: "Tell Chappi about a show and it adds it",
+    tag: "AI",
+    highlights: [
+      "Mention a show in chat, like \"I'm performing at Hard Rock on the 27th\", and Chappi asks if it should add it to your shows. Tap Yes and it's there, with your prep planned.",
+    ],
+  },
+  {
     version: "1.325.2",
     date: "December 22, 2026",
     tag: "App",

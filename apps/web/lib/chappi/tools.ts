@@ -42,6 +42,7 @@ import { POSTING_PLAN_TOOLS } from './tool-families/posting-plan';
 import { PRESS_KIT_TOOLS } from './tool-families/press-kits';
 import { PROMO_TOOLS } from './tool-families/promo';
 import { RECORD_TOOLS } from './tool-families/records';
+import { SHOW_TOOLS } from './tool-families/shows';
 import { RELEASE_TOOLS } from './tool-families/releases';
 import { TEAM_TOOLS } from './tool-families/team';
 import type { ChappiTool } from './tool-families/shared';
@@ -76,6 +77,7 @@ export const CHAPPI_TOOLS: ChappiTool[] = [
   ...ARTIST_TOOLS,
   ...ARTIST_FACT_TOOLS,
   ...RECORD_TOOLS,
+  ...SHOW_TOOLS,
   ...POSTING_PLAN_TOOLS,
   ...FILE_TOOLS,
   ...DIRECTORY_TOOLS,
