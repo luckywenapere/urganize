@@ -177,12 +177,14 @@ export const PHONE_TABS_METADATA_KEY = 'phone_tabs';
 export const PHONE_TABS_QUERY_KEY = 'tabs';
 
 /**
- * Three tabs only for an account that asked (Oyin first, then everyone). The
+ * Three tabs for everyone (on 22 Dec 2026); an account that set ?tabs=two keeps two. The
  * build flag NEXT_PUBLIC_FEATURE_PHONE_THREE_TABS='false' is the kill switch.
  */
 export function resolvePhoneTabs(input: { allOff?: boolean; metadata: Record<string, unknown> | null | undefined }): PhoneTabs {
   if (input.allOff) return 'two';
-  return input.metadata?.[PHONE_TABS_METADATA_KEY] === 'three' ? 'three' : 'two';
+  // On for everyone since 22 Dec 2026 (Oyin, #1621); ?tabs=two keeps an
+  // account on the old two tabs.
+  return input.metadata?.[PHONE_TABS_METADATA_KEY] === 'two' ? 'two' : 'three';
 }
 
 /** What a ?tabs= value asks for. */

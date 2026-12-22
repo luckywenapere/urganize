@@ -86,7 +86,7 @@ export const useSwipeNavStore = create<SwipeNavState>((set, get) => ({
   go: null,
   handoff: null,
   homeAsk: false,
-  phoneTabs: 'two',
+  phoneTabs: THREE_TABS_OFF ? 'two' : 'three',
   phoneTabsKnown: false,
   lastTab: null,
   setLastTab: (key) => set({ lastTab: key }),
