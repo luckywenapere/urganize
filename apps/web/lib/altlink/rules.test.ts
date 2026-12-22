@@ -129,6 +129,20 @@ describe('payloads', () => {
     });
     expect(link).toMatchObject({ id: 'lnk_1', url: 'https://altlink.co/free-mind', claimUrl: 'https://altlink.co/claim/x' });
   });
+  it('lists the big stores first, then the rest A to Z, and fixes saved names', () => {
+    const row = (id: string, name: string) => ({ id, name, url: `https://x.example/${id}`, isActive: true });
+    const saved = [
+      row('amazon', 'Amazon'), row('iheartradio', 'Iheartradio'), row('kkbox', 'Kkbox'), row('jiosaavn', 'Jiosaavn'),
+      row('youtube-music', 'Youtube Music'), row('spotify', 'Spotify'), row('apple', 'Apple Music'), row('boomplay', 'Boomplay'),
+      row('audiomack', 'Audiomack'), row('youtube', 'YouTube'), row('beatport', 'Beatport'),
+    ];
+    const missing = { id: 'tidal', name: 'TIDAL', url: null, isActive: false };
+    expect(orderPlatforms([missing, ...saved]).map((p) => p.name)).toEqual([
+      'Spotify', 'Apple Music', 'Audiomack', 'Boomplay', 'YouTube Music', 'YouTube',
+      'Amazon Music', 'Beatport', 'iHeartRadio', 'JioSaavn', 'KKBOX',
+      'TIDAL',
+    ]);
+  });
   it('reads the documented stores field, destinations, with proper names', () => {
     // docs.altlink.co, The Link object: destinations: [{ platform, url, cta_label }].
     const link = readLink({

@@ -135,6 +135,14 @@ const PLATFORM_NAMES: Record<string, string> = {
   apple: 'Apple Music',
   youtube: 'YouTube',
   youtube_music: 'YouTube Music',
+  'youtube-music': 'YouTube Music',
+  amazon: 'Amazon Music',
+  iheartradio: 'iHeartRadio',
+  jiosaavn: 'JioSaavn',
+  kkbox: 'KKBOX',
+  qobuz: 'Qobuz',
+  beatport: 'Beatport',
+  flo: 'FLO',
   audiomack: 'Audiomack',
   boomplay: 'Boomplay',
   deezer: 'Deezer',
@@ -308,8 +316,24 @@ export function ctrPercent(ctr: number | null): number | null {
 }
 
 /** Store order on screen: found first, in Altlink's order. */
+/** The stores most fans use, shown first in this order (#1669). */
+const TOP_PLATFORMS = ['spotify', 'apple', 'audiomack', 'boomplay', 'youtube_music', 'youtube-music', 'youtube'];
+
+/**
+ * Stores as fans read them: found ones first, the big stores at the top, the
+ * rest A to Z, and each named by its key so a name saved badly ("Kkbox") reads
+ * right ("KKBOX") without touching stored rows.
+ */
 export function orderPlatforms(platforms: SmartLinkPlatform[]): SmartLinkPlatform[] {
-  return [...platforms.filter((p) => p.isActive && p.url), ...platforms.filter((p) => !(p.isActive && p.url))];
+  const named = platforms.map((p) => (PLATFORM_NAMES[p.id] ? { ...p, name: PLATFORM_NAMES[p.id] } : p));
+  const rank = (p: SmartLinkPlatform) => {
+    const i = TOP_PLATFORMS.indexOf(p.id);
+    return i === -1 ? TOP_PLATFORMS.length : i;
+  };
+  const byRank = (a: SmartLinkPlatform, b: SmartLinkPlatform) =>
+    rank(a) - rank(b) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+  const found = (p: SmartLinkPlatform) => Boolean(p.isActive && p.url);
+  return [...named.filter(found).sort(byRank), ...named.filter((p) => !found(p)).sort(byRank)];
 }
 
 export type SmartLinkPhase = 'none' | 'creating' | 'failed' | 'presave' | 'released';
