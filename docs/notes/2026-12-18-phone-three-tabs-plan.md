@@ -58,3 +58,4 @@ Each step goes live on its own, in order, after `pnpm check` passes and Oyin app
 - **Project chats live (22 Dec 2026, v1.328.2).** Deployed on Oyin's word.
 - **Reviews and playlist adds in What your team did (22 Dec 2026, v1.328.3, Oyin).** `task_outcomes` (how it went, on visible tasks, by `updated_at`) and `playlist_pitches` with status `added` on drops from the same release read as Home (`responded_at`, else `updated_at`; the actor is who sent the pitch). One line each, not grouped. Both features sit behind flags that default off (`NEXT_PUBLIC_FEATURE_TASK_OUTCOMES`, pitching), so these lines only show where those are on.
 - **Reviews and playlist adds live (23 Dec 2026, v1.328.3).** Deployed on Oyin's word.
+- **Path card on for everyone (23 Dec 2026, v1.330.0).** Oyin asked for it; `NEXT_PUBLIC_FEATURE_ROLLOUT_PATH` is now on unless set to 'false'. Shows on the three-tab phone Home while a drop is before release day. Counting (path step 5) was not in yet.
