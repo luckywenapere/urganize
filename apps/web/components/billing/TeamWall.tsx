@@ -49,6 +49,8 @@ import {
   wallStatTiles,
   type WallSummaryCounts,
 } from '@/lib/wall-summary';
+import { isAllowlistedEmail } from '@/lib/paywall-allowlist';
+import { resolveWallAudience } from '@/lib/wall-audience';
 import { isWallNeed, pickWallPlan, wallPlanBadge, wallPlanReason } from '@/lib/wall-plan';
 import { isOnboardingPersona } from '@/lib/onboarding';
 import {
@@ -260,6 +262,7 @@ export function TeamWall() {
   const needParam = searchParams.get('need');
   const need = isWallNeed(needParam) ? needParam : null;
   const isReadOnlyTeam = team?.state === 'read_only';
+  const audience = resolveWallAudience({ freePass: isAllowlistedEmail(user?.email), team });
 
   const trackedRef = useRef(false);
 
@@ -315,12 +318,11 @@ export function TeamWall() {
   }, [team, isDeliberateVisit]);
 
   // Access came back while they were sitting here (the webhook landed, or an
-  // admin comped them). Send them back into the app.
+  // admin comped them), or they hold a free pass. Send them back into the app.
+  const goesHome = !isDeliberateVisit && (audience === 'free_pass' || Boolean(team?.hasAccess));
   useEffect(() => {
-    if (!isDeliberateVisit && team?.hasAccess) {
-      router.replace(HOME_PATH);
-    }
-  }, [isDeliberateVisit, team?.hasAccess, router]);
+    if (goesHome) router.replace(HOME_PATH);
+  }, [goesHome, router]);
 
   // Tell the server a human is looking at the wall. It decides whether this is
   // the first hit or a return visit and whether the founder hears about it, so
@@ -550,7 +552,31 @@ export function TeamWall() {
 
   const ownerLabel = useMemo(() => team?.ownerName?.trim() || null, [team?.ownerName]);
 
-  if (isAuthLoading || isLoading) {
+  // Bigger and darker than a footer line usually is: on the wall it sits on the
+  // busy part of the picture (#1694).
+  const signedInLine = (
+    <p className="text-center text-[13px] leading-snug text-content-primary">
+      {user?.email ? (
+        <>
+          Signed in as {user.email}.{' '}
+          {/* This page has no app chrome, so without this a person on the
+              wrong account had no way off it. */}
+          <button
+            type="button"
+            onClick={() => {
+              void logout().then(() => router.push('/login'));
+            }}
+            className="underline underline-offset-4 hover:text-brand"
+          >
+            Not you? Sign out
+          </button>
+          .
+        </>
+      ) : null}
+    </p>
+  );
+
+  if (isAuthLoading || isLoading || (isAuthenticated && goesHome)) {
     return (
       <main className="min-h-screen px-4 py-12">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
@@ -573,6 +599,53 @@ export function TeamWall() {
           <Button variant="primary" onClick={() => router.push('/login?next=/locked')}>
             Sign in
           </Button>
+        </div>
+      </main>
+    );
+  }
+
+  // No team to talk about (#1722): a free pass has nothing to pay, and a failed
+  // load must not send an owner to ask their own admin. Above the iPhone branch,
+  // which would tell both that their trial has ended.
+  if (audience === 'free_pass' || audience === 'unknown') {
+    const isFreePass = audience === 'free_pass';
+    return (
+      <main className="min-h-screen px-4 py-12">
+        {PLAN_WALL_V2 ? <AppWallpaperMark /> : null}
+        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+          <Logo />
+          <Card padding="lg">
+            <div className="mb-6">
+              <h1 className="font-display text-section font-semibold text-content-primary">
+                {isFreePass ? 'You have free access.' : 'We could not load your plan.'}
+              </h1>
+              <p className="mt-2 text-body text-content-secondary">
+                {isFreePass
+                  ? 'The full app is open to you. There is nothing to pay.'
+                  : 'Check your connection and try again. Your work is safe.'}
+              </p>
+            </div>
+            {isFreePass ? (
+              <Button variant="primary" onClick={() => router.push(HOME_PATH)}>
+                Go to Home
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (!userId) return;
+                  setIsLoading(true);
+                  void getTeamAccessClient(userId, { force: true }).then((snapshot) => {
+                    setTeam(snapshot);
+                    setIsLoading(false);
+                  });
+                }}
+              >
+                Try again
+              </Button>
+            )}
+          </Card>
+          {signedInLine}
         </div>
       </main>
     );
@@ -630,7 +703,7 @@ export function TeamWall() {
     );
   }
 
-  const isOwner = Boolean(team?.isOwnerOrAdmin);
+  const isOwner = audience === 'owner';
   // The X-style plan cards (2026-10-26) whenever an owner can pay by card here.
   // iOS, the legacy picker and "nothing to buy" keep the single card below.
   const showCards = isOwner && PRICING_V2 && canCheckOut && !isIOSNativeApp;
@@ -1077,27 +1150,7 @@ export function TeamWall() {
             app is behind the wall. Renders nothing with credits off or no balance. */}
         <WallUrgansCard hideBuyRow={showCreditsOffer} />
 
-        {/* Bigger and darker than a footer line usually is: on the wall it sits on
-            the busy part of the picture (#1694). */}
-        <p className="text-center text-[13px] leading-snug text-content-primary">
-          {user?.email ? (
-            <>
-              Signed in as {user.email}.{' '}
-              {/* This page has no app chrome, so without this a person on the
-                  wrong account had no way off it. */}
-              <button
-                type="button"
-                onClick={() => {
-                  void logout().then(() => router.push('/login'));
-                }}
-                className="underline underline-offset-4 hover:text-brand"
-              >
-                Not you? Sign out
-              </button>
-              .
-            </>
-          ) : null}
-        </p>
+        {signedInLine}
       </div>
     </main>
   );

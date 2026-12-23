@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.4",
+    date: "December 24, 2026",
+    tag: "Account",
+    highlights: [
+      "If your plan does not load, the plan page now says so and lets you try again. Before, it could tell you to ask your team admin, even if that is you.",
+    ],
+  },
+  {
     version: "1.333.3",
     date: "December 24, 2026",
     tag: "Team",
