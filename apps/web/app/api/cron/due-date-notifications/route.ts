@@ -19,6 +19,7 @@ import { runOnTheRiseSweep } from '@/lib/featured-shelves-server';
 import { purgeExpiredReleases } from '@/lib/rollout-trash-server';
 import { runWhatsappChaseSweep } from '@/lib/whatsapp/server';
 import { runShowWeeklyPush } from '@/lib/shows/weekly-server';
+import { runShowDebriefPush } from '@/lib/shows/debrief-server';
 import { runOutNowSweep } from '@/lib/release-out-now/server';
 import { runTestReleaseSweep } from '@/lib/test-release-sweep-server';
 
@@ -172,6 +173,10 @@ export async function GET(request: NextRequest) {
   // nothing on other days. Never throws.
   const showWeekly = await runShowWeeklyPush(adminClient);
 
+  // The morning after a show (#1678): one push asking how it went, to whoever
+  // booked it and everyone with a prep step on it. Never throws.
+  const showDebrief = await runShowDebriefPush(adminClient);
+
   // Release day on its own (#1090): songs out today or yesterday. A linked
   // artist's song is matched and its smart link made; then each team whose link
   // exists is emailed that the song is out, once. Own time budget, never throws.
@@ -193,6 +198,7 @@ export async function GET(request: NextRequest) {
     testReleaseSweep,
     whatsappSweep,
     showWeekly,
+    showDebrief,
     trashPurge,
     trialSweep,
     directorySweep,

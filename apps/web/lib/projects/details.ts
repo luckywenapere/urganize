@@ -15,6 +15,7 @@ import {
   SHOW_SLOTS,
   SHOW_STYLES,
 } from '../shows/playbook';
+import { DEBRIEF_MOODS, DEBRIEF_TEXT_MAX } from '../shows/debrief';
 
 type FieldKind =
   | { kind: 'int'; min: number; max: number }
@@ -77,6 +78,10 @@ const FIELDS: Record<ProjectType, Record<string, FieldKind>> = {
     setup: { kind: 'choice', options: SHOW_SETUPS },
     career_stage: { kind: 'choice', options: SHOW_CAREER_STAGES },
     style: { kind: 'choice', options: SHOW_STYLES },
+    // The debrief the morning after (#1678, lib/shows/debrief.ts).
+    debrief_mood: { kind: 'choice', options: DEBRIEF_MOODS },
+    debrief_worked: { kind: 'text', max: DEBRIEF_TEXT_MAX },
+    debrief_change: { kind: 'text', max: DEBRIEF_TEXT_MAX },
   },
 };
 

@@ -1,7 +1,8 @@
 'use client';
 
 // The next show on Home (#1623, mock screens 1 and 2): the day and the venue,
-// this week's prep step with Done, and one tip from Chappi. Renders nothing
+// this week's prep step with Done, and one tip from Chappi. For a week after a
+// show it asks how it went instead (#1678). Renders nothing
 // while it loads and when there is no show coming, like Out now, so Home
 // never reserves space for a card most people will not have.
 
@@ -45,6 +46,28 @@ export function NextShowCard({ className = '' }: { className?: string }) {
   }, []);
 
   if (!show) return null;
+  if (show.askDebrief) {
+    return (
+      <section
+        aria-label="How the show went"
+        className={`flex items-center justify-between gap-3 rounded-2xl border border-stroke-default bg-bg-surface px-4 py-3.5 lg:px-5 lg:py-4 ${className}`}
+      >
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-content-secondary">
+            {showDayLabel(show.showDate)}
+            {show.artistName ? ` · ${show.artistName}` : ''}
+          </p>
+          <h2 className="mt-0.5 text-[20px] font-semibold text-content-primary">How did {show.venue ?? 'the show'} go?</h2>
+        </div>
+        <Link
+          href={projectHref(show.artistId, show.id)}
+          className="motion-focus motion-press inline-flex min-h-11 shrink-0 items-center rounded-full bg-content-primary px-5 text-sm font-medium text-content-inverse"
+        >
+          Answer
+        </Link>
+      </section>
+    );
+  }
   const today = lagosToday();
   const countdown = countdownLabel(show.showDate, today);
   const step = show.nextStep;

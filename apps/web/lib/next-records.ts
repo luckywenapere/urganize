@@ -111,6 +111,9 @@ export type NextRecord = {
   /** A song's music video (#1618), read with the song so its page can show the
    *  video card. Only on a song read on its own. */
   video?: SongVideo | null;
+  /** On a show read on its own (#1678): what the artist said to change at
+   *  their last show, shown while they prep this one. */
+  showLesson?: { showId: string; venue: string | null; showDate: string; change: string } | null;
 };
 
 /** What a project's Get feedback card says about its link. */
