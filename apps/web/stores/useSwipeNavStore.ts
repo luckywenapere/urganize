@@ -58,7 +58,7 @@ type SwipeNavState = {
   /** Open sheets that freeze the pager (sessions, avatar, connections). */
   locks: number;
   /** The pager's own "go to this tab", registered while it is mounted. */
-  go: ((key: SwipeTabKey, options?: { instant?: boolean }) => void) | null;
+  go: ((key: SwipeTabKey, options?: { instant?: boolean; fade?: boolean }) => void) | null;
   /** The Home card carried into Main, newest turn, until acted on or put away. */
   handoff: Handoff | null;
   /** Home is drawing its own box to ask AI (#1339), so the pinned box steps

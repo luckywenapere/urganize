@@ -74,7 +74,7 @@ export const FLOWS = {
     path: '/home?tabs=three',
     ready: '[data-home-tab]',
     steps: async (page) => {
-      await page.locator('.swipe-dock input').first().click();
+      await page.locator('.swipe-dock input[aria-label="Message AI"]').click();
       await page.locator('[data-assistant-header]').first().waitFor({ state: 'visible' });
       await page.waitForTimeout(600);
     },

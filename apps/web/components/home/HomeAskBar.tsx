@@ -365,7 +365,7 @@ export function HomeAskBar({
         {/* Under the box, over the wallpaper: a soft shadow keeps it readable on a photo (#1342).
             Not on a pushed page, where it printed over the list scrolling under the box (#1553). */}
         {dockShowsDisclaimer(variant) ? (
-          <p className="mt-1.5 text-center text-[11px] leading-4 text-content-secondary [text-shadow:0_1px_2px_rgb(var(--color-bg-base)/0.6)]">
+          <p className="dock-disclaimer mt-1.5 text-center text-[11px] leading-4 text-content-secondary [text-shadow:0_1px_2px_rgb(var(--color-bg-base)/0.6)]">
             {AI_DISCLAIMER}
           </p>
         ) : null}
