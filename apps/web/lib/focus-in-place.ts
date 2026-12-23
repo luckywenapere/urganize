@@ -62,6 +62,21 @@ export function takesTyping(field: {
   return isEditableElement(field) && !PICKER_TYPES.has(String(field.type ?? '').toLowerCase());
 }
 
+/**
+ * The field a tap would focus: the one tapped, or the one a tapped label
+ * belongs to (the browser focuses that itself, without our focus()). A button
+ * or link inside a label does its own thing.
+ */
+export function fieldForTap(target: Element): HTMLElement | null {
+  const field = target.closest<HTMLElement>('input, textarea, [contenteditable="true"]');
+  if (field) return field;
+  const label = target.closest('label');
+  if (!label) return null;
+  const control = target.closest('button, a[href], select, [role="button"]');
+  if (control && label.contains(control)) return null;
+  return label.control;
+}
+
 /** Fields off the top right now: a second focus in the same frame must not save that as their place. */
 const offTop = new WeakSet<HTMLElement>();
 
@@ -121,7 +136,7 @@ export function installFocusInPlace(): () => void {
     const from = start;
     start = null;
     if (!from || !event.cancelable || event.defaultPrevented || !(event.target instanceof Element)) return;
-    const field = event.target.closest<HTMLElement>('input, textarea, [contenteditable="true"]');
+    const field = fieldForTap(event.target);
     // Once it has focus, taps move the caret as usual.
     if (!field || field === document.activeElement || !takesTyping(field) || !inPinnedFrame(field)) return;
     const touch = event.changedTouches[0];
