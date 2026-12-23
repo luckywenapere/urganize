@@ -50,6 +50,9 @@ export async function GET(request: NextRequest) {
     ]);
 
     const memberCount = members.filter((member) => member.status === 'active').length;
+    // Invites not yet accepted: Home's path counts its invite step done once
+    // one is out (#1614).
+    const invitedCount = members.filter((member) => member.status === 'invited').length;
     // The team's original artist, matching what getWorkspaceArtist returned
     // here before rosters landed.
     const artist = artists[0] ?? null;
@@ -79,6 +82,7 @@ export async function GET(request: NextRequest) {
       artistCount: artists.length,
       logo,
       memberCount,
+      invitedCount,
       isAdmin,
     });
   } catch (error) {
