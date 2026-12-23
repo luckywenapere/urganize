@@ -138,10 +138,10 @@ describe('expandWeeklyPlan', () => {
 describe('buildPostNudgeText', () => {
   it('names the post, the artist and the platform', () => {
     expect(buildPostNudgeText('Ada', 'the studio clip', 'Tems', 'instagram')).toBe(
-      'Morning Ada. Post "the studio clip" for Tems on Instagram today? Reply Done or Skip.'
+      'Hi Ada, you planned a post for today: "the studio clip" for Tems on Instagram. Is it posted? Tap Done or Skip to update your plan.'
     );
     expect(buildPostNudgeText('Ada', 'Clip', 'Tems', null)).toBe(
-      'Morning Ada. Post "Clip" for Tems today? Reply Done or Skip.'
+      'Hi Ada, you planned a post for today: "Clip" for Tems. Is it posted? Tap Done or Skip to update your plan.'
     );
   });
 });
