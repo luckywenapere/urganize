@@ -51,7 +51,7 @@ Skip: distributor or DSP staff (Spotify, Believe, TuneCore, The Orchard), founde
 6. Show Oyin ONE batch for the day, in chat (inbox replies, first DMs and connection requests together, each with name, link and exact text). Separate batches pile up unapproved.
 7. Right before sending each one, re-read the thread: drafts written earlier go stale.
 8. Send each and check it shows in the thread. For invites, check them in Sent invitations (the profile page can keep showing "Connect" after sending).
-9. Log the run in `C:\Users\penta\Documents\Urganize Business\Marketing\outbound\results\log.md` and update `shared-knowledge\learnings.md` (merge, don't pile up duplicates).
+9. Put each person in the CRM (see "Log everyone in the CRM"), then log the run in `C:\Users\penta\Documents\Urganize Business\Marketing\outbound\results\log.md` and update `shared-knowledge\learnings.md` (merge, don't pile up duplicates).
 
 If his connections run out of ICP people, search LinkedIn for titles (artist manager, A&R, label, independent artist, with Nigerian or African locations) and send connection requests with NO note (since 28 Nov 2026, #1435: in Oyin's LinkedIn export, invites sent 1 to 20 Nov were accepted 57% without a note vs 38% with one, because the notes read as templated). The personal opener goes in the first DM after they accept. Same approval step.
 
@@ -118,9 +118,19 @@ Look up any artist a prospect names before replying. A big artist means Oyin onb
 5. Old threads: say what you can't tell. E.g. a call agreed months ago with no follow-up: did it happen? Flag it when you show the draft.
 6. Lay out drafts as: name, what they said (one line, their words), then the draft. Then wait for his yes.
 7. Right before sending, re-read the last message in the thread. People reply while you work, and the draft may no longer fit.
-8. Send, check each shows in the thread, then check the Unread filter again: new replies usually come in during the run.
+8. Send, add or update each person in the CRM, check each shows in the thread, then check the Unread filter again: new replies usually come in during the run.
 9. When someone sends a phone number, add them to the WhatsApp follow-ups file straight away (name, number, who they are, date, what to say, Messaged? No). Never put numbers in the repo or the outreach log; the log only says "sent his number, Oyin to message". In your summary, tell Oyin to message them. When you ask someone for their number, add them under "Number asked".
 10. LinkedIn only lets you edit a sent message for about an hour. After that, fix mistakes with a short follow-up, with his yes.
+
+## Log everyone in the CRM (Oyin, 23 Dec 2026)
+
+Every run ends with the internal CRM at `https://urganize.co/admin/crm` up to date. The results log and the WhatsApp follow-ups file do not replace it.
+
+- Who goes in: everyone who got a first DM or a reply that day, and everyone who replied or shared a number. An invite with no message goes in once they accept or are messaged.
+- What each person needs: a note (what was said, what is next), phone and email if they shared one (start a South African or other foreign number with + and the country code), Came from "Our outreach", Type (Manager, Label, Artist, Distributor, Other) and Stage (New until they reply, then Talking). A call Oyin made goes in as a note with the date.
+- One person per note in the box on the CRM page. Search for them first so nobody is added twice; open their page and add the note there if they exist.
+- If the box says the AI could not read it, open "To check", press "New person" on that note, type the name, then fill phone, source, type and stage with Edit on their page. That path needs no AI.
+- End the run by saying how many people were added or updated, and name anyone who is still not in.
 
 ## Browser notes
 
