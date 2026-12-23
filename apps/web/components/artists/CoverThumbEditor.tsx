@@ -52,10 +52,10 @@ export function CoverThumbEditor({
   }, [error, isUploading, onToast, clearError]);
 
   return (
-    <div className="group/cover relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-stroke-default bg-bg-elevated">
+    <div className="group/cover relative h-12 w-12 shrink-0 overflow-hidden rounded-[10px] bg-bg-elevated">
       <input {...upload.inputProps} className="sr-only" tabIndex={-1} aria-hidden="true" />
       {coverUrl ? (
-        <ThumbImage src={coverThumbUrl ?? coverUrl} width={40} height={40} className="h-full w-full object-cover" />
+        <ThumbImage src={coverThumbUrl ?? coverUrl} width={48} height={48} className="h-full w-full object-cover" />
       ) : null}
       <button
         type="button"
