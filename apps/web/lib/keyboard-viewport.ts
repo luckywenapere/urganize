@@ -1,6 +1,10 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
+import { isEditableElement } from './editable-element';
+import { installFocusInPlace, showsAddressPill } from './focus-in-place';
+
+export { isEditableElement };
 
 /**
  * On-screen-keyboard state, measured once for the whole app.
@@ -71,6 +75,7 @@ const listeners = new Set<() => void>();
 let baselineHeight = 0;
 let baselineWidth = 0;
 let listening = false;
+let uninstallFocus: () => void = () => undefined;
 
 function readViewportHeight(): number {
   return Math.round(window.visualViewport?.height ?? window.innerHeight);
@@ -78,28 +83,6 @@ function readViewportHeight(): number {
 
 function readLayoutHeight(): number {
   return document.documentElement.clientHeight || window.innerHeight;
-}
-
-const NON_TEXT_INPUT_TYPES = new Set([
-  'button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit',
-]);
-
-/**
- * True for an element that raises the on-screen keyboard when focused. A
- * keyboard cannot be up with none focused, which is the check that stops a
- * missed iOS resize event (Safari sometimes skips the last one when the
- * keyboard goes down) from leaving the page stuck in its "keyboard open"
- * layout, shifted down with a blank band above it (Nov 2, 2026 report).
- * Takes a plain element shape so it is testable without a DOM.
- */
-export function isEditableElement(
-  element: { tagName?: string; type?: string; isContentEditable?: boolean } | null | undefined
-): boolean {
-  if (!element) return false;
-  const tag = String(element.tagName ?? '').toUpperCase();
-  if (tag === 'TEXTAREA') return true;
-  if (tag === 'INPUT') return !NON_TEXT_INPUT_TYPES.has(String(element.type ?? 'text').toLowerCase());
-  return element.isContentEditable === true;
 }
 
 /**
@@ -230,14 +213,24 @@ function writeRoot(state: KeyboardViewportState) {
   }
   const root = document.documentElement;
   root.dataset.keyboardOpen = 'true';
+  if (addressPillShows()) root.dataset.addressPill = 'true';
   root.style.setProperty('--app-viewport-height', `${state.viewportHeightPx}px`);
   root.style.setProperty('--app-keyboard-inset', `${state.insetPx}px`);
   root.style.setProperty('--app-visual-top', `${state.offsetTopPx}px`);
 }
 
+/** Safari's floating address pill is over the page while the keyboard is up. */
+function addressPillShows(): boolean {
+  const standalone =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+  return showsAddressPill({ userAgent: navigator.userAgent, standalone });
+}
+
 function clearRoot() {
   const root = document.documentElement;
   delete root.dataset.keyboardOpen;
+  delete root.dataset.addressPill;
   root.style.removeProperty('--app-viewport-height');
   root.style.removeProperty('--app-keyboard-inset');
   root.style.removeProperty('--app-visual-top');
@@ -246,7 +239,8 @@ function clearRoot() {
 /**
  * Whether the field being typed in should be scrolled into view inside its
  * sheet now (#1662). Only while the keyboard is up, only for a field inside a
- * dialog (the sheet the globals.css rule shrinks to the visible region), and
+ * dialog (the sheet the globals.css rule shrinks to the visible region) or a
+ * phone tab's page (the frame shrinks the same way), and
  * only once per field and visible height, so it never fights a person
  * scrolling the sheet while they type. Plain values, testable without a DOM.
  */
@@ -266,7 +260,7 @@ let revealedHeight = 0;
 function revealFocusedField() {
   const field = document.activeElement as HTMLElement | null;
   const editable = isEditableElement(field);
-  const inDialog = Boolean(field?.closest('[aria-modal="true"]'));
+  const inDialog = Boolean(field?.closest('[aria-modal="true"], [data-swipe-pane]'));
   if (!snapshot.open || !editable || !inDialog || !field) {
     revealedField = null;
     return;
@@ -408,6 +402,7 @@ function subscribe(listener: () => void): () => void {
     // Focus decides whether a keyboard can be up at all (see measure), and
     // iOS can drop the last event of a slide, so measure again on a few beats
     // after a field gains or loses focus.
+    uninstallFocus = installFocusInPlace();
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     document.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -421,6 +416,7 @@ function subscribe(listener: () => void): () => void {
     window.removeEventListener('scroll', onWindowScroll);
     window.visualViewport?.removeEventListener('resize', handleViewportChange);
     window.visualViewport?.removeEventListener('scroll', handleViewportChange);
+    uninstallFocus();
     document.removeEventListener('focusin', onFocusIn);
     document.removeEventListener('focusout', onFocusOut);
     document.removeEventListener('touchstart', onTouchStart);

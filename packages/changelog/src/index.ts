@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.329.1",
+    date: "December 23, 2026",
+    tag: "App",
+    highlights: [
+      "On iPhone, the screen no longer jumps when you tap a box to type, and nothing covers the box while you type.",
+    ],
+  },
+  {
     version: "1.329.0",
     date: "December 23, 2026",
     title: "One reminder a week before your show",

@@ -132,13 +132,13 @@ export function SwipePager({ panes, layout = 'two' }: { panes: Partial<Record<Sw
   }, [PAGES, layout]);
 
   const animateTo = useCallback(
-    (index: number, options: { velocity?: number; push?: boolean; instant?: boolean } = {}) => {
+    (index: number, options: { velocity?: number; push?: boolean; instant?: boolean; fade?: boolean } = {}) => {
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       frame.current = null;
       const push = options.push ?? true;
       const track = trackRef.current;
-      if (options.instant || prefersReducedMotion()) {
-        // Reduced motion: no slide. The new page crossfades in over 200ms.
+      if (options.instant || options.fade || prefersReducedMotion()) {
+        // Reduced motion, or a caller that asked for a fade: no slide. The new page crossfades in over 200ms.
         paint(index);
         commit(index, push);
         if (track && !options.instant) {
@@ -177,9 +177,9 @@ export function SwipePager({ panes, layout = 'two' }: { panes: Partial<Record<Sw
 
   // The tab row (and anything else, like a Home card) moves the pager through here.
   useEffect(() => {
-    const go = (key: SwipeTabKey, options?: { instant?: boolean }) => {
+    const go = (key: SwipeTabKey, options?: { instant?: boolean; fade?: boolean }) => {
       mountAll();
-      animateTo(swipeTabIndex(key, layout), { instant: options?.instant });
+      animateTo(swipeTabIndex(key, layout), { instant: options?.instant, fade: options?.fade });
     };
     setGo(go);
     return () => setGo(null);
