@@ -67,6 +67,12 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.330.1",
+    date: "December 23, 2026",
+    tag: "App",
+    highlights: ["On iPhone, tapping the name of a box, like Title, no longer makes the screen jump either."],
+  },
+  {
     version: "1.330.0",
     date: "December 23, 2026",
     title: "Your path to release day",

@@ -12,6 +12,7 @@ Reported with a screen recording of the assistant box on Team in Safari 26, then
 ## What it does now
 
 - `lib/focus-in-place.ts`, installed once by `lib/keyboard-viewport.ts`, iOS only. For any typing field inside a pinned layout (a dialog, a phone tab's page, a rollout chat, anything `position: fixed`) the field is moved off the top of the screen for the moment it takes focus, so iOS has nothing to reveal. It covers taps (touchend is taken over) and our own `focus()` calls (`HTMLElement.prototype.focus` is wrapped). A new field needs nothing of its own.
+- A tap on a field's label counts as a tap on the field (`fieldForTap`, v1.330.1, #1711): the browser's own label focus skips the wrapped `focus()`. A button or link inside a label is left alone.
 - Left to the browser: drags, long presses, a field that already has focus, date and time pickers, and fields in an ordinary scrolling page, where iOS's own single scroll is right.
 - The first tap puts the caret at the end of the text. The next tap moves it as usual.
 - A field in a phone tab is scrolled into view inside its page, as sheets already were, and the pinned assistant box steps aside for it.

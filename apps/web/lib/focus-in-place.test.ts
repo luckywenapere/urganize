@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { focusOffTop, isIosTouch, isPlainTap, showsAddressPill, takesTyping } from './focus-in-place';
+import { fieldForTap, focusOffTop, isIosTouch, isPlainTap, showsAddressPill, takesTyping } from './focus-in-place';
 
 const IPHONE_SAFARI_26 =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
@@ -59,6 +59,32 @@ describe('takesTyping', () => {
     expect(takesTyping({ tagName: 'INPUT', type: 'text', readOnly: true })).toBe(false);
     expect(takesTyping({ tagName: 'TEXTAREA', disabled: true })).toBe(false);
     expect(takesTyping({ tagName: 'BUTTON' })).toBe(false);
+  });
+});
+
+describe('fieldForTap', () => {
+  /** Stands in for the tapped element: what closest() finds, by what it is asked for. */
+  const tapped = (found: { field?: unknown; label?: unknown; control?: unknown }) =>
+    ({
+      closest: (selector: string) =>
+        (selector.startsWith('input') ? found.field : selector === 'label' ? found.label : found.control) ?? null,
+    }) as unknown as Element;
+  const field = { tagName: 'INPUT' };
+
+  it('is the field itself, or the field a tapped label belongs to', () => {
+    expect(fieldForTap(tapped({ field }))).toBe(field);
+    expect(fieldForTap(tapped({ label: { control: field, contains: () => false } }))).toBe(field);
+  });
+
+  it('leaves a button or link inside a label alone', () => {
+    const button = {};
+    const label = { control: field, contains: (el: unknown) => el === button };
+    expect(fieldForTap(tapped({ label, control: button }))).toBeNull();
+  });
+
+  it('is nothing for a label with no field, or a tap elsewhere', () => {
+    expect(fieldForTap(tapped({ label: { control: null, contains: () => false } }))).toBeNull();
+    expect(fieldForTap(tapped({}))).toBeNull();
   });
 });
 
