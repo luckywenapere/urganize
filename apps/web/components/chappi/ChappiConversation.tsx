@@ -84,6 +84,7 @@ import { actionsForLeftChat, firstShareOffersIn } from '@/lib/chappi/left-chat-a
 import { mayAutoFocusComposer, readAutoFocusContext } from '@/lib/composer-focus';
 import { AI_DISCLAIMER } from '@/lib/chappi/ai-disclaimer';
 import { TASKS_CHANGED_EVENT, useTaskUI } from '@/components/tasks/TaskUIProvider';
+import { markActed } from '@/lib/home/rollout-path-acted';
 import { matchTasksByTitle, parseTaskStatusCommand, type TaskStatusCommand } from '@/lib/chappi/task-status-command';
 import { getTaskStatusLabel } from '@/lib/tasks';
 import type { Task } from '@/types/tasks';
@@ -1142,7 +1143,11 @@ export function ChappiConversation({
         setIdeasReleaseId(action.releaseId);
         setIdeasSuggest(action.suggest ?? null);
       }
-      else if (action.type === 'refresh') void loadCommandCenter({ force: true });
+      else if (action.type === 'refresh') {
+        // Home's path counts a step the assistant did after a message (#1614).
+        markActed('typed');
+        void loadCommandCenter({ force: true });
+      }
     }
   };
 
@@ -1228,6 +1233,7 @@ export function ChappiConversation({
       }
     }
     window.dispatchEvent(new CustomEvent(TASKS_CHANGED_EVENT));
+    markActed('typed');
     void loadCommandCenter({ force: true });
     deliverReply(turn, `Done. “${task.title}” is now ${label}.`);
     return true;

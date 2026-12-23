@@ -2,6 +2,7 @@
 
 import { useAuthStore } from '@/lib/auth-store';
 import { useReleaseStore } from '@/stores/useReleaseStore';
+import { markActed } from '@/lib/home/rollout-path-acted';
 import { useVoiceCallStore } from '@/stores/useVoiceCallStore';
 import { VoiceSheet } from './VoiceSheet';
 
@@ -22,7 +23,11 @@ export function VoiceSheetHost() {
       firstName={firstName}
       // A call only refreshes what is on screen; it never navigates away from itself.
       onClientActions={(actions) => {
-        if (actions.some((action) => action.type === 'refresh')) void loadCommandCenter({ force: true });
+        if (actions.some((action) => action.type === 'refresh')) {
+          // Home's path counts a step done in a call as voice (#1614).
+          markActed('voice');
+          void loadCommandCenter({ force: true });
+        }
       }}
     />
   );

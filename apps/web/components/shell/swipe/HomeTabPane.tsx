@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from '@/components/icons';
 import { useAuthStore } from '@/lib/auth-store';
 import { isChappiHistoryEnabled } from '@/lib/chappi/history-flag';
@@ -23,6 +23,9 @@ import { homePathReleases, nextDropId, ownedReleaseIds, showsPathSkeleton } from
 import { continueTarget, type PathSheet } from '@/lib/home/rollout-path-sheets';
 import { markInviteShared, readInviteShared, readInviteSnooze, writeInviteSnooze } from '@/lib/home/rollout-path-snooze';
 import { useWorkspaceIdentityStore } from '@/stores/useWorkspaceIdentityStore';
+import { captureAnalyticsEvent } from '@/lib/analytics/client';
+import { markActed, readActed } from '@/lib/home/rollout-path-acted';
+import { newlyDoneSteps, pathStepName, whoActed } from '@/lib/home/rollout-path-events';
 import { showMain } from './main-thread';
 import { TeamFeedCard } from './TeamFeedCard';
 
@@ -131,6 +134,43 @@ export function HomeTabPane() {
     return built.mode === 'path' ? built : null;
   }, [pathReleases, viewerId, tasks, today, chosenReleaseId, inviteSnoozedWeek]);
   const rollouts = useMemo(() => countRollouts(focus), [focus]);
+
+  // Counting the path (#1614 step 5). Viewed once per drop and phase while
+  // Home is open; a step that turns done is counted with how it got done.
+  const viewedRef = useRef<string | null>(null);
+  const seenPathRef = useRef<typeof path>(null);
+  const snoozedRef = useRef(false);
+  useEffect(() => {
+    if (!path) {
+      seenPathRef.current = null;
+      return;
+    }
+    const seenKey = `${path.releaseId}:${path.phase}`;
+    if (viewedRef.current !== seenKey) {
+      viewedRef.current = seenKey;
+      captureAnalyticsEvent({
+        name: 'rollout_path_viewed',
+        properties: {
+          phase: path.phase,
+          steps: path.steps.length,
+          open_steps: path.steps.filter((step) => step.state !== 'done').length,
+          drops: path.others.length + 1,
+        },
+      });
+    }
+    const before = seenPathRef.current;
+    seenPathRef.current = path;
+    const done = newlyDoneSteps(before, path, snoozedRef.current);
+    snoozedRef.current = false;
+    if (done.length === 0 || !before) return;
+    const how = whoActed(readActed(), Date.now());
+    for (const step of done) {
+      captureAnalyticsEvent({
+        name: 'rollout_path_step_done',
+        properties: { phase: before.phase, step: pathStepName(step), how },
+      });
+    }
+  }, [path]);
   // Cached work paints at once; an empty store waits for the first read.
   const workReady = workLoaded || tasks.length > 0;
 
@@ -138,6 +178,14 @@ export function HomeTabPane() {
     if (!path) return;
     const target = continueTarget(path, tasks, viewerId, owned);
     if (target.kind === 'none') return;
+    markActed('tap');
+    const step = path.steps[path.current];
+    if (step) {
+      captureAnalyticsEvent({
+        name: 'rollout_path_step_opened',
+        properties: { phase: path.phase, step: pathStepName(step), opens: target.kind },
+      });
+    }
     if (target.kind === 'planner') {
       openPathPlanner(target.releaseId);
       return;
@@ -193,6 +241,7 @@ export function HomeTabPane() {
           onClose={() => setSheet(null)}
           onInvited={() => setSharedReleaseIds(new Set(markInviteShared(viewerId, sheet.releaseId)))}
           onInviteSnooze={() => {
+            snoozedRef.current = true;
             writeInviteSnooze(viewerId, path.week.start);
             setInviteSnoozedWeek(path.week.start);
           }}

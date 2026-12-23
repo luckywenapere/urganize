@@ -506,6 +506,23 @@ export interface AnalyticsEventPropertiesMap {
   /** The chat card on Home on a computer (#1295): a message sent from the box
    *  or a suggestion, and whether it went to a rollout's chat. No text. */
   home_chat_sent: { source: 'box' | 'suggestion'; about: 'rollout' | 'everything'; files: number };
+  /**
+   * Your path on Home (#1614 step 5). Viewed: once per drop and phase each
+   * time Home shows it. Step opened: Continue. Step done: a step turned done
+   * while Home was open, and how (a tap on the path, the assistant by chat or
+   * by voice, or elsewhere: a teammate or another device). No titles.
+   */
+  rollout_path_viewed: { phase: 'first_visit' | 'week'; steps: number; open_steps: number; drops: number };
+  rollout_path_step_opened: {
+    phase: 'first_visit' | 'week';
+    step: 'date' | 'plan' | 'invite' | 'first' | 'activity';
+    opens: 'date' | 'planner' | 'invite' | 'activity';
+  };
+  rollout_path_step_done: {
+    phase: 'first_visit' | 'week';
+    step: 'date' | 'plan' | 'invite' | 'first' | 'activity';
+    how: 'tap' | 'typed' | 'voice' | 'elsewhere';
+  };
   /** A Try one card under the phone Home's box (#1339). */
   home_try_card: { kind: 'plan' | 'artist' };
   /** The Out now card on Home (#1086): the smart link copied or shared. */

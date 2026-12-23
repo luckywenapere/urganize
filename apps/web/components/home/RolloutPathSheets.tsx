@@ -22,6 +22,7 @@ import { TaskCompletionCheckbox } from '@/components/tasks/TaskCompletionCheckbo
 import { TASKS_CHANGED_EVENT } from '@/components/tasks/TaskUIProvider';
 import { getAccessToken } from '@/components/settings/getAccessToken';
 import { activityPagePath } from '@/lib/activity-page';
+import { markActed } from '@/lib/home/rollout-path-acted';
 import { copyWhenReady } from '@/lib/copy-when-ready';
 import { useAuthStore } from '@/lib/auth-store';
 import { requestComposerFocus } from '@/lib/composer-focus';
@@ -154,6 +155,7 @@ function DateSheet({ releaseId, hasPlan, today, onClose }: { releaseId: string; 
     if (saving) return;
     setSaving(true);
     setError('');
+    markActed('tap');
     const outcome = await scheduleRelease(releaseId, { releaseDate: day });
     setSaving(false);
     if (outcome.kind !== 'saved') {
@@ -283,6 +285,7 @@ function InviteSheet({
     if (!address || busy) return;
     setBusy('email');
     setError('');
+    markActed('tap');
     try {
       const token = await getAccessToken();
       if (!token) throw new Error('Sign in again.');
@@ -320,6 +323,7 @@ function InviteSheet({
     // The copy starts here, inside the tap, before anything is awaited:
     // iPhone Safari refuses a clipboard write that comes after a fetch.
     const copying = copyWhenReady(makeLink());
+    markActed('tap');
     setBusy('link');
     setError('');
     try {
@@ -426,6 +430,7 @@ function ActivitySheet({ taskId, today, onClose }: { taskId: string; today: stri
     if (busy) return;
     setBusy(true);
     setError('');
+    markActed('tap');
     if (budget) {
       const value = parseNairaAmount(amount);
       if (value === null) {
@@ -453,7 +458,7 @@ function ActivitySheet({ taskId, today, onClose }: { taskId: string; today: stri
   return (
     <Sheet label={task.title} onClose={onClose}>
       <div className="flex items-start gap-3">
-        <span className="pt-1">
+        <span className="pt-1" onClickCapture={() => markActed('tap')}>
           <TaskCompletionCheckbox taskId={task.id} status={task.status} taskTitle={task.title} onBlocker={setError} />
         </span>
         <div className="min-w-0 flex-1">
