@@ -302,9 +302,9 @@ export function ArtistCatalogueCard({
                 >
                   {row.cover_url ? (
                     // eslint-disable-next-line @next/next/no-img-element -- remote cover, never stored by us
-                    <img src={row.cover_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-bg-elevated object-cover" />
+                    <img src={row.cover_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-[10px] bg-bg-elevated object-cover" />
                   ) : (
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-bg-elevated text-lg font-semibold text-content-secondary">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-bg-elevated text-lg font-semibold text-content-secondary">
                       {row.title.charAt(0).toUpperCase()}
                     </div>
                   )}
