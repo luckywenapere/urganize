@@ -187,7 +187,7 @@ function upgradeHeading(input: WallHeadingInput): WallHeading {
   if (need === 'urgans_monthly_actions') {
     const now = PRICING_TIERS[currentTier].urgansMonthlyCredits.toLocaleString('en-US');
     return {
-      headline: 'Get more AI credits each month.',
+      headline: 'Get more credits each month.',
       line: `${target.label} gives you ${target.urgansMonthlyCredits.toLocaleString('en-US')} a month, up from ${now}.`,
     };
   }
@@ -266,7 +266,7 @@ export function planTicks(
   currency: PricingCurrencyCode = 'NGN'
 ): [string, string, string] {
   const { limits, urgansMonthlyCredits } = PRICING_TIERS[tier];
-  const credits = `${urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month`;
+  const credits = `${urgansMonthlyCredits.toLocaleString('en-US')} credits a month`;
   const people = limits.seats === null ? 'Unlimited people' : count(limits.seats, 'person', 'people');
   const rollouts =
     limits.activeReleases === null

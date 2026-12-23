@@ -297,7 +297,7 @@ async function callCrmAi<T>(
       onUsage: collector.onUsage,
       onFailure: collector.onFailure,
       parse: input.parse,
-      invalidFormatMessage: 'AI answered in a shape we could not read.',
+      invalidFormatMessage: 'Chappi answered in a shape we could not read.',
     });
   } catch {
     return null;
@@ -402,7 +402,7 @@ export async function runBox(
       source,
       body: reading.text,
       reason: 'ai_down',
-      detail: 'The AI could not read it just now. Your note is kept here.',
+      detail: 'Chappi could not read it just now. Your note is kept here.',
     });
     return { status: 'check', reason: 'ai_down', inboxId };
   }

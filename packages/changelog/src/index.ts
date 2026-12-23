@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.1",
+    date: "December 24, 2026",
+    tag: "AI",
+    highlights: [
+      "The assistant now says its name, Chappi, everywhere in the app.",
+      "AI credits are now just called credits.",
+      "The button that opens your drop chats now says Drop chats.",
+    ],
+  },
+  {
     version: "1.333.0",
     date: "December 23, 2026",
     title: "A calmer drop page",

@@ -50,12 +50,12 @@ export function PlanReleaseCard({ state, failureMessage, onPlan, onAddActivity, 
       cta: 'Build my plan',
     },
     generating: {
-      headline: 'AI is building your plan.',
+      headline: 'Chappi is building your plan.',
       body: 'About half a minute. It lands here when it is done.',
       cta: null,
     },
     failed: {
-      headline: 'AI could not read your notes just now.',
+      headline: 'Chappi could not read your notes just now.',
       body: failureMessage
         ? `${failureMessage} Nothing was created. Your answers are saved.`
         : 'Nothing was created. Your answers are saved.',

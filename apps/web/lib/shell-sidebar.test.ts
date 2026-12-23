@@ -69,7 +69,7 @@ describe('the desktop page bar title', () => {
   it('names the page on screen, else the area, else nothing', () => {
     const on = buildShellAreas(ALL_ON);
     // Team left the menu for Settings (Nov 2, 2026); Rollouts took its place.
-    expect(shellPageTitle(on, '/sessions')).toBe('Drops');
+    expect(shellPageTitle(on, '/sessions')).toBe('Drop chats');
     expect(shellPageTitle(on, '/notes')).toBe('Notes');
     expect(shellPageTitle(on, '/home')).toBe('Artists');
     expect(shellPageTitle(on, '/push')).toBeNull();

@@ -21,7 +21,7 @@ const REPORT_ISSUE_ENABLED = process.env.NEXT_PUBLIC_FEATURE_REPORT_ISSUE === 't
 /**
  * Settings on a computer (#1226, founder approved docs/mocks/account-team-desktop):
  * a left menu in two groups, "Your team" and "You", and the chosen page on the
- * right. Team, AI credits and Trash keep their own addresses and draw this same
+ * right. Team, credits and Trash keep their own addresses and draw this same
  * frame, so every old link still lands. Phones never mount it.
  */
 export function SettingsDesk({

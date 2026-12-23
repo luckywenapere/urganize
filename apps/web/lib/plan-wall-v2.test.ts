@@ -161,7 +161,7 @@ describe('the plan rows', () => {
         const ticks = planTicks(tier, interval);
         expect(ticks).toHaveLength(3);
         expect(ticks.every((tick) => tick.length > 0 && tick.length <= 60)).toBe(true);
-        expect(ticks[2]).toBe(`${PRICING_TIERS[tier].urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month`);
+        expect(ticks[2]).toBe(`${PRICING_TIERS[tier].urgansMonthlyCredits.toLocaleString('en-US')} credits a month`);
       }
       expect(planRowWho(tier).length).toBeLessThanOrEqual(30);
     }
@@ -417,7 +417,7 @@ describe('Label on the wall', () => {
   });
   it('says who it is for and what it holds', () => {
     expect(planRowWho('label')).toBe('A label with a full roster');
-    expect(planTicks('label', 'monthly')).toEqual(['Unlimited artists and people', 'Unlimited drops at once', '2,000 AI credits a month']);
+    expect(planTicks('label', 'monthly')).toEqual(['Unlimited artists and people', 'Unlimited drops at once', '2,000 credits a month']);
   });
   it('carries its own band', () => {
     expect(wallBandText('first_plan', 'music_manager', 'label')).toBe('Fits your team');

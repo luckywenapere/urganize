@@ -461,7 +461,7 @@ describe('onboarding answers become prompt context', () => {
       })
     ).toEqual({
       painPoints: ['Marketing and promo', 'Distribution and platforms'],
-      planningPreference: 'Give me AI recommendations',
+      planningPreference: 'Give me Chappi’s ideas',
     });
     expect(toPlannerOnboardingContext({ onboarding_where_stuck: null, onboarding_planning_preference: 'x' })).toBeNull();
   });

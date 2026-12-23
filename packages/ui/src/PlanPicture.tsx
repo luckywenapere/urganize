@@ -101,7 +101,7 @@ export function PlanPicture({ activeReleases, seats, monthlyCredits }: PlanPictu
             <b>{peopleLine}</b>
           </div>
           <div className="plan-shot__credits">
-            <small>AI credits</small>
+            <small>Credits</small>
             <span>
               <strong>{monthlyCredits.toLocaleString("en-US")}</strong>
               <span>a month</span>

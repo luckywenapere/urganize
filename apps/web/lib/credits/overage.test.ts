@@ -72,7 +72,7 @@ describe('a turn past the balance', () => {
 describe('what the chat says', () => {
   it('names the cap and the day, in plain words', () => {
     const line = capReachedNotice({ capKobo: 500_000, windowEnd: '2026-12-01T00:00:00Z' }, '1 December');
-    expect(line).toBe("You've hit your ₦5,000 cap for this month. AI is paused until 1 December. The owner can raise the cap on the AI credits page.");
+    expect(line).toBe("You've hit your ₦5,000 cap for this month. Chappi is paused until 1 December. The owner can raise the cap on the credits page.");
     expect(noCapNotice('1 December')).toMatch(/set a monthly cap/);
     for (const text of [line, noCapNotice(null)]) {
       expect(text).not.toMatch(/—/);

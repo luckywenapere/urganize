@@ -6,7 +6,7 @@ import { seatMeter, teamSeesLabel } from './team-page';
 // The figures the desktop settings pages print (#1226). Pure, so the copy and
 // the ordering are pinned here rather than in a component.
 
-describe('AI credits history', () => {
+describe('credits history', () => {
   const now = new Date('2026-11-12T10:00:00Z');
   const entry = (id: string, at: string, credits: number) => ({ id, at, label: 'AI chat', detail: '', credits });
 

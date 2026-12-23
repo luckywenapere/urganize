@@ -36,7 +36,7 @@ const EXPECTED: Record<EmailTemplateId, { from: string; replyTo: string | null }
   curator_application_approved: NOTIFY,
   notify_admin: NOTIFY,
   pitch_notice: NOTIFY,
-  front_desk_digest: { from: 'Urganize AI <notifications@team.urganize.co>', replyTo: 'support@urganize.co' },
+  front_desk_digest: { from: 'Urganize <notifications@team.urganize.co>', replyTo: 'support@urganize.co' },
   release_payback_question: NOTIFY,
   release_out_now: NOTIFY,
   claim_code: VERIFY,

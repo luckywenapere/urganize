@@ -294,7 +294,7 @@ export async function POST(
       return NextResponse.json({ error: 'Service busy. Try again in a moment.' }, { status: 503 });
     }
     if (/empty/i.test(message)) {
-      return NextResponse.json({ error: 'AI returned no usable text.' }, { status: 502 });
+      return NextResponse.json({ error: 'Chappi could not write that. Try again.' }, { status: 502 });
     }
     return NextResponse.json({ error: 'Service busy. Try again in a moment.' }, { status: 503 });
   }
@@ -303,7 +303,7 @@ export async function POST(
 
   const statusUpdate = stripMarkdownWrappers(raw);
   if (!statusUpdate) {
-    return NextResponse.json({ error: 'AI returned no usable text.' }, { status: 502 });
+    return NextResponse.json({ error: 'Chappi could not write that. Try again.' }, { status: 502 });
   }
 
   // `stats` is additive: the Chappi/MCP tool layer reads `status_update` only

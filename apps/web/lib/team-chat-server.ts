@@ -30,6 +30,7 @@ import {
   teamChatPreview,
   teamChatRoomKey,
   teamChatTopic,
+  URGANS_TAG,
   type TeamChatChange,
   type TeamChatChangeStatus,
   type TeamChatMessage,
@@ -178,13 +179,13 @@ function readChange(raw: unknown): TeamChatChange | null {
 export function toTeamChatMessages(rows: TeamChatRow[], names: Map<string, string>, currentUserId: string): TeamChatMessage[] {
   return rows.map((row) => {
     const isUrgans = row.author_kind === 'urgans';
-    const authorName = isUrgans ? 'AI' : names.get(row.user_id || '') || 'Team member';
+    const authorName = isUrgans ? URGANS_TAG : names.get(row.user_id || '') || 'Team member';
     return {
       id: row.id,
       authorKind: row.author_kind,
       userId: row.user_id,
       authorName,
-      authorInitials: isUrgans ? 'AI' : getInitials(authorName),
+      authorInitials: isUrgans ? 'C' : getInitials(authorName),
       answeringName: row.answering_user_id ? names.get(row.answering_user_id) || null : null,
       kind: row.kind,
       content: row.deleted_at ? '' : row.content,

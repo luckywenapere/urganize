@@ -44,7 +44,7 @@ describe('with the feature on', () => {
     const refusal = await aiConsentRefusal(client, 'u1');
     expect(refusal?.status).toBe(403);
     expect(await refusal?.json()).toEqual({
-      error: 'Turn on AI to use this.',
+      error: 'Turn on Chappi to use this.',
       code: 'ai_consent_required',
     });
   });

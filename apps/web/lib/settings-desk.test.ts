@@ -22,7 +22,7 @@ const flags: SettingsFlags = {
 const keys = (menu: ReturnType<typeof deskMenu>) => menu.map((group) => [group.label, group.items.map((item) => item.key)]);
 
 describe('deskMenu', () => {
-  it('gives a manager both groups in the mock order, with AI after AI credits', () => {
+  it('gives a manager both groups in the mock order, with AI after credits', () => {
     expect(keys(deskMenu({ role: 'manager' }, flags, { credits: true }))).toEqual([
       ['Your team', ['team', 'artists', 'billing', 'credits', 'ai', 'trash']],
       ['You', ['profile', 'notifications', 'appearance', 'security']],
@@ -37,7 +37,7 @@ describe('deskMenu', () => {
     ]);
   });
 
-  it('leaves AI credits out while credits are off', () => {
+  it('leaves credits out while credits are off', () => {
     const menu = deskMenu({ role: 'manager' }, flags, { credits: false });
     expect(menu[0].items.map((item) => item.key)).not.toContain('credits');
   });
@@ -52,8 +52,8 @@ describe('deskMenu', () => {
       'Team',
       'Artists and brand',
       'Plan and billing',
-      'AI credits',
-      'AI',
+      'Credits',
+      'Chappi',
       'Trash',
       'Profile',
       'Notifications',
@@ -65,7 +65,7 @@ describe('deskMenu', () => {
 });
 
 describe('deskHref', () => {
-  it('keeps Team, AI credits and Trash on their own addresses', () => {
+  it('keeps Team, credits and Trash on their own addresses', () => {
     expect(deskHref('team')).toBe('/team');
     expect(deskHref('credits')).toBe('/funds');
     expect(deskHref('trash')).toBe('/trash');

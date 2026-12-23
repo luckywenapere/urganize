@@ -282,7 +282,7 @@ function SwipeComposer({
       variant="swipe"
       placeholder={
         sessionOpen && sessionTitle
-          ? `Message AI about ${displayReleaseTitle(sessionTitle)}...`
+          ? `Message Chappi about ${displayReleaseTitle(sessionTitle)}...`
           : chatBoxPlaceholder(tab, layout) ?? undefined
       }
       alert={opensAssistant && needsYou}

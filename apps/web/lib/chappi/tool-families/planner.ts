@@ -407,12 +407,12 @@ export const PLANNER_TOOLS: ChappiTool[] = [
         }
         if (res.body.code === 'plan_in_progress') {
           return fail(
-            'AI is already building a plan for this drop. Wait a moment, then check with get_release_plan.'
+            'Chappi is already building a plan for this drop. Wait a moment, then check with get_release_plan.'
           );
         }
         if (res.body.code === 'tailoring_unavailable') {
           return fail(
-            'AI could not read the typed notes just now, so nothing was created. Offer to try again with the same answers.'
+            'Chappi could not read the typed notes just now, so nothing was created. Offer to try again with the same answers.'
           );
         }
         if (createdHere) {

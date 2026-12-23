@@ -185,10 +185,10 @@ export async function POST(request: NextRequest, context: Params) {
     creditsCharged: 0,
   }).catch(() => undefined);
   if (failed) {
-    return NextResponse.json({ error: 'The AI could not read it right now. Try again in a moment.' }, { status: 502 });
+    return NextResponse.json({ error: 'Chappi could not read it right now. Try again in a moment.' }, { status: 502 });
   }
   const summary = cleanSummary(raw);
-  if (!summary) return NextResponse.json({ error: 'The AI could not read it right now. Try again in a moment.' }, { status: 502 });
+  if (!summary) return NextResponse.json({ error: 'Chappi could not read it right now. Try again in a moment.' }, { status: 502 });
   await gate.admin
     .from('feedback_tracks')
     .update({ ai_summary: summary, ai_summary_at: new Date().toISOString(), ai_summary_basis: data.basis })

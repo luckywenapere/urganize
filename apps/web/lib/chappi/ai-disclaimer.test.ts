@@ -8,9 +8,9 @@ const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
 describe('the AI disclaimer (#1342)', () => {
   it('says the AI can be wrong, in house words', () => {
-    expect(AI_DISCLAIMER).toMatch(/^AI /);
+    expect(AI_DISCLAIMER).toMatch(/^Chappi /);
     expect(AI_DISCLAIMER).toMatch(/wrong/);
-    expect(AI_DISCLAIMER).not.toMatch(/—|UrgAns|Chappi/);
+    expect(AI_DISCLAIMER).not.toMatch(/—|UrgAns/);
   });
 
   it('sits under both boxes that talk to the AI', () => {

@@ -348,7 +348,7 @@ export function BillingSection({ variant = 'panel' }: { variant?: 'panel' | 'des
             href="/funds"
             className="motion-focus text-content-secondary underline underline-offset-2 hover:text-content-primary"
           >
-            See your AI credit history
+            See your credit history
           </Link>
         </p>
       ) : null}

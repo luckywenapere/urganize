@@ -12,7 +12,7 @@
  * and the browser's fetch hook turns that into the consent screen.
  */
 export const AI_CONSENT_ERROR_CODE = 'ai_consent_required';
-export const AI_CONSENT_REFUSAL_MESSAGE = 'Turn on AI to use this.';
+export const AI_CONSENT_REFUSAL_MESSAGE = 'Turn on Chappi to use this.';
 
 /** The browser event the 403 hook fires so the consent screen opens. */
 export const AI_CONSENT_EVENT = 'urganize:ai-consent-required';
@@ -64,5 +64,5 @@ export const AI_CONSENT_COPY = {
   settingsTitle: 'AI features',
   settingsOn: 'AI features are on. They send what you ask about to our AI partners.',
   settingsOff: 'AI features are off. Turn them on to use AI chat, voice and drop planning.',
-  declined: 'AI is off, so I can only run quick commands. You can turn it on in Settings.',
+  declined: 'Chappi is off, so I can only run quick commands. You can turn it on in Settings.',
 } as const;

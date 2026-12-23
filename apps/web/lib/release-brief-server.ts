@@ -33,6 +33,7 @@ import {
   MAX_NOTES,
   MAX_REFERENCES,
   MAX_REVISIONS,
+  OLD_URGANS_ACTOR_LABELS,
   URGANS_ACTOR_LABEL,
   canManageBriefShare,
   deriveBriefDates,
@@ -376,14 +377,15 @@ export async function loadBriefPayload(
   const revisions: BriefRevision[] = revisionRows
     .filter((row) => isBriefBlock(row.block))
     .map((row) => {
-      const isUrgans = text(row.actor_label) === URGANS_ACTOR_LABEL;
+      const label = text(row.actor_label);
+      const isUrgans = label === URGANS_ACTOR_LABEL || OLD_URGANS_ACTOR_LABELS.includes(label.toLowerCase());
       const actorId = textOrNull(row.actor_id);
       const profile = actorId ? profileById.get(actorId) : undefined;
       return {
         id: text(row.id),
         block: row.block as BriefBlock,
         actorName: isUrgans ? URGANS_ACTOR_LABEL : nameOf(actorId),
-        initials: isUrgans ? 'U' : initialsFor(profile?.name, profile?.email),
+        initials: isUrgans ? 'C' : initialsFor(profile?.name, profile?.email),
         isUrgans,
         createdAt: text(row.created_at),
       };

@@ -145,7 +145,7 @@ export const FREE_PLAN_GRANT_CREDITS = 30;
 
 /**
  * Take back what is left of the Free plan's credits, for a team that never paid
- * (the 1.261.3 promise: "the 30 AI credits that came with Free are gone too").
+ * (the 1.261.3 promise: "the 30 credits that came with Free are gone too").
  * Runs lazily from getCreditSnapshot for a walled team, like the trial removal.
  *
  * One row, once (its key names the team), in the allowance source, never more
@@ -336,7 +336,7 @@ const RESTORE_KEY_PREFIX = 'restore:trial:';
  * founder has extended the trial (the admin's Extend trial, #1286). Before this
  * an extension gave the days back but not the credits: the removal and the grant
  * are each once per team, ever, so an extended trial ran with no credits at all
- * and the team met "You are out of AI credits" in the middle of it.
+ * and the team met "You are out of credits" in the middle of it.
  *
  * Reads the team's newest removal (`kind` expire, trial source) and writes one
  * row, in the trial source, for exactly what it took. The row's key names that

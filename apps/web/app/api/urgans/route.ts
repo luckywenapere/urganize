@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
     } else {
       const row = roomRequest.messageId ? await loadTeamChatRow(auth.adminClient, roomInfo.room, roomRequest.messageId) : null;
       if (!row || row.deleted_at || row.author_kind !== 'person' || row.user_id !== auth.user.id || !mentionsUrgAns(row.content)) {
-        return NextResponse.json({ error: 'Tag @AI in your message to ask it.' }, { status: 400 });
+        return NextResponse.json({ error: 'Tag @Chappi in your message to ask it.' }, { status: 400 });
       }
     }
   }

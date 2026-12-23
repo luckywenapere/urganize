@@ -213,11 +213,11 @@ export function WhatsappChasingSection() {
   };
 
   const chooseUrganizeAi = async () => {
-    if (await patch({ aiMode: 'urganize' })) setNotice('Urganize AI will answer replies.');
+    if (await patch({ aiMode: 'urganize' })) setNotice('Chappi will answer replies.');
   };
 
   const removeKey = async () => {
-    if (await patch({ aiKey: null, aiMode: 'urganize' })) setNotice('Key removed. Urganize AI will answer replies.');
+    if (await patch({ aiKey: null, aiMode: 'urganize' })) setNotice('Key removed. Chappi will answer replies.');
   };
 
   if (loadError) {
@@ -262,7 +262,7 @@ export function WhatsappChasingSection() {
     <section id="whatsapp-chasing" className={`${panelClass} scroll-mt-4`}>
       <Heading />
       <p className="mt-2 max-w-prose text-sm text-content-secondary">
-        AI messages the owner of a task on WhatsApp when it is due or late, and moves the date or marks it done from their reply.
+        Chappi messages the owner of a task on WhatsApp when it is due or late, and moves the date or marks it done from their reply.
       </p>
 
       {!state.serverReady ? (
@@ -371,7 +371,7 @@ export function WhatsappChasingSection() {
             onChange={() => void chooseUrganizeAi()}
           />
           <span>
-            <span className="block font-medium text-content-primary">Urganize AI</span>
+            <span className="block font-medium text-content-primary">Chappi</span>
             <span className="block text-content-secondary">Nothing to set up.</span>
           </span>
         </label>
@@ -455,7 +455,7 @@ export function WhatsappChasingSection() {
                   ) : null}
                 </div>
                 <p className="text-xs text-content-tertiary">
-                  Stored encrypted and used only for this team&apos;s WhatsApp replies. If the key fails, chases still go out and replies fall back to Urganize AI.
+                  Stored encrypted and used only for this team&apos;s WhatsApp replies. If the key fails, chases still go out and replies fall back to Chappi.
                 </p>
               </div>
             ) : (

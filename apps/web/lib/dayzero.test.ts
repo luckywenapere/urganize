@@ -157,7 +157,7 @@ describe('applyLifetimeLicense', () => {
     }
   });
 
-  it('a lifetime team gets Solo Plus limits and 400 AI credits a month', () => {
+  it('a lifetime team gets Solo Plus limits and 400 credits a month', () => {
     const out = applyLifetimeLicense(snapshot(), true);
     const tier = resolveTeamTier({ state: 'paid', ownerPlan: out.plan });
     expect(tier).toBe('solo_plus');

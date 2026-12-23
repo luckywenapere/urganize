@@ -297,9 +297,9 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplateMeta> = {
     category: 'transactional',
     name: 'Front desk questions',
     description:
-      'AI front desk: once a day, the questions artists asked a curator that AI could not answer from their terms. Never sent when there are none.',
+      'Chappi front desk: once a day, the questions artists asked a curator that Chappi could not answer from their terms. Never sent when there are none.',
     placeholderCopy: false,
-    fromName: 'Urganize AI',
+    fromName: 'Urganize',
     fromAddress: 'notifications@team.urganize.co',
     replyTo: 'support@urganize.co',
   },

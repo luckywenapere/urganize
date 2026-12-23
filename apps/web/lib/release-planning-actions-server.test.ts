@@ -56,7 +56,7 @@ describe('decidePlanCreationOnAiFailure', () => {
       action: 'refuse',
       status: 503,
       code: 'tailoring_unavailable',
-      error: 'AI could not read your notes just now. Try again in a moment.',
+      error: 'Chappi could not read your notes just now. Try again in a moment.',
     });
   });
 
@@ -72,7 +72,7 @@ describe('decidePlanCreationOnAiFailure', () => {
     const decision = decidePlanCreationOnAiFailure('busy', baseIntake);
     expect(decision.action).toBe('proceed');
     expect(decision.action === 'proceed' && decision.warning).toBe(
-      'AI could not tailor the rest this time. The plan follows the playbook and your answers.'
+      'Chappi could not tailor the rest this time. The plan follows the playbook and your answers.'
     );
   });
 

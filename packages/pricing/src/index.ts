@@ -757,7 +757,7 @@ export function tierFeatures(
   // and the distribution allowance, the same fields apps/web enforces. Lines in
   // the mock marked "Soon" are not built and are deliberately absent.
   const { limits, urgansMonthlyCredits } = PRICING_TIERS[id];
-  const credits = `${urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month`;
+  const credits = `${urgansMonthlyCredits.toLocaleString('en-US')} credits a month`;
   const rollouts =
     limits.activeReleases === null
       ? 'Unlimited drops at a time'
@@ -1164,8 +1164,8 @@ export function tierHighlights(
   lines.push(
     // Only a tier with no price at all (Group) agrees its credits per deal.
     !monthlyPrice
-      ? 'AI credits to fit your deal'
-      : `${urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month`
+      ? 'Credits to fit your deal'
+      : `${urgansMonthlyCredits.toLocaleString('en-US')} credits a month`
   );
 
   const distribution = distributionHighlight(

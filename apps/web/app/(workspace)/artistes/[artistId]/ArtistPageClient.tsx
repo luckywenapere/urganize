@@ -242,7 +242,7 @@ function UpNextCard({
       // An idea nobody has started making (2026-11-04, mock screen 1). Checked
       // before the steps: songs still at Idea would otherwise read "Finish".
       title = `${isUntitledRecord(record.title) ? 'Untitled' : record.title} is still an idea`;
-      line = 'Add the first song, or tell the AI what it is about.';
+      line = 'Add the first song, or tell Chappi what it is about.';
     } else if (next.step === 'finish') {
       title = `Finish ${recordName(record)}`;
       line = `${record.doneCount} of ${plural(record.songCount, 'song')} done. Plan its drop when it's ready.`;

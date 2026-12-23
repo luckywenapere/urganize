@@ -10,7 +10,7 @@ import { chargeEndedOverage, readCreditCap, writeCreditCap } from '@/lib/credits
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
 
 /**
- * AI credits past the plan's monthly credits (#1112, mocks docs/mocks/pricing-addons).
+ * credits past the plan's monthly credits (#1112, mocks docs/mocks/pricing-addons).
  * GET: the rate, the cap, this window's use and the saved card. PUT { capNaira }:
  * set the monthly cap (owner or admin; a cap above ₦0 needs a card on file).
  * POST { action }: card_checkout (₦100 card check, refunded), card_verify, and

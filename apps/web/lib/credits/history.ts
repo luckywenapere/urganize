@@ -80,13 +80,13 @@ function labelFor(row: LedgerHistoryRow): { label: string; detail: string } {
         return { label: pitchSpendHistoryLabel(text(meta.curator_name)), detail: text(meta.song_title) };
       }
       if (meta.reason === 'voice_minute') {
-        return { label: 'Voice call with AI', detail: '' };
+        return { label: 'Voice call with Chappi', detail: '' };
       }
       if (meta.source === 'embedded_action') {
         const action = text(meta.action);
-        return { label: ACTION_HISTORY_LABELS[action] ?? 'AI did some work', detail: '' };
+        return { label: ACTION_HISTORY_LABELS[action] ?? 'Chappi did some work', detail: '' };
       }
-      return { label: 'AI chat', detail: '' };
+      return { label: 'Chappi chat', detail: '' };
     }
     case 'adjust': {
       if (meta.source === 'referral' && row.credits > 0) {
@@ -148,7 +148,7 @@ export function formatSignedCredits(credits: number): string {
   return '0';
 }
 
-// ── The desktop AI credits page (#1226) ─────────────────────────────────────
+// ── The desktop credits page (#1226) ─────────────────────────────────────
 
 /**
  * "10" for a spend, "+150" for credits added. Every spend line in the history

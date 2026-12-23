@@ -279,7 +279,7 @@ export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
   if (!loaded) {
     return (
       <div className={cx(s.desk, s.ambient)}>
-        <DeskBar context={curatorName || 'AI'} />
+        <DeskBar context={curatorName || 'Chappi'} />
         <DeskSkeleton />
       </div>
     );
@@ -297,7 +297,7 @@ export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
           {primaryLabel}
         </button>
       )}
-      <div className={cx(s.meta, s.dockCap)}>AI never promises beyond this</div>
+      <div className={cx(s.meta, s.dockCap)}>Chappi never promises beyond this</div>
     </div>
   );
 
@@ -324,8 +324,8 @@ export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
                 </Link>
               }
             />
-            <h1 className={cx(s.display, s.title)}>Teach AI</h1>
-            <p className={s.sub}>Answer once. AI answers artists for you.</p>
+            <h1 className={cx(s.display, s.title)}>Teach Chappi</h1>
+            <p className={s.sub}>Answer once. Chappi answers artists for you.</p>
             {mode === 'sample' ? (
               <p className={s.meta} style={{ marginTop: 12, color: 'var(--fd-faint)' }}>
                 Sample curator · changes stay on this device
@@ -341,7 +341,7 @@ export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
             ) : null}
             {save === 'saved' ? (
               <Banner tone="ok" title="Saved.">
-                {isOn ? 'AI is answering for you.' : 'AI is off. Artists ask you directly.'}
+                {isOn ? 'Chappi is answering for you.' : 'Chappi is off. Artists ask you directly.'}
               </Banner>
             ) : null}
             {save === 'error' ? (
@@ -354,14 +354,14 @@ export function TeachUrgAns({ mode }: { mode: 'curator' | 'sample' }) {
               <div className={s.row} style={{ minHeight: 76 }}>
                 <div className={s.grow}>
                   <div className={s.t} style={{ fontSize: 16 }} id="fd-toggle-label">
-                    Let AI answer artists for me
+                    Let Chappi answer artists for me
                   </div>
                   <div className={s.s}>{ready ? 'Only from this page and each pitch.' : 'Add one service to turn this on.'}</div>
                 </div>
                 <Toggle
                   on={isOn}
                   disabled={!ready}
-                  label="Let AI answer artists for me"
+                  label="Let Chappi answer artists for me"
                   onChange={(next) => {
                     setEnabled(next);
                     if (save === 'saved') setSave('idle');

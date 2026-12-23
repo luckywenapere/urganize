@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
   // cap (#1112). Packs stay only for teams with no plan (credits-only).
   if (team.state === 'paid') {
     return NextResponse.json(
-      { error: 'Your plan pays for extra credits one at a time. Set a monthly cap on the AI credits page.' },
+      { error: 'Your plan pays for extra credits one at a time. Set a monthly cap on the credits page.' },
       { status: 409 }
     );
   }

@@ -31,7 +31,7 @@ export default function ReportPageClient() {
     try {
       setSummary(await feedbackApi.summarize(projectId, trackId));
     } catch (err) {
-      setSummaryError(err instanceof Error ? err.message : 'The AI could not read it right now.');
+      setSummaryError(err instanceof Error ? err.message : 'Chappi could not read it right now.');
     } finally {
       setSummarizing(false);
     }
@@ -94,10 +94,10 @@ export default function ReportPageClient() {
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           {!nothingYet ? (
-            <section aria-label="Summary by AI" className="rounded-2xl border border-brand/30 bg-brand/5 px-4 py-3">
+            <section aria-label="Summary by Chappi" className="rounded-2xl border border-brand/30 bg-brand/5 px-4 py-3">
               <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                AI
+                Chappi
               </p>
               {summarizing ? (
                 <p className="mt-1 flex items-center gap-2 text-[14px] text-content-secondary">
@@ -336,7 +336,7 @@ function SaidRow({ entry, projectId }: { entry: SaidEntry; projectId: string }) 
           {entry.voice.transcript ? (
             <p className="mt-2 text-[14px] leading-relaxed text-content-primary">
               &ldquo;{entry.voice.transcript}&rdquo;
-              <span className="mt-0.5 block text-[11px] text-content-tertiary">Written out by AI from the voice note</span>
+              <span className="mt-0.5 block text-[11px] text-content-tertiary">Written out by Chappi from the voice note</span>
             </p>
           ) : null}
         </div>

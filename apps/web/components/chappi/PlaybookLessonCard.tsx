@@ -82,7 +82,7 @@ export function PlaybookLessonCard() {
       setLesson(null);
       return;
     }
-    setDone(share ? 'Saved, and shared with names and numbers removed.' : 'Saved. The AI will use it in your answers.');
+    setDone(share ? 'Saved, and shared with names and numbers removed.' : 'Saved. Chappi will use it in your answers.');
     window.setTimeout(() => setLesson(null), 2500);
   };
 

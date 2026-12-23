@@ -265,7 +265,7 @@ export function HomeChatCard({
   return (
     <section
       data-home-block="next_drop"
-      aria-label="Ask AI"
+      aria-label="Ask Chappi"
       className={
         phone
           ? 'pb-1 pt-2'
@@ -293,7 +293,7 @@ export function HomeChatCard({
         >
           <ChappiAttachmentTray attachments={attach.attachments} pending={attach.pending} onRemove={attach.remove} />
           <label htmlFor="home-chat-box" className="sr-only">
-            Message AI
+            Message Chappi
           </label>
           <textarea
             id="home-chat-box"
@@ -338,7 +338,7 @@ export function HomeChatCard({
                     {...hold.buttonProps}
                     data-recording={isRecording ? 'true' : undefined}
                     data-holding={hold.holding ? 'true' : undefined}
-                    aria-label={isRecording ? 'Stop recording' : 'Talk to AI'}
+                    aria-label={isRecording ? 'Stop recording' : 'Talk to Chappi'}
                     disabled={isTranscribing || sending || (voice.state === 'requesting' && !hold.holding)}
                     className="motion-press grid h-10 w-10 shrink-0 place-items-center rounded-full text-content-secondary transition-[color,background-color,transform] hover:bg-bg-hover hover:text-content-primary disabled:opacity-40 data-[recording=true]:text-status-error data-[holding=true]:scale-125 data-[holding=true]:bg-status-error data-[holding=true]:text-content-inverse"
                   >
@@ -358,7 +358,7 @@ export function HomeChatCard({
             <button
               type="submit"
               disabled={!canSend}
-              aria-label="Send to AI"
+              aria-label="Send to Chappi"
               className={`motion-focus motion-press grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors ${
                 hasContent && !sending
                   ? 'bg-brand text-content-inverse'

@@ -2,7 +2,7 @@ import { CREDIT_OVERAGE_NAIRA, isPricingTierId } from '@urganize/pricing';
 import type { TeamForAllowance } from './allowance';
 
 /**
- * AI credits past the plan's monthly credits (founder approved the mocks
+ * credits past the plan's monthly credits (founder approved the mocks
  * docs/mocks/pricing-addons on 2026-11-07, #1112). Pure; the reads and writes
  * are in overage-server.ts.
  *
@@ -94,11 +94,11 @@ const naira = (kobo: number): string => `₦${Math.round(kobo / 100).toLocaleStr
 
 /** Said in the chat when the cap is reached. */
 export function capReachedNotice(state: Pick<OverageState, 'capKobo' | 'windowEnd'>, monthDay: string): string {
-  return `You've hit your ${naira(state.capKobo)} cap for this month. AI is paused until ${monthDay}. The owner can raise the cap on the AI credits page.`;
+  return `You've hit your ${naira(state.capKobo)} cap for this month. Chappi is paused until ${monthDay}. The owner can raise the cap on the credits page.`;
 }
 
 /** Said when credits ran out and no cap is set. */
 export function noCapNotice(monthDay: string | null): string {
   const next = monthDay ? ` Your next monthly credits arrive on ${monthDay}.` : '';
-  return `You are out of AI credits. Quick commands still work. To keep going, the owner can set a monthly cap on the AI credits page.${next}`;
+  return `You are out of credits. Quick commands still work. To keep going, the owner can set a monthly cap on the credits page.${next}`;
 }

@@ -264,13 +264,13 @@ export function TeamChat({
       } else {
         final = (await response.json().catch(() => null)) as ChappiResponse | null;
         if (!response.ok && final && 'error' in final && final.error) setNotice(final.error);
-        else if (!response.ok) setNotice((final as { error?: string } | null)?.error || 'AI could not answer. Try again.');
+        else if (!response.ok) setNotice((final as { error?: string } | null)?.error || 'Chappi could not answer. Try again.');
       }
-      if (final?.mode === 'deterministic') setNotice(final.notice || 'AI is not available right now.');
+      if (final?.mode === 'deterministic') setNotice(final.notice || 'Chappi is not available right now.');
       else if (final?.mode === 'error') setNotice(final.error);
       else if (final?.mode === 'agent' && final.clientActions.length) afterChange();
     } catch {
-      setNotice('AI could not answer. Check your connection and try again.');
+      setNotice('Chappi could not answer. Check your connection and try again.');
     } finally {
       setStreaming(null);
       await refresh();
@@ -346,7 +346,7 @@ export function TeamChat({
           className={`rounded px-0.5 font-semibold ${
             onPrimary
               ? 'bg-white/25 text-content-inverse'
-              : part.text.toLowerCase() === `@${URGANS_TAG.toLowerCase()}`
+              : mentionsUrgAns(part.text)
                 ? 'bg-brand/15 text-brand'
                 : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
           }`}
@@ -399,8 +399,8 @@ export function TeamChat({
             </span>
             <p className="font-display text-[20px] text-content-primary">Talk about {title} here</p>
             <p className="max-w-xs text-sm leading-relaxed text-content-secondary">
-              Everyone on {title} sees this chat. Tag <span className="font-medium text-content-primary">@AI</span> or tap Ask AI when you
-              want the AI’s help.
+              Everyone on {title} sees this chat. Tag <span className="font-medium text-content-primary">@Chappi</span> or tap Ask Chappi when you
+              want Chappi’s help.
             </p>
           </div>
         ) : (
@@ -538,7 +538,7 @@ function UrgansBubble({ answering, time, children }: { answering: string | null;
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
-          <span className="font-semibold text-brand">AI</span>
+          <span className="font-semibold text-brand">Chappi</span>
           {answering ? <span className="text-[12px] text-content-tertiary">answering {answering}</span> : null}
           {time ? <span className="font-mono text-[12px] text-content-tertiary">{time}</span> : null}
         </div>
@@ -934,9 +934,9 @@ function TeamChatComposer({
           }`}
         >
           <Sparkles className="size-3.5" aria-hidden="true" />
-          Ask AI
+          Ask Chappi
         </button>
-        <span className="text-[12px] text-content-tertiary">{tagged ? 'AI will answer this one.' : 'Type @ to tag someone'}</span>
+        <span className="text-[12px] text-content-tertiary">{tagged ? 'Chappi will answer this one.' : 'Type @ to tag someone'}</span>
       </div>
       <div className="relative">
         {pickerOpen ? (
@@ -970,7 +970,7 @@ function TeamChatComposer({
                   {option.kind === 'everyone' ? (
                     <span className="text-xs text-content-secondary">Notify everyone here</span>
                   ) : isUrgans ? (
-                    <span className="text-xs text-content-secondary">Ask the AI to help</span>
+                    <span className="text-xs text-content-secondary">Ask Chappi to help</span>
                   ) : null}
                 </li>
               );
@@ -992,7 +992,7 @@ function TeamChatComposer({
             onBlur={() => setMention(null)}
             maxLength={TEAM_CHAT_MAX_LENGTH}
             rows={1}
-            placeholder={ask ? 'Ask AI' : 'Message the team'}
+            placeholder={ask ? 'Ask Chappi' : 'Message the team'}
             aria-label="Message"
             role="combobox"
             aria-autocomplete="list"
@@ -1025,7 +1025,7 @@ function TeamChatComposer({
             type="button"
             onClick={() => void submit()}
             disabled={!content.trim() || sending || disabled}
-            aria-label={tagged ? 'Send and ask AI' : 'Send'}
+            aria-label={tagged ? 'Send and ask Chappi' : 'Send'}
             className={`motion-focus motion-press grid size-9 shrink-0 place-items-center rounded-full ${
               content.trim() ? 'bg-brand text-content-inverse' : 'bg-bg-hover text-content-tertiary'
             } disabled:opacity-60`}
