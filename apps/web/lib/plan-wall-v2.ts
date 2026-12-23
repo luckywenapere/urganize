@@ -21,7 +21,8 @@ import {
   type PricingCurrencyCode,
   type PricingTierId,
 } from '@urganize/pricing';
-import type { CountableLimitKey } from './entitlements';
+import { upgradeTargetFor, type CountableLimitKey } from './entitlements';
+import { planFitsUsage, type WallUsage } from './wall-plan';
 import { HOME_PATH } from './home-path';
 
 /** On by default since 2026-12-22 (Oyin). NEXT_PUBLIC_FEATURE_PLAN_WALL_V2=false brings back the wall from before. */
@@ -169,7 +170,9 @@ function upgradeHeading(input: WallHeadingInput): WallHeading {
   const roomLine =
     to.artists !== null && to.seats !== null
       ? `${target.label} holds ${count(to.artists, 'artist', 'artists')} and ${count(to.seats, 'person', 'people')}.`
-      : fallback.line;
+      : target.contactSales
+        ? `${target.label} has no limit on artists, people or drops.`
+        : fallback.line;
   if (!currentTier) return { headline: fallback.headline, line: roomLine };
   const from = PRICING_TIERS[currentTier].limits;
 
@@ -248,6 +251,8 @@ export function planRowWho(tier: PricingTierId): string {
       return artists === null ? 'A manager with a roster' : `Manager, up to ${count(artists, 'artist', 'artists')}`;
     case 'pro':
       return artists === null ? 'A full roster' : `Roster of up to ${count(artists, 'artist', 'artists')}`;
+    case 'label':
+      return 'A label with a full roster';
     default:
       return PRICING_TIERS[tier].audience;
   }
@@ -281,14 +286,23 @@ export function planTicks(
       return [running, stores, credits];
     case 'manager':
       return ['Every artist and drop in one view', `${people}, ${rollouts}`, credits];
+    case 'label':
+      // No stores line: a Label deal is agreed with a person, not picked by period.
+      return ['Unlimited artists and people', 'Unlimited drops at once', credits];
     default:
       return [`${people}, ${rollouts}`, PRICING_TIERS[tier].includesDistribution ? stores : running, credits];
   }
 }
 
 /** The small band on the plan we suggest. */
-export function wallBandText(situation: WallSituation, persona: string | null | undefined): string {
+export function wallBandText(
+  situation: WallSituation,
+  persona: string | null | undefined,
+  tier?: PricingTierId | null
+): string {
   if (situation === 'upgrade') return 'Next step up';
+  // Label is suggested only because the team is too big for the rest (wallOffer).
+  if (tier === 'label') return 'Fits your team';
   if (persona === 'independent_artist') return 'Recommended for artists';
   if (persona) return 'Recommended for managers';
   return 'Recommended';
@@ -298,6 +312,28 @@ export function wallBandText(situation: WallSituation, persona: string | null | 
 export function plansAbove(current: PricingTierId | null | undefined, offered: readonly PricingTierId[]): PricingTierId[] {
   const rank = current ? PRICING_TIER_ORDER.indexOf(current) : -1;
   return offered.filter((tier) => PRICING_TIER_ORDER.indexOf(tier) > rank);
+}
+
+/** The plans the wall shows and the one it suggests. Usually what checkout can
+ *  charge, untouched. When no plan on sale holds the team, or it is moving up
+ *  from the biggest one, Label joins the list and is the one suggested (#1688):
+ *  the wall used to open on Solo, the plan that fits such a team least. Label is
+ *  never charged here; see wallTalk. Unknown counts never add it. */
+export function wallOffer(input: {
+  offered: readonly PricingTierId[];
+  /** pickWallPlan's answer. */
+  recommended: PricingTierId | null;
+  isUpgrade: boolean;
+  currentTier: PricingTierId | null | undefined;
+  need: CountableLimitKey | null | undefined;
+  usage: WallUsage | null | undefined;
+}): { offered: readonly PricingTierId[]; recommended: PricingTierId | null } {
+  const { offered, recommended, isUpgrade, currentTier, need, usage } = input;
+  const topOfLadder =
+    isUpgrade && !!currentTier && currentTier !== 'label' && upgradeTargetFor(currentTier, need ?? undefined) === 'label';
+  const tooBig = !offered.some((tier) => planFitsUsage(tier, usage));
+  if (offered.length === 0 || offered.includes('label') || !(topOfLadder || tooBig)) return { offered, recommended };
+  return { offered: [...offered, 'label'], recommended: 'label' };
 }
 
 export type WallChoices = {
@@ -434,6 +470,17 @@ export function wallCharge(input: {
     button: `Pay ${amount} for ${name}`,
     lead: `${amount} today, ${today}.`,
     rest: `Next payment ${after}${next}, then every ${every(interval)}. Cancel any time.`,
+  };
+}
+
+/** The button and the line under it for a plan that is a conversation, not a
+ *  checkout (Label). Null for a plan the wall can charge. */
+export function wallTalk(tier: PricingTierId): WallCharge | null {
+  if (!PRICING_TIERS[tier].contactSales) return null;
+  return {
+    button: 'Talk to us on WhatsApp',
+    lead: 'Nothing to pay now.',
+    rest: 'Tell us about your team and we agree a price with you.',
   };
 }
 

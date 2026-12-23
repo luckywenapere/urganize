@@ -19,7 +19,9 @@ import {
   wallCharge,
   wallDate,
   wallHeading,
+  wallOffer,
   wallSmallPrint,
+  wallTalk,
   wallTitle,
   wallUpgradeCharge,
   type WallRelease,
@@ -371,5 +373,59 @@ describe('the rollout kept for the paid screen', () => {
     expect(readPaidRollout('{oops')).toBeNull();
     expect(readPaidRollout(JSON.stringify({ id: '', title: 'x' }))).toBeNull();
     expect(readPaidRollout(JSON.stringify({ id: 'a' }))).toBeNull();
+  });
+});
+
+describe('wallOffer: a team no plan on sale can hold (#1688)', () => {
+  const usage = (artists: number | null, seats: number | null, activeReleases: number | null) => ({ artists, seats, activeReleases });
+  const base = { offered: WALL, recommended: null, isUpgrade: false, currentTier: null, need: null };
+
+  it('offers Label and suggests it, whichever limit the team is over', () => {
+    for (const big of [usage(6, 4, 17), usage(6, 1, 1), usage(1, 11, 1), usage(1, 1, 9)]) {
+      expect(wallOffer({ ...base, usage: big })).toEqual({ offered: [...WALL, 'label'], recommended: 'label' });
+    }
+  });
+  it('changes nothing at the biggest plan’s exact limits, or when the counts could not be read', () => {
+    for (const fits of [usage(5, 10, 8), usage(1, 1, 0), usage(null, null, null), null]) {
+      expect(wallOffer({ ...base, recommended: 'pro', usage: fits })).toEqual({ offered: WALL, recommended: 'pro' });
+    }
+  });
+  it('gives a Pro Plus team moving up Label, not the smaller plans', () => {
+    const offer = wallOffer({ ...base, isUpgrade: true, currentTier: 'pro', need: 'artists', usage: usage(5, 4, 2) });
+    expect(offer.recommended).toBe('label');
+    const mode = wallChoices({ situation: 'upgrade', currentTier: 'pro', offered: offer.offered, isPlanChange: true, planInterval: 'monthly', selectedInterval: 'monthly' });
+    expect(mode.choices).toEqual(['label']);
+    expect(mode.moveUp).toBe(true);
+  });
+  it('leaves a team that already resolves to Label alone when a plan holds it', () => {
+    expect(wallOffer({ ...base, isUpgrade: true, currentTier: 'label', usage: usage(1, 1, 1) })).toEqual({ offered: WALL, recommended: null });
+  });
+  it('offers nothing when checkout offers nothing', () => {
+    expect(wallOffer({ ...base, offered: [], usage: usage(6, 4, 17) })).toEqual({ offered: [], recommended: null });
+  });
+});
+
+describe('Label on the wall', () => {
+  it('is a conversation: its own button, no price and no charge', () => {
+    expect(wallTalk('label')).toEqual({
+      button: 'Talk to us on WhatsApp',
+      lead: 'Nothing to pay now.',
+      rest: 'Tell us about your team and we agree a price with you.',
+    });
+    for (const tier of WALL) expect(wallTalk(tier)).toBeNull();
+    expect(planRowPrice('label', 'monthly', 'NGN')).toBeNull();
+  });
+  it('says who it is for and what it holds', () => {
+    expect(planRowWho('label')).toBe('A label with a full roster');
+    expect(planTicks('label', 'monthly')).toEqual(['Unlimited artists and people', 'Unlimited drops at once', '2,000 AI credits a month']);
+  });
+  it('carries its own band', () => {
+    expect(wallBandText('first_plan', 'music_manager', 'label')).toBe('Fits your team');
+    expect(wallBandText('upgrade', 'music_manager', 'label')).toBe('Next step up');
+  });
+  it('is named when a Pro Plus team moves up', () => {
+    expect(
+      wallHeading({ situation: 'upgrade', now: NOW, need: 'artists', currentTier: 'pro', targetTier: 'label', usage: { artists: 5, seats: 4, activeReleases: 2 } })
+    ).toEqual({ headline: 'You have used 5 of 5 artists.', line: 'Label has no limit on artists, people or drops.' });
   });
 });

@@ -36,7 +36,7 @@ export function WallUrgansCard({ hideBuyRow = false }: { hideBuyRow?: boolean } 
   // and a second boxed card with its own filled button would compete with it.
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-stroke-subtle pt-5">
-      <p className="text-sm text-content-secondary">
+      <p className="text-sm text-content-primary">
         {left > 0
           ? `Or use AI on credits. You have ${left.toLocaleString('en-US')} left.`
           : 'Or use AI on credits, and pay as you go.'}

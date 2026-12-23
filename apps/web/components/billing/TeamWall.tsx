@@ -57,6 +57,7 @@ import {
   isWallFirstPlan,
   keepPaidRollout,
   plansAbove,
+  wallOffer,
   resolveWallSituation,
 } from '@/lib/plan-wall-v2';
 import { PlanWallV2, PlanWallV2Skeleton } from '@/components/billing/PlanWallV2';
@@ -689,7 +690,16 @@ export function TeamWall() {
   // Plan wall v2 (#1612) takes the place of the heading and the plan cards for
   // an owner who can pay here. Everything else on this page is unchanged.
   const showWallV2 = PLAN_WALL_V2 && showCards;
-  const wallV2Above = isUpgradeIntent ? plansAbove(team?.tier, offeredTiers) : [];
+  // Label joins the list for a team no plan on sale can hold (#1688).
+  const wallV2 = wallOffer({
+    offered: offeredTiers,
+    recommended: wallPlan?.tier ?? null,
+    isUpgrade: isUpgradeIntent,
+    currentTier: wallPlanInput.currentTier,
+    need,
+    usage: wallUsage,
+  });
+  const wallV2Above = isUpgradeIntent ? plansAbove(team?.tier, wallV2.offered) : [];
 
   return (
     <main className="min-h-screen px-4 py-12">
@@ -758,8 +768,8 @@ export function TeamWall() {
               ) : (
                 <PlanWallV2
                   situation={resolveWallSituation({ isUpgradeIntent, isReadOnly: isReadOnlyTeam, isFirstPlan: isFirstPlanV2 })}
-                  offered={offeredTiers}
-                  recommended={wallPlan?.tier ?? null}
+                  offered={wallV2.offered}
+                  recommended={wallV2.recommended}
                   currentTier={isUpgradeIntent ? (team?.tier ?? null) : null}
                   isPlanChange={isPlanChangeForTeam(team)}
                   persona={wallPlanInput.persona}
@@ -1067,10 +1077,12 @@ export function TeamWall() {
             app is behind the wall. Renders nothing with credits off or no balance. */}
         <WallUrgansCard hideBuyRow={showCreditsOffer} />
 
-        <p className="text-center text-xs text-content-tertiary">
+        {/* Bigger and darker than a footer line usually is: on the wall it sits on
+            the busy part of the picture (#1694). */}
+        <p className="text-center text-[13px] leading-snug text-content-primary">
           {user?.email ? (
             <>
-              Signed in as <span className="text-content-secondary">{user.email}</span>.{' '}
+              Signed in as {user.email}.{' '}
               {/* This page has no app chrome, so without this a person on the
                   wrong account had no way off it. */}
               <button
@@ -1078,7 +1090,7 @@ export function TeamWall() {
                 onClick={() => {
                   void logout().then(() => router.push('/login'));
                 }}
-                className="underline text-content-secondary hover:text-content-primary"
+                className="underline underline-offset-4 hover:text-brand"
               >
                 Not you? Sign out
               </button>

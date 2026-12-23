@@ -24,6 +24,7 @@ import {
   wallCharge,
   wallHeading,
   wallSmallPrint,
+  wallTalk,
   wallUpgradeCharge,
   type WallSituation,
   type WallV2Facts,
@@ -31,7 +32,8 @@ import {
 
 export type PlanWallV2Props = {
   situation: WallSituation;
-  /** The plans checkout can charge, in pricing order. */
+  /** The plans to show, in pricing order: what checkout can charge, plus Label
+   *  for a team too big for those (wallOffer). */
   offered: readonly PricingTierId[];
   /** The plan we suggest for this team. It opens picked and carries the band. */
   recommended: PricingTierId | null;
@@ -85,7 +87,9 @@ export function PlanWallV2(props: PlanWallV2Props) {
   const [picked, setPicked] = useState<PricingTierId | null>(null);
   // Derived, never corrected in an effect: the list arrives late, and a stored
   // pick must not name a plan that is not on it.
-  const start = props.initialTier ?? recommended;
+  // The suggestion already starts from the plan they tapped at sign-up and moves
+  // up until one holds the team, so it wins: the old tap may be too small now.
+  const start = recommended ?? props.initialTier;
   const chosen =
     picked && choices.includes(picked) ? picked : start && choices.includes(start) ? start : (choices[0] ?? null);
   const now = useMemo(() => new Date(), []);
@@ -99,14 +103,17 @@ export function PlanWallV2(props: PlanWallV2Props) {
     targetTier: moveUp ? chosen : null,
     usage: props.usage,
   });
+  const talk = chosen ? wallTalk(chosen) : null;
   const charge = !chosen
     ? null
-    : mode.prorated
-      ? wallUpgradeCharge({ tier: chosen, interval, currency, quote: facts?.upgradeQuotes?.[chosen], now })
-      : wallCharge({ tier: chosen, interval, currency, introMonthsLeft: props.introMonthsLeft, now });
-  const band = wallBandText(situation, props.persona);
+    : talk
+      ? talk
+      : mode.prorated
+        ? wallUpgradeCharge({ tier: chosen, interval, currency, quote: facts?.upgradeQuotes?.[chosen], now })
+        : wallCharge({ tier: chosen, interval, currency, introMonthsLeft: props.introMonthsLeft, now });
   const rows: PricingTierId[] = moveUp && currentTier ? [currentTier, ...choices] : choices;
   const bandTier = wallBandTier(recommended, choices, moveUp);
+  const band = wallBandText(situation, props.persona, bandTier);
 
   return (
     <div className="flex flex-col gap-4">
@@ -131,12 +138,21 @@ export function PlanWallV2(props: PlanWallV2Props) {
                 onClick={() => props.onInterval(period.id)}
                 className={cn(
                   'motion-focus inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-sm font-medium',
-                  on ? 'bg-background text-foreground shadow' : 'text-muted-foreground'
+                  // Solid, like the picked plan. The page colour on the glass was
+                  // 1.06 to 1 in light and 1.27 in dark: nobody could see it (#1694).
+                  on ? 'bg-primary text-primary-foreground shadow' : 'text-muted-foreground'
                 )}
               >
                 {period.label}
                 {period.id === 'annual' ? (
-                  <span className="rounded bg-primary/15 px-1.5 py-px text-[11px] font-semibold text-primary">{YEARLY_SAVING}</span>
+                  <span
+                    className={cn(
+                      'rounded px-1.5 py-px text-[11px] font-semibold',
+                      on ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-primary/15 text-primary'
+                    )}
+                  >
+                    {YEARLY_SAVING}
+                  </span>
                 ) : null}
               </button>
             );
@@ -268,7 +284,7 @@ export function PlanWallV2(props: PlanWallV2Props) {
               size="lg"
               className="h-12 w-full max-w-[420px] rounded-lg text-[15px] font-semibold"
               disabled={props.busy}
-              onClick={() => props.onPay(chosen, mode.payInterval)}
+              onClick={() => (talk ? props.onWhatsApp() : props.onPay(chosen, mode.payInterval))}
             >
               {props.busy ? (
                 <>
@@ -286,17 +302,22 @@ export function PlanWallV2(props: PlanWallV2Props) {
         ) : null}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">{wallSmallPrint(currency, situation === 'first_plan')}</p>
-      <p className="text-center text-[13px] text-muted-foreground">
-        Running a label?{' '}
-        <button
-          type="button"
-          onClick={props.onWhatsApp}
-          className="motion-focus inline-flex min-h-11 items-center font-semibold text-content-primary underline underline-offset-4 hover:text-brand"
-        >
-          Talk to us on WhatsApp
-        </button>
-      </p>
+      {/* Label as the picked plan is already the WhatsApp button above. */}
+      {talk ? null : (
+        <>
+          <p className="text-center text-[13px] leading-snug text-content-primary">{wallSmallPrint(currency, situation === 'first_plan')}</p>
+          <p className="text-center text-[13px] text-content-primary">
+            Running a label?{' '}
+            <button
+              type="button"
+              onClick={props.onWhatsApp}
+              className="motion-focus inline-flex min-h-11 items-center font-semibold text-content-primary underline underline-offset-4 hover:text-brand"
+            >
+              Talk to us on WhatsApp
+            </button>
+          </p>
+        </>
+      )}
     </div>
   );
 }
