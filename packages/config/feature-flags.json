@@ -61,7 +61,7 @@
   "NEXT_PUBLIC_FEATURE_ROLE_VIEWS": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/role-views.ts" },
   "NEXT_PUBLIC_FEATURE_ROLLOUT_IDEAS": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/rollout-ideas.ts" },
   "NEXT_PUBLIC_FEATURE_ROLLOUT_OFFER": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/rollout-offer.ts" },
-  "NEXT_PUBLIC_FEATURE_ROLLOUT_PATH": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/home/rollout-path-flag.ts" },
+  "NEXT_PUBLIC_FEATURE_ROLLOUT_PATH": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/home/rollout-path-flag.ts" },
   "NEXT_PUBLIC_FEATURE_SHARE_REWARD": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/share-reward.ts", "cut": true },
   "NEXT_PUBLIC_FEATURE_SOCIAL_SHARE": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/chappi/intent-router.ts" },
   "NEXT_PUBLIC_FEATURE_STATUS_UPDATE": { "default": "off", "apps": ["apps/web"], "home": "apps/web/app/api/releases/[releaseId]/generate-status/route.ts" },
