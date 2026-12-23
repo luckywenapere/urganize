@@ -39,7 +39,7 @@ import { isWhatsappConfigured, sendWhatsapp } from './transport';
 import { logUrgansAction } from '@/lib/urgans-action-log-server';
 import { getWorkspaceTier } from '@/lib/team-billing-server';
 import { whatsappRemindersAllowed } from '@/lib/entitlements';
-import { buildPostNudgeText, isPostPlatform, nextDayWords, nextPlannedPost, type ArtistPost } from '@/lib/posting-plan';
+import { PLATFORM_LABELS, buildPostNudgeText, isPostPlatform, nextDayWords, nextPlannedPost, type ArtistPost } from '@/lib/posting-plan';
 import { ARTIST_POSTS_TABLE, setPostStatusAsOwner, toArtistPost } from '@/lib/posting-plan-server';
 
 const SETTINGS_TABLE = 'whatsapp_settings';
@@ -358,7 +358,7 @@ async function sendOptIn(
   name: string,
   inviterName: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const body = `Hi ${name}, ${inviterName} added you to a team on Urganize. I'll message you here about tasks that are yours. Reply YES to allow it, or STOP any time.`;
+  const body = `Hi ${name}, ${inviterName} added you to their team on Urganize. We'll message you here when a task of yours is due. Reply YES to allow it, or STOP any time.`;
   const result = await sendWhatsapp({
     to: contact.phone,
     body,
@@ -409,7 +409,7 @@ function dueWords(kind: ChaseKind, dueDay: string): string {
 
 export function buildChaseText(name: string, taskTitle: string, releaseTitle: string | null, kind: ChaseKind, dueDay: string): string {
   const where = releaseTitle ? ` for ${releaseTitle}` : '';
-  return `Hi ${name}. "${taskTitle}"${where} is due ${dueWords(kind, dueDay)}. Is it done? Reply Done, Need more time, or Not mine.`;
+  return `Hi ${name}, your task "${taskTitle}${where}" is due ${dueWords(kind, dueDay)}. Is it done? Tap a button below to let us know.`;
 }
 
 export type ChaseSweepResult =
@@ -642,7 +642,7 @@ async function nudgeOnePost(
   if (!claim) return 'failed';
   if ('conflict' in claim) return 'already';
 
-  const where = isPostPlatform(post.platform) && post.platform !== 'other' ? ` on ${post.platform}` : '';
+  const where = isPostPlatform(post.platform) && post.platform !== 'other' ? ` on ${PLATFORM_LABELS[post.platform]}` : '';
   const result = await sendWhatsapp({
     to: contact.phone,
     body: text,
@@ -692,7 +692,7 @@ async function actOnPostReply(
   });
   await admin.from(CONTACTS_TABLE).update({ last_post_id: null, awaiting: null }).eq('id', contact.id);
   if (!updated) {
-    await replyTo(admin, contact, "I couldn't find that post. Please tick it in Urganize.");
+    await replyTo(admin, contact, "We couldn't find that post. Please tick it in Urganize.");
     return;
   }
 
@@ -765,7 +765,7 @@ async function aiReply(admin: Db, contact: WhatsappContact, task: TaskRow | null
     {
       role: 'system' as const,
       content:
-        'You are the AI in Urganize, replying on WhatsApp for a music team that uses Urganize. Reply in one or two short sentences, plain words, no em dashes, no hype. ' +
+        'You are the Urganizers, the AI helpers in Urganize, replying on WhatsApp for a music team that uses Urganize. Always say we, never I. Reply in one or two short sentences, plain words, no em dashes, no hype. ' +
         'You cannot change tasks yourself. If they want to mark something done, tell them to reply Done. If they need more time, tell them to reply Need more time. ' +
         'Never invent facts about the task. ' + context,
     },
@@ -880,7 +880,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
       .from(CONTACTS_TABLE)
       .update({ status: 'stopped', stopped_at: now.toISOString(), awaiting: null })
       .eq('id', contact.id);
-    await replyTo(admin, contact, "Done. I won't message you again. Reply YES any time to turn it back on.");
+    await replyTo(admin, contact, "Done. We won't message you again. Reply YES any time to turn it back on.");
     return;
   }
 
@@ -890,7 +890,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
         .from(CONTACTS_TABLE)
         .update({ status: 'opted_in', opted_in_at: now.toISOString(), stopped_at: null })
         .eq('id', contact.id);
-      await replyTo(admin, contact, "Thanks. You'll hear from me only about your tasks and posts.");
+      await replyTo(admin, contact, "Thanks. You'll hear from us only about your tasks and posts.");
     } else if (contact.status === 'pending') {
       await replyTo(admin, contact, 'Reply YES to let Urganize message you here, or STOP.');
     }
@@ -917,7 +917,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
 
     case 'done': {
       if (!task) {
-        await replyTo(admin, contact, "Which task is done? I'll check when I next message you about one.");
+        await replyTo(admin, contact, "Which task is done? We'll check when we next message you about one.");
         return;
       }
       const { error } = await ownedBy(
@@ -943,7 +943,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
       });
       if (error) {
         console.error('[whatsapp] mark done failed:', error.message);
-        await replyTo(admin, contact, "I couldn't mark that done. Please tick it in Urganize.", task.id);
+        await replyTo(admin, contact, "We couldn't mark that done. Please tick it in Urganize.", task.id);
         return;
       }
       await logTaskActivity(admin, {
@@ -959,7 +959,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
 
     case 'need_time': {
       if (!task) {
-        await replyTo(admin, contact, 'Which task is it? I will ask again next time I message you about one.');
+        await replyTo(admin, contact, 'Which task is it? We will ask again next time we message you about one.');
         return;
       }
       if (intent.date) {
@@ -974,7 +974,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
     case 'date': {
       if (!task) {
         await admin.from(CONTACTS_TABLE).update({ awaiting: null }).eq('id', contact.id);
-        await replyTo(admin, contact, "I'm not sure which task that is for. I'll ask again next time.");
+        await replyTo(admin, contact, "We're not sure which task that is for. We'll ask again next time.");
         return;
       }
       await moveDueDate(admin, contact, task, intent.date, owner, settings.tellOwnerOnDelay, who);
@@ -989,7 +989,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
         'Task not theirs',
         `${who} says "${task?.title ?? 'a task'}" is not theirs. Reassign it?`
       );
-      await replyTo(admin, contact, `Understood. I told ${owner.name} so they can reassign it.`, task?.id ?? null);
+      await replyTo(admin, contact, `Understood. We told ${owner.name} so they can reassign it.`, task?.id ?? null);
       return;
     }
 
@@ -1001,7 +1001,7 @@ async function actOnReply(admin: Db, contact: WhatsappContact, intent: ReplyInte
         await replyTo(admin, contact, answer, task?.id ?? null);
       } else {
         await tellOwner(admin, owner.id, `${who} replied on WhatsApp`, rawText.slice(0, 140));
-        await replyTo(admin, contact, `I passed that on to ${owner.name}.`, task?.id ?? null);
+        await replyTo(admin, contact, `We passed that on to ${owner.name}.`, task?.id ?? null);
       }
       return;
     }
@@ -1043,7 +1043,7 @@ async function moveDueDate(
   });
   if (error) {
     console.error('[whatsapp] move due date failed:', error.message);
-    await replyTo(admin, contact, "I couldn't change the date. Please change it in Urganize.", task.id);
+    await replyTo(admin, contact, "We couldn't change the date. Please change it in Urganize.", task.id);
     return;
   }
   await logTaskActivity(admin, {
@@ -1059,7 +1059,7 @@ async function moveDueDate(
   await replyTo(
     admin,
     contact,
-    `Moved to ${formatDayShort(chosen)}. I told ${owner.name}. I'll check again that morning.`,
+    `Moved to ${formatDayShort(chosen)}. We told ${owner.name}. We'll check again that morning.`,
     task.id
   );
 }

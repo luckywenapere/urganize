@@ -24,7 +24,7 @@ UrgAns messages the owner of a task on WhatsApp when it is due tomorrow, due tod
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | the Twilio account |
 | `WHATSAPP_FROM` | `whatsapp:+14155238886` for the sandbox, the approved number later |
 | `WHATSAPP_KEY_SECRET` | 16+ random characters; without it "bring your own key" refuses to save |
-| `WHATSAPP_WEBHOOK_URL` | `https://app.urganize.app/api/webhooks/whatsapp`, so the signature check uses the URL Twilio signed |
+| `WHATSAPP_WEBHOOK_URL` | `https://urganize.co/api/webhooks/whatsapp`, so the signature check uses the URL Twilio signed |
 | `WHATSAPP_OPTIN_CONTENT_SID`, `WHATSAPP_CHASE_CONTENT_SID` | approved templates (see below); optional in the sandbox |
 
 In Twilio, point the WhatsApp sender's "when a message comes in" URL at the webhook.
@@ -52,9 +52,10 @@ Messages now go through the Meta WhatsApp Cloud API directly when it is set up (
 - **Replies and delivery updates** arrive at `/api/webhooks/whatsapp/meta` (GET is Meta's one-time verify, POST is signed with the app secret, `X-Hub-Signature-256`). Delivered, read and failed are written onto the message row (`recordWhatsappStatus`), only ever moving forward, so the test can tell "not read" from "read and ignored".
 - **Env (Vercel, product app):** `WHATSAPP_META_TOKEN` (permanent system-user token), `WHATSAPP_META_PHONE_NUMBER_ID`, `WHATSAPP_META_APP_SECRET`, `WHATSAPP_META_VERIFY_TOKEN`. Optional: `WHATSAPP_META_TEMPLATE_LANG` (default `en`), `WHATSAPP_META_TEMPLATE_OPT_IN` / `_CHASE` / `_POST_DAY` to rename a template.
 - **Templates** (Utility, English), submitted under these names:
-  - `urganize_opt_in`: `Hi {{1}}, {{2}} added you to their team on Urganize. I'll message you here when a task of yours is due. Reply YES to allow it, or STOP any time.` Quick replies: YES, STOP.
-  - `urganize_task_chase`: `Hi {{1}}. "{{2}}" is due {{3}}. Is it done?` Quick replies: Done, Need more time, Not mine.
-  - `urganize_post_day`: `Morning {{1}}. Post "{{2}}" for {{3}} today?` Quick replies: Done, Skip.
+  - `urganize_opt_in`: `Hi {{1}}, {{2}} added you to their team on Urganize. We'll message you here when a task of yours is due. Reply YES to allow it, or STOP any time.` Quick replies: YES, STOP.
+  - `urganize_task_chase`: `Hi {{1}}, your task "{{2}}" is due {{3}}. Is it done? Tap a button below to let us know.` Quick replies: Done, Need more time, Not mine.
+  - `urganize_post_day`: `Hi {{1}}, you planned a post for today: "{{2}}" for {{3}}. Is it posted? Tap Done or Skip to update your plan.` The first wording ("Tap Done when it is up") was read as Marketing, about 7x the price; talking about the person's own plan passed the check as Utility. Quick replies: Done, Skip.
+- **State on 23 Dec 2026 (#1708):** webhook verified at `https://urganize.co/api/webhooks/whatsapp/meta`. `urganize_opt_in`, `urganize_task_chase` and `urganize_post_day` are in review, in the TEST account only; templates live in one account, so submit them again in the real one. Each has a 12 hour delivery period, because Meta drops a Utility message after 10 minutes offline by default. Replies do not reach the webhook until the Meta app is published. A template with 3 variables needs a longer body or Meta blocks submitting it. The Urganizers say "we", never "I" (`voice-guard.test.ts`).
 - **Trap: consent.** Meta wants opt-in before a business messages someone first. The opt-in template is itself a first message, sent because a manager typed the number. Safer: the teammate taps a wa.me link and sends YES first, which is both consent and an open 24-hour window. Not built.
 - **Not verified live.** No Meta number was connected when this was written; the payloads, signature and webhook parsing are unit tested.
 

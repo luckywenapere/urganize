@@ -145,7 +145,7 @@ export function expandWeeklyPlan(input: { startDay: string; weeks: number; items
 /** The WhatsApp nudge on the day. */
 export function buildPostNudgeText(name: string, what: string, artistName: string, platform: PostPlatform | null): string {
   const where = platform && platform !== 'other' ? ` on ${PLATFORM_LABELS[platform]}` : '';
-  return `Morning ${name}. Post "${what}" for ${artistName}${where} today? Reply Done or Skip.`;
+  return `Hi ${name}, you planned a post for today: "${what}" for ${artistName}${where}. Is it posted? Tap Done or Skip to update your plan.`;
 }
 
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
