@@ -14,6 +14,8 @@ import {
 } from '@/lib/shows/questions';
 import { lagosToday } from '@/lib/next-records';
 import type { ProjectDetails } from '@/lib/projects/details';
+import { needsDebrief, showHasPassed, type ShowLesson } from '@/lib/shows/debrief';
+import { ShowDebrief, ShowLessonCard } from './ShowDebrief';
 
 const card = 'rounded-[14px] border border-stroke-default bg-bg-surface lg:rounded-2xl';
 const field =
@@ -26,11 +28,25 @@ type Save = (details: Record<string, string | number | null>) => Promise<boolean
  * venue, then one question at a time, then this week's tip from the playbook.
  * The prep plan itself is the tasks card below it.
  */
-export function ShowTop({ details, busy, onSave }: { details: ProjectDetails; busy: boolean; onSave: Save }) {
+export function ShowTop({
+  details,
+  busy,
+  onSave,
+  lesson = null,
+}: {
+  details: ProjectDetails;
+  busy: boolean;
+  onSave: Save;
+  lesson?: ShowLesson | null;
+}) {
   const today = lagosToday();
   const day = typeof details.show_date === 'string' ? details.show_date : null;
-  const question = nextShowQuestion(details);
-  const tip = day ? tipForWeek(factsFromDetails(details), prepWeekIndex(day, today)) : null;
+  // After the show (#1678): the debrief takes the place of the questions and
+  // the tip, which are about getting ready.
+  const passed = showHasPassed(details, today);
+  const question = passed ? null : nextShowQuestion(details);
+  const tip = day && !passed ? tipForWeek(factsFromDetails(details), prepWeekIndex(day, today)) : null;
+  const venue = typeof details.venue === 'string' && details.venue.trim() ? details.venue.trim() : null;
   const facts = (['crowd', 'room', 'setup'] as const)
     .map((key) => answerLabel(key, details[key]))
     .filter(Boolean)
@@ -38,7 +54,10 @@ export function ShowTop({ details, busy, onSave }: { details: ProjectDetails; bu
 
   return (
     <div className="space-y-3 lg:space-y-4">
+      {passed && needsDebrief(details, today) ? <ShowDebrief details={details} venue={venue} busy={busy} onSave={onSave} /> : null}
       {day ? <ShowFacts details={details} day={day} today={today} facts={facts} /> : <ShowDayForm busy={busy} onSave={onSave} />}
+      {passed && !needsDebrief(details, today) ? <ShowDebrief details={details} venue={venue} busy={busy} onSave={onSave} /> : null}
+      {!passed && lesson ? <ShowLessonCard lesson={lesson} /> : null}
       {day && question ? <ShowQuestionCard key={question.key} question={question} busy={busy} onSave={onSave} /> : null}
       {tip ? (
         <section className={`${card} px-3.5 py-3 lg:px-5 lg:py-4`} aria-label="This week from Chappi">

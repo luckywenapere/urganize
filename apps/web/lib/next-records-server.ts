@@ -3,6 +3,7 @@ import { isProjectType, isStageForType, startingTypeAndStage, typeAndStageForNew
 import { mergeProjectDetails, parseProjectDetails, readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
 import { syncShowPlan } from '@/lib/shows/plan-server';
+import { lessonForShow, type ShowLesson } from '@/lib/shows/debrief';
 import { removePhotoObject, signPhotoPath } from '@/lib/profile-photo-server';
 import {
   isOpenRecord,
@@ -238,12 +239,35 @@ export async function readRecord(
   const records = await loadRecords(admin, workspaceId, [recordId]);
   if (!records) return fail(500, 'Could not load the record.');
   if (!records[0]) return fail(404, 'Record not found.');
-  const [feedback, linkedProject, video] = await Promise.all([
+  const [feedback, linkedProject, video, showLesson] = await Promise.all([
     loadFeedbackSummary(admin, records[0]),
     loadLinkedProject(admin, workspaceId, records[0].linkedProjectId),
     records[0].type === 'song' ? loadSongVideo(admin, workspaceId, recordId) : Promise.resolve(null),
+    records[0].type === 'show' ? loadShowLesson(admin, workspaceId, records[0]) : Promise.resolve(null),
   ]);
-  return { ok: true, value: { ...records[0], feedback, linkedProject, video } };
+  return { ok: true, value: { ...records[0], feedback, linkedProject, video, showLesson } };
+}
+
+/** What the artist said to change at their last show (#1678), for this one.
+ *  Never fails the page: a read error just shows no lesson. */
+async function loadShowLesson(admin: Db, workspaceId: string, show: NextRecord): Promise<ShowLesson | null> {
+  const { data, error } = await admin
+    .from(RECORDS_TABLE)
+    .select('id,details')
+    .eq('workspace_id', workspaceId)
+    .eq('artist_id', show.artistId)
+    .eq('type', 'show')
+    .neq('id', show.id)
+    .not('details->>debrief_change', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error || !data) return null;
+  const day = typeof show.details.show_date === 'string' ? show.details.show_date : null;
+  return lessonForShow(
+    show.id,
+    day,
+    (data as Row[]).map((row) => ({ id: String(row.id), details: (row.details ?? {}) as Record<string, unknown> }))
+  );
 }
 
 /** A song's music video (#1618): the newest open video project made for it.

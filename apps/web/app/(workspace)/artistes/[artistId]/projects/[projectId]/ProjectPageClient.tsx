@@ -903,7 +903,11 @@ export default function ProjectPageClient() {
   const isShow = record.type === 'show';
   const showTop = isShow && open;
   const saveShow = (details: Record<string, string | number | null>) =>
-    run(() => patchRecord(record.id, { details }), { record_id: record.id, action: 'show_facts' });
+    // Answering the debrief (#1678) is the show's last step, so the step follows.
+    run(
+      () => patchRecord(record.id, details.debrief_mood ? { details, stage: 'debrief' } : { details }),
+      { record_id: record.id, action: 'show_facts' }
+    );
   // A music video (#1389, mock screen 4): no songs, sessions or release day;
   // its shoot, budget, steps and cuts take their place.
   const isVideo = record.type === 'video';
@@ -1140,7 +1144,7 @@ export default function ProjectPageClient() {
       {showTop ? (
         <div className="space-y-3 lg:max-w-[696px] lg:space-y-4">
           <StageTrack type="show" stage={record.stage} disabled={busy} onPick={moveProjectStage} />
-          <ShowTop details={record.details} busy={busy} onSave={saveShow} />
+          <ShowTop details={record.details} busy={busy} onSave={saveShow} lesson={record.showLesson ?? null} />
         </div>
       ) : null}
 

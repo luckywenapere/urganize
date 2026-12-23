@@ -4,6 +4,7 @@
 
 import type { Db } from '@/lib/supabase/database';
 import { lagosToday } from '@/lib/next-records';
+import { DEBRIEF_ASK_DAYS, daysBefore, needsDebrief } from './debrief';
 import { tipForWeek } from './playbook';
 import { factsFromDetails, dueDay } from './plan';
 import { prepWeekIndex } from './questions';
@@ -18,6 +19,8 @@ export type NextShow = {
   /** The first prep step still open, soonest first. */
   nextStep: { taskId: string; title: string; dueDate: string | null } | null;
   tip: string | null;
+  /** The show has just happened and nobody has said how it went (#1678). */
+  askDebrief: boolean;
 };
 
 type Row = Record<string, unknown>;
@@ -27,6 +30,8 @@ export async function findNextShow(
   input: { workspaceId: string; artistScope: string | null }
 ): Promise<NextShow | null> {
   const today = lagosToday();
+  const justPlayed = await findShowToDebrief(admin, input, today);
+  if (justPlayed) return justPlayed;
   let query = admin
     .from('projects')
     .select('id,artist_id,title,details')
@@ -72,5 +77,46 @@ export async function findNextShow(
       ? { taskId: String(step.id), title: String(step.title), dueDate: dueDay((step.due_date as string | null) ?? null) }
       : null,
     tip: tip?.text ?? null,
+    askDebrief: false,
+  };
+}
+
+/** The most recent show of the last week with no debrief yet. It comes before
+ *  the next show, because the answer is only fresh for a few days. */
+async function findShowToDebrief(
+  admin: Db,
+  input: { workspaceId: string; artistScope: string | null },
+  today: string
+): Promise<NextShow | null> {
+  let query = admin
+    .from('projects')
+    .select('id,artist_id,title,details')
+    .eq('workspace_id', input.workspaceId)
+    .eq('type', 'show')
+    .in('status', ['idea', 'making'])
+    .lt('details->>show_date', today)
+    .gte('details->>show_date', daysBefore(today, DEBRIEF_ASK_DAYS))
+    .order('details->>show_date', { ascending: false })
+    .limit(10);
+  if (input.artistScope) query = query.eq('artist_id', input.artistScope);
+  const { data, error } = await query;
+  if (error) {
+    console.error('[shows] show to debrief:', error.message);
+    return null;
+  }
+  const row = ((data ?? []) as Row[]).find((r) => needsDebrief((r.details ?? {}) as Row, today));
+  if (!row) return null;
+  const details = (row.details ?? {}) as Row;
+  const artist = await admin.from('artists').select('name').eq('id', String(row.artist_id)).maybeSingle();
+  return {
+    id: String(row.id),
+    artistId: String(row.artist_id),
+    artistName: typeof artist.data?.name === 'string' ? artist.data.name : null,
+    title: String(row.title ?? ''),
+    showDate: String(details.show_date),
+    venue: typeof details.venue === 'string' && details.venue.trim() ? details.venue.trim() : null,
+    nextStep: null,
+    tip: null,
+    askDebrief: true,
   };
 }

@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.331.0",
+    date: "December 23, 2026",
+    title: "Say how your show went",
+    tag: "App",
+    highlights: [
+      "The morning after a show, you get a reminder and Home asks how it went. Tap Great, Okay or Flat, and you're done.",
+      "Say what you would change, and it shows on that artist's next show while you prep.",
+    ],
+  },
+  {
     version: "1.330.1",
     date: "December 23, 2026",
     tag: "App",
