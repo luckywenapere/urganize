@@ -330,7 +330,7 @@ export async function runUrgansAction(
     return {
       ok: false,
       status: 403,
-      error: `AI can ${action.label.toLowerCase()} for you on ${planLabel}.`,
+      error: `Chappi can ${action.label.toLowerCase()} for you on ${planLabel}.`,
       reason: 'plan_required',
       minimumPlan: minimumPlan ?? undefined,
     };

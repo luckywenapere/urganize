@@ -8,7 +8,7 @@ import { isIOSApp } from '@/lib/platform';
 import { creditMeter, overageIsOn } from '@/lib/credits/history';
 
 /**
- * AI credits past the plan's monthly credits (#1112, mocks docs/mocks/pricing-addons
+ * credits past the plan's monthly credits (#1112, mocks docs/mocks/pricing-addons
  * section 3). Two bars: the monthly credits, then money spent past them against
  * the cap the owner sets. Only for a paying team; anyone else sees `fallback`
  * (the credit packs, for teams with no plan).
@@ -244,8 +244,8 @@ export function CreditCap({
               {state.rateNaira === null
                 ? on
                   ? ''
-                  : `Off. AI stops until ${day(state.nextGrantAt)}.`
-                : `${on ? 'Pay ' : `Off. AI stops until ${day(state.nextGrantAt)}. Turn on to pay `}${naira(state.rateNaira)} a credit, up to a limit you set.`}
+                  : `Off. Chappi stops until ${day(state.nextGrantAt)}.`
+                : `${on ? 'Pay ' : `Off. Chappi stops until ${day(state.nextGrantAt)}. Turn on to pay `}${naira(state.rateNaira)} a credit, up to a limit you set.`}
             </p>
           )}
 
@@ -345,7 +345,7 @@ export function CreditCap({
           </>
         ) : (
           <p className="mt-1 text-sm text-content-secondary">
-            Off. AI stops when your monthly credits run out. Set a cap to keep going.
+            Off. Chappi stops when your monthly credits run out. Set a cap to keep going.
           </p>
         )}
 

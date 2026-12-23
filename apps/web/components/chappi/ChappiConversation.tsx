@@ -1682,9 +1682,9 @@ export function ChappiConversation({
                   ? RECORD_CAPTURE_PLACEHOLDER
                   : placeholder ??
                     holdToTalkPlaceholder({ phone: !isDesktopBox, micReady: voice.supported, hasMessages: messages.length > 0 }) ??
-                    'Ask AI…'
+                    'Ask Chappi…'
             }
-            aria-label="Message AI"
+            aria-label="Message Chappi"
             disabled={isThinking || isTranscribing}
             // 16px below sm is deliberate: anything smaller makes iOS zoom the
             // page on focus, which is its own kind of layout jump.
@@ -1701,7 +1701,7 @@ export function ChappiConversation({
             // negative. The recording colour keys off a data attribute.
             data-recording={isRecording ? 'true' : undefined}
             // "Dictate" once Talk sits beside it, so the two never share a name.
-            aria-label={isRecording ? 'Stop recording' : TALK_ENABLED ? 'Dictate' : 'Talk to AI'}
+            aria-label={isRecording ? 'Stop recording' : TALK_ENABLED ? 'Dictate' : 'Talk to Chappi'}
             title={TALK_ENABLED && !isRecording ? 'Dictate' : undefined}
             // Ghost style so Send stays the primary action.
             disabled={isThinking || isTranscribing || (voice.state === 'requesting' && !hold.holding)}

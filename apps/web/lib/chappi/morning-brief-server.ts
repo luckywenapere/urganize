@@ -124,7 +124,7 @@ async function wordBrief(admin: Db, brief: MorningBrief, userId: string, workspa
       onUsage: collector.onUsage,
       onFailure: collector.onFailure,
       parse: (raw) => parseBriefWording(raw, brief.needs.length),
-      invalidFormatMessage: 'AI answered in a shape we could not read.',
+      invalidFormatMessage: 'Chappi answered in a shape we could not read.',
     });
   } catch {
     wording = null;

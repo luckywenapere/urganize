@@ -130,7 +130,7 @@ export function wallPlanReason(plan: WallPlan, input: Pick<WallPlanInput, 'curre
       return `Up to ${limitWord(limits.activeReleases, 'drop', 'drops')} at a time, up from ${was.activeReleases ?? 'unlimited'} on ${from.label}.`;
     }
     if (input.need === 'urgans_monthly_actions') {
-      return `${PRICING_TIERS[plan.tier].urgansMonthlyCredits.toLocaleString('en-US')} AI credits a month, up from ${from.urgansMonthlyCredits.toLocaleString('en-US')} on ${from.label}.`;
+      return `${PRICING_TIERS[plan.tier].urgansMonthlyCredits.toLocaleString('en-US')} credits a month, up from ${from.urgansMonthlyCredits.toLocaleString('en-US')} on ${from.label}.`;
     }
     return `Up to ${limitWord(limits.artists, 'artist', 'artists')} and ${limitWord(limits.seats, 'person', 'people')}, up from ${limitWord(was.artists, 'artist', 'artists')} and ${limitWord(was.seats, 'person', 'people')} on ${from.label}.`;
   }

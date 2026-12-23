@@ -11,7 +11,7 @@
 
 import { isUuid } from '@/lib/next-records';
 
-export const RECORD_CAPTURE_PLACEHOLDER = 'Tell AI what happened…';
+export const RECORD_CAPTURE_PLACEHOLDER = 'Tell Chappi what happened…';
 
 // The project page lives at /artistes/<artistId>/records/<id> (artistHref in
 // lib/artist-page.ts). The older /artistes/... form is still read so a

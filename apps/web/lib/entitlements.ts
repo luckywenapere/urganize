@@ -495,7 +495,7 @@ function selfServeLimitMessage(key: CountableLimitKey, limit: number, tier: Pric
     }
     case 'urgans_monthly_actions': {
       const actions = next.limits.urgansMonthlyActions;
-      return `You have used all ${limit} AI actions on your plan this period. Everything else keeps working normally, and these reset when your billing period does. Upgrade to ${nextName} for ${actions === null ? 'unlimited' : `${actions} a month`}.`;
+      return `You have used all ${limit} Chappi actions on your plan this period. Everything else keeps working normally, and these reset when your billing period does. Upgrade to ${nextName} for ${actions === null ? 'unlimited' : `${actions} a month`}.`;
     }
   }
 }
@@ -515,7 +515,7 @@ function limitMessage(key: CountableLimitKey, limit: number, tier: PricingTierId
     case 'active_releases':
       return `${label} plans cover ${limit} ${limit === 1 ? 'drop' : 'drops'} at a time. Archive one you have finished, or talk to us about Label for unlimited drops.`;
     case 'urgans_monthly_actions':
-      return `You have used all ${limit} AI actions on your plan this period. Everything else keeps working normally, and these reset when your billing period does. Talk to us about Label for unlimited.`;
+      return `You have used all ${limit} Chappi actions on your plan this period. Everything else keeps working normally, and these reset when your billing period does. Talk to us about Label for unlimited.`;
   }
 }
 

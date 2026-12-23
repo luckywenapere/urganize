@@ -45,7 +45,7 @@ export function ProjectChatSheet({ recordId, title }: { recordId: string; title:
     <div className="fixed inset-0 z-[160] flex flex-col justify-end bg-black/40 lg:hidden" role="presentation">
       <button type="button" aria-hidden="true" tabIndex={-1} className="absolute inset-0" onClick={close} />
       <DialogPanel
-        label={`AI on ${title}`}
+        label={`Chappi on ${title}`}
         onClose={close}
         className="relative flex h-[88dvh] w-full flex-col rounded-t-[20px] border border-stroke-default bg-bg-base pb-[env(safe-area-inset-bottom)]"
       >

@@ -147,15 +147,15 @@ export function describeAgentError(error: unknown): AgentErrorDescription {
   const failure = classifyAiFailure(error);
   switch (failure.kind) {
     case 'timeout':
-      return { status: 504, message: 'AI took too long. Try again.' };
+      return { status: 504, message: 'Chappi took too long. Try again.' };
     case 'rate_limited':
-      return { status: 503, message: 'AI is busy. Try again in a moment.' };
+      return { status: 503, message: 'Chappi is busy. Try again in a moment.' };
     case 'insufficient_balance':
-      return { status: 503, message: 'AI is unavailable right now.', alert: 'balance' };
+      return { status: 503, message: 'Chappi is unavailable right now.', alert: 'balance' };
     case 'auth':
-      return { status: 503, message: 'AI is unavailable right now.', alert: 'credentials' };
+      return { status: 503, message: 'Chappi is unavailable right now.', alert: 'credentials' };
     default:
-      return { status: 503, message: 'AI is unavailable right now.', alert: 'unexpected' };
+      return { status: 503, message: 'Chappi is unavailable right now.', alert: 'unexpected' };
   }
 }
 

@@ -98,7 +98,7 @@ export const HOME_HREF = '/home';
 export const URGANS_HREF = '/chappi';
 /** Crew (#1546): the people who make rollouts happen. */
 export const CREW_HREF = '/crew';
-/** The rollout chats page (the Rollouts tab). */
+/** The rollout chats page (the Rollout chats tab). */
 export const ROLLOUT_CHATS_HREF = '/sessions';
 /** /home with ?release=<id> is a rollout. Without it, it was the Rollouts
  *  list until Oct 30, 2026, and is now the artist list (founder: "disable
@@ -232,7 +232,7 @@ export function buildShellAreas(flags: ShellFlags): ShellArea[] {
     // docs/mocks/desktop-nav): one chat per rollout. Team moved into Settings.
     {
       key: 'rollouts',
-      label: 'Drops',
+      label: 'Drop chats',
       href: ROLLOUT_CHATS_HREF,
       live: true,
       subTabs: [],
@@ -312,7 +312,7 @@ export function buildMobileTabs(areas?: ShellArea[]): MobileTab[] {
     { key: 'urgans', label: CHAT_NAV_LABEL, href: URGANS_HREF, area: 'urgans' },
   ];
   if (!areas || areas.some((area) => area.key === 'rollouts')) {
-    tabs.push({ key: 'rollouts', label: 'Drops', href: ROLLOUT_CHATS_HREF, area: 'rollouts' });
+    tabs.push({ key: 'rollouts', label: 'Drop chats', href: ROLLOUT_CHATS_HREF, area: 'rollouts' });
   }
   // Crew (#1546) gets a tab of its own when its area exists.
   if (areas?.some((area) => area.key === 'crew')) {

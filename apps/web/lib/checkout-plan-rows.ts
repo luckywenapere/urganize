@@ -36,13 +36,13 @@ export function planRowLine(plan: CheckoutPlan): string {
 
 export type PlanTile = { value: string; label: string };
 
-/** The three tiles under the list: artists, people, AI credits a month. */
+/** The three tiles under the list: artists, people, credits a month. */
 export function planTiles(plan: CheckoutPlan): PlanTile[] {
   const { artists, seats } = PRICING_TIERS[plan].limits;
   return [
     { value: artists === null ? 'No limit' : String(artists), label: 'Artists' },
     { value: seats === null ? 'No limit' : String(seats), label: 'People on your team' },
-    { value: ALLOWANCE_CREDITS[plan].toLocaleString('en-NG'), label: 'AI credits a month' },
+    { value: ALLOWANCE_CREDITS[plan].toLocaleString('en-NG'), label: 'credits a month' },
   ];
 }
 

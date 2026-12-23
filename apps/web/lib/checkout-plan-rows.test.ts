@@ -22,11 +22,11 @@ describe('planRowLine (the line under each plan on the desktop checkout)', () =>
 });
 
 describe('planTiles (the three tiles for the picked plan)', () => {
-  it('reads artists, people and the AI credits the plan is given each month', () => {
+  it('reads artists, people and the credits the plan is given each month', () => {
     expect(planTiles('manager')).toEqual([
       { value: String(PRICING_TIERS.manager.limits.artists), label: 'Artists' },
       { value: String(PRICING_TIERS.manager.limits.seats), label: 'People on your team' },
-      { value: ALLOWANCE_CREDITS.manager.toLocaleString('en-NG'), label: 'AI credits a month' },
+      { value: ALLOWANCE_CREDITS.manager.toLocaleString('en-NG'), label: 'credits a month' },
     ]);
   });
 

@@ -123,7 +123,7 @@ describe('a funded credits-only team', () => {
     expect(response!.status).toBe(429);
     const body = await response!.json();
     expect(body.mode).toBe('deterministic');
-    expect(body.notice).toContain('out of AI credits');
+    expect(body.notice).toContain('out of credits');
     expect(body.notice).not.toContain('Quick commands');
     expect(runChappiAgent).not.toHaveBeenCalled();
     expect(settleTurn).not.toHaveBeenCalled();

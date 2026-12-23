@@ -3,7 +3,7 @@ import CreditsPageClient from './CreditsPageClient';
 
 // Thin server wrapper for the tab title, the press kit page's shape.
 export const metadata: Metadata = {
-  title: 'AI credits',
+  title: 'Credits',
 };
 
 export default function CreditsPage() {

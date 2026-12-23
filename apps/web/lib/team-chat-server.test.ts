@@ -45,7 +45,7 @@ describe('what the chat screen gets', () => {
     expect(message.change).toEqual({ title: 'Move Cover art', detail: null, confirmLabel: 'Move it', cancelLabel: null });
     expect(JSON.stringify(message)).not.toContain('delete_release');
     expect(message.askedByName).toBe('Tobi Ade');
-    expect(message.authorName).toBe('AI');
+    expect(message.authorName).toBe('Chappi');
   });
 
   it('keeps a deleted message in place with no words', () => {

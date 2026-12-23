@@ -1613,7 +1613,7 @@ export default function ProjectPageClient() {
             }}
           >
             <h2 className="font-display text-xl text-content-primary">The idea</h2>
-            <p className="mt-1 text-[13px] text-content-secondary">What it is about, the sound, who is on it. The AI reads it too.</p>
+            <p className="mt-1 text-[13px] text-content-secondary">What it is about, the sound, who is on it. Chappi reads it too.</p>
             <label className="mt-3 block">
               <span className="sr-only">The idea</span>
               <textarea

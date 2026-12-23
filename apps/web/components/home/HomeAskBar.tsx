@@ -189,7 +189,7 @@ export function HomeAskBar({
   const boxText =
     placeholder ??
     holdToTalkPlaceholder({ phone: !isDesktop, micReady: voice.supported, hasMessages }) ??
-    'Message AI...';
+    'Message Chappi...';
   const canSend =
     (input.trim().length > 0 || attach.attachments.length > 0) && attach.pending === 0 && !busy && !replying;
 
@@ -303,7 +303,7 @@ export function HomeAskBar({
                 void attach.addFiles(pictures);
               }}
               placeholder={isTranscribing ? 'Turning your voice into text...' : boxText}
-              aria-label="Message AI"
+              aria-label="Message Chappi"
               enterKeyHint="send"
               disabled={isTranscribing || replying}
               // 16px: anything smaller makes iOS zoom the page on focus.
@@ -316,7 +316,7 @@ export function HomeAskBar({
               {...hold.buttonProps}
               data-recording={isRecording ? 'true' : undefined}
               data-holding={hold.holding ? 'true' : undefined}
-              aria-label={isRecording ? 'Stop recording' : TALK_ENABLED ? 'Dictate' : 'Talk to AI'}
+              aria-label={isRecording ? 'Stop recording' : TALK_ENABLED ? 'Dictate' : 'Talk to Chappi'}
               title={TALK_ENABLED && !isRecording ? 'Dictate' : undefined}
               disabled={isTranscribing || (voice.state === 'requesting' && !hold.holding)}
               className="motion-press grid h-10 w-10 shrink-0 place-items-center rounded-full text-content-secondary transition-[color,background-color,transform] hover:bg-bg-elevated hover:text-content-primary disabled:opacity-40 data-[recording=true]:text-status-error data-[holding=true]:scale-125 data-[holding=true]:bg-status-error data-[holding=true]:text-content-inverse"
@@ -341,7 +341,7 @@ export function HomeAskBar({
           ) : null}
           <button
             type="submit"
-            aria-label="Send to AI"
+            aria-label="Send to Chappi"
             disabled={!canSend}
             className={SEND_BUTTON_DOCK_CLASS}
           >

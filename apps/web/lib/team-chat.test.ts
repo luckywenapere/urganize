@@ -81,7 +81,7 @@ describe('asking UrgAns', () => {
   });
 
   it('the Ask AI button adds the tag once', () => {
-    expect(withUrgAnsTag('move cover art to Friday')).toBe('@AI move cover art to Friday');
+    expect(withUrgAnsTag('move cover art to Friday')).toBe('@Chappi move cover art to Friday');
     expect(withUrgAnsTag('@urgans move it')).toBe('@urgans move it');
     expect(withUrgAnsTag('   ')).toBe('');
   });
@@ -271,10 +271,10 @@ describe('teamChatPreview', () => {
   it('names who said it, You for your own, AI for the AI', () => {
     expect(teamChatPreview({ author_kind: 'person', user_id: 'user-2', kind: 'text', content: 'Mix is back.' }, { userId: me, authorName: 'Tobi' })).toBe('Tobi: Mix is back.');
     expect(teamChatPreview({ author_kind: 'person', user_id: me, kind: 'text', content: 'On it' }, { userId: me, authorName: 'Kemi' })).toBe('You: On it');
-    expect(teamChatPreview({ author_kind: 'urgans', user_id: null, kind: 'text', content: 'Three things left.' }, { userId: me, authorName: null })).toBe('AI: Three things left.');
+    expect(teamChatPreview({ author_kind: 'urgans', user_id: null, kind: 'text', content: 'Three things left.' }, { userId: me, authorName: null })).toBe('Chappi: Three things left.');
   });
   it('reads a change card as the AI offering one', () => {
-    expect(teamChatPreview({ author_kind: 'urgans', user_id: null, kind: 'change', content: '' }, { userId: me, authorName: null })).toBe('AI offered a change to the plan.');
+    expect(teamChatPreview({ author_kind: 'urgans', user_id: null, kind: 'change', content: '' }, { userId: me, authorName: null })).toBe('Chappi offered a change to the plan.');
   });
   it('folds lines and cuts long messages', () => {
     const long = teamChatPreview({ author_kind: 'person', user_id: 'user-2', kind: 'text', content: `line one\n\nline two ${'word '.repeat(40)}` }, { userId: me, authorName: 'Tobi' });

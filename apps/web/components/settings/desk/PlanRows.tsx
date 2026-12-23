@@ -14,7 +14,7 @@ type CapRead = { eligible: boolean; allowance: number; balance: number | null; n
 
 /**
  * The rows under the plan on the computer's Plan and billing page (#1226):
- * seats, AI credits and the card, each linking where you change it. A row
+ * seats, credits and the card, each linking where you change it. A row
  * shows only when we have its number; there is no receipts page, so there is
  * no Receipts row.
  */
@@ -65,10 +65,10 @@ export function PlanRows() {
   if (cap && cap.eligible && cap.allowance > 0) {
     rows.push({
       key: 'credits',
-      label: 'AI credits',
+      label: 'Credits',
       value: planCreditsRowLine(cap),
       href: deskHref('credits'),
-      link: 'AI credits',
+      link: 'Credits',
     });
   }
   if (cap?.card) {

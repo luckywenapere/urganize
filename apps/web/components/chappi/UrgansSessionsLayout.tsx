@@ -275,7 +275,7 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
                 ? TEAM_CHAT
                   ? `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. Everyone on this drop sees this chat.`
                   : `${typeLabel(openRelease)}${openRelease.artistName ? ` by ${openRelease.artistName}` : ''}. This chat stays on this drop.`
-                : 'AI can see all your artists and drops'}
+                : 'Chappi can see all your artists and drops'}
             </span>
           </p>
           {!openRelease ? (
@@ -290,7 +290,7 @@ export function UrgansSessionsLayout({ onNewRelease }: { onNewRelease: () => voi
               ) : (
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {showActivity ? 'Back to the chat' : 'What AI did'}
+              {showActivity ? 'Back to the chat' : 'What Chappi did'}
             </button>
           ) : null}
         </div>

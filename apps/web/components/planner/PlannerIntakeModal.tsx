@@ -379,7 +379,7 @@ function PlannerIntakeModalV1() {
     // The answers go to an AI. Ask BEFORE the rollout is created, so a "no"
     // leaves nothing half-made.
     if (!(await ensureAiConsent())) {
-      setError('Turn on AI to build a plan. You can also add the activities yourself.');
+      setError('Turn on Chappi to build a plan. You can also add the activities yourself.');
       return;
     }
     setView('starting');
@@ -545,7 +545,7 @@ function PlannerIntakeModalV1() {
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-brand">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
-                AI planner
+                Chappi
               </p>
               <p className="mt-1 font-mono text-[11px] text-content-tertiary">
                 {getStepKicker(step, visibleSteps)}
@@ -680,7 +680,7 @@ function PlannerIntakeModalV1() {
           ) : null}
 
           <p className="mt-3 text-center text-[11px] leading-5 text-content-tertiary sm:text-left">
-            AI builds the plan when you finish. You can change any activity after.
+            Chappi builds the plan when you finish. You can change any activity after.
             {isCreditsEnabled()
               ? ` ${firstPlanFree === true ? FIRST_PLAN_FREE_LINE : embeddedCostLine('release.draft_plan', balance)}`
               : ''}

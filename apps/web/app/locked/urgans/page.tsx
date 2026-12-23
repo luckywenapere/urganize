@@ -4,7 +4,7 @@ import UrgansHubClient from './UrgansHubClient';
 // Thin server wrapper so this route gets a real browser-tab title; the page
 // itself is a client component and cannot export metadata.
 export const metadata: Metadata = {
-  title: 'AI credits',
+  title: 'Credits',
 };
 
 export default function UrgansHubPage() {

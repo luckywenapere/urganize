@@ -16,7 +16,7 @@ function time(iso: string): string {
 }
 
 /**
- * AI credits on a computer (#1226): the history on the left, grouped by day
+ * credits on a computer (#1226): the history on the left, grouped by day
  * with no minus signs; the balance and the switch for paying past your
  * credits on the right. The data, the reads and every action are the page's
  * own (CreditsPageClient); this only lays them out.
@@ -64,7 +64,7 @@ export function CreditsDesk({
   );
 
   return (
-    <SettingsDesk active="credits" title="AI credits" lead="What AI has done for you, and what it cost.">
+    <SettingsDesk active="credits" title="Credits" lead="What Chappi has done for you, and what it cost.">
       <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="rounded-2xl border border-stroke-default bg-bg-surface">
           {loading ? (

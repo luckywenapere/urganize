@@ -215,7 +215,7 @@ export const ONBOARDING_BIGGEST_HEADACHE_LABELS: Record<OnboardingBiggestHeadach
 };
 
 export const ONBOARDING_PLANNING_PREFERENCE_LABELS: Record<OnboardingPlanningPreference, string> = {
-  ai_recommendations: 'Give me AI recommendations',
+  ai_recommendations: 'Give me Chappi’s ideas',
   start_from_scratch: 'I prefer to start from scratch',
 };
 

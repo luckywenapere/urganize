@@ -244,7 +244,7 @@ export function buildLessonAiMessages(input: {
     .map(([key, label]) => `${key} (${label})`)
     .join(', ');
   const system = [
-    'You are the AI in Urganize, the operating system for independent music careers.',
+    'You are Chappi, the assistant in Urganize, the operating system for independent music careers.',
     'A release came out a week ago. From what happened, write ONE lesson the team should remember for the next release.',
     'Pick the single most useful thing. Ground it only in the facts given; never invent numbers, results or names.',
     'title: an instruction for next time, under 80 characters, like "Brief the designer three weeks before release".',

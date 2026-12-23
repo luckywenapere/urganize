@@ -56,7 +56,7 @@ function quickCommandsLine(account: CreditAccount): string {
 /** Said in the chat when a team has no credits left. */
 export function outOfCreditsNotice(input: NoticeInput, purchasable: boolean = isCreditsPurchasable()): string {
   const next = whatNext(input, purchasable);
-  return ['You are out of AI credits.', quickCommandsLine(input.account), next].filter(Boolean).join(' ');
+  return ['You are out of credits.', quickCommandsLine(input.account), next].filter(Boolean).join(' ');
 }
 
 /**
@@ -83,8 +83,8 @@ export function creditsStopNotice(
 export function embeddedEstimateLine(actionId: string): string {
   const credits = embeddedEstimateCredits(actionId);
   return actionId in EMBEDDED_ESTIMATE_CREDITS
-    ? `This uses about ${credits} AI credits.`
-    : `This uses up to ${EMBEDDED_HOLD_CREDITS} AI credits.`;
+    ? `This uses about ${credits} credits.`
+    : `This uses up to ${EMBEDDED_HOLD_CREDITS} credits.`;
 }
 
 /**
@@ -107,7 +107,7 @@ export function embeddedRefusalNotice(
 ): string {
   const left = Math.max(0, Math.floor(input.left));
   const next = whatNext(input, purchasable);
-  return `This needs up to ${input.needed} AI credits and you have ${left}.${next ? ` ${next}` : ''}`;
+  return `This needs up to ${input.needed} credits and you have ${left}.${next ? ` ${next}` : ''}`;
 }
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
@@ -115,12 +115,12 @@ const plural = (count: number, one: string, many: string): string => `${count} $
 /** The banner's first line. `left` is whole credits and never below zero. */
 export function creditsLeftLine(left: number): string {
   const safe = Math.max(0, Math.floor(left));
-  if (safe === 0) return 'You have used all your AI credits.';
-  return `${plural(safe, 'AI credit', 'AI credits')} left.`;
+  if (safe === 0) return 'You have used all your credits.';
+  return `${plural(safe, 'credit', 'credits')} left.`;
 }
 
 /**
- * The AI credits row on Plan and billing: "4,758 left. 2,000 more on 10 Dec."
+ * The credits row on Plan and billing: "4,758 left. 2,000 more on 10 Dec."
  * Credits roll over, so the balance can be bigger than the monthly grant; the
  * line never says "of 2,000 this month" (#1558).
  */

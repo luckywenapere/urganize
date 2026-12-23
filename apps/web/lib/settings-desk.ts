@@ -1,6 +1,6 @@
 // Settings on a computer (#1226, part of #1175; founder approved mock
 // docs/mocks/account-team-desktop): one page with a left menu in two groups,
-// "Your team" and "You", and the chosen page on the right. Team, AI credits and
+// "Your team" and "You", and the chosen page on the right. Team, credits and
 // Trash keep their own addresses; everything else sits on the Account address
 // with ?page=. Pure, so the menu, the addresses and the fallbacks are tested.
 
@@ -35,8 +35,8 @@ export const DESK_PAGE_LABELS: Record<DeskPage, string> = {
   team: 'Team',
   artists: 'Artists and brand',
   billing: 'Plan and billing',
-  credits: 'AI credits',
-  ai: 'AI',
+  credits: 'Credits',
+  ai: 'Chappi',
   trash: 'Trash',
   profile: 'Profile',
   notifications: 'Notifications',

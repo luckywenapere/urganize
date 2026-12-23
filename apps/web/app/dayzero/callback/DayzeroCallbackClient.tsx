@@ -42,7 +42,7 @@ const SIGN_IN_PATH = `/login?next=${encodeURIComponent('/dayzero/callback')}`;
 type View = 'checking' | 'start' | 'needs_account' | 'attached' | 'other_account' | 'expired' | 'error';
 
 // Solo Plus, as the Day Zero deal page says (#1419): 1 artist, you and 2
-// people helping you, 3 rollouts at a time, 400 AI credits a month.
+// people helping you, 3 rollouts at a time, 400 credits a month.
 const plan = PRICING_TIERS[DAYZERO_PLAN];
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 // Solo Plus has fixed limits; the fallbacks only satisfy the type (null means unlimited).
@@ -52,7 +52,7 @@ const PLAN_INCLUDES: Array<[LucideIcon, string]> = [
   [Mic, plural(PLAN_ARTISTS, 'artist', 'artists')],
   [Users, `You and ${plural(PLAN_HELPERS, 'person', 'people')} helping you`],
   [CalendarRange, `${plan.limits.activeReleases} drops at a time`],
-  [Sparkles, `${plan.urgansMonthlyCredits} AI credits every month`],
+  [Sparkles, `${plan.urgansMonthlyCredits} credits every month`],
 ];
 
 const hasPendingCookie = () =>

@@ -58,18 +58,20 @@ export function isBriefBlock(value: unknown): value is BriefBlock {
 }
 
 /** The revision author label used when UrgAns wrote the change. */
-export const URGANS_ACTOR_LABEL = 'AI';
+export const URGANS_ACTOR_LABEL = 'Chappi';
+/** What older brief changes were saved under, before the assistant was called Chappi. */
+export const OLD_URGANS_ACTOR_LABELS: readonly string[] = ['ai', 'urgans'];
 
 export const BRIEF_COPY = {
   loadError: 'Couldn’t load the brief.',
   notReady: 'The brief is not set up yet.',
   emptyTitle: 'One page for the whole team.',
   emptyLine: 'The idea, references and decisions. No more scrolling WhatsApp.',
-  draft: 'Draft with AI',
-  polish: 'Rewrite with AI',
+  draft: 'Draft with Chappi',
+  polish: 'Rewrite with Chappi',
   fromPlan: 'Written from your plan',
   writeYourself: 'Write it yourself',
-  drafted: 'AI drafted this',
+  drafted: 'Chappi drafted this',
   shareTitle: 'Share the brief',
   shareLine: 'Your team sees it in Urganize.',
   viewLink: 'View link',

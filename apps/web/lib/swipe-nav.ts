@@ -56,7 +56,7 @@ export const SWIPE_TABS: readonly SwipeTab[] = [
  *  Settings. */
 export const SWIPE_PAGES: readonly SwipeTab[] = [
   ...SWIPE_TABS,
-  { key: 'sessions', label: 'Drops', href: SESSIONS_HREF },
+  { key: 'sessions', label: 'Drop chats', href: SESSIONS_HREF },
   { key: 'settings', label: 'Settings', href: SETTINGS_PAGE_HREF },
 ];
 
@@ -73,7 +73,7 @@ export const THREE_TABS: readonly SwipeTab[] = [
 export const THREE_PAGES: readonly SwipeTab[] = [
   ...THREE_TABS,
   { key: 'urgans', label: 'Assistant', href: URGANS_HREF },
-  { key: 'sessions', label: 'Drops', href: SESSIONS_HREF },
+  { key: 'sessions', label: 'Drop chats', href: SESSIONS_HREF },
   { key: 'settings', label: 'Settings', href: SETTINGS_PAGE_HREF },
 ];
 

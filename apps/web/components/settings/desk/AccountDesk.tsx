@@ -34,7 +34,7 @@ import { PlanRows } from './PlanRows';
 const LEADS: Partial<Record<DeskPage, string>> = {
   artists: 'The artists on your team, your logo and your colors.',
   billing: 'What you pay for and when.',
-  ai: 'What AI knows about your team, and how it chases people.',
+  ai: 'What Chappi knows about your team, and how it chases people.',
   profile: 'Your name, photo and email.',
   notifications: 'What we send you, and when.',
   appearance: 'Light, dark, or with the time of day.',

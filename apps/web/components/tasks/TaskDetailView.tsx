@@ -977,7 +977,7 @@ export function TaskDetailView({
                 className="motion-focus motion-press mt-3.5 flex h-[38px] w-full items-center justify-center gap-2 rounded-full border border-stroke-strong text-[13px] font-semibold text-content-primary transition-colors [@media(hover:hover)]:hover:bg-bg-hover"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                Ask AI about this
+                Ask Chappi about this
               </button>
             ) : null}
 

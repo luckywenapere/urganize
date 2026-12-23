@@ -167,7 +167,7 @@ export function youGet(plan: CheckoutPlan, distributionOn: boolean, period?: Bil
   const rows: YouGetRow[] = [
     { label: 'Artists', value: limits.artists === null ? 'No limit' : String(limits.artists) },
     { label: 'People on your team', value: limits.seats === null ? 'No limit' : String(limits.seats) },
-    { label: 'AI credits', value: `${ALLOWANCE_CREDITS[plan].toLocaleString('en-NG')} / mo` },
+    { label: 'Credits', value: `${ALLOWANCE_CREDITS[plan].toLocaleString('en-NG')} / mo` },
   ];
   // Only a plan that includes distribution (Pro and Label since 2026-11-07).
   if (distributionOn && PRICING_TIERS[plan].includesDistribution) {
@@ -465,8 +465,8 @@ export function nudgeEmailCopy(input: NudgeEmailInput): LifecycleEmailCopy {
       const plan = input.plan ? planName(input.plan) : 'Urganize';
       return {
         subject: "Start with the drop you're on",
-        preview: 'It takes two minutes, and AI writes the plan.',
-        body: `${plan} is set up for your team. The quickest way to see what Urganize does is to add the drop you're working on now. It takes two minutes, and AI writes the plan.`,
+        preview: 'It takes two minutes, and Chappi writes the plan.',
+        body: `${plan} is set up for your team. The quickest way to see what Urganize does is to add the drop you're working on now. It takes two minutes, and Chappi writes the plan.`,
         cta: 'Start your first drop',
       };
     }

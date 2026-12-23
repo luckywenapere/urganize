@@ -202,7 +202,7 @@ export const CORE_TOOLS: ChappiTool[] = [
       // plans it, so promising a generated plan here would be a lie.
       const plannerPending = res.body.plannerPending === true;
       const created = plannerPending
-        ? `Created "${title}". Open it to plan the drop with AI.`
+        ? `Created "${title}". Open it to plan the drop with Chappi.`
         : `Created "${title}" and generated its drop tasks.`;
       return {
         ok: true,

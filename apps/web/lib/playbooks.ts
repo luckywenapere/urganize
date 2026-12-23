@@ -230,7 +230,7 @@ export function validateCardInput(raw: unknown, options: { forPublish?: boolean 
 
   if (options.forPublish) {
     if (!parts.whatWeDo) return { ok: false, error: 'Write "What we do" before it goes live.' };
-    if (keywords.length === 0) return { ok: false, error: 'Add at least one word people use, so the AI can find it.' };
+    if (keywords.length === 0) return { ok: false, error: 'Add at least one word people use, so Chappi can find it.' };
   }
 
   return { ok: true, value: { area: input.area, title, ...parts, sourceNote, keywords } };

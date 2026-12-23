@@ -109,9 +109,9 @@ export function buildAppPages({ hasCuratorProfile }: AppPageAudience): AppPage[]
     },
     {
       key: 'urgans',
-      label: 'AI',
+      label: 'Ask Chappi',
       href: '/chappi',
-      keywords: ['assistant', 'chat', 'ai', 'ask', 'session', 'sessions', 'urgans', 'drop chat', 'drop chats', 'rollout chat', 'rollout chats'],
+      keywords: ['chappi', 'assistant', 'chat', 'ai', 'ask', 'session', 'sessions', 'urgans', 'drop chat', 'drop chats', 'rollout chat', 'rollout chats'],
     }
   );
 

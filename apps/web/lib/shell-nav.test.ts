@@ -172,7 +172,7 @@ describe('shell nav', () => {
 
   it('phone bottom bar is Home, Assistant, Team (#876, #886); More holds the rest', () => {
     expect(buildMobileTabs().map((t) => t.key)).toEqual(['catalogue', 'urgans', 'rollouts']);
-    expect(buildMobileTabs().map((t) => t.label)).toEqual(['Home', 'Ask Chappi', 'Drops']);
+    expect(buildMobileTabs().map((t) => t.label)).toEqual(['Home', 'Ask Chappi', 'Drop chats']);
     // The Artists tab lands on Artists when the artist page is on, Rollouts when it is off.
     expect(buildMobileTabs(buildShellAreas(ALL_ON))[0].href).toBe('/home');
     expect(buildMobileTabs(buildShellAreas(ALL_OFF))[0].href).toBe('/home');

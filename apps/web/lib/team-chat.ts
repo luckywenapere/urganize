@@ -28,10 +28,10 @@ export const TEAM_CHAT_MAX_LENGTH = 8000;
 /** How many messages one page of the chat holds. */
 export const TEAM_CHAT_PAGE_SIZE = 60;
 
-/** The name the assistant is tagged by. Copy calls it "AI", never "UrgAns"
- *  (founder call, 2026-11-03, #1056); @UrgAns still works for old habits. */
-export const URGANS_TAG = 'AI';
-const OLD_TAG = 'urgans';
+/** The name the assistant is tagged by: Chappi since 21 Nov 2026 (#1554).
+ *  @AI and @UrgAns, its earlier names, still work for old habits. */
+export const URGANS_TAG = 'Chappi';
+const OLD_TAGS = ['ai', 'urgans'];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -71,12 +71,12 @@ function hasTag(content: string, name: string): boolean {
   return false;
 }
 
-/** True when the message tags @AI (or the old @UrgAns): any case, a whole word, not inside an email. */
+/** True when the message tags @Chappi (or the old @AI or @UrgAns): any case, a whole word, not inside an email. */
 export function mentionsUrgAns(content: string): boolean {
-  return hasTag(content, URGANS_TAG) || hasTag(content, OLD_TAG);
+  return hasTag(content, URGANS_TAG) || OLD_TAGS.some((tag) => hasTag(content, tag));
 }
 
-/** The Ask AI button: the message as sent, with @AI in front unless it is already tagged. */
+/** The Ask Chappi button: the message as sent, with @Chappi in front unless it is already tagged. */
 export function withUrgAnsTag(content: string): string {
   const text = content.trim();
   if (!text) return text;

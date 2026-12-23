@@ -236,10 +236,10 @@ export function describeActivity(
       door = reply ? `${who} replied "${reply.slice(0, 40)}" on WhatsApp` : `${who} replied on WhatsApp`;
       break;
     case 'embedded':
-      door = `${who} used an AI button`;
+      door = `${who} used a Chappi button`;
       break;
     case 'memory':
-      door = row.trigger === 'artist_page' ? `${who} edited it on the artist page` : `${who} told AI`;
+      door = row.trigger === 'artist_page' ? `${who} edited it on the artist page` : `${who} told Chappi`;
       break;
     case 'cron':
     default:

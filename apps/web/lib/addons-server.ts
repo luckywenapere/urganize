@@ -550,7 +550,7 @@ export async function settleCardCheck(admin: Admin, team: BillingTeam, reference
   }
   if (!verified.data.authorization) return { ok: false, error: 'That card cannot be charged later. Try another card.' };
   await saveCard(admin, team.workspaceId, verified.data.authorization);
-  const refund = await createPaystackRefund({ reference, amountKobo: CARD_CHECK_KOBO, merchantNote: 'Card check for AI credits' });
+  const refund = await createPaystackRefund({ reference, amountKobo: CARD_CHECK_KOBO, merchantNote: 'Card check for credits' });
   if (!refund.ok) console.warn('[addons] card check refund failed:', reference, refund.message);
   return { ok: true, label: verified.data.authorization.label };
 }
