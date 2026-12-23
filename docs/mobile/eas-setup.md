@@ -46,4 +46,10 @@ The app version is read from `apps/mobile/package.json`, which mirrors the produ
 
 The page is `apps/homepage/app/download/page.tsx` and the file is `apps/homepage/public/downloads/urganize.apk`. Put a preview build there, signed with your Urganize key, and change `APP_VERSION` and `APK_SIZE` on the page in the same commit. Someone who installed the old app then installs the new one over it. Both load the same site, so they should stay signed in (not yet checked on a phone); if not, they sign in again, and nothing is lost, because everything lives on the server.
 
-Do this in the same release as the website half of the Expo move (the branch that retired Capacitor). Before that ships, the live site does not know the new app; after it ships, the old Capacitor app loses Google sign-in, because the site no longer speaks to it.
+## The site's address is built into the app
+
+The app opens one fixed address, `APP_URL` in `apps/mobile/App.tsx`, and only trusts pages on the host in `isFirstPartyUrl` (`packages/native-bridge`). Changing them in code does nothing for phones until a new app is built. This broke in December 2026 (#1721): the code moved to urganize.co, but the published APK (1.54.0) still opened `app.urganize.app` after that domain expired. When the address moves:
+
+1. Build a new preview APK and put it on the download page.
+2. Send an over-the-air update to every version still on phones, from the exact commit that version was built from, because an update only reaches builds of the same version. `eas build:list` shows each build's commit. Change only the address, then run `eas update --branch preview`.
+3. Keep the old address answering until both are done. An installed app downloads the update in the background and uses it the next time it is opened.

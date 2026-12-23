@@ -1,6 +1,6 @@
 # The Expo shell
 
-`apps/mobile` is an Expo app for iOS and Android (`com.urganize.app`). It shows the live, continuously deployed web app, `https://studio.urganize.co`, in a `react-native-webview`, and does the few things a web page cannot do on its own. It replaced the Capacitor shell on 2026-09-25. The Capacitor app never reached a store, but its APK (version 0.41.2, signed with the Urganize key) has been on urganize.co/download since 2026-08-08, and the install card has offered it to Android visitors since 2026-09-02 (v1.18.0). So real phones have it, and moving them over is its own step: see "Switching people from the old app" below.
+`apps/mobile` is an Expo app for iOS and Android (`com.urganize.app`). It shows the live, continuously deployed web app, `https://urganize.co`, in a `react-native-webview`, and does the few things a web page cannot do on its own. It replaced the Capacitor shell on 2026-09-25. The Capacitor app never reached a store, but its APK (version 0.41.2, signed with the Urganize key) has been on urganize.co/download since 2026-08-08, and the install card has offered it to Android visitors since 2026-09-02 (v1.18.0). So real phones have it, and moving them over is its own step: see "Switching people from the old app" below.
 
 ## Why a shell, not a rebuild
 

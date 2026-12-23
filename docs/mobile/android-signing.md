@@ -6,7 +6,7 @@ Every Android build of `com.urganize.app` must be signed with **the Urganize key
 - Issued to: Urganize, Abuja, Federal Capital Territory, NG
 - SHA-256 fingerprint: `37:A4:CB:08:FB:A4:C9:63:B8:62:49:54:F6:1F:83:2F:EC:CC:57:77:43:A7:83:6F:CF:AA:AF:11:D0:C9:33:DE`
 
-The APK on urganize.co/download (the Capacitor app, version 0.41.2) is signed with it, and a phone only installs an update signed with the same key. A build signed with any other key fails with "App not installed" until the old app is removed.
+The APK on urganize.co/download is signed with it, and a phone only installs an update signed with the same key. A build signed with any other key fails with "App not installed" until the old app is removed.
 
 ## First, save the passwords
 
