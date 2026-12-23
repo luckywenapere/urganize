@@ -78,6 +78,9 @@ export type AudioModelPrice = {
 export const AUDIO_MODEL_PRICES: Readonly<Record<string, AudioModelPrice>> = {
   // Speech to text. gpt-transcribe is dictation's default (lib/ai/audio-models.ts).
   'openai/gpt-transcribe': { inputPer1M: 1130.4, outputPer1M: 0, cachedInputPer1M: null },
+  // Dictation's backups (TRANSCRIBE_BACKUP_MODELS), prices read 23 Dec 2026.
+  'openai/gpt-4o-transcribe': { inputPer1M: 1976.8, outputPer1M: 7907.1, cachedInputPer1M: null },
+  'openai/gpt-4o-mini-transcribe': { inputPer1M: 988.4, outputPer1M: 3953.6, cachedInputPer1M: null },
   'openai/gpt-live-transcribe': { inputPer1M: 4272.6, outputPer1M: 0, cachedInputPer1M: null },
   // Text to speech (the voice call's cascade transport speaks with this).
   'openai/gpt-4o-mini-tts': { inputPer1M: 452.2, outputPer1M: 0, cachedInputPer1M: null },

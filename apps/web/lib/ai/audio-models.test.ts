@@ -5,7 +5,9 @@ import {
   DEFAULT_REALTIME_MODEL,
   DEFAULT_TRANSCRIBE_MODEL,
   DEFAULT_TTS_MODEL,
+  TRANSCRIBE_BACKUP_MODELS,
   realtimeModelForUpstream,
+  transcribeModelsFor,
 } from './audio-models';
 import { AUDIO_MODEL_PRICES, MODEL_PRICES } from '@/lib/credits/model-prices';
 import { getTranscriptionConfig } from '@/lib/chappi/config';
@@ -18,11 +20,26 @@ describe('the speech models', () => {
   });
 
   it('prices every default speech model, and keeps them out of the chat price table', () => {
-    for (const model of [DEFAULT_TRANSCRIBE_MODEL, DEFAULT_LIVE_TRANSCRIBE_MODEL, DEFAULT_TTS_MODEL, DEFAULT_REALTIME_MODEL]) {
+    for (const model of [...TRANSCRIBE_BACKUP_MODELS, DEFAULT_TRANSCRIBE_MODEL, DEFAULT_LIVE_TRANSCRIBE_MODEL, DEFAULT_TTS_MODEL, DEFAULT_REALTIME_MODEL]) {
       expect(AUDIO_MODEL_PRICES[model], model).toBeDefined();
       // A speech model priced as a chat model could be charged as a chat turn.
       expect(MODEL_PRICES[model], model).toBeUndefined();
     }
+  });
+
+  it('backs dictation up with other models, the configured one first and never twice', () => {
+    for (const first of [...TRANSCRIBE_BACKUP_MODELS, 'someone/else']) {
+      const models = transcribeModelsFor(first);
+      expect(models[0]).toBe(first);
+      expect(new Set(models).size).toBe(models.length);
+      expect(models.length).toBeGreaterThan(1);
+    }
+  });
+
+  // The permission people give (lib/ai-consent.ts) names OpenAI and nobody else
+  // for what they say, so a backup must not send a voice to another company.
+  it('keeps every backup with the company the permission text names', () => {
+    for (const model of TRANSCRIBE_BACKUP_MODELS) expect(model).toMatch(/^openai\//);
   });
 
   it('names the realtime model the way each upstream expects it', () => {
