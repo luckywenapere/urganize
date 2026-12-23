@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.331.1",
+    date: "December 23, 2026",
+    tag: "Account",
+    highlights: [
+      "If your team is bigger than Pro Plus, the plan page now shows you Label and lets you talk to us on WhatsApp. Before, it picked Solo for you.",
+      "On the plan page, it is now clear if you picked Monthly or Yearly, and the small text is easier to read.",
+    ],
+  },
+  {
     version: "1.331.0",
     date: "December 23, 2026",
     title: "Say how your show went",
