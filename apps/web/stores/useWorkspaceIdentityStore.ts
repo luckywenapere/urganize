@@ -23,6 +23,8 @@ type WorkspaceIdentityStore = {
    *  stops that reading as "the team's artist" once there are several. */
   artistCount: number;
   memberCount: number;
+  /** Invites sent and not yet accepted (#1614: the path's invite step). */
+  invitedCount: number;
   logo: WorkspaceIdentityLogo | null;
   /** Gates the Admin link in the identity card's nav. Visibility only —
    * every /admin route re-checks server-side via `verifyAdmin`. Deliberately
@@ -70,6 +72,7 @@ export const useWorkspaceIdentityStore = create<WorkspaceIdentityStore>((set, ge
   artist: null,
   artistCount: 0,
   memberCount: 0,
+  invitedCount: 0,
   logo: null,
   isAdmin: false,
   hydrated: false,
@@ -132,6 +135,7 @@ export const useWorkspaceIdentityStore = create<WorkspaceIdentityStore>((set, ge
         artistCount?: number;
         logo?: WorkspaceIdentityLogo | null;
         memberCount?: number;
+        invitedCount?: number;
         isAdmin?: boolean;
       } | null;
       if (!payload) return;
@@ -139,6 +143,7 @@ export const useWorkspaceIdentityStore = create<WorkspaceIdentityStore>((set, ge
       const name = typeof payload.name === 'string' ? payload.name : '';
       const artist = payload.artist ?? null;
       const memberCount = typeof payload.memberCount === 'number' ? payload.memberCount : 0;
+      const invitedCount = typeof payload.invitedCount === 'number' ? payload.invitedCount : 0;
       // Falls back to "one if we have one", which is what every response before
       // rosters implied, so a cached or older payload reads correctly.
       const artistCount =
@@ -160,6 +165,7 @@ export const useWorkspaceIdentityStore = create<WorkspaceIdentityStore>((set, ge
         artist,
         artistCount,
         memberCount,
+        invitedCount,
         logo: payload.logo ?? null,
         isAdmin: payload.isAdmin === true,
         hydrated: true,

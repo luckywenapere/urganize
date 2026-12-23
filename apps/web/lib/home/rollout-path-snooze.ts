@@ -24,3 +24,26 @@ export function writeInviteSnooze(userId: string, weekStart: string): void {
   if (!isWeek(weekStart)) return;
   writePersistedState(inviteSnoozeKey(userId), VERSION, weekStart);
 }
+
+/**
+ * Drops whose invite link was copied from the path's invite sheet. A copied
+ * link has no row until someone joins, so the browser remembers it, per
+ * person, and the invite step counts as done for that drop.
+ */
+const SHARED_VERSION = 1;
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+
+export function inviteSharedKey(userId: string): string {
+  return userId ? `urganize.home.path-invite-shared.${userId}` : '';
+}
+
+export function readInviteShared(userId: string): string[] {
+  return readPersistedState(inviteSharedKey(userId), SHARED_VERSION, isIdList) ?? [];
+}
+
+export function markInviteShared(userId: string, releaseId: string): string[] {
+  const next = [...new Set([...readInviteShared(userId), releaseId])].slice(-50);
+  writePersistedState(inviteSharedKey(userId), SHARED_VERSION, next);
+  return next;
+}

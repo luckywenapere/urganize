@@ -15,10 +15,19 @@ import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { HOME_CARD, HOME_ROW_RULE, HOME_RULE } from '@/components/home-desktop/home-style';
 import { MyTasksCard, type HomeTaskPlace } from '@/components/home-desktop/HomeTaskCards';
+import { RolloutPathCard, RolloutPathCardSkeleton } from '@/components/home/RolloutPathCard';
+import { openPathPlanner, RolloutPathSheet } from '@/components/home/RolloutPathSheets';
+import { buildRolloutPath, pathRollouts } from '@/lib/home/rollout-path';
+import { isRolloutPathEnabled } from '@/lib/home/rollout-path-flag';
+import { homePathReleases, nextDropId, ownedReleaseIds, showsPathSkeleton } from '@/lib/home/rollout-path-home';
+import { continueTarget, type PathSheet } from '@/lib/home/rollout-path-sheets';
+import { markInviteShared, readInviteShared, readInviteSnooze, writeInviteSnooze } from '@/lib/home/rollout-path-snooze';
+import { useWorkspaceIdentityStore } from '@/stores/useWorkspaceIdentityStore';
 import { showMain } from './main-thread';
 import { TeamFeedCard } from './TeamFeedCard';
 
 const HISTORY_ENABLED = isChappiHistoryEnabled();
+const PATH_ENABLED = isRolloutPathEnabled();
 
 /** The hour in Lagos, 0 to 23, for the greeting. */
 function lagosHour(): number {
@@ -47,6 +56,21 @@ export function HomeTabPane() {
     brief: null,
   });
   const today = lagosToday();
+  const memberCount = useWorkspaceIdentityStore((state) => state.memberCount);
+  const invitedCount = useWorkspaceIdentityStore((state) => state.invitedCount);
+  // The path (#1614): which drop it follows, and what "Not now" and a copied
+  // link left in this browser. Read after mount, never on the server.
+  const [chosenReleaseId, setChosenReleaseId] = useState<string | null>(null);
+  const [inviteSnoozedWeek, setInviteSnoozedWeek] = useState<string | null>(null);
+  const [sharedReleaseIds, setSharedReleaseIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [sheet, setSheet] = useState<Exclude<PathSheet, { kind: 'none' | 'planner' }> | null>(null);
+
+  useEffect(() => {
+    if (!PATH_ENABLED || !viewerId) return;
+    void useWorkspaceIdentityStore.getState().load();
+    setInviteSnoozedWeek(readInviteSnooze(viewerId));
+    setSharedReleaseIds(new Set(readInviteShared(viewerId)));
+  }, [viewerId]);
 
   useEffect(() => {
     let live = true;
@@ -78,11 +102,55 @@ export function HomeTabPane() {
     return map;
   }, [releases]);
   const releaseDays = useMemo(() => new Map(releases.map((release) => [release.id, release.releaseDate ?? null])), [releases]);
-  const focus = useMemo(() => focusMyTasks(tasks, viewerId, releaseDays, today), [tasks, viewerId, releaseDays, today]);
-  const mine = useMemo(() => phoneActivities(selectMyTasks(focus, viewerId, today)), [focus, viewerId, today]);
+  // Work given to nobody on a drop you own is yours (Oyin, decision 1). Behind
+  // the path's switch for now, so the live list does not change before it.
+  const owned = useMemo(() => ownedReleaseIds(releases, viewerId), [releases, viewerId]);
+  const listOwned = PATH_ENABLED ? owned : undefined;
+  const focus = useMemo(
+    () => focusMyTasks(tasks, viewerId, releaseDays, today, listOwned),
+    [tasks, viewerId, releaseDays, today, listOwned]
+  );
+  const mine = useMemo(
+    () => phoneActivities(selectMyTasks(focus, viewerId, today, listOwned)),
+    [focus, viewerId, today, listOwned]
+  );
+  const pathReleases = useMemo(
+    () => (PATH_ENABLED ? homePathReleases(releases, viewerId, { memberCount, invitedCount, sharedReleaseIds }) : []),
+    [releases, viewerId, memberCount, invitedCount, sharedReleaseIds]
+  );
+  const path = useMemo(() => {
+    if (!PATH_ENABLED) return null;
+    const built = buildRolloutPath({
+      releases: pathReleases,
+      tasks,
+      viewerId,
+      today,
+      chosenReleaseId,
+      inviteSnoozedWeek,
+    });
+    return built.mode === 'path' ? built : null;
+  }, [pathReleases, viewerId, tasks, today, chosenReleaseId, inviteSnoozedWeek]);
   const rollouts = useMemo(() => countRollouts(focus), [focus]);
   // Cached work paints at once; an empty store waits for the first read.
   const workReady = workLoaded || tasks.length > 0;
+
+  const continuePath = () => {
+    if (!path) return;
+    const target = continueTarget(path, tasks, viewerId, owned);
+    if (target.kind === 'none') return;
+    if (target.kind === 'planner') {
+      openPathPlanner(target.releaseId);
+      return;
+    }
+    setSheet(target);
+  };
+
+  // The next drop in the path's own order, wrapping round, so a third drop is reachable.
+  const switchDrop = () => {
+    if (!path) return;
+    const next = nextDropId(pathRollouts(pathReleases, today).map((entry) => entry.id), path.releaseId);
+    if (next) setChosenReleaseId(next);
+  };
 
   const openAssistant = () => {
     void showMain();
@@ -101,16 +169,35 @@ export function HomeTabPane() {
           <p className="mt-1 text-[15px] leading-[22px] text-content-secondary">Your brief comes at 8am.</p>
         </section>
       )}
-      {/* One slot, one height: the path (#1614) fills it later. */}
+      {/* One slot: the path (#1614) while a drop is before its release day, otherwise the list. */}
       <div data-home-slot="activities">
         {workReady ? (
-          <div className={`${HOME_CARD} !px-5`}>
-            <MyTasksCard title="Your activities" pick={mine} today={today} places={places} rollouts={rollouts} seeAllHref={TEAM_HREF} />
-          </div>
+          path ? (
+            <RolloutPathCard path={path} onContinue={continuePath} onSwitch={path.others.length ? switchDrop : undefined} />
+          ) : (
+            <div className={`${HOME_CARD} !px-5`}>
+              <MyTasksCard title="Your activities" pick={mine} today={today} places={places} rollouts={rollouts} seeAllHref={TEAM_HREF} />
+            </div>
+          )
+        ) : showsPathSkeleton(PATH_ENABLED, releases, today) ? (
+          <RolloutPathCardSkeleton />
         ) : (
           <ActivitiesSkeleton />
         )}
       </div>
+      {sheet && path ? (
+        <RolloutPathSheet
+          sheet={sheet}
+          hasPlan={tasks.some((task) => task.releaseId === sheet.releaseId)}
+          today={today}
+          onClose={() => setSheet(null)}
+          onInvited={() => setSharedReleaseIds(new Set(markInviteShared(viewerId, sheet.releaseId)))}
+          onInviteSnooze={() => {
+            writeInviteSnooze(viewerId, path.week.start);
+            setInviteSnoozedWeek(path.week.start);
+          }}
+        />
+      ) : null}
       <TeamFeedCard viewerId={viewerId} today={today} />
     </div>
   );
