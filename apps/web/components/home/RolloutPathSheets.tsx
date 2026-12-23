@@ -22,7 +22,7 @@ import { TaskCompletionCheckbox } from '@/components/tasks/TaskCompletionCheckbo
 import { TASKS_CHANGED_EVENT } from '@/components/tasks/TaskUIProvider';
 import { getAccessToken } from '@/components/settings/getAccessToken';
 import { activityPagePath } from '@/lib/activity-page';
-import { markActed } from '@/lib/home/rollout-path-acted';
+import { markActed, markPlanStarted } from '@/lib/home/rollout-path-acted';
 import { copyWhenReady } from '@/lib/copy-when-ready';
 import { useAuthStore } from '@/lib/auth-store';
 import { requestComposerFocus } from '@/lib/composer-focus';
@@ -60,6 +60,7 @@ type Props = {
 export function openPathPlanner(releaseId: string, releaseDate?: string): void {
   const release = useReleaseStore.getState().releases.find((entry) => entry.id === releaseId);
   const prefill = release ? scopedRolloutIntakePrefill(release) : {};
+  markPlanStarted(releaseId);
   usePlannerStore.getState().openIntake({
     source: 'home_path',
     releaseId,

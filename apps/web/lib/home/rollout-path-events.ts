@@ -48,12 +48,32 @@ export function newlyDoneSteps(before: Seen | null, after: Seen, inviteSnoozed =
   return done;
 }
 
+/** The most recent action still in its window did it. */
 export function whoActed(marks: ActedMarks, now: number): PathHow {
-  if (marks.tap !== null && now - marks.tap <= TAP_MS) return 'tap';
-  const typed = marks.typed !== null && now - marks.typed <= ASSISTANT_MS ? marks.typed : null;
-  const voice = marks.voice !== null && now - marks.voice <= ASSISTANT_MS ? marks.voice : null;
-  if (typed === null && voice === null) return 'elsewhere';
-  if (voice === null) return 'typed';
-  if (typed === null) return 'voice';
-  return voice >= typed ? 'voice' : 'typed';
+  const recent: { how: PathHow; at: number }[] = [];
+  if (marks.tap !== null && now - marks.tap <= TAP_MS) recent.push({ how: 'tap', at: marks.tap });
+  if (marks.typed !== null && now - marks.typed <= ASSISTANT_MS) recent.push({ how: 'typed', at: marks.typed });
+  if (marks.voice !== null && now - marks.voice <= ASSISTANT_MS) recent.push({ how: 'voice', at: marks.voice });
+  return recent.sort((a, b) => b.at - a.at)[0]?.how ?? 'elsewhere';
+}
+
+/**
+ * Drops whose planner was opened from the path and that now have a plan. The
+ * planner leaves Home and takes minutes, so these are looked up in the tasks
+ * rather than by comparing two paths, whichever drop Home shows.
+ */
+export function plansMade(
+  started: ReadonlyMap<string, number>,
+  tasks: readonly { releaseId?: string | null }[]
+): string[] {
+  if (started.size === 0) return [];
+  const planned = new Set(tasks.map((task) => task.releaseId));
+  return [...started.keys()].filter((releaseId) => planned.has(releaseId));
+}
+
+/** A tap, unless the assistant acted just now and after the planner was opened. */
+export function whoMadePlan(marks: ActedMarks, startedAt: number, now: number): PathHow {
+  const after = (at: number | null) => (at !== null && at > startedAt ? at : null);
+  const how = whoActed({ tap: null, typed: after(marks.typed), voice: after(marks.voice) }, now);
+  return how === 'elsewhere' ? 'tap' : how;
 }
