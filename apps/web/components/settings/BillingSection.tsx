@@ -259,7 +259,20 @@ export function BillingSection({ variant = 'panel' }: { variant?: 'panel' | 'des
     return (
       <section className={frameClass}>
         {heading}
-        <SkeletonBlock className="h-16 w-full rounded-lg" />
+        {desk ? (
+          // The loaded card's shape (#1664): "Your plan", the plan name, one
+          // line about it and the credit history link, at their line heights.
+          <div aria-hidden="true">
+            <div className="flex h-5 items-center"><SkeletonBlock className="h-3.5 w-20 rounded" /></div>
+            <div className="flex h-8 items-center"><SkeletonBlock className="h-6 w-56 rounded" /></div>
+            <div className="mt-1 flex h-5 items-center"><SkeletonBlock className="h-3.5 w-72 max-w-full rounded" /></div>
+            {isCreditsEnabled() ? (
+              <div className="mt-4 flex h-5 items-center"><SkeletonBlock className="h-3.5 w-40 rounded" /></div>
+            ) : null}
+          </div>
+        ) : (
+          <SkeletonBlock className="h-16 w-full rounded-lg" />
+        )}
       </section>
     );
   }

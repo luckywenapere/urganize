@@ -82,7 +82,10 @@ export const changelog: Release[] = [
     version: "1.332.1",
     date: "December 23, 2026",
     tag: "App",
-    highlights: ["Paying in Naira? You can now pay for a plan or credits by bank transfer, OPay or card, all on one page."],
+    highlights: [
+      "Paying in Naira? You can now pay for a plan or credits by bank transfer, OPay or card, all on one page.",
+      "Plan and billing no longer jumps while it loads.",
+    ],
   },
   {
     version: "1.332.0",
