@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       type: 'urgans_voice_transcription',
       metadata: {
         ...transcriptionMetadata({
-          model: config.model,
+          model: result.model,
           bytes: file.size,
           mimeType: file.type || '',
           seconds: parseTranscriptionSeconds(result.rawBody),

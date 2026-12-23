@@ -21,6 +21,23 @@
 /** Dictation's speech-to-text. Measured 2026-10-11: answers on RodiumAi with `usage: { type: 'duration', seconds }`. */
 export const DEFAULT_TRANSCRIBE_MODEL = 'openai/gpt-transcribe';
 
+/**
+ * Who to ask when the configured model fails (#1723: on 23 Dec 2026 the gateway
+ * answered 502 for one model on every clip, and the microphone was dead with
+ * it). OpenAI only: that is who the permission text (lib/ai-consent.ts) says
+ * hears a recording. Adding another company means changing that text first.
+ */
+export const TRANSCRIBE_BACKUP_MODELS: readonly string[] = [
+  DEFAULT_TRANSCRIBE_MODEL,
+  'openai/gpt-4o-transcribe',
+  'openai/gpt-4o-mini-transcribe',
+];
+
+/** The models to try for one clip, in order: the configured one, then the backups. */
+export function transcribeModelsFor(first: string): string[] {
+  return [...new Set([first, ...TRANSCRIBE_BACKUP_MODELS])];
+}
+
 /** Live captions for a realtime call (input audio transcription). */
 export const DEFAULT_LIVE_TRANSCRIBE_MODEL = 'openai/gpt-live-transcribe';
 

@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.2",
+    date: "December 24, 2026",
+    tag: "AI",
+    highlights: [
+      "Speaking instead of typing is more reliable. If turning your voice into words fails, we now try another way before giving up.",
+    ],
+  },
+  {
     version: "1.334.1",
     date: "December 24, 2026",
     tag: "Drops",

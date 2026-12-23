@@ -24,9 +24,9 @@ import {
 // so this route never calls recordUrgansAction or checkUrgansAllowance. A
 // per-team daily cap (VOICE_DAILY_CAP) is the only guard, and it fails open.
 
-// One attempt, no retry — re-uploading the clip doubles the worst case for
-// little gain (the predict-genre precedent). maxDuration 60 is the Hobby-plan
-// ceiling, so the 30s upstream budget plus auth/DB pre-work fits with slack.
+// The 30s covers every model asked for one clip (a failed model is followed by
+// a backup, lib/voice-transcribe-server.ts). maxDuration 60 is the Hobby-plan
+// ceiling, so that budget plus auth/DB pre-work fits with slack.
 const TRANSCRIBE_TIMEOUT_MS = 30_000;
 export const maxDuration = 60;
 
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
       // dictation can be summed later (the seconds are the provider's own count
       // when it reports one; the bytes are always known).
       metadata: transcriptionMetadata({
-        model: config.model,
+        model: result.model,
         bytes: file.size,
         mimeType: file.type || '',
         seconds: parseTranscriptionSeconds(rawBody),
