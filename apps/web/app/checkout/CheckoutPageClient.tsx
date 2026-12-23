@@ -54,15 +54,8 @@ import { useIsDesktopViewport } from '@/components/workspace/useIsDesktopViewpor
 import { SetupSteps } from '@/components/onboarding/SetupSteps';
 import { planRowLine, planTiles, showsIntervalChoice } from '@/lib/checkout-plan-rows';
 
-/** What Bachs takes (docs.bachs.io, 2026-11-01). Its own page shows the
- *  amount in the payer's money. */
-const BACHS_WAYS_TO_PAY = [
-  'Bank transfer (₦)',
-  'Naira card',
-  'Mobile money (GH₵, KSh and more)',
-  'Dollar card',
-  'USDT or USDC',
-] as const;
+/** How someone in Nigeria pays on Bachs's page (on in our account, 23 Dec 2026). */
+const BACHS_WAYS_TO_PAY = ['Bank transfer', 'OPay', 'Naira card', 'USDT or USDC'] as const;
 
 /** Outside Nigeria the checkout is priced in US dollars (#1120). Mobile money
  *  is left off until we have seen Bachs offer it on a dollar checkout. */
@@ -860,7 +853,7 @@ function CheckoutStep({
     : bachs
       ? currency === 'USD'
         ? 'Prices are in US dollars. A processing fee is added to each payment. Each payment covers the time you pick, and we remind you before it ends.'
-        : 'You see the amount in your own money on the next page. Each payment covers the time you pick, and we remind you before it ends.'
+        : 'A processing fee is added to each payment. Each payment covers the time you pick, and we remind you before it ends.'
       : effectiveMethod === 'card'
       ? SELF_SERVE_COPY.cardFine
       : SELF_SERVE_COPY.transferFine;

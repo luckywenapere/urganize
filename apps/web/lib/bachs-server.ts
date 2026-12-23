@@ -9,6 +9,7 @@ import {
 import {
   bachsBaseUrl,
   bachsRowAmountMinor,
+  bachsRowCurrency,
   koboToBachsAmount,
   newBachsReference,
   remoteCheckoutIsPaid,
@@ -141,11 +142,11 @@ export async function startBachsCheckout(
 }
 
 /**
- * Opens a Bachs checkout for one AI credit pack, in US dollars, for a buyer
- * outside Nigeria (#1120). The pack and the credits it buys are decided by the
+ * Opens a Bachs checkout for one AI credit pack: in US dollars outside Nigeria
+ * (#1120), in Naira here (#1718). The pack and the credits it buys are decided by the
  * caller from the pack table and the team's state, exactly as for Paystack;
  * the row records both, and fulfilBachsCheckout credits them only once Bachs
- * itself says the dollar amount was paid. The reference uses the credits
+ * itself says that exact amount was paid. The reference uses the credits
  * prefix so the credits return page knows it.
  */
 export async function startBachsCreditsCheckout(
@@ -156,14 +157,17 @@ export async function startBachsCreditsCheckout(
     workspaceId: string;
     ownerUserId: string | null;
     packPriceNaira: number;
-    priceUsd: number;
+    /** Null for a buyer paying in Naira. */
+    priceUsd: number | null;
     credits: number;
     reference: string;
     returnUrl: string;
   }
 ): Promise<{ ok: true; checkoutUrl: string; reference: string } | { ok: false; error: string }> {
-  const cents = Math.round(input.priceUsd * 100);
-  if (!(cents > 0) || !(input.credits > 0)) return { ok: false, error: 'Pick one of the credit packs.' };
+  const currency: PricingCurrencyCode = input.priceUsd === null ? 'NGN' : 'USD';
+  // Cents in dollars, kobo in Naira.
+  const minorUnit = Math.round((input.priceUsd ?? input.packPriceNaira) * 100);
+  if (!(minorUnit > 0) || !(input.credits > 0)) return { ok: false, error: 'Pick one of the credit packs.' };
   const inserted = await admin.from('bachs_checkouts').insert({
     reference: input.reference,
     user_id: input.userId,
@@ -174,9 +178,9 @@ export async function startBachsCreditsCheckout(
     billing_interval: null,
     credits: input.credits,
     pack_price_naira: input.packPriceNaira,
-    amount_kobo: usdCentsToKoboEquivalent(cents),
-    currency: 'USD',
-    amount_minor: cents,
+    amount_kobo: currency === 'USD' ? usdCentsToKoboEquivalent(minorUnit) : minorUnit,
+    currency,
+    amount_minor: minorUnit,
   });
   if (inserted.error) {
     console.error('[bachs] credits row not saved', inserted.error.message);
@@ -184,10 +188,10 @@ export async function startBachsCreditsCheckout(
   }
   const separator = input.returnUrl.includes('?') ? '&' : '?';
   return openBachsSession(admin, input.reference, {
-    pricing: { currency: 'USD', amount: koboToBachsAmount(cents), price_type: 'fixed' },
+    pricing: { currency, amount: koboToBachsAmount(minorUnit), price_type: 'fixed' },
     customer: { email: input.email },
     reference: input.reference,
-    metadata: { user_id: input.userId, credits: input.credits, currency: 'USD', source: 'urganize_credits' },
+    metadata: { user_id: input.userId, credits: input.credits, currency, source: 'urganize_credits' },
     success_url: `${input.returnUrl}${separator}provider=bachs&reference=${encodeURIComponent(input.reference)}`,
     cancel_url: `${input.returnUrl}${separator}payment=cancelled`,
     expires_in_minutes: 1440,
@@ -310,7 +314,7 @@ export async function fulfilBachsCheckout(
           reference: row.reference,
           credits: row.credits,
           priceNaira: row.pack_price_naira,
-          priceUsd: bachsRowAmountMinor(row) / 100,
+          ...(bachsRowCurrency(row) === 'USD' ? { priceUsd: bachsRowAmountMinor(row) / 100 } : {}),
           via: 'bachs',
         },
       }).catch(() => undefined);

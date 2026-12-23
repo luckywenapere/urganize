@@ -220,3 +220,71 @@ describe('fulfilBachsCheckout in US dollars', () => {
     expect(rows[0].status).toBe('open');
   });
 });
+
+// Nigeria pays through Bachs too (#1718): Naira plans and Naira credit packs.
+describe('Naira through Bachs', () => {
+  beforeEach(() => {
+    vi.stubEnv('BACHS_SECRET_KEY', 'sk_sandbox_test');
+    applyTransferPeriod.mockClear();
+    creditPurchase.mockReset();
+    creditPurchase.mockResolvedValue('credited');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('counts a plan as paid when the fee was added on top of the price', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...SANDBOX_PAID, amount: '2639.59' }))));
+    const { fulfilBachsCheckout } = await load();
+    expect(await fulfilBachsCheckout(fakeAdmin([openRow()]) as never, 'urganize_bx_1')).toBe('applied');
+    // Our books keep the price, not the fee.
+    expect(applyTransferPeriod.mock.calls[0][1]).toMatchObject({ amountKobo: 260_000 });
+  });
+
+  it('never counts a kobo less, or the same number in another currency', async () => {
+    const { fulfilBachsCheckout } = await load();
+    for (const wrong of [{ amount: '2599.99' }, { currency: 'USD' }, { amount: null }]) {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...SANDBOX_PAID, ...wrong }))));
+      expect(await fulfilBachsCheckout(fakeAdmin([openRow()]) as never, 'urganize_bx_1')).toBe('not_paid');
+    }
+    expect(applyTransferPeriod).not.toHaveBeenCalled();
+  });
+
+  it('opens a credit pack in Naira for the pack price, and credits it once', async () => {
+    const saved: Row[] = [];
+    const opened = vi.fn(async (..._args: unknown[]) => new Response(JSON.stringify({ checkout_id: 'chk_n', checkout_url: 'https://pay' })));
+    vi.stubGlobal('fetch', opened);
+    const { startBachsCreditsCheckout, fulfilBachsCheckout } = await load();
+    const base = fakeAdmin(saved);
+    const admin = {
+      from: () => ({
+        ...base.from(),
+        insert: async (row: Row) => {
+          saved.push({ id: 'row_n', status: 'open', ...row });
+          return { error: null };
+        },
+      }),
+    } as never;
+    const started = await startBachsCreditsCheckout(admin, {
+      userId: 'user_1',
+      email: 'a@b.co',
+      workspaceId: 'ws_1',
+      ownerUserId: 'user_1',
+      packPriceNaira: 3_000,
+      priceUsd: null,
+      credits: 200,
+      reference: 'urgcredits-n',
+      returnUrl: 'https://urganize.co/locked/urgans',
+    });
+    expect(started).toMatchObject({ ok: true, checkoutUrl: 'https://pay' });
+    expect(saved[0]).toMatchObject({ currency: 'NGN', amount_minor: 300_000, amount_kobo: 300_000, credits: 200 });
+    const sent = JSON.parse(String((opened.mock.calls[0][1] as RequestInit).body));
+    expect(sent.pricing).toEqual({ currency: 'NGN', amount: '3000.00', price_type: 'fixed' });
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...SANDBOX_PAID, amount: '3000.00', reference: 'urgcredits-n' }))));
+    expect(await fulfilBachsCheckout(admin, 'urgcredits-n')).toBe('applied');
+    expect(await fulfilBachsCheckout(admin, 'urgcredits-n')).toBe('already');
+    expect(creditPurchase).toHaveBeenCalledTimes(1);
+  });
+});

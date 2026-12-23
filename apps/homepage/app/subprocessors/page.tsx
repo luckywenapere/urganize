@@ -19,7 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 // Keep this date real — it moves only when the list changes.
-const LAST_UPDATED = "November 15, 2026";
+const LAST_UPDATED = "December 23, 2026";
 
 // Rule: this list reflects services actually in use. Add entries in the same
 // PR that introduces a new provider; remove them when the integration is
@@ -39,6 +39,11 @@ const subprocessors = [
     name: "Neon",
     purpose: "Waitlist database (marketing site)",
     data: "Waitlist signups: email and submitted answers",
+  },
+  {
+    name: "Bachs",
+    purpose: "Payment processing",
+    data: "Billing details and transactions. Card details go to Bachs directly. We never store them",
   },
   {
     name: "Paystack",
