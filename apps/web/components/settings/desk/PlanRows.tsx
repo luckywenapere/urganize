@@ -8,6 +8,7 @@ import { isCreditsEnabled } from '@/lib/credits/config';
 import { planCreditsRowLine } from '@/lib/credits/copy';
 import { seatMeter, type TeamPageResponse } from '@/lib/team-page';
 import { deskHref } from '@/lib/settings-desk';
+import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
 
 type CapRead = { eligible: boolean; allowance: number; balance: number | null; nextGrantAt: string | null; card: string | null };
 
@@ -20,12 +21,16 @@ type CapRead = { eligible: boolean; allowance: number; balance: number | null; n
 export function PlanRows() {
   const [team, setTeam] = useState<TeamPageResponse | null>(() => recallLast<TeamPageResponse>('team', 'mine'));
   const [cap, setCap] = useState<CapRead | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let live = true;
     void (async () => {
       const headers = await authHeaders();
-      if (!headers) return;
+      if (!headers) {
+        if (live) setLoaded(true);
+        return;
+      }
       const [teamBody, capBody] = await Promise.all([
         fetch('/api/team', { headers, cache: 'no-store' })
           .then((response) => (response.ok ? (response.json() as Promise<TeamPageResponse>) : null))
@@ -39,6 +44,7 @@ export function PlanRows() {
       if (!live) return;
       if (teamBody) setTeam(teamBody);
       if (capBody) setCap(capBody);
+      setLoaded(true);
     })();
     return () => {
       live = false;
@@ -68,6 +74,24 @@ export function PlanRows() {
   if (cap?.card) {
     // The saved card pays for credits past the month; nothing here changes it.
     rows.push({ key: 'card', label: 'Card', value: cap.card, href: '', link: '' });
+  }
+  if (!loaded && rows.length < (isCreditsEnabled() ? 2 : 1)) {
+    // Until the numbers arrive, the rows they will fill (#1664): Seats and,
+    // with credits on, AI credits, at the loaded rows' height.
+    return (
+      <div aria-hidden="true" className="mt-4 rounded-2xl border border-stroke-default bg-bg-surface">
+        {(isCreditsEnabled() ? ['seats', 'credits'] : ['seats']).map((key) => (
+          <div
+            key={key}
+            className="grid grid-cols-[180px_minmax(0,1fr)_auto] items-center gap-4 border-t border-stroke-default px-5 py-3.5 first:border-t-0"
+          >
+            <div className="flex h-5 items-center"><SkeletonBlock className="h-3.5 w-16 rounded" /></div>
+            <div className="flex h-5 items-center"><SkeletonBlock className="h-3.5 w-48 max-w-full rounded" /></div>
+            <div className="flex h-5 items-center"><SkeletonBlock className="h-3.5 w-14 rounded" /></div>
+          </div>
+        ))}
+      </div>
+    );
   }
   if (rows.length === 0) return null;
 
