@@ -260,7 +260,7 @@ export function ReleaseChatSection({ releaseId, onToast }: ReleaseChatSectionPro
     <div ref={slotRef} className="mt-6 min-h-[260px]" style={layout.slot}>
       <div
         className={`flex min-h-0 flex-col ${
-          layout.mode === 'keyboard' ? 'bg-bg-base px-4 pb-2 pt-2 sm:px-5' : ''
+          layout.mode === 'keyboard' ? 'bg-bg-base px-4 pb-[calc(0.5rem+var(--app-address-strip,0px))] pt-2 sm:px-5' : ''
         }`}
         style={layout.box}
         data-chat-layout={layout.mode}

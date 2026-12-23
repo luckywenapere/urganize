@@ -3015,6 +3015,24 @@ body:focus-within .keyboard-hint {
   overscroll-behavior: contain;
 }
 
+/* Safari 26 on an iPhone floats its address as a pill over the bottom 50px of
+   the page while the keyboard is up, and still counts that strip as visible
+   (measured on the Dec 23, 2026 recording). --app-address-strip is that strip,
+   for everything that sits on the keyboard to clear. The frame keeps covering
+   it and pads it, so the page behind never shows through.
+   lib/focus-in-place.ts (showsAddressPill) says when it is there. */
+:root[data-keyboard-open='true'][data-address-pill] {
+  --app-address-strip: 3rem;
+}
+:root[data-keyboard-open='true'][data-address-pill] .fixed[aria-modal='true']:focus-within,
+:root[data-keyboard-open='true'][data-address-pill] .fixed:has(> [aria-modal='true']:focus-within),
+:root[data-keyboard-open='true'][data-address-pill] .fixed:has(> * > [aria-modal='true']:focus-within) {
+  padding-bottom: var(--app-address-strip);
+}
+:root[data-keyboard-open='true'][data-address-pill] [aria-modal='true']:focus-within:not(.fixed) {
+  max-height: calc(var(--app-viewport-height, 100dvh) - var(--app-address-strip));
+}
+
 /* The floating dock panel (the below-lg assistant surface when the mobile
    tab bar is off) has the same problem in its `fixed` form: `bottom: 1.25rem`
    is measured from the LAYOUT viewport's bottom edge, which on iOS is behind
@@ -3908,8 +3926,25 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 @media (max-width: 1023px) {
+  /* No glide: that 300ms is for the old bottom bar folding away. Here the page
+     takes its new size at once, and a gliding box drifted across the chat. */
+  :root[data-swipe-nav] .swipe-dock {
+    transition: none;
+  }
   :root[data-swipe-nav][data-keyboard-open='true'] .swipe-dock {
-    bottom: calc(0.5rem + var(--app-keyboard-inset, 0px));
+    bottom: calc(0.5rem + var(--app-address-strip, 0px) + var(--app-keyboard-inset, 0px));
+  }
+  /* Any other field on the tab being typed in: the box steps aside, as it
+     does on pushed pages (.page-dock). */
+  :root[data-swipe-nav][data-keyboard-open='true'] .swipe-dock:not(:focus-within) {
+    display: none;
+  }
+  /* A field brought into view in a tab stops above Safari's address pill. */
+  :root[data-swipe-nav][data-keyboard-open='true'] .swipe-pane {
+    scroll-padding-block: 1rem calc(1rem + var(--app-address-strip, 0px));
+  }
+  :root[data-swipe-nav][data-keyboard-open='true'][data-address-pill] .dock-disclaimer {
+    display: none;
   }
 }
 @media (min-width: 1024px) {
@@ -3929,7 +3964,7 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
 }
 @media (max-width: 1023px) {
   :root[data-swipe-nav][data-keyboard-open='true'] .swipe-urgans-body {
-    padding-bottom: calc(var(--home-dock-height, 3.5rem) + 1.25rem);
+    padding-bottom: calc(var(--home-dock-height, 3.5rem) + 1.25rem + var(--app-address-strip, 0px));
   }
 }
 

@@ -298,7 +298,9 @@ function SwipeComposer({
                 store.setInput(text);
                 store.setPendingAttachments(files);
               });
-              useSwipeNavStore.getState().go?.('urgans');
+              // A fade, not the sideways slide: the keyboard is coming up at the
+              // same time, and from Home the slide ran past Artists and Team.
+              useSwipeNavStore.getState().go?.('urgans', { fade: true });
             }
           : undefined
       }

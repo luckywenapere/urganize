@@ -627,9 +627,28 @@ export function ChappiConversation({
         ? null
         : new ResizeObserver(measure);
     observer?.observe(scroller.firstElementChild as Element);
+    // The keyboard makes the transcript shorter without a scroll event, which
+    // hid the newest lines under the box. A reader who was at the end stays there.
+    let atEnd = !isAwayFromLatest(scroller);
+    const track = () => {
+      atEnd = !isAwayFromLatest(scroller);
+    };
+    let height = scroller.clientHeight;
+    const sizeObserver =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            const shorter = scroller.clientHeight < height;
+            height = scroller.clientHeight;
+            if (shorter && atEnd) scroller.scrollTop = scroller.scrollHeight;
+          });
+    scroller.addEventListener('scroll', track, { passive: true });
+    sizeObserver?.observe(scroller);
     return () => {
       scroller.removeEventListener('scroll', measure);
+      scroller.removeEventListener('scroll', track);
       observer?.disconnect();
+      sizeObserver?.disconnect();
     };
   }, [hasConversation]);
 
