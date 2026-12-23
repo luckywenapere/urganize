@@ -18,6 +18,7 @@ import { pushStatusLabel } from '@/lib/push-status-label';
 import { AccountPhotoSettings } from '@/components/settings/AccountPhotoSettings';
 import { AppearanceChoice } from '@/components/settings/AppearanceChoice';
 import { usePushToggle } from '@/components/settings/PushNotificationsSection';
+import { ChevronRight } from '@/components/icons';
 import { SwipeSheet } from './SwipeSheet';
 
 // The phone Settings page's settings as grouped rows (Nov 2, 2026, founder
@@ -25,6 +26,10 @@ import { SwipeSheet } from './SwipeSheet';
 // a tap on a row opens a small sheet with one field and Save. Profile and
 // Notifications first; the other settings keep their current forms for now.
 // The pop-up on a computer keeps its forms.
+//
+// Dec 2026 (#1556, founder approved docs/mocks/settings-rows-glass): labels
+// at full ink and values one step quieter, so the rows read over the photo;
+// rows that open show an arrow.
 
 export function RowGroup({ children }: { children: ReactNode }) {
   return <div className="surface-glass mb-3 rounded-[20px] px-4">{children}</div>;
@@ -43,12 +48,12 @@ export function Row({
 }) {
   const body = (
     <>
-      <span className={danger ? 'text-status-error' : 'text-content-primary/60'}>{label}</span>
-      <span className="min-w-0 truncate text-right text-content-primary">{value}</span>
+      <span className={danger ? 'text-status-error' : 'text-content-primary'}>{label}</span>
+      <span className="min-w-0 truncate text-right text-content-secondary">{value}</span>
     </>
   );
   const className =
-    'flex min-h-[54px] w-full items-center justify-between gap-4 border-b border-content-primary/[0.07] text-left text-[16px] last:border-b-0';
+    'flex min-h-[54px] w-full items-center justify-between gap-4 border-b border-stroke-default text-left text-[16px] last:border-b-0';
   return onClick ? (
     <button type="button" onClick={onClick} className={`motion-press ${className}`}>
       {body}
@@ -154,7 +159,7 @@ export function ProfileRows({ part = 'all' }: { part?: 'all' | 'profile' | 'appe
       </div>
       <RowGroup>
         <Row label="Name" value={user.name || <AddPill />} onClick={() => setEditing('name')} />
-        <Row label="Email" value={<span className="text-content-primary/70">{user.email}</span>} />
+        <Row label="Email" value={user.email} />
         {user.role === 'artist' ? (
           <Row label="Artist name" value={artistName || <AddPill />} onClick={() => setEditing('artist')} />
         ) : null}
@@ -167,7 +172,7 @@ export function ProfileRows({ part = 'all' }: { part?: 'all' | 'profile' | 'appe
             every page come from this one choice. */}
         <RowGroup>
           <div className="py-4">
-            <p className="text-[16px] text-content-primary/60">Appearance</p>
+            <p className="text-[16px] text-content-primary">Appearance</p>
             <AppearanceChoice className="mt-3" />
           </div>
         </RowGroup>
@@ -231,11 +236,11 @@ export function NotificationRows() {
               onToggle={() => void toggle()}
             />
           ) : (
-            <span className="text-sm text-content-primary/60">{pushStatusLabel(shownStatus, native)}</span>
+            <span className="text-sm text-content-secondary">{pushStatusLabel(shownStatus, native)}</span>
           )}
         </div>
       </RowGroup>
-      {copy[shownStatus] ? <p className="px-1 text-[13px] text-content-primary/60">{copy[shownStatus]}</p> : null}
+      {copy[shownStatus] ? <p className="px-1 text-[13px] text-content-secondary">{copy[shownStatus]}</p> : null}
       {error ? (
         <p role="alert" className="mt-2 px-1 text-sm text-status-error">
           {error}
@@ -279,16 +284,21 @@ function SheetRows({ groups, openSection }: { groups: SheetItem[][]; openSection
         .map((group, index) => (
           <RowGroup key={index}>
             {group.map((item) => (
-              <div key={item.key} id={item.key} className="scroll-mt-20 border-b border-content-primary/[0.07] last:border-b-0">
+              <div key={item.key} id={item.key} className="scroll-mt-20 border-b border-stroke-default last:border-b-0">
                 <button
                   type="button"
                   onClick={() => toggle(item.key)}
                   aria-expanded={openKey === item.key}
                   className="motion-press flex min-h-[54px] w-full items-center justify-between gap-4 text-left text-[16px]"
                 >
-                  <span className={item.danger ? 'text-status-error' : 'text-content-primary/60'}>{item.label}</span>
-                  <span className="min-w-0 truncate text-right text-content-primary">
-                    {item.value ?? <span className="text-content-primary/35">{openKey === item.key ? '\u2212' : '+'}</span>}
+                  <span className={item.danger ? 'text-status-error' : 'text-content-primary'}>{item.label}</span>
+                  <span className="min-w-0 truncate text-right text-content-secondary">
+                    {item.value ?? (
+                      <ChevronRight
+                        aria-hidden="true"
+                        className={`h-4 w-4 transition-transform duration-150 ease-out ${openKey === item.key ? 'rotate-90' : ''}`}
+                      />
+                    )}
                   </span>
                 </button>
                 {visited.includes(item.key) ? (
@@ -378,7 +388,7 @@ export function AdminRows() {
   return (
     <RowGroup>
       {ADMIN_NAV_ITEMS.map((item) => (
-        <Row key={item.key} label={item.label} value={<span className="text-content-primary/35">&rsaquo;</span>} onClick={() => router.push(item.href)} />
+        <Row key={item.key} label={item.label} value={<ChevronRight aria-hidden="true" className="h-4 w-4" />} onClick={() => router.push(item.href)} />
       ))}
     </RowGroup>
   );
