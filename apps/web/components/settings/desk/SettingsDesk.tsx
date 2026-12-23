@@ -99,7 +99,7 @@ function DeskMenu({ active }: { active: DeskPage }) {
   const subline = teamName || user?.email || '';
 
   return (
-    <nav aria-label="Settings" className="sticky top-4">
+    <nav aria-label="Settings" className="surface-glass sticky top-4 rounded-[20px] p-2">
       <div className="flex items-center gap-3 px-2 pb-4 pt-1">
         <AvatarFace size={40} />
         <div className="min-w-0">
@@ -263,8 +263,8 @@ export function SettingsDeskSkeleton({ rows = 5 }: { rows?: number }) {
       aria-busy="true"
       className="mx-auto grid w-full max-w-[1120px] grid-cols-[220px_minmax(0,1fr)] items-start gap-8 pb-12 pt-2 xl:grid-cols-[240px_minmax(0,1fr)]"
     >
-      <div className="space-y-2 px-2 pt-1">
-        <div className="mb-4 flex items-center gap-3">
+      <div className="surface-glass space-y-2 rounded-[20px] p-2">
+        <div className="mb-4 flex items-center gap-3 px-2 pt-1">
           <span className="h-10 w-10 animate-pulse rounded-full bg-bg-hover" />
           <span className="h-4 w-24 animate-pulse rounded bg-bg-hover" />
         </div>
