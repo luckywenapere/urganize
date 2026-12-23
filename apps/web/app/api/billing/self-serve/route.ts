@@ -87,9 +87,9 @@ export async function GET(request: NextRequest) {
     cardPeriods,
     introMonthsLeft,
     transferAccounts: isDedicatedAccountEnabled(),
-    // Bachs is for people outside Nigeria; Nigeria pays through Paystack (#1103).
-    payWithBachs: shouldOfferBachs(isBachsConfigured(), request.headers.get('x-vercel-ip-country')),
-    // Dollars outside Nigeria, Naira in it (#1120). Same rule as payWithBachs.
+    // Everyone pays a plan through Bachs once it is set up (#1718).
+    payWithBachs: shouldOfferBachs(isBachsConfigured()),
+    // Dollars outside Nigeria, Naira in it (#1120).
     currency: payerCurrency(isBachsConfigured(), request.headers.get('x-vercel-ip-country')),
     distributionOn: process.env.NEXT_PUBLIC_FEATURE_TRM_SEND !== 'false',
     approved: Boolean((access as { allowed?: boolean }).allowed),

@@ -4,6 +4,8 @@ import {
   bachsAmountToKobo,
   bachsBaseUrl,
   isBachsConfigured,
+  payerCurrency,
+  paysInDollars,
   shouldOfferBachs,
   koboToBachsAmount,
   paidCheckoutFromEvent,
@@ -148,21 +150,28 @@ describe('remoteCheckoutIsPaid', () => {
   });
 });
 
-describe('shouldOfferBachs', () => {
-  it('offers Bachs only to people outside Nigeria', () => {
-    expect(shouldOfferBachs(true, 'GH')).toBe(true);
-    expect(shouldOfferBachs(true, 'us')).toBe(true);
-    expect(shouldOfferBachs(true, 'NG')).toBe(false);
-    expect(shouldOfferBachs(true, 'ng')).toBe(false);
+describe('who pays through Bachs, and in what', () => {
+  it('sends everyone to Bachs once it is set up, and nobody when it is not', () => {
+    expect(shouldOfferBachs(true)).toBe(true);
+    expect(shouldOfferBachs(false)).toBe(false);
   });
 
-  it('shows Paystack when the country is unknown', () => {
-    expect(shouldOfferBachs(true, null)).toBe(false);
-    expect(shouldOfferBachs(true, '')).toBe(false);
-    expect(shouldOfferBachs(true, 'XYZ')).toBe(false);
+  it('charges Nigeria in Naira and everyone else in dollars', () => {
+    for (const country of ['NG', 'ng', ' NG ']) expect(payerCurrency(true, country)).toBe('NGN');
+    for (const country of ['GH', 'us']) expect(payerCurrency(true, country)).toBe('USD');
   });
 
-  it('never offers Bachs when it is not set up', () => {
-    expect(shouldOfferBachs(false, 'GH')).toBe(false);
+  it('charges in Naira when the country is unknown', () => {
+    for (const country of [null, undefined, '', 'XYZ']) expect(payerCurrency(true, country)).toBe('NGN');
+  });
+
+  it('never prices in dollars when Bachs is not set up', () => {
+    expect(payerCurrency(false, 'GH')).toBe('NGN');
+  });
+
+  it('keeps the dollar card trial away from Nigeria', () => {
+    expect(paysInDollars(true, 'NG')).toBe(false);
+    expect(paysInDollars(true, null)).toBe(false);
+    expect(paysInDollars(true, 'GH')).toBe(true);
   });
 });

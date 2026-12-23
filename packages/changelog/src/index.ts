@@ -67,6 +67,12 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.332.1",
+    date: "December 23, 2026",
+    tag: "App",
+    highlights: ["Paying in Naira? You can now pay for a plan or credits by bank transfer, OPay or card, all on one page."],
+  },
+  {
     version: "1.332.0",
     date: "December 22, 2026",
     title: "Your fan page, one tap away",

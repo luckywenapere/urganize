@@ -46,7 +46,7 @@ export function newCardTrialReference(random: () => string = () => Math.random()
 // ── Who owes a card ──────────────────────────────────────────────────────────
 
 export type CardTrialOwedInput = {
-  /** Outside Nigeria, with Bachs configured (shouldOfferBachs). */
+  /** Outside Nigeria, with Bachs configured (paysInDollars). */
   offered: boolean;
   /** Bachs has card trials on for our account. */
   available: boolean;

@@ -151,7 +151,7 @@ export function WallCreditsOffer({ account, currency }: Props) {
 
           <Button variant="primary" className="mt-5 min-h-11 w-full" disabled={busy} onClick={() => void pay()}>
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-            {busy ? 'Opening payment' : `Pay ${priceLabel(pack, currency)}${currency === 'NGN' ? ' with Paystack' : ''}`}
+            {busy ? 'Opening payment' : `Pay ${priceLabel(pack, currency)}`}
           </Button>
           {error ? (
             <p role="alert" className="mt-2 text-sm text-status-error">

@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 // Real date discipline: moves only when the terms text changes.
-const LAST_UPDATED = "December 5, 2026";
+const LAST_UPDATED = "December 23, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.co?subject=Terms%20question%20-%20Urganize";
@@ -91,11 +91,13 @@ export default function TermsPage() {
                 run tasks, your team needs a paid plan. Without a plan, you can
                 still buy credits and use them for AI. Paid plans are a
                 subscription, priced per team and paid monthly or once a year
-                through Paystack, whichever you pick. We never see or store your
-                card details.
+                through Bachs or Paystack, whichever you pick. We never see or
+                store your card details.
               </p>
               <p>
-                Subscriptions renew at the end of each period. If we change our
+                If your card is set to renew, your plan renews at the end of each
+                period. If not, we remind you before it ends and you pay again to
+                carry on. If we change our
                 prices, your renewal stays at the price you signed up on unless
                 we agree otherwise with you. You can cancel anytime from
                 Settings; you keep access through the period you already paid

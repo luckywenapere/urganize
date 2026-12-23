@@ -4,7 +4,7 @@ import { createAdminClient, getAuthenticatedUser } from '@/app/api/_shared/auth'
 import { isCreditsPurchasable } from '@/lib/credits/config';
 import { getCreditSnapshot } from '@/lib/credits/credits-server';
 import { creditsForPack, findPack, packPriceUsd } from '@/lib/credits/packs';
-import { isBachsConfigured, payerCurrency } from '@/lib/bachs';
+import { isBachsConfigured, payerCurrency, shouldOfferBachs } from '@/lib/bachs';
 import { startBachsCreditsCheckout } from '@/lib/bachs-server';
 import { buildPurchaseMetadata, creditsReference, resolveCreditsReturnPath } from '@/lib/credits/purchase';
 import { initializePaystackTransaction, isPaystackConfigured } from '@/lib/paystack-server';
@@ -13,8 +13,9 @@ import { getTeamAccessForUser } from '@/lib/team-billing-server';
 /**
  * POST /api/credits/checkout { priceNaira }
  *
- * Open Paystack for one UrgAns credit pack, or Bachs in US dollars for a buyer
- * outside Nigeria (#1120; the pack is still named by its Naira price). A one-off charge, no plan code: this
+ * Open Bachs for one UrgAns credit pack: Naira in Nigeria (#1718), US dollars
+ * elsewhere (#1120; the pack is still named by its Naira price). Paystack is used
+ * only when Bachs is not set up. A one-off charge, no plan code: this
  * must never create a subscription.
  *
  * WHAT THE CLIENT DECIDES, AND WHAT IT DOES NOT. It sends a price. That price has
@@ -50,10 +51,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Server environment is not configured' }, { status: 500 });
   }
 
-  // Outside Nigeria a pack is bought in US dollars through Bachs (#1120); in
-  // Nigeria, in Naira through Paystack.
+  const payWithBachs = shouldOfferBachs(isBachsConfigured());
   const currency = payerCurrency(isBachsConfigured(), request.headers.get('x-vercel-ip-country'));
-  if (currency === 'NGN' && !isPaystackConfigured()) {
+  if (!payWithBachs && !isPaystackConfigured()) {
     return NextResponse.json({ error: 'Payments are not available right now. Try again later.' }, { status: 503 });
   }
 
@@ -106,8 +106,8 @@ export async function POST(request: NextRequest) {
   const returnPath = resolveCreditsReturnPath(body?.returnTo);
   const reference = creditsReference(randomBytes(16).toString('hex'));
 
-  if (currency === 'USD') {
-    const priceUsd = packPriceUsd(pack);
+  if (payWithBachs) {
+    const priceUsd = currency === 'USD' ? packPriceUsd(pack) : null;
     const started = await startBachsCreditsCheckout(admin, {
       userId: auth.user.id,
       email,
@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
       reference,
       credits,
       priceNaira: pack.priceNaira,
-      priceUsd,
+      ...(priceUsd === null ? {} : { priceUsd }),
       currency,
     });
   }

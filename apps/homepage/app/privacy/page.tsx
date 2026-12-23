@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 // Keep this date REAL. It only moves when the policy text actually changes —
 // never wire it to new Date() (the old version did, which made the policy
 // claim it was updated every day).
-const LAST_UPDATED = "November 15, 2026";
+const LAST_UPDATED = "December 23, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.co?subject=Privacy%20question%20-%20Urganize";
@@ -65,8 +65,8 @@ export default function PrivacyPolicy() {
                 release data, and product usage.
               </li>
               <li>
-                · Payments are processed by Paystack. We never see or store
-                your card details.
+                · Payments are processed by Bachs and Paystack. We never see
+                or store your card details.
               </li>
               <li>
                 · We use analytics (Google Analytics, Vercel Analytics,
@@ -147,8 +147,8 @@ export default function PrivacyPolicy() {
                   Billing data.
                 </strong>{" "}
                 Your plan, payment references, amounts, and subscription
-                status. Card details go directly to Paystack and never touch
-                our servers.
+                status. Card details go directly to Bachs or Paystack and
+                never touch our servers.
               </p>
               <p>
                 <strong className="text-[var(--marketing-text)]">

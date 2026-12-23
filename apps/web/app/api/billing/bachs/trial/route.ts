@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, createAdminClient } from '@/app/api/_shared/auth';
 import { getTierPriceUsd } from '@urganize/pricing';
-import { isBachsConfigured, shouldOfferBachs } from '@/lib/bachs';
+import { isBachsConfigured, paysInDollars } from '@/lib/bachs';
 import { isCardTrialPeriod } from '@/lib/bachs-trial';
 import {
   isCardTrialAvailable,
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient(auth.supabaseUrl);
   if (!admin) return NextResponse.json({ error: 'Server environment is not configured.' }, { status: 500 });
 
-  const offered = shouldOfferBachs(isBachsConfigured(), request.headers.get('x-vercel-ip-country'));
+  const offered = paysInDollars(isBachsConfigured(), request.headers.get('x-vercel-ip-country'));
   if (!offered || !(await isCardTrialAvailable(admin))) return NextResponse.json({ unavailable: true });
 
   const email = String(auth.user.email || '').trim().toLowerCase();

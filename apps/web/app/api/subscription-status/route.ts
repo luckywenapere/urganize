@@ -12,7 +12,7 @@ import { isCardTrialEnabled, resolveCardTrialRequirement } from '@/lib/trial-car
 import { TEAM_TRIAL_DAYS, isHardPaywallEnabled } from '@/lib/team-billing';
 import { getTeamAccessForUser, toTeamAccessPayload } from '@/lib/team-billing-server';
 import { purchasableTiers } from '@/lib/billing-plans';
-import { isBachsConfigured, payerCurrency, shouldOfferBachs } from '@/lib/bachs';
+import { isBachsConfigured, payerCurrency, paysInDollars, shouldOfferBachs } from '@/lib/bachs';
 import { loadIntroMonthsLeft } from '@/lib/referrals-server';
 import { resolveOnboardingSetupRequired } from '@/lib/onboarding-setup';
 import { CARD_TRIAL_SIGNUP_CUTOFF, resolveCardTrialOwed } from '@/lib/bachs-trial';
@@ -163,7 +163,7 @@ async function computeAddCardRequired(
   supabaseUrl: string,
   snapshot: SubscriptionSnapshot
 ): Promise<boolean> {
-  const offered = shouldOfferBachs(isBachsConfigured(), request.headers.get('x-vercel-ip-country'));
+  const offered = paysInDollars(isBachsConfigured(), request.headers.get('x-vercel-ip-country'));
   // A Day Zero lifetime license (#1393) is a plan: no card is owed.
   if (!offered || snapshot.paidAt || snapshot.lifetime) return false;
   // No trial (2026-12-05, #1549): there are no free days to put a card in for.
@@ -298,8 +298,8 @@ export async function GET(request: NextRequest) {
     purchasableTiers: purchasableTiers(),
     introMonthsLeft,
     // Outside Nigeria only, the same rule as checkout (#1103).
-    payWithBachs: shouldOfferBachs(isBachsConfigured(), request.headers.get('x-vercel-ip-country')),
-    // Dollars outside Nigeria, Naira in it (#1120). Same rule as payWithBachs.
+    payWithBachs: shouldOfferBachs(isBachsConfigured()),
+    // Dollars outside Nigeria, Naira in it (#1120).
     currency: payerCurrency(isBachsConfigured(), request.headers.get('x-vercel-ip-country')),
   });
 }

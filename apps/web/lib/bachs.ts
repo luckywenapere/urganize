@@ -20,14 +20,13 @@ export function isBachsConfigured(env: Record<string, string | undefined> = proc
 }
 
 /**
- * Whether checkout offers Bachs to this person. Bachs is for people paying from
- * outside Nigeria: in Naira, Paystack is cheaper (card 1.5% against 2%, transfer
- * capped at ₦300 against ₦2,000), so someone in Nigeria gets Paystack's card and
- * bank transfer. `country` is the two-letter code Vercel puts on the request
- * (x-vercel-ip-country). When it is missing (local dev, or Vercel could not tell),
- * Paystack is shown: most of our buyers are in Nigeria, and it still works.
+ * Whether this person pays in US dollars: someone we can place outside Nigeria,
+ * while Bachs is set up. `country` is the two-letter code Vercel puts on the
+ * request (x-vercel-ip-country). When it is missing (local dev, or Vercel could
+ * not tell) the answer is no: most of our buyers are in Nigeria. The dollar card
+ * trial asks this too, since only dollar cards can renew.
  */
-export function shouldOfferBachs(configured: boolean, country: string | null | undefined): boolean {
+export function paysInDollars(configured: boolean, country: string | null | undefined): boolean {
   if (!configured) return false;
   const code = (country ?? '').trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(code)) return false;
@@ -35,13 +34,23 @@ export function shouldOfferBachs(configured: boolean, country: string | null | u
 }
 
 /**
+ * Whether a plan or a credit pack is paid through Bachs: everyone, once Bachs is
+ * set up (#1718, Oyin, 23 Dec 2026). Naira in Nigeria, dollars elsewhere. From
+ * 6 Nov (#1103) Nigeria paid through Paystack because its fees were a little
+ * lower; its account is now out of our reach. With no Bachs key, Paystack is
+ * used again.
+ */
+export function shouldOfferBachs(configured: boolean): boolean {
+  return configured;
+}
+
+/**
  * Which currency this person sees prices in and pays in (#1120): US dollars
- * when they pay through Bachs (outside Nigeria), Naira otherwise. Tied to
- * shouldOfferBachs on purpose: a dollar price is only shown to someone we can
- * actually charge in dollars, so with Bachs off everyone sees Naira.
+ * outside Nigeria, Naira otherwise. A dollar price is only shown to someone we
+ * can actually charge in dollars, so with Bachs off everyone sees Naira.
  */
 export function payerCurrency(configured: boolean, country: string | null | undefined): 'NGN' | 'USD' {
-  return shouldOfferBachs(configured, country) ? 'USD' : 'NGN';
+  return paysInDollars(configured, country) ? 'USD' : 'NGN';
 }
 
 /** Bachs writes money as a decimal string in major units: 2,600,00 kobo -> "2600.00".
@@ -185,11 +194,20 @@ export function bachsRowAmountMinor(row: { amount_kobo: number; amount_minor?: n
   return typeof row.amount_minor === 'number' && row.amount_minor > 0 ? row.amount_minor : row.amount_kobo;
 }
 
+/** More than any fee Bachs lists (dearest is a card from abroad, 6.5% and 43
+ *  cents): a tenth of the price and one dollar, or one naira. */
+function largestFeeMinor(priceMinor: number): number {
+  return Math.ceil(priceMinor / 10) + 100;
+}
+
 /**
- * Bachs says this checkout is paid, for exactly what we priced it at: the same
- * currency (Naira, or US dollars since #1120) and the same amount to the minor
- * unit. Under Bachs's adaptive pricing a payer may see their own money, but the
- * checkout's own amount and currency stay what we sent.
+ * Bachs says this checkout is paid, for at least what we priced it at, in the
+ * same currency (Naira, or US dollars since #1120). Under Bachs's adaptive
+ * pricing a payer may see their own money, but the checkout's own currency stays
+ * what we sent. At least, not exactly: our account adds Bachs's fee on top of the
+ * price, and their docs call this field the total, so a paid checkout may come
+ * back a little above the price (#1718). Less than the price is never paid, and
+ * neither is more than a fee could explain (a wrong unit, say).
  */
 export function remoteCheckoutIsPaid(
   remote: RemoteCheckout,
@@ -201,5 +219,7 @@ export function remoteCheckoutIsPaid(
   if (paymentStatus !== 'succeeded' && paymentStatus !== 'paid') return false;
   if (remote.reference && remote.reference !== row.reference) return false;
   if (String(remote.currency ?? '').toUpperCase() !== bachsRowCurrency(row)) return false;
-  return bachsAmountToKobo(remote.amount) === bachsRowAmountMinor(row);
+  const price = bachsRowAmountMinor(row);
+  const reported = bachsAmountToKobo(remote.amount);
+  return reported >= price && reported <= price + largestFeeMinor(price);
 }
