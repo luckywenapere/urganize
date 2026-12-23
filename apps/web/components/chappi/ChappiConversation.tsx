@@ -1201,6 +1201,9 @@ export function ChappiConversation({
       deliverReply(turn, `“${task.title}” is already ${label}.`);
       return true;
     }
+    // Before the change: the store shows a tick at once, ahead of its save, and
+    // Home's path counts it then (#1614).
+    markActed('typed');
     if (command.status === 'done') {
       // The store's path, so the dependency check and the cascade-unlock run
       // exactly as they do for the checkbox.
@@ -1233,7 +1236,6 @@ export function ChappiConversation({
       }
     }
     window.dispatchEvent(new CustomEvent(TASKS_CHANGED_EVENT));
-    markActed('typed');
     void loadCommandCenter({ force: true });
     deliverReply(turn, `Done. “${task.title}” is now ${label}.`);
     return true;

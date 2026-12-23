@@ -31,6 +31,9 @@ type WorkspaceIdentityStore = {
    * NOT cached (below): a stale `true` would render a link that 403s. */
   isAdmin: boolean;
   hydrated: boolean;
+  /** Whose identity the server last answered with; '' until it has. The cache
+   *  does not count: it holds no invites (#1614: the path waits for this). */
+  loadedForUserId: string;
   load: (options?: { force?: boolean }) => Promise<void>;
   setName: (name: string) => void;
   setLogo: (logo: WorkspaceIdentityLogo | null) => void;
@@ -76,6 +79,7 @@ export const useWorkspaceIdentityStore = create<WorkspaceIdentityStore>((set, ge
   logo: null,
   isAdmin: false,
   hydrated: false,
+  loadedForUserId: '',
   load: async (options) => {
     if (!options?.force) {
       if (identityInFlight) {
@@ -169,6 +173,7 @@ export const useWorkspaceIdentityStore = create<WorkspaceIdentityStore>((set, ge
         logo: payload.logo ?? null,
         isAdmin: payload.isAdmin === true,
         hydrated: true,
+        loadedForUserId: sessionUserId,
       });
     })();
 

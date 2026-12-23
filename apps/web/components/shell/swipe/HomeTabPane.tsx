@@ -24,8 +24,8 @@ import { continueTarget, type PathSheet } from '@/lib/home/rollout-path-sheets';
 import { markInviteShared, readInviteShared, readInviteSnooze, writeInviteSnooze } from '@/lib/home/rollout-path-snooze';
 import { useWorkspaceIdentityStore } from '@/stores/useWorkspaceIdentityStore';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
-import { markActed, readActed } from '@/lib/home/rollout-path-acted';
-import { newlyDoneSteps, pathStepName, whoActed } from '@/lib/home/rollout-path-events';
+import { clearPlanStarted, readActed, readPlansStarted } from '@/lib/home/rollout-path-acted';
+import { newlyDoneSteps, pathStepName, plansMade, whoActed, whoMadePlan } from '@/lib/home/rollout-path-events';
 import { showMain } from './main-thread';
 import { TeamFeedCard } from './TeamFeedCard';
 
@@ -47,7 +47,7 @@ function lagosHour(): number {
  * step 4). The path from #1614 will fill the activities slot while a rollout is
  * before its release day, so that slot keeps one skeleton height.
  */
-export function HomeTabPane() {
+export function HomeTabPane({ active }: { active: boolean }) {
   const viewerId = useAuthStore((state) => state.user?.id ?? '');
   const name = useAuthStore((state) => state.user?.name ?? null);
   const tasks = useTaskStore((state) => state.tasks);
@@ -61,11 +61,13 @@ export function HomeTabPane() {
   const today = lagosToday();
   const memberCount = useWorkspaceIdentityStore((state) => state.memberCount);
   const invitedCount = useWorkspaceIdentityStore((state) => state.invitedCount);
+  const teamLoadedFor = useWorkspaceIdentityStore((state) => state.loadedForUserId);
   // The path (#1614): which drop it follows, and what "Not now" and a copied
   // link left in this browser. Read after mount, never on the server.
   const [chosenReleaseId, setChosenReleaseId] = useState<string | null>(null);
   const [inviteSnoozedWeek, setInviteSnoozedWeek] = useState<string | null>(null);
   const [sharedReleaseIds, setSharedReleaseIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [browserReadFor, setBrowserReadFor] = useState<string | null>(null);
   const [sheet, setSheet] = useState<Exclude<PathSheet, { kind: 'none' | 'planner' }> | null>(null);
 
   useEffect(() => {
@@ -73,6 +75,7 @@ export function HomeTabPane() {
     void useWorkspaceIdentityStore.getState().load();
     setInviteSnoozedWeek(readInviteSnooze(viewerId));
     setSharedReleaseIds(new Set(readInviteShared(viewerId)));
+    setBrowserReadFor(viewerId);
   }, [viewerId]);
 
   useEffect(() => {
@@ -135,42 +138,54 @@ export function HomeTabPane() {
   }, [pathReleases, viewerId, tasks, today, chosenReleaseId, inviteSnoozedWeek]);
   const rollouts = useMemo(() => countRollouts(focus), [focus]);
 
-  // Counting the path (#1614 step 5). Viewed once per drop and phase while
-  // Home is open; a step that turns done is counted with how it got done.
+  // Counting the path (#1614 step 5). Nothing is counted until the work, the
+  // team and what this browser remembers have loaded, or loading alone would
+  // look like a step getting done.
+  const countReady = workLoaded && browserReadFor === viewerId && teamLoadedFor === viewerId && viewerId !== '';
   const viewedRef = useRef<string | null>(null);
   const seenPathRef = useRef<typeof path>(null);
-  const snoozedRef = useRef(false);
+
+  // Viewed: once per drop and phase, and only with Home on screen (the pager
+  // also mounts this page behind the other tabs).
   useEffect(() => {
-    if (!path) {
-      seenPathRef.current = null;
-      return;
-    }
+    if (!countReady || !active || !path) return;
     const seenKey = `${path.releaseId}:${path.phase}`;
-    if (viewedRef.current !== seenKey) {
-      viewedRef.current = seenKey;
-      captureAnalyticsEvent({
-        name: 'rollout_path_viewed',
-        properties: {
-          phase: path.phase,
-          steps: path.steps.length,
-          open_steps: path.steps.filter((step) => step.state !== 'done').length,
-          drops: path.others.length + 1,
-        },
-      });
+    if (viewedRef.current === seenKey) return;
+    viewedRef.current = seenKey;
+    captureAnalyticsEvent({
+      name: 'rollout_path_viewed',
+      properties: {
+        phase: path.phase,
+        steps: path.steps.length,
+        open_steps: path.steps.filter((step) => step.state !== 'done').length,
+        drops: path.others.length + 1,
+      },
+    });
+  }, [active, countReady, path]);
+
+  // Step done: a step that turned done since the last look, and how.
+  useEffect(() => {
+    if (!countReady) return;
+    const now = Date.now();
+    // A plan started here is made after the planner has left Home, so it is
+    // counted on the way back, from the drop's activities.
+    const started = readPlansStarted();
+    const planned = plansMade(started, tasks);
+    for (const releaseId of planned) {
+      const how = whoMadePlan(readActed(), started.get(releaseId) ?? now, now);
+      clearPlanStarted(releaseId);
+      captureAnalyticsEvent({ name: 'rollout_path_step_done', properties: { phase: 'first_visit', step: 'plan', how } });
     }
     const before = seenPathRef.current;
     seenPathRef.current = path;
-    const done = newlyDoneSteps(before, path, snoozedRef.current);
-    snoozedRef.current = false;
-    if (done.length === 0 || !before) return;
-    const how = whoActed(readActed(), Date.now());
-    for (const step of done) {
-      captureAnalyticsEvent({
-        name: 'rollout_path_step_done',
-        properties: { phase: before.phase, step: pathStepName(step), how },
-      });
+    if (!path || !before) return;
+    const how = whoActed(readActed(), now);
+    for (const step of newlyDoneSteps(before, path, inviteSnoozedWeek === path.week.start)) {
+      const name = pathStepName(step);
+      if (name === 'plan' && planned.includes(path.releaseId)) continue;
+      captureAnalyticsEvent({ name: 'rollout_path_step_done', properties: { phase: before.phase, step: name, how } });
     }
-  }, [path]);
+  }, [countReady, inviteSnoozedWeek, path, tasks]);
   // Cached work paints at once; an empty store waits for the first read.
   const workReady = workLoaded || tasks.length > 0;
 
@@ -178,7 +193,6 @@ export function HomeTabPane() {
     if (!path) return;
     const target = continueTarget(path, tasks, viewerId, owned);
     if (target.kind === 'none') return;
-    markActed('tap');
     const step = path.steps[path.current];
     if (step) {
       captureAnalyticsEvent({
@@ -241,7 +255,6 @@ export function HomeTabPane() {
           onClose={() => setSheet(null)}
           onInvited={() => setSharedReleaseIds(new Set(markInviteShared(viewerId, sheet.releaseId)))}
           onInviteSnooze={() => {
-            snoozedRef.current = true;
             writeInviteSnooze(viewerId, path.week.start);
             setInviteSnoozedWeek(path.week.start);
           }}

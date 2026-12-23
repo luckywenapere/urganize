@@ -165,7 +165,7 @@ export function SwipeFrame({
                 panes={{
                   ...(layout === 'three'
                     ? {
-                        home: <HomeTabPane />,
+                        home: <HomeTabPane active={tab === 'home'} />,
                         team: (
                           <div className="swipe-page mx-auto w-full max-w-[40rem] px-5">
                             <TeamPageClient />

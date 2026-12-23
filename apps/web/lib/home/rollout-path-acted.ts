@@ -16,3 +16,18 @@ export function markActed(how: keyof ActedMarks): void {
 export function readActed(): ActedMarks {
   return { ...marks };
 }
+
+/** Drops whose planner was opened from the path, and when. Cleared once counted. */
+const plansStarted = new Map<string, number>();
+
+export function markPlanStarted(releaseId: string): void {
+  plansStarted.set(releaseId, Date.now());
+}
+
+export function readPlansStarted(): ReadonlyMap<string, number> {
+  return plansStarted;
+}
+
+export function clearPlanStarted(releaseId: string): void {
+  plansStarted.delete(releaseId);
+}
