@@ -63,6 +63,13 @@ export function planForDetails(details: Record<string, unknown>, today: string):
   return buildPrepPlan(factsFromDetails(details), day, today);
 }
 
+/** Whether saving these details calls for a new look at the plan. The venue
+ *  alone does not: it follows the show's name (form.ts), and re-planning for a
+ *  corrected typo would cancel overdue steps and undo days the team moved. */
+export function changesPlan(patch: Record<string, unknown>): boolean {
+  return Object.keys(patch).some((key) => key !== 'venue');
+}
+
 /** The facts as the playbook reads them, from stored details. A value that
  *  is not one of the playbook's own answers counts as unanswered. */
 export function factsFromDetails(details: Record<string, unknown>): ShowFacts {

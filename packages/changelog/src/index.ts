@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.11",
+    date: "December 24, 2026",
+    tag: "App",
+    highlights: [
+      "When you add a show, the place you type is now saved as its venue. Before, the show said \"Venue not set\".",
+    ],
+  },
+  {
     version: "1.334.10",
     date: "December 24, 2026",
     tag: "App",

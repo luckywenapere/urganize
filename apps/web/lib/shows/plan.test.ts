@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decidePlanSync, dueAt, dueDay, factsFromDetails, planForDetails } from './plan';
+import { changesPlan, decidePlanSync, dueAt, dueDay, factsFromDetails, planForDetails } from './plan';
 import type { PlannedStep } from './playbook';
 
 const step = (id: string, dueDate: string): PlannedStep => ({ id, title: id, dueDate });
@@ -63,5 +63,19 @@ describe('due dates', () => {
     expect(dueDay(dueAt('2026-12-20'))).toBe('2026-12-20');
     expect(dueDay('2026-12-19T23:30:00Z')).toBe('2026-12-20');
     expect(dueDay(null)).toBeNull();
+  });
+});
+
+describe('changesPlan', () => {
+  // Renaming a show saves its venue with it (#1787). Re-planning on that would
+  // cancel overdue steps and undo days the team moved, for a corrected typo.
+  it('leaves the plan alone when only the venue changed', () => {
+    expect(changesPlan({ venue: 'Hard Rock' })).toBe(false);
+  });
+
+  it('plans again for a day or a fact, with or without a venue', () => {
+    expect(changesPlan({ show_date: '2027-01-09', venue: 'Hard Rock' })).toBe(true);
+    expect(changesPlan({ crowd: 'mixed' })).toBe(true);
+    expect(changesPlan({ show_date: null })).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import { type Db, type TableInsert } from '@/lib/supabase/database';
 import { isProjectType, isStageForType, startingTypeAndStage, typeAndStageForNewRecord, type ProjectStage, type ProjectType } from '@/lib/projects/types';
 import { mergeProjectDetails, parseProjectDetails, readProjectDetails } from '@/lib/projects/details';
 import { seedRelationship } from '@/lib/relationships-server';
+import { changesPlan } from '@/lib/shows/plan';
 import { syncShowPlan } from '@/lib/shows/plan-server';
 import { lessonForShow, type ShowLesson } from '@/lib/shows/debrief';
 import { removePhotoObject, signPhotoPath } from '@/lib/profile-photo-server';
@@ -536,7 +537,7 @@ export async function updateRecord(
         return fail(400, 'More people cannot sign than are on the split.');
       }
       fields.details = merged;
-      if (type === 'show') showDetails = merged;
+      if (type === 'show' && changesPlan(parsed.details)) showDetails = merged;
     }
   }
   // A project that became a rollout stays planned: a status change never
