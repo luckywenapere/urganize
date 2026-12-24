@@ -1,6 +1,6 @@
 {
   "name": "@urganize/ui",
-  "version": "1.334.12",
+  "version": "1.334.13",
   "private": true,
   "type": "module",
   "sideEffects": [

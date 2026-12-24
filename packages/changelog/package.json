@@ -1,6 +1,6 @@
 {
   "name": "@urganize/changelog",
-  "version": "1.334.12",
+  "version": "1.334.13",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

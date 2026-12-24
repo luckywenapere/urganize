@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.13",
+    date: "December 25, 2026",
+    tag: "AI",
+    highlights: [
+      "Said yes to Google for voice? You can turn it off in Settings, under Chappi.",
+    ],
+  },
+  {
     version: "1.334.12",
     date: "December 25, 2026",
     tag: "App",

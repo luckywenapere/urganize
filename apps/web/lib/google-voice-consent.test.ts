@@ -76,3 +76,13 @@ it.each([
   expect(source).toContain('hasGoogleVoiceConsent(adminClient, auth.user.id)');
   expect(source).toContain('transcriptionFailureBody(result)');
 });
+
+// The question promises "you can change this any time in Settings". Settings is
+// drawn twice (the pop-up, and the rows on the Account page and the phone), and
+// the first version of this was missing from the one people use.
+it.each(['components/settings/segments/UrgansSegment.tsx', 'components/shell/swipe/SettingsRows.tsx'])(
+  '%s has the switch that takes the yes back',
+  (path) => {
+    expect(readFileSync(join(__dirname, '..', path), 'utf8')).toContain('<GoogleVoiceSection />');
+  }
+);
