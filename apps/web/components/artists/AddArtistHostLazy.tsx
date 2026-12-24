@@ -11,7 +11,7 @@
 // browser is idle), and a file that still fails offers Try again instead of
 // taking the app down.
 
-import { useCallback, useEffect, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
 import { importWithRetry } from '@/lib/import-with-retry';
 import { useShellStore } from '@/stores/useShellStore';
@@ -52,9 +52,16 @@ export function AddArtistHostLazy() {
   // offers a reload instead of another try.
   const [failures, setFailures] = useState(0);
 
+  // The idle fetch and an early tap can share one pending fetch; handle each
+  // fetch once, so one failure counts once.
+  const handled = useRef<Promise<ComponentType> | null>(null);
+
   const load = useCallback(() => {
     setFailed(false);
-    loadAddArtistHost().then(
+    const attempt = loadAddArtistHost();
+    if (handled.current === attempt) return;
+    handled.current = attempt;
+    attempt.then(
       (component) => setHost(() => component),
       () => {
         setFailed(true);
