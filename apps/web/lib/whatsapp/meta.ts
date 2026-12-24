@@ -73,25 +73,79 @@ export function buildMetaPayload(
 
 export type MetaSendResult = { ok: true; sid: string } | { ok: false; error: string };
 
+/** Meta's error for a number that was never switched on for the Cloud API. */
+const NOT_REGISTERED = 133010;
+
+/**
+ * Meta wants a 6-digit PIN when a number is switched on. It is worked out from
+ * the app secret, so the same number always gets the same PIN and nothing has
+ * to be stored or shown.
+ */
+export function registrationPin(phoneNumberId: string, appSecret: string): string {
+  const digest = createHmac('sha256', appSecret).update(`whatsapp-pin:${phoneNumberId}`, 'utf8').digest();
+  return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, '0');
+}
+
+/**
+ * Switches Meta's free test number on. Only ever the test number: a real number
+ * has its own PIN, set by hand, and must never be re-registered from here.
+ */
+async function registerTestNumber(phoneNumberId: string, token: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const appSecret = process.env.WHATSAPP_META_APP_SECRET?.trim();
+  if (!appSecret) return { ok: false, error: 'the app secret is not set' };
+  const base = `https://graph.facebook.com/${META_GRAPH_VERSION}/${phoneNumberId}`;
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  const info = await fetch(`${base}?fields=verified_name`, { headers });
+  const number = (await info.json().catch(() => null)) as { verified_name?: string } | null;
+  if (!info.ok || number?.verified_name !== 'Test Number') return { ok: false, error: 'it is not the test number' };
+
+  const res = await fetch(`${base}/register`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ messaging_product: 'whatsapp', pin: registrationPin(phoneNumberId, appSecret) }),
+  });
+  const body = (await res.json().catch(() => null)) as { success?: boolean; error?: { message?: string } } | null;
+  if (!res.ok || !body?.success) return { ok: false, error: body?.error?.message || `Meta answered ${res.status}` };
+  return { ok: true };
+}
+
+type SendAttempt = MetaSendResult & { code?: number };
+
+async function postMessage(phoneNumberId: string, token: string, payload: Record<string, unknown>): Promise<SendAttempt> {
+  const res = await fetch(`https://graph.facebook.com/${META_GRAPH_VERSION}/${phoneNumberId}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const body = (await res.json().catch(() => null)) as
+    | { messages?: Array<{ id?: string }>; error?: { message?: string; code?: number } }
+    | null;
+  const id = body?.messages?.[0]?.id;
+  if (res.ok && id) return { ok: true, sid: id };
+  const code = body?.error?.code;
+  return {
+    ok: false,
+    error: `${body?.error?.message || `Meta answered ${res.status}.`}${code ? ` (${code})` : ''}`,
+    code,
+  };
+}
+
 export async function sendViaMeta(payload: Record<string, unknown>): Promise<MetaSendResult> {
   const token = process.env.WHATSAPP_META_TOKEN?.trim();
   const phoneNumberId = process.env.WHATSAPP_META_PHONE_NUMBER_ID?.trim();
   if (!token || !phoneNumberId) return { ok: false, error: 'WhatsApp (Meta) is not set up on the server.' };
   try {
-    const res = await fetch(`https://graph.facebook.com/${META_GRAPH_VERSION}/${phoneNumberId}/messages`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const body = (await res.json().catch(() => null)) as
-      | { messages?: Array<{ id?: string }>; error?: { message?: string; code?: number } }
-      | null;
-    const id = body?.messages?.[0]?.id;
-    if (!res.ok || !id) {
-      const code = body?.error?.code ? ` (${body.error.code})` : '';
-      return { ok: false, error: `${body?.error?.message || `Meta answered ${res.status}.`}${code}` };
-    }
-    return { ok: true, sid: id };
+    const first = await postMessage(phoneNumberId, token, payload);
+    if (first.ok) return { ok: true, sid: first.sid };
+    if (first.code !== NOT_REGISTERED) return { ok: false, error: first.error };
+
+    // Meta refused because the number is off, so nothing was sent: switch it on
+    // and try exactly once more.
+    const switchedOn = await registerTestNumber(phoneNumberId, token);
+    if (!switchedOn.ok) return { ok: false, error: `${first.error}. Could not switch the number on: ${switchedOn.error}` };
+    const second = await postMessage(phoneNumberId, token, payload);
+    return second.ok ? { ok: true, sid: second.sid } : { ok: false, error: second.error };
   } catch {
     return { ok: false, error: 'Could not reach Meta.' };
   }
