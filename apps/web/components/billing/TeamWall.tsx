@@ -31,7 +31,9 @@ import { openExternalUrl } from '@/lib/external-link';
 import { checkoutPath, isCheckoutPeriod, isCheckoutPlan } from '@/lib/self-serve';
 import { BOOK_CALL_LABEL, needsOnboardingCall } from '@/lib/call-led';
 import {
+  explainMissingTeamAccess,
   getTeamAccessClient,
+  type MissingTeamAccess,
   type TeamAccessClientSnapshot,
 } from '@/lib/team-billing-client';
 import { isPricingV2Enabled } from '@/lib/entitlements';
@@ -140,6 +142,10 @@ export function TeamWall() {
 
   const [team, setTeam] = useState<TeamAccessClientSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Why there is no team answer, when there is none (#1722): a free pass, a
+  // failed load, or nothing to say. Null while a team answer exists.
+  const [missingTeam, setMissingTeam] = useState<MissingTeamAccess | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
   // Pricing v2 splits the one choice above into two: which tier, and how often.
   // Both are unused while the flag is off, and the legacy state above is unused
@@ -274,15 +280,23 @@ export function TeamWall() {
     let cancelled = false;
     void (async () => {
       const snapshot = await getTeamAccessClient(userId, { force: true });
+      const why = snapshot ? null : await explainMissingTeamAccess();
       if (!cancelled) {
         setTeam(snapshot);
+        setMissingTeam(why);
         setIsLoading(false);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [isAuthLoading, userId]);
+  }, [isAuthLoading, userId, loadAttempt]);
+
+  // A free pass has nothing to pay: send them back into the app, unless they
+  // tapped a plan link on purpose, where the page tells them instead.
+  useEffect(() => {
+    if (missingTeam === 'free_access' && !isDeliberateVisit) router.replace(HOME_PATH);
+  }, [missingTeam, isDeliberateVisit, router]);
 
   // The numbers behind "your things are safe": rollouts, activities and teammates.
   // Telemetry-grade: a failure only means the generic line shows instead.
@@ -572,6 +586,56 @@ export function TeamWall() {
           </h1>
           <Button variant="primary" onClick={() => router.push('/login?next=/locked')}>
             Sign in
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  // A free pass (#1722): full access and nothing to pay, so no admin message.
+  if (missingTeam === 'free_access') {
+    return (
+      <main className="min-h-screen px-4 py-12">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+          <Logo />
+          <header className="flex flex-col gap-3">
+            <h1 className="font-display text-title-phone font-semibold text-content-primary">
+              You have free access.
+            </h1>
+            <p className="text-body leading-7 text-content-secondary">
+              There is nothing to pay. Everything in Urganize is open to you.
+            </p>
+          </header>
+          <Button variant="primary" onClick={() => router.replace(HOME_PATH)}>
+            Go to Home
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  // The plan could not be read (#1722): say so, rather than guess at a role.
+  if (missingTeam === 'failed') {
+    return (
+      <main className="min-h-screen px-4 py-12">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+          <Logo />
+          <header className="flex flex-col gap-3">
+            <h1 className="font-display text-title-phone font-semibold text-content-primary">
+              Your plan didn’t load.
+            </h1>
+            <p className="text-body leading-7 text-content-secondary">
+              Check your connection and try again.
+            </p>
+          </header>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setIsLoading(true);
+              setLoadAttempt((count) => count + 1);
+            }}
+          >
+            Try again
           </Button>
         </div>
       </main>
