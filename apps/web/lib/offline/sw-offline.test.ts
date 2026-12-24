@@ -269,6 +269,25 @@ describe('sw-offline.js routing', () => {
     expect(await offline.text()).toBe('rsc-payload');
   });
 
+  it('keeps app page preloads for offline use, but not the marketing site\'s', async () => {
+    const preload = (path: string) =>
+      Object.assign(fakeRequest(`https://urganize.co${path}?_rsc=abc`), {
+        headers: new Headers({ 'next-router-segment-prefetch': '/_tree' }),
+      });
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(fakeResponse('app-preload'))
+      .mockResolvedValueOnce(fakeResponse('site-preload'))
+      .mockRejectedValue(new TypeError('Failed to fetch'));
+    const { listeners } = loadServiceWorker(fetchImpl);
+
+    await (await dispatchFetch(listeners, preload('/notes')))!;
+    expect(await (await (await dispatchFetch(listeners, preload('/pricing')))!).text()).toBe('site-preload');
+
+    expect(await (await (await dispatchFetch(listeners, preload('/notes')))!).text()).toBe('app-preload');
+    await expect((async () => (await dispatchFetch(listeners, preload('/pricing')))!)()).rejects.toThrow('Failed to fetch');
+  });
+
   it('falls back to the cached dashboard shell for an uncached app-chrome path', async () => {
     const fetchImpl = vi
       .fn()

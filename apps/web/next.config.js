@@ -80,6 +80,23 @@ const LEGACY_APP_HOSTS = ['studio.urganize.co'];
 // app answers every address on its own, as it did on studio.urganize.co.
 const MARKETING_ORIGIN = (process.env.MARKETING_ORIGIN || '').trim().replace(/\/+$/, '');
 
+// Next's link preloads (#1777). On Vercel a request carrying the segment
+// prefetch header has its path turned into `/pricing.segments/_tree.segment.rsc`
+// before any rewrite runs. Passed on like that, headers and all, the marketing
+// project adds the ending a second time and answers 404. So hand it the plain
+// page path and let it add the ending once. (Vercel can also shorten the ending
+// to a bare `.rsc` on the way, so both are taken off.) The headers must be there: a request
+// for the built file itself, with none, already works through the catch-all.
+const SITE_PREFETCH_REWRITE = {
+  source: '/:page(.+?)(\\.segments/.+\\.segment)?\\.rsc',
+  has: [
+    { type: 'header', key: 'rsc', value: '1' },
+    { type: 'header', key: 'next-router-prefetch', value: '1' },
+    { type: 'header', key: 'next-router-segment-prefetch' },
+  ],
+  destination: `${MARKETING_ORIGIN}/:page`,
+};
+
 // A rollout's release page (#1626): urganize.co/<artist>/<release>. A fallback
 // rewrite, so it is only tried when no page, route or file of this app answers,
 // and before the site's catch-all. Any first part either app uses is left alone
@@ -310,7 +327,7 @@ const nextConfig = {
       ],
       afterFiles,
       // Whatever this app has no page, route or file for is the site's.
-      fallback: [RELEASE_PAGE_REWRITE, { source: '/:path*', destination: `${MARKETING_ORIGIN}/:path*` }],
+      fallback: [RELEASE_PAGE_REWRITE, SITE_PREFETCH_REWRITE, { source: '/:path*', destination: `${MARKETING_ORIGIN}/:path*` }],
     };
   },
   images: {
