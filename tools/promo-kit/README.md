@@ -54,3 +54,14 @@ node tools/promo-kit/run.mjs --demo           # or --pending, or --slug <link>
 Results land in `tools/promo-kit/.work/kits/<slug>/`. On Windows the
 production keys are looked up with the `SUPABASE_ACCESS_TOKEN` user variable
 when the two `PROD_` variables are not set.
+
+When the laptop is busy with other work, set `QUIET_MINUTES=40` so each take
+waits for a quiet moment. A take that freezes, or misses a tap, is thrown away
+and filmed again (up to 8 times). After a failure, `--reuse-takes` keeps the
+good takes. If building the video stops halfway, carry on from the saved frames
+with `RESUME=1 KIT=<path to kit.json> node render.mjs video`. `--no-upload`
+leaves production alone: look at the kit first.
+
+Chrome runs without the graphics chip on purpose: on a busy laptop it can stop
+drawing while the page keeps working. The DM Sans font is kept in `assets/`
+(SIL Open Font License), so a dropped connection cannot change the lettering.

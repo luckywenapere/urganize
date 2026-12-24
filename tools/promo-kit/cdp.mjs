@@ -33,14 +33,16 @@ export async function connect(port) {
       for (const fn of listeners) fn(msg);
     }
   });
-  // Every command gets an answer within 90 seconds, or fails with its name, so
+  // Every command gets an answer in time, or fails with its name, so
   // a stuck browser shows up in the log instead of hanging the take.
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const n = ++id;
+    // A page load can wait on the dev server building that page for the first time.
+    const seconds = method === 'Page.navigate' || method === 'Runtime.evaluate' ? 300 : 90;
     const timer = setTimeout(() => {
       pending.delete(n);
-      reject(new Error(`${method} got no answer in 90s`));
-    }, 90000);
+      reject(new Error(`${method} got no answer in ${seconds}s`));
+    }, seconds * 1000);
     pending.set(n, {
       resolve: (value) => { clearTimeout(timer); resolve(value); },
       reject: (error) => { clearTimeout(timer); reject(error); },
@@ -55,18 +57,22 @@ export async function connect(port) {
   return { ws, send, evaluate, on: (fn) => listeners.push(fn) };
 }
 
-/** Open the app on a phone-size screen, in dark mode. */
+/** Open the app on a phone-size screen, in the app's light theme. */
 export async function open({ width = 390, height = 844, dpr = 2 } = {}) {
   const port = await freePort();
   // A fresh folder each time: Windows can hold the last one for a moment after Chrome stops.
   const profile = path.join(WORK, 'chrome', `app-${process.pid}-${Date.now()}`);
   fs.mkdirSync(profile, { recursive: true });
-  const proc = spawn(chromePath(), [...chromeFlags(port, profile), '--force-prefers-color-scheme=dark', 'about:blank'], { stdio: 'ignore' });
+  // No graphics chip: on a busy laptop it can stop drawing mid-take while the page keeps working.
+  const proc = spawn(chromePath(), [...chromeFlags(port, profile), '--disable-gpu', 'about:blank'], { stdio: 'ignore' });
   const { ws, send, evaluate, on } = await connect(port);
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBypassServiceWorker', { bypass: true });
+  // The app warms its other tabs in the background. The video never shows them,
+  // and building them on the dev server can take minutes, so they stay out.
+  await send('Network.setBlockedURLs', { urls: ['/team', '/sessions', '/account'].map((p) => `${APP_URL}${p}?*`).concat(`${APP_URL}/api/team-chat/unread*`) });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 
@@ -74,7 +80,7 @@ export async function open({ width = 390, height = 844, dpr = 2 } = {}) {
     send, evaluate, sleep, on,
     async go(url) {
       console.log(`go ${url}`);
-      await evaluate(`try{localStorage.setItem('urganize.theme','dark')}catch(e){}; 1`).catch(() => {});
+      await evaluate(`try{localStorage.setItem('urganize.theme','light')}catch(e){}; 1`).catch(() => {});
       await send('Page.navigate', { url: url.startsWith('http') ? url : APP_URL + url });
       await sleep(1500);
     },
@@ -135,5 +141,5 @@ export async function signIn(page, email) {
   await sleep(1500);
   // The app's auth client keeps the session under sb-<first part of the host>-auth-token.
   const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
-  await page.evaluate(`localStorage.setItem(${JSON.stringify(storageKey)}, ${JSON.stringify(JSON.stringify(session))}); localStorage.setItem('urganize.theme','dark'); 1`);
+  await page.evaluate(`localStorage.setItem(${JSON.stringify(storageKey)}, ${JSON.stringify(JSON.stringify(session))}); localStorage.setItem('urganize.theme','light'); 1`);
 }
