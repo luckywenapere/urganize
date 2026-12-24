@@ -69,3 +69,9 @@ A manager gives an activity to someone with just a name and a WhatsApp number; t
 - **Route:** `GET/POST/DELETE /api/tasks/[id]/whatsapp`. Picking a teammate or Unassigned takes the activity back from the person (DELETE); their contact and YES stay.
 - **Trail:** under the assignee row, the number (masked), YES status and the last six messages with delivered/read.
 - **Gaps:** the task list rows still show "Unassigned" for these activities (only the open activity shows the name). One number is one person on one team. Not clicked through in a browser: Docker would not start, so the local test app could not run.
+
+## Two Meta accounts, and switching the test number on (2026-12-24, #1764)
+
+- **Test account** `1063661893439850`: Meta's free number, sends only to approved phones, no card. All three templates approved 24 Dec. Production still sends from here.
+- **Real account** `1737853727894885`: the Urganize number, connected. Templates submitted 23 Dec and in review; needs a payment card. Moving to it means changing `WHATSAPP_META_PHONE_NUMBER_ID` in Vercel and checking the token can use that account.
+- **Error 133010, "Account not registered":** the number was never switched on for the Cloud API. `sendViaMeta` now registers it and sends once more, but only when Meta calls it "Test Number". A real number is never registered from code, because that would touch its PIN.
