@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.0",
+    date: "December 24, 2026",
+    title: "Choose which drop your path follows",
+    tag: "Drops",
+    highlights: [
+      "On your phone, Your path has a list of your drops. Tap the drop's name to choose one.",
+      "It remembers the drop you picked until that drop is out.",
+    ],
+  },
+  {
     version: "1.333.6",
     date: "December 24, 2026",
     tag: "Drops",

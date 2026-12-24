@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from '@/components/icons';
 import { useAuthStore } from '@/lib/auth-store';
 import { isChappiHistoryEnabled } from '@/lib/chappi/history-flag';
@@ -16,10 +16,12 @@ import { useTaskStore } from '@/stores/useTaskStore';
 import { HOME_CARD, HOME_ROW_RULE, HOME_RULE } from '@/components/home-desktop/home-style';
 import { MyTasksCard, type HomeTaskPlace } from '@/components/home-desktop/HomeTaskCards';
 import { RolloutPathCard, RolloutPathCardSkeleton } from '@/components/home/RolloutPathCard';
+import { PathDropSheet } from '@/components/home/PathDropSheet';
 import { openPathPlanner, RolloutPathSheet } from '@/components/home/RolloutPathSheets';
 import { buildRolloutPath, pathRollouts } from '@/lib/home/rollout-path';
 import { isRolloutPathEnabled } from '@/lib/home/rollout-path-flag';
-import { homePathReleases, nextDropId, ownedReleaseIds, showsPathSkeleton } from '@/lib/home/rollout-path-home';
+import { homePathReleases, ownedReleaseIds, showsPathSkeleton } from '@/lib/home/rollout-path-home';
+import { dropChoices, readChosenDrop, writeChosenDrop } from '@/lib/home/rollout-path-drops';
 import { continueTarget, type PathSheet } from '@/lib/home/rollout-path-sheets';
 import { markInviteShared, readInviteShared, readInviteSnooze, writeInviteSnooze } from '@/lib/home/rollout-path-snooze';
 import { useWorkspaceIdentityStore } from '@/stores/useWorkspaceIdentityStore';
@@ -63,17 +65,20 @@ export function HomeTabPane({ active }: { active: boolean }) {
   const memberCount = useWorkspaceIdentityStore((state) => state.memberCount);
   const invitedCount = useWorkspaceIdentityStore((state) => state.invitedCount);
   const teamLoadedFor = useWorkspaceIdentityStore((state) => state.loadedForUserId);
-  // The path (#1614): which drop it follows, and what "Not now" and a copied
-  // link left in this browser. Read after mount, never on the server.
+  // The path (#1614): which drop it follows (the one picked, remembered in
+  // this browser), and what "Not now" and a copied link left here. Read after mount, never on the server.
   const [chosenReleaseId, setChosenReleaseId] = useState<string | null>(null);
   const [inviteSnoozedWeek, setInviteSnoozedWeek] = useState<string | null>(null);
   const [sharedReleaseIds, setSharedReleaseIds] = useState<ReadonlySet<string>>(() => new Set());
   const [browserReadFor, setBrowserReadFor] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const [sheet, setSheet] = useState<Exclude<PathSheet, { kind: 'none' | 'planner' }> | null>(null);
 
-  useEffect(() => {
+  // Before paint, so coming back to Home never flashes the nearest drop first.
+  useLayoutEffect(() => {
     if (!PATH_ENABLED || !viewerId) return;
     void useWorkspaceIdentityStore.getState().load();
+    setChosenReleaseId(readChosenDrop(viewerId));
     setInviteSnoozedWeek(readInviteSnooze(viewerId));
     setSharedReleaseIds(new Set(readInviteShared(viewerId)));
     setBrowserReadFor(viewerId);
@@ -205,11 +210,15 @@ export function HomeTabPane({ active }: { active: boolean }) {
     setSheet(target);
   };
 
-  // The next drop in the path's own order, wrapping round, so a third drop is reachable.
-  const switchDrop = () => {
-    if (!path) return;
-    const next = nextDropId(pathRollouts(pathReleases, today).map((entry) => entry.id), path.releaseId);
-    if (next) setChosenReleaseId(next);
+  // The drop picker (#1723): a pick is remembered in this browser until that drop is out.
+  const pickDrop = (releaseId: string) => {
+    setChosenReleaseId(releaseId);
+    writeChosenDrop(viewerId, releaseId);
+    setChoosing(false);
+  };
+  const coverOf = (releaseId: string) => {
+    const release = releases.find((entry) => entry.id === releaseId);
+    return release?.coverThumbUrl ?? release?.coverArtUrl ?? null;
   };
 
   const openAssistant = () => {
@@ -233,18 +242,32 @@ export function HomeTabPane({ active }: { active: boolean }) {
       <div data-home-slot="activities">
         {workReady ? (
           path ? (
-            <RolloutPathCard path={path} onContinue={continuePath} onSwitch={path.others.length ? switchDrop : undefined} />
+            <RolloutPathCard
+              path={path}
+              onContinue={continuePath}
+              coverUrl={coverOf(path.releaseId)}
+              onChooseDrop={path.others.length ? () => setChoosing(true) : undefined}
+            />
           ) : (
             <div className={`${HOME_CARD} !px-5`}>
               <MyTasksCard title="Your activities" pick={mine} today={today} places={places} rollouts={rollouts} seeAllHref={TEAM_HREF} />
             </div>
           )
         ) : showsPathSkeleton(PATH_ENABLED, releases, today) ? (
-          <RolloutPathCardSkeleton />
+          <RolloutPathCardSkeleton picker={pathRollouts(pathReleases, today).length > 1} />
         ) : (
           <ActivitiesSkeleton />
         )}
       </div>
+      {choosing && path ? (
+        <PathDropSheet
+          choices={dropChoices({ releases: pathReleases, tasks, viewerId, today, inviteSnoozedWeek })}
+          currentId={path.releaseId}
+          coverOf={coverOf}
+          onPick={pickDrop}
+          onClose={() => setChoosing(false)}
+        />
+      ) : null}
       {sheet && path ? (
         <RolloutPathSheet
           sheet={sheet}

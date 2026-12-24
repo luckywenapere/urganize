@@ -31,8 +31,8 @@ export type RolloutPathView = {
   meta: string;
   items: PathViewItem[];
   continueLabel: string;
-  /** "1 more drop", or null with only one drop. */
-  switchLabel: string | null;
+  /** The release day under the drop's name. */
+  dayLine: string;
 };
 
 export const SETUP_TITLE: Record<SetupKey, string> = {
@@ -87,8 +87,7 @@ function finishNode(path: Path): PathViewItem {
 }
 
 export function rolloutPathView(path: Path): RolloutPathView {
-  const others = path.others.length;
-  const switchLabel = others === 0 ? null : `${others} more ${others === 1 ? 'drop' : 'drops'}`;
+  const dayLine = path.releaseDay ? `Out ${pathDayLabel(path.releaseDay)}` : 'No release day yet';
   const items: PathViewItem[] = [];
 
   if (path.phase === 'first_visit') {
@@ -98,7 +97,7 @@ export function rolloutPathView(path: Path): RolloutPathView {
     for (const step of path.steps) if (step.kind === 'setup') items.push(setupNode(step, true));
     items.push({ type: 'divider', key: 'then', label: 'Then, week by week' });
     items.push(finishNode(path));
-    return { meta, items, continueLabel: 'Continue', switchLabel };
+    return { meta: `${meta} steps`, items, continueLabel: 'Continue', dayLine };
   }
 
   const activities = path.steps.filter((step): step is Extract<PathStep, { kind: 'activity' }> => step.kind === 'activity');
@@ -139,5 +138,5 @@ export function rolloutPathView(path: Path): RolloutPathView {
 
   const doneCount = activities.filter((step) => step.state === 'done').length;
   const meta = activities.length === 0 ? 'Nothing due this week' : `${doneCount} of ${activities.length} this week`;
-  return { meta, items, continueLabel: 'Continue', switchLabel };
+  return { meta, items, continueLabel: 'Continue', dayLine };
 }
