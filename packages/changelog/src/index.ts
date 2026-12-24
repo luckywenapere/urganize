@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.6",
+    date: "December 24, 2026",
+    tag: "App",
+    highlights: [
+      "The opening animation plays once a day now. After that, the app opens straight away.",
+    ],
+  },
+  {
     version: "1.334.5",
     date: "December 24, 2026",
     tag: "App",
