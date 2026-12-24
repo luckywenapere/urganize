@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Points git at .githooks, so the pre-push check runs (#1587, #1780).
 //
 // Run by `pnpm install` (the root prepare script) and by the session hook in
