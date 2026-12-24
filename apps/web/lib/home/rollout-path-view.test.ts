@@ -51,7 +51,7 @@ describe('pathDayLabel', () => {
 describe('the first visit', () => {
   it('shows the four steps, then week by week, then release day at the top', () => {
     const result = view([release({ releaseDate: null })], []);
-    expect(result.meta).toBe('0 of 4');
+    expect(result.meta).toBe('0 of 4 steps');
     expect(result.continueLabel).toBe('Continue');
     expect(lines(result.items)).toEqual([
       '-- First visit (0 of 4)',
@@ -66,7 +66,7 @@ describe('the first visit', () => {
 
   it('counts what is done and names the release day once it is set', () => {
     const result = view([release()], [task({ id: 'a', dueDate: '2027-01-05' })], { inviteSnoozedWeek: '2027-01-04' });
-    expect(result.meta).toBe('2 of 4');
+    expect(result.meta).toBe('2 of 4 steps');
     expect(lines(result.items)).toEqual([
       '-- First visit (2 of 4)',
       'done Pick a release day',
@@ -128,13 +128,10 @@ describe('the weeks', () => {
   });
 });
 
-describe('the drop switch', () => {
-  it('names how many other drops there are', () => {
-    const one = view([release(), release({ id: 'other', releaseDate: '2027-05-07' })], []);
-    expect(one.switchLabel).toBe('1 more drop');
-    const two = view([release(), release({ id: 'b', releaseDate: '2027-05-07' }), release({ id: 'c', releaseDate: null })], []);
-    expect(two.switchLabel).toBe('2 more drops');
-    expect(view([release()], []).switchLabel).toBeNull();
+describe('the line under the drop’s name', () => {
+  it('says the release day, or that there is none yet', () => {
+    expect(view([release()], []).dayLine).toBe('Out Fri 19 Mar');
+    expect(view([release({ releaseDate: null })], []).dayLine).toBe('No release day yet');
   });
 });
 

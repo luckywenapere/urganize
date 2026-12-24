@@ -9,7 +9,7 @@
  * comes from what the app already stores.
  *
  *  - Which drop: the nearest release day today or later, then drops with no
- *    date yet. "1 more drop" on the card picks another (`chosenReleaseId`).
+ *    date yet. The picker on the card (#1723) chooses another (`chosenReleaseId`).
  *  - The first visit: pick a release day, make the plan, invite one person, do
  *    your first activity. A step is done when the thing it asks for exists.
  *    "Not now" on the invite puts it off for the rest of that week. The first
@@ -66,7 +66,7 @@ export type RolloutPath =
       week: { start: string; end: string };
       /** Your open activities due next week, for the "Next week" step. */
       nextWeekOpen: number;
-      /** The other drops before release day, for "1 more drop". */
+      /** The other drops before release day, for the drop picker. */
       others: string[];
     };
 

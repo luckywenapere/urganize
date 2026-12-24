@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homePathReleases, nextDropId, ownedReleaseIds, showsPathSkeleton } from './rollout-path-home';
+import { homePathReleases, ownedReleaseIds, showsPathSkeleton } from './rollout-path-home';
 
 const ME = 'me';
 const drops = [
@@ -46,24 +46,5 @@ describe('showsPathSkeleton', () => {
     expect(showsPathSkeleton(false, drops, '2027-01-06')).toBe(false);
     expect(showsPathSkeleton(true, [], '2027-01-06')).toBe(false);
     expect(showsPathSkeleton(true, [{ ...drops[0], releaseDate: '2026-12-01', ownerUserId: ME }], '2027-01-06')).toBe(false);
-  });
-});
-
-describe('nextDropId', () => {
-  const order = ['mar', 'may', 'jul'];
-
-  it('steps to the next drop in order', () => {
-    expect(nextDropId(order, 'mar')).toBe('may');
-    expect(nextDropId(order, 'may')).toBe('jul');
-  });
-
-  it('wraps round to the first after the last', () => {
-    expect(nextDropId(order, 'jul')).toBe('mar');
-  });
-
-  it('starts at the first when the current drop is gone, and gives nothing with no other drop', () => {
-    expect(nextDropId(order, 'gone')).toBe('mar');
-    expect(nextDropId(['mar'], 'mar')).toBeNull();
-    expect(nextDropId([], 'mar')).toBeNull();
   });
 });

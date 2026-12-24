@@ -14,6 +14,7 @@ import {
   UserPlus,
 } from '@/components/icons';
 import { HOME_CARD } from '@/components/home-desktop/home-style';
+import { PathDropCover } from '@/components/home/PathDropCover';
 import type { PathStep, RolloutPath } from '@/lib/home/rollout-path';
 import { rolloutPathView, type PathNodeIcon, type PathViewItem } from '@/lib/home/rollout-path-view';
 
@@ -45,13 +46,16 @@ const ICONS: Record<PathNodeIcon, IconComponent> = {
 export function RolloutPathCard({
   path,
   onContinue,
-  onSwitch,
+  coverUrl = null,
+  onChooseDrop,
 }: {
   path: Extract<RolloutPath, { mode: 'path' }>;
   /** Continue on the big step. Step 3 of the plan opens a sheet from here. */
   onContinue: (step: PathStep) => void;
-  /** "1 more drop": show the next drop's path. */
-  onSwitch?: () => void;
+  /** The drop's cover, shown in the picker. */
+  coverUrl?: string | null;
+  /** Opens the list of drops (#1723). Left out with only one drop, and then no picker is drawn. */
+  onChooseDrop?: () => void;
 }) {
   const view = rolloutPathView(path);
   const windowRef = useRef<HTMLDivElement>(null);
@@ -109,23 +113,31 @@ export function RolloutPathCard({
   let sway = 0;
   return (
     <section className={`${HOME_CARD} !px-0 !py-0`} aria-label="Your path" data-home-block="rollout-path">
-      <header className="flex min-h-[54px] items-center justify-between gap-3 px-5 pt-4">
-        <div className="min-w-0">
+      <header className="min-h-[54px] px-5 pt-4">
+        <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-display text-[20px] font-normal leading-6 text-content-primary">Your path</h2>
-          <p className="truncate text-[13px] leading-[18px] text-content-secondary">
-            {path.title} · {view.meta}
-          </p>
+          <p className="shrink-0 text-[13px] tabular-nums leading-[18px] text-content-secondary">{view.meta}</p>
         </div>
-        {view.switchLabel && onSwitch ? (
+        {onChooseDrop ? (
           <button
             type="button"
-            onClick={onSwitch}
-            className="motion-focus inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-stroke-control px-3 text-[13px] font-medium text-content-primary hover:bg-bg-hover"
+            onClick={onChooseDrop}
+            aria-haspopup="dialog"
+            aria-label={`${path.title}, ${view.dayLine}. Choose another drop`}
+            className="motion-focus motion-press mt-3 flex h-[52px] w-full items-center gap-3 rounded-xl border border-stroke-control bg-bg-surface/70 pl-2 pr-3 text-left"
           >
-            {view.switchLabel}
-            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            <PathDropCover src={coverUrl} size={36} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold leading-5 text-content-primary">{path.title}</span>
+              <span className="block truncate text-[13px] leading-[18px] text-content-secondary">{view.dayLine}</span>
+            </span>
+            <ChevronDown className="h-5 w-5 shrink-0 text-content-primary" aria-hidden="true" />
           </button>
-        ) : null}
+        ) : (
+          <p className="truncate text-[13px] leading-[18px] text-content-secondary">
+            {path.title} · {view.dayLine}
+          </p>
+        )}
       </header>
       <div
         ref={windowRef}
@@ -244,19 +256,32 @@ function PathItem({
 
 const BAR = 'animate-pulse rounded-full bg-bg-hover';
 
-/** The path card's shape while Home loads: the heading, then the road window. */
-export function RolloutPathCardSkeleton() {
+/** The path card's shape while Home loads: the heading, the picker when there are more drops, then the road window. */
+export function RolloutPathCardSkeleton({ picker = false }: { picker?: boolean }) {
   return (
     <div className={`${HOME_CARD} !px-0 !py-0`} aria-busy="true" data-home-block="rollout-path-skeleton">
-      <div className="flex min-h-[54px] items-center px-5 pt-4">
-        <span>
-          <span className="flex h-6 items-center">
-            <span className={`block h-4 w-24 ${BAR}`} />
+      <div className="min-h-[54px] px-5 pt-4">
+        <span className="flex h-6 items-center justify-between">
+          <span className={`block h-4 w-24 ${BAR}`} />
+          <span className={`block h-3 w-20 ${BAR}`} />
+        </span>
+        {picker ? (
+          <span className="mt-3 flex h-[52px] items-center gap-3 rounded-xl border border-[color:var(--home-line)] pl-2 pr-3">
+            <span className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-bg-hover" />
+            <span>
+              <span className="flex h-5 items-center">
+                <span className={`block h-3.5 w-28 ${BAR}`} />
+              </span>
+              <span className="flex h-[18px] items-center">
+                <span className={`block h-3 w-20 ${BAR}`} />
+              </span>
+            </span>
           </span>
+        ) : (
           <span className="flex h-[18px] items-center">
             <span className={`block h-3 w-36 ${BAR}`} />
           </span>
-        </span>
+        )}
       </div>
       <div className="flex flex-col-reverse items-center gap-6 overflow-hidden px-4 pb-4 pt-6" style={{ height: PATH_WINDOW_HEIGHT }}>
         <span className="flex flex-col items-center gap-2">

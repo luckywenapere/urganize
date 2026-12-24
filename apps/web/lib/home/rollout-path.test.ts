@@ -73,7 +73,7 @@ describe('which drop the path follows', () => {
     expect(result.others).toEqual(['far', 'undated']);
   });
 
-  it('follows the drop picked with "1 more drop", if it is still before release day', () => {
+  it('follows the drop picked from the list, if it is still before release day', () => {
     const releases = [release({ id: 'near', releaseDate: '2027-03-19' }), release({ id: 'far', releaseDate: '2027-05-07' })];
     expect(path(buildRolloutPath({ releases, tasks: [], viewerId: ME, today: TODAY, chosenReleaseId: 'far' })).releaseId).toBe('far');
     expect(path(buildRolloutPath({ releases, tasks: [], viewerId: ME, today: TODAY, chosenReleaseId: 'gone' })).releaseId).toBe('near');

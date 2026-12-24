@@ -42,16 +42,3 @@ export function showsPathSkeleton(enabled: boolean, releases: readonly HomeDrop[
     return !/^\d{4}-\d{2}-\d{2}$/.test(day) || day >= today;
   });
 }
-
-/**
- * The drop "1 more drop" moves to: the next one in the path's order (nearest
- * release day first, then undated), back to the first after the last, so
- * every drop can be reached. Null when there is no other drop.
- */
-export function nextDropId(order: readonly string[], currentId: string): string | null {
-  const others = order.filter((id) => id !== currentId);
-  if (others.length === 0) return null;
-  const at = order.indexOf(currentId);
-  if (at === -1) return order[0];
-  return order[(at + 1) % order.length];
-}

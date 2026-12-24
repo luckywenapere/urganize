@@ -86,3 +86,13 @@ Sent to that session; nothing changes in their plan without Oyin.
 - The path on a computer (needs a desktop mock first).
 - New ways to tick (everything ticks from what is already stored).
 - Changes to onboarding, the plan wall or the trial sheet.
+
+## Choosing a drop (24 Dec 2026, #1723, v1.334.0)
+
+Mock `docs/mocks/path-drop-picker/mock.html`, Oyin approved it the same day. "8 more drops" looked like a menu but jumped to the next drop. With two or more drops before release day the card now has a picker under "Your path" (cover, name, release day); it opens `PathDropSheet`, nearest release day first, then drops with no day. With one drop there is no picker, only the name and day.
+
+- `lib/home/rollout-path-drops.ts` (pure, tested): the rows (`dropChoices`), their words (`dropLine`) and the remembered pick. Counts come from `buildRolloutPath` for each drop, so a row always agrees with the path it opens. They are worked out only while the sheet is open.
+- The pick is saved per person in the browser (`urganize.home.path-drop.<userId>`) and holds until that drop is out. Nothing clears it: `buildRolloutPath` falls back to the nearest release day when the picked drop is out or gone.
+- `RolloutPathCardSkeleton` takes `picker`, so the skeleton is as tall as the card it stands for.
+- The pick is read in a layout effect, so coming back to Home does not flash the nearest drop first.
+- Checked signed in on the local production build (24 Dec 2026): pick, reload, Escape, phone Back, picked drop out, one drop only, light, dark, 320px. In `next dev` closing any sheet can go back one page too many (React runs effects twice there); the production build does not.
