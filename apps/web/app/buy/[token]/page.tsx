@@ -1,17 +1,10 @@
 import type { Metadata } from 'next';
 import { BuyClient } from './BuyClient';
-import { createServiceClient } from '@/lib/feedback/server';
-import { loadBuyPage, type BuyPage } from '@/lib/song-sales-server';
+import { load } from './load';
 
 export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ token: string }> };
-
-async function load(token: string): Promise<BuyPage> {
-  const admin = createServiceClient();
-  if (!admin) return { state: 'missing' };
-  return loadBuyPage(admin, token);
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
