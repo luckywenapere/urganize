@@ -333,7 +333,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     isCuratorRoute;
   const hasCompletedOnboarding = user?.onboarding_completed === true;
   // Stage 2: the sidebar is gone, so the only chrome that varies between
-  // "authenticated" and "still loading" is whether the WorkspaceMenu
+  // "authenticated" and "still loading" is whether the account
   // monogram has the user's initial yet — and that gracefully falls back
   // to "U" when userName is empty. We collapse the two previous branches
   // (showWorkspaceSidebar / showWorkspaceSidebarSkeleton) into one.

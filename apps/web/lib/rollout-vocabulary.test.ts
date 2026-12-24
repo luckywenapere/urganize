@@ -134,7 +134,6 @@ const GUARDED_FILES = [
   // on the public page, and fans do not know our word for it.
   'app/(workspace)/push/PitchingPageClient.tsx',
   'app/signup/OnboardingPageClient.tsx',
-  'components/pitching/PitchComposer.tsx',
   'components/releases/ReleaseSetupSheet.tsx',
   'components/releases/SetReleaseDateCard.tsx',
   'components/workspace/ChangeReleaseArtistDialog.tsx',

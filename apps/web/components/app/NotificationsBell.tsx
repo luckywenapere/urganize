@@ -84,7 +84,7 @@ function NotificationRow({
 }
 
 /**
- * Topbar notifications bell. Matches WorkspaceMenu's interaction model:
+ * Topbar notifications bell. Interaction model:
  *   - Outside mousedown closes
  *   - Esc closes and returns focus to the trigger
  *   - Trigger is a 40×40 square consistent with the workspace-menu trigger
@@ -296,7 +296,7 @@ export function NotificationsBell() {
     };
   }, [isAuthenticated, userId, fetchNotifications, pushToast]);
 
-  // Outside-click close (mousedown, matching WorkspaceMenu — fires before the
+  // Outside-click close (mousedown, which fires before the
   // target's click so the menu closes cleanly when the user clicks elsewhere).
   useEffect(() => {
     if (!isOpen) return;
@@ -502,7 +502,7 @@ export function NotificationsBell() {
           // backdrop-filter on an ancestor): until 2026-10-11 AppShell's
           // lazy-fade transform did, so opening this from More after
           // scrolling put it at the top of the PAGE, off screen
-          // (lib/fixed-containing-block-guard.test.ts). From `sm` up it reverts to the WorkspaceMenu-style
+          // (lib/fixed-containing-block-guard.test.ts). From `sm` up it reverts to a
           // trigger-anchored dropdown.
           className="animate-menu-down fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] z-50 origin-top-right rounded-xl border border-stroke-default bg-bg-surface shadow-[0_20px_50px_-20px_rgb(var(--shadow-ink)/calc(0.6*var(--shadow-alpha-scale)))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px] sm:max-w-[calc(100vw-2rem)]"
         >

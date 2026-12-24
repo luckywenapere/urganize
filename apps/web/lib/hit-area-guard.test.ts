@@ -14,7 +14,6 @@ const FILES = [
   'components/tasks/TaskCompletionCheckbox.tsx',
   'components/workspace/TasksPanel.tsx',
   'app/(workspace)/plug/DirectoryPageClient.tsx',
-  'components/pitching/PitchComposer.tsx',
   'components/settings/ReleasesSection.tsx',
   'components/settings/TeammatesSection.tsx',
   'components/settings/WorkspaceArtistSection.tsx',

@@ -5,8 +5,7 @@ import { create } from 'zustand';
  * and its completion sheets all live in the task engine (TaskUIEngine), which
  * is mounted beside the pages rather than above them. So the page exposes an
  * empty element here and the engine portals the detail into it: one place
- * owns the data, the page owns where it sits (the rollout-menu slot pattern,
- * stores/useRailMenuStore.ts).
+ * owns the data, the page owns where it sits.
  */
 type ActivityPageState = {
   /** The page's empty element, or null when no activity page is mounted. */
