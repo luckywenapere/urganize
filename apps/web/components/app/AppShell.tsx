@@ -36,6 +36,8 @@ import { CURATOR_HOME_PATH } from '@/lib/home-path';
 import { isSocialShareEnabled } from '@/lib/social-share-flag';
 import { isRolloutIdeasEnabled } from '@/lib/rollout-ideas';
 import { isChappiEnabled, isUrgansRealtimeEnabled } from '@/lib/chappi/config';
+// The Add an artist sheet (#882): shows at once, loads its code with retries (#1731).
+import { AddArtistHostLazy } from '@/components/artists/AddArtistHostLazy';
 
 const TALK_ENABLED = isChappiEnabled() && isUrgansRealtimeEnabled();
 
@@ -86,11 +88,6 @@ const OnboardingTrialSheetHost = dynamic(
 
 const PlanChoiceHost = dynamic(
   () => import('@/components/releases/PlanChoiceDialog').then((m) => m.PlanChoiceHost),
-  { ssr: false }
-);
-// The Add an artist sheet (#882), opened by the Artists tab's + and the artist page.
-const AddArtistHost = dynamic(
-  () => import('@/components/artists/AddArtistDialog').then((m) => m.AddArtistHost),
   { ssr: false }
 );
 const CreateReleaseModal = dynamic(
@@ -719,7 +716,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {isAuthenticated && !isAuthLoading && showWorkspaceChrome ? (
         <>
           <PlanChoiceHost />
-          <AddArtistHost />
+          <AddArtistHostLazy />
         </>
       ) : null}
       {/* "Your 3-day trial is on" (#854): once, after the first music, never

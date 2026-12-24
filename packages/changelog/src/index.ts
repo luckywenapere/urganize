@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.3",
+    date: "December 24, 2026",
+    tag: "Team",
+    highlights: [
+      "Add artist opens straight away on slow internet, with a loading line until it is ready.",
+      "If it can't load, you get Try again instead of an error page.",
+    ],
+  },
+  {
     version: "1.333.2",
     date: "December 24, 2026",
     tag: "Pitching",
