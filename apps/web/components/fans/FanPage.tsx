@@ -5,9 +5,10 @@
 // cover behind everything, the square cover with play on its corner, the white
 // button and the white glass panel. Always dark, so the art carries the colour.
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from '@/components/icons';
 import type { BuyCover } from '@/lib/song-sales-server';
+import { FAN_PAGE_GROUND, tintFromHex, tintFromPixels } from '@/lib/cover-tint';
 import { SONG_PREVIEW_SECONDS } from '@/lib/song-sales';
 
 export const primary =
@@ -17,20 +18,76 @@ export const primary =
 export const glass =
   'flex flex-col gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 shadow-[inset_0_3px_8px_-2px_rgba(0,0,0,0.35),inset_0_-1px_0_rgba(255,255,255,0.14),0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-xl';
 
-/** The cover, blurred, fills the page; a flat colour when there is no picture. */
+/** Full page width and height, scrolling with the page. Never `fixed`: iPhone
+ *  Safari cuts a pinned layer off below the status bar (lib/cover-tint.ts). */
+const backdropFrame = 'absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden';
+
+/** The cover's own colour, read from a tiny copy of it once it has loaded. */
+function useCoverTint(cover: BuyCover | null): string {
+  const url = cover?.url ?? null;
+  const [read, setRead] = useState<{ url: string; tint: string } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let live = true;
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      if (!live) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 16;
+        canvas.height = 16;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        context.drawImage(image, 0, 0, 16, 16);
+        const tint = tintFromPixels(context.getImageData(0, 0, 16, 16).data);
+        if (tint) setRead({ url, tint });
+      } catch {
+        // The picture could not be read: the dark ground stays.
+      }
+    };
+    image.src = url;
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  if (!cover) return FAN_PAGE_GROUND;
+  if (!url) return tintFromHex(cover.color);
+  return read?.url === url ? read.tint : FAN_PAGE_GROUND;
+}
+
+/** The cover, blurred, fills the page; a flat colour when there is no picture.
+ *  Its colour also fills the strips behind the phone's status bar and Safari's
+ *  bottom bar, and both ends of the page fade into it so no edge shows. */
 export function Backdrop({ cover }: { cover: BuyCover | null }) {
+  const tint = useCoverTint(cover);
+  // Older Safari and Chrome on Android colour the status bar from this tag.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    const before = meta.content;
+    meta.content = tint;
+    return () => {
+      meta.content = before;
+    };
+  }, [tint]);
   return (
-    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-[#0e0e10]">
-      {cover?.url ? (
-        <div
-          className="absolute -inset-16 scale-110 bg-cover bg-center blur-[48px] saturate-[1.2]"
-          style={{ backgroundImage: `url("${cover.url}")` }}
-        />
-      ) : cover ? (
-        <div className="absolute inset-0" style={{ backgroundColor: cover.color }} />
-      ) : null}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/75" />
-    </div>
+    <>
+      <style>{`html, html body { background: ${tint} !important; }`}</style>
+      <div aria-hidden className={backdropFrame} style={{ backgroundColor: tint }}>
+        {cover?.url ? (
+          <div
+            className="absolute -inset-16 scale-110 bg-cover bg-center blur-[48px] saturate-[1.2]"
+            style={{ backgroundImage: `url("${cover.url}")` }}
+          />
+        ) : cover ? (
+          <div className="absolute inset-0" style={{ backgroundColor: cover.color }} />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/75" />
+        <div className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(${tint}, transparent)` }} />
+        <div className="absolute inset-x-0 bottom-0 h-40" style={{ background: `linear-gradient(transparent, ${tint})` }} />
+      </div>
+    </>
   );
 }
 
