@@ -1,6 +1,6 @@
 # WhatsApp chasing (2026-10-26)
 
-UrgAns messages the owner of a task on WhatsApp when it is due tomorrow, due today or late, and acts on the reply (Done, Need more time plus a date, Not mine). Mocks approved by the founder the same day. Built, not yet connected: nothing sends until the Twilio env below is set and a team switches it on.
+UrgAns messages the owner of a task on WhatsApp when it is due tomorrow, due today or late, and acts on the reply (Done, Need more time plus a date, Not mine). Mocks approved by the founder the same day. Connected to Meta directly since 18 Dec, still on the free test number: see the 24 Dec section at the end. A team is chased only after it switches this on.
 
 ## What it is
 
