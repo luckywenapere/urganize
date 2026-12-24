@@ -104,6 +104,9 @@ const on = (method: string, path: RegExp, answer: (c: Call) => Response, once = 
 const REL = '0b6f2c1e-1111-4222-8333-944455556666';
 const TRM_ID = 'aaaaaaaa-1111-4222-8333-000000000001';
 const actor = { id: 'user-1', email: 'manager@label.com' };
+// Always 60 days out. A fixed day passed only until it came within TRM's 14
+// days' notice, and then the suite failed with nothing wrong in the code.
+const RELEASE_DAY = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 function seed(submission: Row | null = null) {
   tables = {
@@ -114,7 +117,7 @@ function seed(submission: Row | null = null) {
         artist_name: 'Hadiza Moon',
         artist_id: 'artist-1',
         owner_user_id: 'user-1',
-        release_date: '2027-01-15',
+        release_date: RELEASE_DAY,
         release_type: 'single',
         artwork_asset_id: 'art-1',
         metadata: {},
