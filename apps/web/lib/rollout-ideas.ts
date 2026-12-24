@@ -15,12 +15,7 @@ import { isSafeNextPath } from './email-confirmation';
 import type { OnboardingPersona } from './onboarding';
 import { MAX_EXTRA_NOTES_LENGTH } from './release-planning';
 
-/**
- * NEXT_PUBLIC_FEATURE_ROLLOUT_IDEAS: the Ideas card and every
- * /api/releases/[id]/ideas route (404 when off). ON unless set to 'false'.
- */
-export const isRolloutIdeasEnabled = (): boolean =>
-  process.env.NEXT_PUBLIC_FEATURE_ROLLOUT_IDEAS !== 'false';
+export { isRolloutIdeasEnabled } from './rollout-ideas-flag';
 
 /**
  * NEXT_PUBLIC_FEATURE_IDEA_EMAIL_INVITES: "Ask for ideas" can invite someone

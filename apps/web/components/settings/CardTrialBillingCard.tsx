@@ -14,7 +14,7 @@ import { createPortal } from 'react-dom';
 import { PRICING_TIERS, isPricingTierId } from '@urganize/pricing';
 import { DialogPanel } from '@/components/shared/DialogPanel';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { formatChargeDay, isLiveBachsStatus, pricePerPeriod, type CardTrialPeriod } from '@/lib/bachs-trial';
+import { formatChargeDay, isLiveBachsStatus, pricePerPeriod, type CardTrialPeriod } from '@/lib/card-trial-display';
 import { feedbackErrorClass } from './feedback';
 import { getAccessToken } from './getAccessToken';
 

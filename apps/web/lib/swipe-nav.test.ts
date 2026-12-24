@@ -143,9 +143,17 @@ describe('flag isolation (guard)', () => {
   const web = join(__dirname, '..');
   const frame = readFileSync(join(web, 'components/app/WorkspaceFrame.tsx'), 'utf8');
 
-  it('loads the swipe chrome lazily, so flag-off users download none of it', () => {
-    expect(frame).toMatch(/dynamic\(\(\) =>\s*import\('@\/components\/shell\/swipe\/SwipeFrame'\)/);
-    expect(frame).not.toMatch(/^import .*shell\/swipe\/SwipeFrame/m);
+  it('ships the phone chrome with the workspace, and each tab behind it as its own download', () => {
+    // Every phone draws it (since Oct 19, 2026), so it is not asked for late
+    // (#1786). What stays lazy is the tabs a visit may never open.
+    expect(frame).toMatch(/^import \{ SwipeFrame \} from '@\/components\/shell\/swipe\/SwipeFrame'/m);
+    const swipe = readFileSync(join(web, 'components/shell/swipe/SwipeFrame.tsx'), 'utf8');
+    for (const tab of ['ArtistsPageClient', 'TeamPageClient', 'TeamTabCards', 'UrgAnsPane', 'SessionsPane', 'SettingsPane']) {
+      // lazyScreen, not next/dynamic: a failed download stays inside the tab
+      // and never takes the frame, or Home, down with it.
+      expect(swipe).toMatch(new RegExp(`const ${tab} = lazyScreen[<(]`));
+      expect(swipe).not.toMatch(new RegExp(`^import .*\\b${tab}\\b`, 'm'));
+    }
   });
 
   it('keeps the old chrome as the default branch', () => {

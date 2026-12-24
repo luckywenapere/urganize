@@ -131,3 +131,64 @@ describe('the shared first-load chain stays light', () => {
     expect(authImports).toContain('@/lib/chappi/conversation-cache-clear');
   });
 });
+
+// #1786 (2026-12-24): what a phone's Home downloads.
+describe('Home carries only its own code', () => {
+  /** Every file a screen reaches through static imports, and the packages. */
+  function reach(entry: string): Set<string> {
+    const seen = new Set<string>([entry]);
+    const queue = [entry];
+    while (queue.length) {
+      const file = queue.pop()!;
+      if (!/\.tsx?$/.test(file)) continue;
+      const source = code(file);
+      const re = /^\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?from\s*)?['"]([^'"]+)['"]/gm;
+      let match: RegExpExecArray | null;
+      while ((match = re.exec(source))) {
+        const spec = match[1];
+        const base = spec.startsWith('@/') ? spec.slice(2) : spec.startsWith('.') ? join(file, '..', spec) : null;
+        const found =
+          base === null
+            ? spec
+            : ['.ts', '.tsx', '/index.ts', '/index.tsx', ''].map((end) => base + end).find((path) => existsSync(join(APP_ROOT, path)));
+        if (found && !seen.has(found)) {
+          seen.add(found);
+          queue.push(found);
+        }
+      }
+    }
+    return seen;
+  }
+
+  it('no phone tab pulls node:crypto into the browser', () => {
+    // One import of a date helper from lib/bachs-trial.ts put ~140 KB gzip of
+    // crypto code into every phone's Home.
+    for (const entry of [
+      'components/shell/swipe/SwipeFrame.tsx',
+      'components/shell/swipe/SettingsPane.tsx',
+      'components/shell/swipe/SessionsPane.tsx',
+      'components/shell/swipe/UrgAnsPane.tsx',
+      'app/(workspace)/artistes/ArtistsPageClient.tsx',
+      'app/(workspace)/team/TeamPageClient.tsx',
+      'components/workspace/WorkspaceView.tsx',
+    ]) {
+      const files = reach(entry);
+      expect(files.size, entry).toBeGreaterThan(20);
+      expect([...files].filter((file) => /^(node:)?crypto$/.test(file)), entry).toEqual([]);
+    }
+  });
+
+  it('the frame and AppShell do not reach the planner or the release playbooks', () => {
+    for (const entry of ['components/app/AppShell.tsx', 'components/app/WorkspaceFrame.tsx']) {
+      const files = reach(entry);
+      expect(files.has('lib/release-planning.ts'), entry).toBe(false);
+      expect(files.has('lib/release-templates/loader.ts'), entry).toBe(false);
+    }
+  });
+
+  it('/home fetches the one screen it shows', () => {
+    const imports = staticImports('app/(workspace)/home/DashboardPageClient.tsx');
+    expect(imports).not.toContain('@/components/workspace/WorkspaceView');
+    expect(imports).not.toContain('../artistes/ArtistsPageClient');
+  });
+});

@@ -17,7 +17,6 @@ import { HOME_CARD, HOME_ROW_RULE, HOME_RULE } from '@/components/home-desktop/h
 import { MyTasksCard, type HomeTaskPlace } from '@/components/home-desktop/HomeTaskCards';
 import { RolloutPathCard, RolloutPathCardSkeleton } from '@/components/home/RolloutPathCard';
 import { PathDropSheet } from '@/components/home/PathDropSheet';
-import { openPathPlanner, RolloutPathSheet } from '@/components/home/RolloutPathSheets';
 import { buildRolloutPath, pathRollouts } from '@/lib/home/rollout-path';
 import { isRolloutPathEnabled } from '@/lib/home/rollout-path-flag';
 import { homePathReleases, ownedReleaseIds, showsPathSkeleton } from '@/lib/home/rollout-path-home';
@@ -31,6 +30,22 @@ import { newlyDoneSteps, pathStepName, plansMade, whoActed, whoMadePlan } from '
 import { markPathViewed } from '@/lib/home/rollout-path-viewed';
 import { showMain } from './main-thread';
 import { TeamFeedCard } from './TeamFeedCard';
+import { runWhenIdle, shouldBackgroundPrefetch } from '@/lib/connection';
+import { lazyScreen, ScreenWaiting } from '@/components/app/lazyScreen';
+import { Sheet } from '@/components/records/RecordParts';
+import { WorkspaceViewLazy } from '@/components/workspace/WorkspaceViewLazy';
+
+// What Continue opens, with the planner's questions behind it. Not needed until
+// a tap, so it downloads once Home is up (#1786). A tap before then opens a
+// sheet that says it is loading.
+const RolloutPathSheet = lazyScreen(
+  () => import('@/components/home/RolloutPathSheets').then((m) => m.RolloutPathSheet),
+  (state, { onClose }) => (
+    <Sheet label="Loading" onClose={onClose}>
+      <ScreenWaiting {...state} />
+    </Sheet>
+  )
+);
 
 const HISTORY_ENABLED = isChappiHistoryEnabled();
 const PATH_ENABLED = isRolloutPathEnabled();
@@ -72,7 +87,7 @@ export function HomeTabPane({ active }: { active: boolean }) {
   const [sharedReleaseIds, setSharedReleaseIds] = useState<ReadonlySet<string>>(() => new Set());
   const [browserReadFor, setBrowserReadFor] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
-  const [sheet, setSheet] = useState<Exclude<PathSheet, { kind: 'none' | 'planner' }> | null>(null);
+  const [sheet, setSheet] = useState<Exclude<PathSheet, { kind: 'none' }> | null>(null);
 
   // Before paint, so coming back to Home never flashes the nearest drop first.
   useLayoutEffect(() => {
@@ -191,6 +206,15 @@ export function HomeTabPane({ active }: { active: boolean }) {
   }, [countReady, inviteSnoozedWeek, path, tasks]);
   // Cached work paints at once; an empty store waits for the first read.
   const workReady = workLoaded || tasks.length > 0;
+  useEffect(() => {
+    if (!workReady) return;
+    return runWhenIdle(() => {
+      if (!shouldBackgroundPrefetch()) return;
+      RolloutPathSheet.preload();
+      // The next tap is often a drop.
+      WorkspaceViewLazy.preload();
+    });
+  }, [workReady]);
 
   const continuePath = () => {
     if (!path) return;
@@ -202,10 +226,6 @@ export function HomeTabPane({ active }: { active: boolean }) {
         name: 'rollout_path_step_opened',
         properties: { phase: path.phase, step: pathStepName(step), opens: target.kind },
       });
-    }
-    if (target.kind === 'planner') {
-      openPathPlanner(target.releaseId);
-      return;
     }
     setSheet(target);
   };

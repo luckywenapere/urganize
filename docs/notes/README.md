@@ -348,3 +348,4 @@ Adding a note: create `docs/notes/YYYY-MM-DD-short-slug.md` (start it with a `# 
 - [The verify skill (2026-12-24, #1767)](2026-12-24-verify-skill.md): when and how a session checks its own work on the local app; flows for sign-up and the plan page
 - [Working with nobody watching (2026-12-24, #1748)](2026-12-24-unattended-work.md): what a scheduled or overnight run may do, what waits for Oyin, and why some tools still ask for Allow
 - [CLAUDE.md, the long version (2026-12-24, #1748)](2026-12-24-claude-md-long-version.md): the root file before it was shortened, word for word: the history behind each rule, and the full account of sign-in emails
+- [Home opens faster on a phone (2026-12-24, v1.334.10, #1786, no flag)](2026-12-24-home-opens-faster.md): tabs download after Home, no crypto code in the browser, `next/dynamic` needs `loading` in the frame, and how to test the offline worker locally

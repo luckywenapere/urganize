@@ -34,7 +34,7 @@ import { runWhenIdle, shouldBackgroundPrefetch } from '@/lib/connection';
 import { buildPrefetchRoutes } from '@/lib/prefetch-routes';
 import { CURATOR_HOME_PATH } from '@/lib/home-path';
 import { isSocialShareEnabled } from '@/lib/social-share-flag';
-import { isRolloutIdeasEnabled } from '@/lib/rollout-ideas';
+import { isRolloutIdeasEnabled } from '@/lib/rollout-ideas-flag';
 import { isChappiEnabled, isUrgansRealtimeEnabled } from '@/lib/chappi/config';
 // The Add an artist sheet (#882): shows at once, loads its code with retries (#1731).
 import { AddArtistHostLazy } from '@/components/artists/AddArtistHostLazy';
