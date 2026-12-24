@@ -63,6 +63,7 @@ import {
   resolveWallSituation,
 } from '@/lib/plan-wall-v2';
 import { PlanWallV2, PlanWallV2Skeleton } from '@/components/billing/PlanWallV2';
+import { planPageGate } from '@/lib/plan-page-view';
 import { AppWallpaperMark } from '@/components/app/AppWallpaper';
 
 // The wall (NEXT_PUBLIC_FEATURE_HARD_PAYWALL). Rendered by /locked when the
@@ -564,7 +565,13 @@ export function TeamWall() {
 
   const ownerLabel = useMemo(() => team?.ownerName?.trim() || null, [team?.ownerName]);
 
-  if (isAuthLoading || isLoading) {
+  const gate = planPageGate({
+    isAuthLoading,
+    userId: isAuthenticated ? userId : null,
+    isPlanLoading: isLoading,
+  });
+
+  if (gate === 'loading') {
     return (
       <main className="min-h-screen px-4 py-12">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
@@ -576,7 +583,7 @@ export function TeamWall() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (gate === 'sign_in') {
     return (
       <main className="min-h-screen px-4 py-12">
         <div className="mx-auto flex w-full max-w-md flex-col gap-6">

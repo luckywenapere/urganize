@@ -40,6 +40,12 @@ export const FLOWS = {
     path: '/locked',
     ready: 'text=Solo Plus',
   },
+  'plan-page-signed-out': {
+    description: 'The plan page for a visitor who is signed out',
+    account: null,
+    path: '/locked',
+    ready: 'text=Sign in to continue.',
+  },
   home: {
     description: 'Home for the seeded team owner',
     account: 'owner',
