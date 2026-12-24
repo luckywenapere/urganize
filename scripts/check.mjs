@@ -17,6 +17,10 @@
 //   pnpm check --only=web-test,web-lint   a subset, by name
 //   pnpm check --parallel                 lint and types side by side, then tests
 //
+// Lint remembers each file's answer and looks only at what changed since the
+// last check here (scripts/lint-cache.mjs); the first check in a folder still
+// reads everything.
+//
 // Only one check runs on a machine at a time (#1668, scripts/check-lock.mjs):
 // a second one waits and says which folder it is waiting for.
 
@@ -24,22 +28,26 @@ import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { takeCheckLock } from './check-lock.mjs';
+import { lintCacheArgs } from './lint-cache.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CHECKS = [
   // `alone`: always runs last, with the machine to itself, even with --parallel.
+  // `cached`: ESLint skips the files it has already passed (scripts/lint-cache.mjs).
   { name: 'web-test', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'vitest', 'run', '--reporter=dot'], alone: true },
-  { name: 'web-lint', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'] },
+  { name: 'web-lint', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'], cached: true },
   { name: 'web-types', cwd: 'apps/web', cmd: ['pnpm', 'exec', 'tsc', '--noEmit'] },
-  { name: 'homepage-lint', cwd: 'apps/homepage', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'] },
+  { name: 'homepage-lint', cwd: 'apps/homepage', cmd: ['pnpm', 'exec', 'eslint', '.', '--quiet'], cached: true },
   { name: 'homepage-types', cwd: 'apps/homepage', cmd: ['pnpm', 'exec', 'tsc', '--noEmit'] },
 ];
 
 function run(check) {
   const started = Date.now();
   return new Promise((resolve) => {
-    const child = spawn(check.cmd[0], check.cmd.slice(1), {
+    // Worked out here, after any wait for another check, so it sees today's files.
+    const cmd = check.cached ? [...check.cmd, ...lintCacheArgs(root, check.cwd)] : check.cmd;
+    const child = spawn(cmd[0], cmd.slice(1), {
       cwd: join(root, check.cwd),
       env: { ...process.env, FORCE_COLOR: '0' },
       shell: process.platform === 'win32',
