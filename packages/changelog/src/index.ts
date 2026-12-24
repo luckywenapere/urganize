@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.4",
+    date: "December 24, 2026",
+    tag: "Team",
+    listed: false,
+    highlights: [
+      "If Add artist can't load, it offers Try again first, as it should, before suggesting a reload.",
+    ],
+  },
+  {
     version: "1.333.3",
     date: "December 24, 2026",
     tag: "Team",
