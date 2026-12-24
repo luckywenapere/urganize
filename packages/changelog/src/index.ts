@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.5",
+    date: "December 24, 2026",
+    tag: "App",
+    highlights: [
+      "Pitch shows the shape of the page while it loads, instead of grey blocks. On a computer, Distribute and Details do too.",
+    ],
+  },
+  {
     version: "1.334.4",
     date: "December 24, 2026",
     tag: "Account",

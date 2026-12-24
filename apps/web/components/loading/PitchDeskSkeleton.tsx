@@ -64,7 +64,7 @@ const KIT_ROW_WIDTHS = ['w-24', 'w-28', 'w-40'] as const;
  */
 export function PitchPhoneSkeleton({ className = '' }: { className?: string }) {
   return (
-    <div className={`mt-6 space-y-10 ${className}`} aria-hidden="true">
+    <div className={`mt-4 space-y-10 ${className}`} aria-hidden="true">
       <div>
         <div className="flex h-[26px] items-center">
           <SkeletonBlock className="h-5 w-44 rounded-md" />
