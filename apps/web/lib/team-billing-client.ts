@@ -181,6 +181,43 @@ export async function getTeamAccessClient(
   return promise;
 }
 
+/**
+ * Why getTeamAccessClient answered null, for the plan page (#1722).
+ *
+ * Null means three different things, and the plan page used to read all three
+ * as "you are not the admin": a free-pass account (the server answers with
+ * `allowlisted` and no team), a request that failed, or no team answer at all
+ * (the flag is off). Asked only when the snapshot is null, so the paths that
+ * read the snapshot are unchanged.
+ */
+export type MissingTeamAccess = 'free_access' | 'failed' | 'none';
+
+export async function explainMissingTeamAccess(): Promise<MissingTeamAccess> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return 'failed';
+    const response = await fetch('/api/subscription-status', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!response.ok) return 'failed';
+    const payload = (await response.json().catch(() => null)) as {
+      allowlisted?: unknown;
+      teamAccess?: unknown;
+    } | null;
+    if (!payload) return 'failed';
+    if (payload.allowlisted === true) return 'free_access';
+    // A team answer now means the first lookup failed and this one worked:
+    // treat it as a failed load, so Try again reads the real team.
+    if (payload.teamAccess) return 'failed';
+    return 'none';
+  } catch {
+    return 'failed';
+  }
+}
+
 /** The cached answer without triggering a fetch, for a first synchronous paint. */
 export function peekTeamAccessClient(userId: string): TeamAccessClientSnapshot | null {
   if (!cache || cache.userId !== userId) return null;

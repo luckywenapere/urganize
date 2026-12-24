@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.5",
+    date: "December 24, 2026",
+    tag: "Account",
+    highlights: [
+      "An account with free access no longer sees a message to ask its admin. The plan page says it has free access and goes back to Home.",
+      "If the plan page can't load your plan, it says so and offers Try again.",
+    ],
+  },
+  {
     version: "1.333.4",
     date: "December 24, 2026",
     tag: "Team",
