@@ -8,6 +8,7 @@ follow this. CLAUDE.md still applies; this says what to do when nobody answers.
 
 - Fix a small bug: something that is broken, with a clear right answer.
 - Clean up code, tests and docs when nothing a user sees changes.
+- Make a screen faster, when it looks the same afterwards.
 - Open, review and merge the pull request, and put it live with `[deploy]`.
 - Revert your own change if it broke something, and put the revert live.
 
@@ -15,9 +16,11 @@ follow this. CLAUDE.md still applies; this says what to do when nobody answers.
 
 - New features, new designs and changed wording (mocks first).
 - Prices, payments, plans and credits.
-- Sign-in, access rules and anything in `docs/SECURITY.md`.
+- Sign-in, access rules and security fixes (the list in `docs/SECURITY.md`).
+  Tell Oyin about a weakness privately; never write it in the repo, an issue or
+  a pull request.
 - Database changes, and any write to production data.
-- Spending, and any message to a person outside the team.
+- Spending, and any message to a person.
 - New packages, environment variables and account settings.
 
 Do not wait on a yes. Write down what you need, leave the pull request open if
@@ -66,5 +69,7 @@ steps 4 and 7 cannot be done. Say so rather than merging unchecked work.
 
 ## What to report
 
-One short list, only when there is something to say: what went live, and what
-needs Oyin. A run that found nothing says nothing.
+One short update each morning, not one per run: what went live, and what needs
+Oyin. A run in the project writes its lines to the project's memory
+(`bug-fixer-log.md`) and the morning update collects them. Write sooner only if
+the live site broke and you had to undo a change.
