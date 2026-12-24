@@ -4,6 +4,7 @@
 // the page shows it with Copy, and a note records that a draft was made.
 
 import type { AskNote } from './ask';
+import { readModelJson } from './model-json';
 
 export const DRAFT_CHANNELS = ['whatsapp', 'email'] as const;
 export type DraftChannel = (typeof DRAFT_CHANNELS)[number];
@@ -56,7 +57,7 @@ export function buildDraftMessages(input: {
 
 export function parseDraft(raw: string): string | null {
   try {
-    const data = JSON.parse(raw) as Record<string, unknown>;
+    const data = (readModelJson(raw) ?? {}) as Record<string, unknown>;
     if (typeof data.message !== 'string') return null;
     const message = data.message
       .replace(/\s*—\s*/g, ', ')

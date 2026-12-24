@@ -8,6 +8,7 @@
 
 import { normalizeEmail, normalizePhone } from '@/lib/person-identity';
 import { CRM_KINDS, CRM_STAGES, LEAD_TYPES, NOTE_SOURCES, isCrmKind, isCrmStage, isLeadType, type CrmKind, type CrmSource, type CrmStage, type LeadType } from './stages';
+import { readModelJson } from './model-json';
 import type { CrmInputMode } from './read';
 
 export const SORT_PEOPLE_MAX = 12;
@@ -120,6 +121,7 @@ export function buildCrmSortMessages(input: {
     'note: one or two short plain sentences of what was learned, in the writer\'s words where possible. No hype.',
     `followup: the next thing the team must do, only when the input names one, with dueOn as YYYY-MM-DD and dueTime as HH:MM (24h) or null. Today is ${input.weekday} ${input.today} in Lagos. "Next Tuesday" means the coming Tuesday. Without a day, null.`,
     'email, phone, role, city, metAt (where or how they met): only when written. Otherwise null.',
+    'Answer with JSON only, no code fence: {"people":[{"match":null,"name":"","company":null,"kind":null,"leadType":null,"source":null,"introducedBy":null,"role":null,"email":null,"phone":null,"city":null,"metAt":null,"stage":null,"amountUsd":null,"note":null,"followup":null}]}. A followup is {"title":"","dueOn":"YYYY-MM-DD","dueTime":null}.',
   ].join('\n');
 
   const user = JSON.stringify({
@@ -169,17 +171,20 @@ export function cleanAmount(value: unknown): number | null {
   return Math.round(value * 100) / 100;
 }
 
+/** The people in an answer: under "people" as asked, or "entries", a bare list, or one person on their own. */
+function peopleIn(data: unknown): unknown[] | null {
+  if (Array.isArray(data)) return data;
+  if (typeof data !== 'object' || data === null) return null;
+  const row = data as Record<string, unknown>;
+  if (Array.isArray(row.people)) return row.people;
+  if (Array.isArray(row.entries)) return row.entries;
+  return typeof row.name === 'string' ? [row] : null;
+}
+
 /** Reads the model's answer. Null only when it is not the shape asked for at all. */
 export function parseCrmSort(raw: string, candidateRefs: ReadonlySet<string>, today: string): CrmSort | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof data !== 'object' || data === null) return null;
-  const list = (data as Record<string, unknown>).people;
-  if (!Array.isArray(list)) return null;
+  const list = peopleIn(readModelJson(raw));
+  if (!list) return null;
 
   const people: SortedPerson[] = [];
   for (const entry of list.slice(0, SORT_PEOPLE_MAX)) {
