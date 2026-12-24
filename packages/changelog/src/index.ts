@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.8",
+    date: "December 24, 2026",
+    title: "Fan page gets its own tab",
+    tag: "App",
+    highlights: [
+      "On a computer, Fan page now sits next to Distribute now, so you can find it without opening the menu.",
+    ],
+  },
+  {
     version: "1.334.7",
     date: "December 24, 2026",
     tag: "Account",

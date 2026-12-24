@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RELEASE_MENU_ORDER, orderForThumb, orderReleaseMenu } from './release-menu';
+import { RELEASE_MENU_ORDER, orderForThumb, orderReleaseMenu, splitRolloutTabs, type ReleaseMenuKey } from './release-menu';
 
 function keys(entries: { key: string }[]): string[] {
   return entries.map((entry) => entry.key);
@@ -137,5 +137,27 @@ describe('orderForThumb', () => {
     const ranked = ['activities', 'chat', 'content'];
     expect(orderForThumb(ranked)).toEqual(['content', 'chat', 'activities']);
     expect(ranked).toEqual(['activities', 'chat', 'content']);
+  });
+});
+
+describe('splitRolloutTabs (the computer tab row)', () => {
+  const place = (key: ReleaseMenuKey) => ({ key, isActive: false });
+  const dialog = (key: ReleaseMenuKey) => ({ key });
+
+  it('shows Fan page as a tab right after Distribute now, other pop-ups behind the dots', () => {
+    const { tabs, more } = splitRolloutTabs([
+      place('activities'),
+      place('brief'),
+      dialog('add-idea'),
+      place('creatives'),
+      place('distribute'),
+      dialog('fan-page'),
+      place('pitch'),
+      { key: 'note' as const, href: '/notes?release=1' },
+      dialog('share'),
+      dialog('delete'),
+    ]);
+    expect(tabs.map((t) => t.key)).toEqual(['activities', 'distribute', 'fan-page', 'pitch', 'note']);
+    expect(more.map((t) => t.key)).toEqual(['brief', 'creatives', 'add-idea', 'share', 'delete']);
   });
 });

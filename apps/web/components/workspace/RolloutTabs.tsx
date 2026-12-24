@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, navIconProps } from '@
 import { haptic } from '@/lib/haptics';
 import { sceneRowTarget } from '@/lib/nav-stall';
 import { watchNavigationStall } from '@/lib/nav-stall-watch';
-import { groupRolloutMenu } from '@/lib/release-menu';
+import { groupRolloutMenu, splitRolloutTabs } from '@/lib/release-menu';
 import { useKeepInViewport } from '@/lib/use-keep-in-viewport';
 import {
   useRolloutMenuActions,
@@ -92,10 +92,7 @@ export function RolloutTabs({
     archive,
     deleteRollout,
   });
-  const places = actions.filter((action) => action.isActive !== undefined || action.href);
-  const dialogs = actions.filter((action) => action.isActive === undefined && !action.href);
-
-  if (places.length === 0 && dialogs.length === 0) return null;
+  if (actions.length === 0) return null;
 
   if (variant === 'side') {
     // Nested under Rollouts in the side menu, in three labelled groups (Plan,
@@ -137,15 +134,13 @@ export function RolloutTabs({
   // The brief is not a tab on the computer (#902, 2026-10-30): its door is the
   // Brief button on the plan's title line, and it opens on the whole screen.
   // It stays reachable from the overflow menu.
-  // Three tabs on a computer (#1552, founder approved mock): Plan, Distribute,
-  // Pitch. The brief and Hire a creative join the dialogs behind the three
-  // dots, with New activity first once the song is out.
-  const IN_MORE = ['brief', 'creatives'];
-  const tabs = places.filter((action) => !IN_MORE.includes(action.key));
+  // Four tabs on a computer: Plan, Distribute, Fan page, Pitch (#1552, #1730).
+  // The brief and Hire a creative join the dialogs behind the three dots, with
+  // New activity first once the song is out.
+  const { tabs, more: behindDots } = splitRolloutTabs(actions);
   const more: OverflowAction[] = [
     ...(newActivity ? [{ key: 'new-activity', label: 'New activity', icon: Plus, onClick: newActivity }] : []),
-    ...places.filter((action) => IN_MORE.includes(action.key)),
-    ...dialogs,
+    ...behindDots,
   ];
 
   return (
@@ -233,6 +228,8 @@ function tabClass(lit: boolean): string {
 
 function Tab({ action }: { action: RolloutMenuAction }) {
   const lit = Boolean(action.isActive);
+  // Fan page opens a sheet, so it is never the page you are on.
+  const isPlace = action.isActive !== undefined;
   const Icon = action.icon;
   const content = (
     <>
@@ -261,14 +258,18 @@ function Tab({ action }: { action: RolloutMenuAction }) {
       }}
       onClick={() => {
         // Switching to a different tab buzzes; the lit one stays quiet.
-        if (!lit && action.isActive !== undefined) haptic('light');
-        watchNavigationStall(
-          `rollout_menu:${action.key}`,
-          sceneRowTarget(window.location.href, action.key, lit)
-        );
+        if (!lit && isPlace) haptic('light');
+        // A sheet never changes the address, so watching it would report a
+        // stall every time.
+        if (isPlace) {
+          watchNavigationStall(
+            `rollout_menu:${action.key}`,
+            sceneRowTarget(window.location.href, action.key, lit)
+          );
+        }
         action.onClick();
       }}
-      aria-pressed={lit}
+      aria-pressed={isPlace ? lit : undefined}
       className={tabClass(lit)}
     >
       {content}

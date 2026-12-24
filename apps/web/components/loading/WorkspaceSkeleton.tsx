@@ -398,9 +398,10 @@ function DesktopFocusedSkeleton({ panelBody, pageBar = true }: { panelBody: Pane
           it no fill and no line at rest (#1337). */}
       <div className="-mx-8 flex shrink-0 items-center gap-[13px] px-8 pb-2">
         <div className="flex min-w-0 flex-1 items-center gap-1">
-          {/* Three tabs since #1552: Plan, Distribute, Pitch. */}
+          {/* Four tabs: Plan, Distribute, Fan page, Pitch (#1552, #1730). */}
           <SkeletonBlock className="h-10 w-[72px] shrink-0 rounded-lg" />
           <SkeletonBlock className="h-10 w-28 shrink-0 rounded-lg" />
+          <SkeletonBlock className="h-10 w-[104px] shrink-0 rounded-lg" />
           <SkeletonBlock className="h-10 w-20 shrink-0 rounded-lg" />
         </div>
         {showNewActivity ? (
