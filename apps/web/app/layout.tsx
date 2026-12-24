@@ -272,8 +272,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/*
           The entry splash (#1365, #1375; components/app/EntrySplash.tsx). It
           is hidden unless this sets data-entry-splash="play", so a failure here
-          only means no splash. Plays on a full load of an app page, once per
-          tab session: in the phone app that is every cold open. Never on a
+          only means no splash. Plays on a full load of an app page, once a
+          day on each device (Oyin, 24 Dec 2026; every open before that). Never on a
           public link someone was sent (a press kit, credits, a DJ pack), on a
           machine step (the sign-in callback, payment return), or for anyone who
           turned motion off.
@@ -286,8 +286,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   var p = window.location.pathname;
                   if (/^\\/(api|auth\\/callback|auth\\/handoff|oauth|share-target|payment|checkout|add-card|unsubscribe|capture|credits|epk|k|p|pack|pitch|r|claim|brief)(\\/|$)/.test(p)) return;
                   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                  if (sessionStorage.getItem('urganize.entry-splash-seen')) return;
-                  sessionStorage.setItem('urganize.entry-splash-seen', '1');
+                  // The device's own date, so the day turns at its midnight.
+                  var now = new Date();
+                  var today = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+                  if (localStorage.getItem('urganize.entry-splash-day') === today) return;
+                  localStorage.setItem('urganize.entry-splash-day', today);
                   var root = document.documentElement;
                   root.setAttribute('data-entry-splash', 'play');
                   // The safety net (#1369). The layer only goes away when its
