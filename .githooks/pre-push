@@ -2,7 +2,8 @@
 # Runs `pnpm check` (scripts/check.mjs) before a push leaves this machine, so
 # code that fails tests, lint or types never reaches GitHub or main (#1587).
 # Installed by `pnpm install` (the root prepare script) and by the session
-# hook in .claude/settings.json: both set core.hooksPath to .githooks.
+# hook in .claude/settings.json: both run scripts/install-hooks.mjs, which also
+# puts right a worktree whose own setting points somewhere else (#1780).
 #
 # A push whose commits touch only docs/, worklog/ or Markdown files skips the
 # check. Everything else runs it. If it fails, fix the code; never push with
