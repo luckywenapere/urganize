@@ -90,3 +90,19 @@ describe('legacy app hosts', () => {
     expect(hosts).toEqual([...LEGACY_APP_HOSTS]);
   });
 });
+
+describe('urganize.co/call', () => {
+  it('opens the booking page in one temporary hop, on any host', async () => {
+    const rule = (await rules()).find((r) => r.source === '/call');
+    expect(rule).toBeDefined();
+    expect(rule!.permanent).toBe(false);
+    expect(rule!.has).toBeUndefined();
+    expect(new URL(rule!.destination).origin).toBe('https://calendar.google.com');
+    expect(matches(rule!, '/call')).toBe(true);
+    expect(matches(rule!, '/call/midnight')).toBe(false);
+  });
+
+  it('is a name no artist page can take', () => {
+    expect(requireFromHere('./lib/release-page-reserved.json')).toContain('call');
+  });
+});

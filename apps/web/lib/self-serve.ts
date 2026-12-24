@@ -21,6 +21,7 @@ import {
   formatMoney,
   getTierPriceUsd,
 } from '@urganize/pricing';
+import { APP_ORIGIN } from '@/lib/app-hosts';
 import { ALLOWANCE_CREDITS } from '@/lib/credits/allowance';
 
 /** "₦30,000": whole naira, no decimals. */
@@ -408,10 +409,13 @@ export function isHelpTopic(value: unknown): value is HelpTopic {
 
 // ---------------------------------------------------------------- setup call
 
-/** The founder's booking page. Manager and Label only. */
-export function setupCallUrl(): string | null {
-  const value = (process.env.NEXT_PUBLIC_ONBOARDING_CALL_URL || '').trim();
-  return /^https:\/\//.test(value) ? value : null;
+/**
+ * The founder's booking page. Manager and Label only. Our own short link, so
+ * the page behind it changes in next.config.js alone (#1691: the env var this
+ * used to read still named a domain we no longer own).
+ */
+export function setupCallUrl(): string {
+  return `${APP_ORIGIN}/call`;
 }
 
 export function offersSetupCall(plan: string | null | undefined): boolean {

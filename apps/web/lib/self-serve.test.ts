@@ -11,6 +11,7 @@ import {
   normalizePromo,
   nudgeEmailCopy,
   offersSetupCall,
+  setupCallUrl,
   parseHelpRequest,
   renewalEmailCopy,
   parseCheckoutIntent,
@@ -322,5 +323,6 @@ describe('help form', () => {
     expect(offersSetupCall('label')).toBe(true);
     expect(offersSetupCall('solo')).toBe(false);
     expect(offersSetupCall(null)).toBe(false);
+    expect(setupCallUrl()).toBe('https://urganize.co/call');
   });
 });
