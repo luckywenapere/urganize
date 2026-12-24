@@ -180,12 +180,19 @@ export const pitchCreditsSubtitle = (anyCuratorCharges: boolean): string =>
     ? 'Curators who charge credits listen and write back in 7 days, or your credits come back.'
     : 'Pick curators and send your song. Their answers land in Sent.';
 
-export const sendButtonLabel = (count: number): string => `Send to ${count}`;
+export const pitchCount = (count: number): string => `${n(count)} ${count === 1 ? 'pitch' : 'pitches'}`;
+export const curatorCount = (count: number): string => `${n(count)} ${count === 1 ? 'curator' : 'curators'}`;
+
+/** Counts pitches, not people: two playlists of one curator are two pitches (#1736). */
+export const sendButtonLabel = (count: number): string => (count === 0 ? 'Send to curators' : `Send ${pitchCount(count)}`);
 export const TOP_UP_AND_SEND = 'Top up and send';
 
+/** Under the button when nothing picked costs credits. */
+export const trayFree = (curators: number): string => `To ${curatorCount(curators)} · Free`;
+
 /** Under the button when the balance covers the selection. */
-export function trayFootnote(total: number, balance: number): string {
-  if (total <= 0) return `Free · ${n(balance)} credits left`;
+export function trayFootnote(total: number, balance: number, curators: number): string {
+  if (total <= 0) return trayFree(curators);
   const left = balance - total;
   const pitches = pitchesAffordable(left);
   return `${n(total)} credits · ${n(left)} left, enough for ${pitches} ${pitches === 1 ? 'pitch' : 'pitches'}`;
@@ -212,7 +219,7 @@ export const NOTHING_SENT_OR_CHARGED = 'Nothing was sent or charged.';
 export const CHECKING_TOP_UP = 'Checking your payment…';
 export const SENDING_AFTER_TOP_UP = 'Paid. Sending your pitches…';
 
-export const sentTitle = (count: number): string => `Sent to ${count}`;
+export const sentTitle = (count: number): string => `${pitchCount(count)} sent`;
 export function sentReceipt(charged: number, left: number): string {
   if (charged <= 0) return `Free · ${n(left)} credits left`;
   return `−${n(charged)} credits · ${n(left)} left`;

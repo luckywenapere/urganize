@@ -4,10 +4,10 @@
 // 2026). Replaces CuratorPicker's one-curator sheet when
 // NEXT_PUBLIC_FEATURE_PITCH_CREDITS is on.
 //
-// One screen: a grouped list of curators (check circle, small face, name,
-// playlist, and the price trailing: "100" credits or "Free"), the song (picked
+// One screen: the pick list (each curator once with their playlists under them,
+// CuratorPickList, #1736), the song (picked
 // or uploaded, #1501) and note once something is picked, and one translucent bar with the single accent
-// action "Send to N" and, under it, the balance in outcomes ("300 credits · 560
+// action "Send N pitches" and, under it, the balance in outcomes ("300 credits · 560
 // left, enough for 5 pitches"). Short on credits, the button becomes "Top up
 // and send" and a sheet offers the smallest pack that covers the gap; after
 // Paystack the pitches send themselves and the selection is never lost. Naira
@@ -62,6 +62,7 @@ import {
   smallestCoveringPack,
   topUpLead,
   trayFootnote,
+  trayFree,
   trayShortLead,
   trayShortTail,
 } from '@/lib/pitch-credits';
@@ -77,7 +78,8 @@ import {
   type PitchCredits,
   type SendBody,
 } from '@/lib/pitch-credits-client';
-import { CuratorFace } from './CuratorFace';
+import { CuratorPickListSkeleton } from '@/components/loading/CuratorPickListSkeleton';
+import { CuratorPickList } from './CuratorPickList';
 import { ADD_YOUR_SONG, PitchSongField, type PitchSongChoice } from './PitchSongField';
 import { CuratorRows, PitchDeskGrid, SummaryCard } from './PitchDeskParts';
 import { pitchSummary } from '@/lib/pitch-summary';
@@ -120,15 +122,6 @@ function CheckMark({ size = 12, width = 3.4 }: { size?: number; width?: number }
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}
-
-function CreditGlyph() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <circle cx="8" cy="8" r="6.4" />
-      <circle cx="8" cy="8" r="3" strokeWidth="1.3" />
     </svg>
   );
 }
@@ -548,7 +541,9 @@ export function CreditPitchPicker({
             </button>
           </div>
         ) : !playlists ? (
-          <ListSkeleton />
+          <div className="overflow-hidden rounded-2xl bg-bg-surface" role="status" aria-label="Loading curators">
+            <CuratorPickListSkeleton />
+          </div>
         ) : sent ? (
           <SentCard sent={sent} onMore={() => setSent(null)} />
         ) : visible.length === 0 ? (
@@ -557,54 +552,9 @@ export function CreditPitchPicker({
             <p className="mt-0.5 text-[13px] text-content-primary/55">{EMPTY_PLATFORM_LINE}</p>
           </div>
         ) : (
-          <ul className="overflow-hidden rounded-2xl bg-bg-surface" aria-label={`${platformLabel} curators`}>
-            {visible.map((playlist, index) => {
-              const isOn = selected.includes(playlist.id);
-              const price = normalizeCreditPrice(playlist.creditPrice);
-              return (
-                <li key={playlist.id}>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={isOn}
-                    onClick={() => toggle(playlist.id)}
-                    className="motion-focus flex w-full items-center gap-3 pl-4 text-left transition-colors hover:bg-content-primary/[0.03] active:bg-content-primary/[0.06]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full transition-colors ${
-                        isOn ? 'bg-brand text-content-inverse' : 'ring-[1.5px] ring-inset ring-content-primary/30'
-                      }`}
-                    >
-                      {isOn ? <CheckMark /> : null}
-                    </span>
-                    <CuratorFace name={playlist.curatorName} photoUrl={playlist.curatorPhotoUrl} size={44} />
-                    <span
-                      className={`flex min-w-0 flex-1 items-center gap-3 py-3 pr-4 ${
-                        index > 0 ? 'border-t border-content-primary/10' : ''
-                      }`}
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] text-content-primary">{playlist.curatorName}</span>
-                        <span className="block truncate text-[13px] text-content-primary/55">{playlist.name}</span>
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[15px] tabular-nums text-content-primary/55">
-                        {price > 0 ? (
-                          <>
-                            {price}
-                            <CreditGlyph />
-                            <span className="sr-only">credits</span>
-                          </>
-                        ) : (
-                          'Free'
-                        )}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="overflow-hidden rounded-2xl bg-bg-surface">
+            <CuratorPickList playlists={visible} selected={selected} onToggle={toggle} label={`${platformLabel} curators`} />
+          </div>
         )}
       </div>
 
@@ -619,6 +569,7 @@ export function CreditPitchPicker({
       {picked.length > 0 && !sent ? (
         <SendBar
           count={picked.length}
+          curators={pitchSummary(picked, balance).lines.length}
           total={total}
           balance={balance}
           short={short}
@@ -648,6 +599,7 @@ function stripReturnParams(): void {
 
 function SendBar({
   count,
+  curators,
   total,
   balance,
   short,
@@ -657,6 +609,7 @@ function SendBar({
   onSend,
 }: {
   count: number;
+  curators: number;
   total: number;
   balance: number | null;
   short: number;
@@ -668,18 +621,20 @@ function SendBar({
   const footnote = status ? (
     status
   ) : balance === null ? (
-    total > 0 ? `${total.toLocaleString('en')} credits` : 'Free'
+    total > 0 ? `${total.toLocaleString('en')} credits` : trayFree(curators)
   ) : short > 0 ? (
     <>
       {trayShortLead(total, balance)} <span className="text-status-warning">{trayShortTail(short)}</span>
     </>
   ) : (
-    trayFootnote(total, balance)
+    trayFootnote(total, balance, curators)
   );
   const label = short > 0 ? TOP_UP_AND_SEND : sendButtonLabel(count);
 
+  // On a phone it runs to the bottom edge, behind the floating menu, so no strip
+  // of the list shows between the two (#1736).
   return (
-    <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-20 -mx-4 mt-4 border-t border-stroke-default bg-bg-base/80 px-4 pb-3 pt-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border lg:bottom-4">
+    <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-stroke-default bg-bg-base/80 px-4 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur-xl sm:bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:mx-0 sm:pb-3 sm:rounded-2xl sm:border lg:bottom-4">
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
         <div className="hidden min-w-0 lg:block">
           <p className="text-[15px] font-semibold text-content-primary">{selectedCount(count)}</p>
@@ -723,23 +678,6 @@ function SentCard({ sent, onMore }: { sent: Sent; onMore: () => void }) {
         {PITCH_MORE}
       </button>
     </div>
-  );
-}
-
-function ListSkeleton() {
-  return (
-    <ul className="overflow-hidden rounded-2xl bg-bg-surface" aria-busy="true" aria-label="Loading curators">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <li key={index} className="flex items-center gap-3 pl-4">
-          <span className="h-[22px] w-[22px] shrink-0 animate-pulse rounded-full bg-bg-elevated" />
-          <span className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-bg-elevated lg:h-10 lg:w-10" />
-          <span className={`flex flex-1 flex-col gap-2 py-4 pr-4 ${index > 0 ? 'border-t border-content-primary/10' : ''}`}>
-            <span className="h-3 w-2/5 animate-pulse rounded bg-bg-elevated" />
-            <span className="h-2.5 w-1/4 animate-pulse rounded bg-bg-elevated" />
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

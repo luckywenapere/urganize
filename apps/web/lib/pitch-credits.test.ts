@@ -115,9 +115,10 @@ describe('copy', () => {
     expect(pitchesAffordable(560)).toBe(5);
     expect(pitchesAffordable(99)).toBe(0);
     expect(pitchesAffordable(-20)).toBe(0);
-    expect(trayFootnote(300, 860)).toBe('300 credits · 560 left, enough for 5 pitches');
-    expect(trayFootnote(100, 200)).toBe('100 credits · 100 left, enough for 1 pitch');
-    expect(trayFootnote(0, 860)).toBe('Free · 860 credits left');
+    expect(trayFootnote(300, 860, 2)).toBe('300 credits · 560 left, enough for 5 pitches');
+    expect(trayFootnote(100, 200, 1)).toBe('100 credits · 100 left, enough for 1 pitch');
+    expect(trayFootnote(0, 860, 1)).toBe('To 1 curator · Free');
+    expect(trayFootnote(0, 860, 2)).toBe('To 2 curators · Free');
   });
 
   it('promises a reply deadline only when a curator charges', () => {
@@ -130,7 +131,12 @@ describe('copy', () => {
 
   it('matches the approved mocks', () => {
     expect(copy.pitchCreditsSubtitle(true)).toBe('Curators who charge credits listen and write back in 7 days, or your credits come back.');
-    expect(copy.sendButtonLabel(3)).toBe('Send to 3');
+    // Pitches, not people: three playlists of one curator are three pitches (#1736).
+    expect(copy.sendButtonLabel(0)).toBe('Send to curators');
+    expect(copy.sendButtonLabel(1)).toBe('Send 1 pitch');
+    expect(copy.sendButtonLabel(3)).toBe('Send 3 pitches');
+    expect(copy.sentTitle(1)).toBe('1 pitch sent');
+    expect(copy.sentTitle(3)).toBe('3 pitches sent');
     expect(topUpLead(180, 3)).toBe('You need 180 more. Your 3 pitches send once you pay.');
     expect(sentReceipt(300, 260)).toBe('−300 credits · 260 left');
     expect(copy.replyEarningPill(100000)).toBe('₦1,000 for your reply');

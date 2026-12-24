@@ -5,9 +5,9 @@ import {
   FREE_PICKS_LINE,
   pickPromise,
   creditsAmount,
-  curatorsPicked,
   pitchSummary,
-  sendToCurators,
+  pitchesPicked,
+  summaryLineName,
   shortLine,
   sentDayLabel,
 } from './pitch-summary';
@@ -15,14 +15,24 @@ import {
 const pick = (id: string, creditPrice: unknown, curatorName = `Curator ${id}`) => ({ id, curatorName, creditPrice });
 
 describe('the running total', () => {
-  it('lists each picked curator with its price, in the order picked', () => {
+  it('lists each picked curator once with their price, in the order picked', () => {
     const summary = pitchSummary([pick('a', 25, 'Nadia'), pick('b', 12, 'Samuel')], 120);
     expect(summary.lines).toEqual([
-      { id: 'a', name: 'Nadia', credits: 25 },
-      { id: 'b', name: 'Samuel', credits: 12 },
+      { id: 'nadia', name: 'Nadia', pitches: 1, credits: 25 },
+      { id: 'samuel', name: 'Samuel', pitches: 1, credits: 12 },
     ]);
     expect(summary.count).toBe(2);
     expect(summary.total).toBe(37);
+  });
+
+  it('adds up two playlists of one curator on one line, as two pitches (#1736)', () => {
+    const summary = pitchSummary([pick('a', 25, 'Nadia'), pick('b', 0, 'Samuel'), pick('c', 100, 'Nadia')], 500);
+    expect(summary.lines).toEqual([
+      { id: 'nadia', name: 'Nadia', pitches: 2, credits: 125 },
+      { id: 'samuel', name: 'Samuel', pitches: 1, credits: 0 },
+    ]);
+    expect(summary).toMatchObject({ count: 3, total: 125 });
+    expect(summary.lines.map(summaryLineName)).toEqual(['Nadia · 2', 'Samuel']);
   });
 
   it('counts free curators as 0 and bad prices as free', () => {
@@ -68,16 +78,11 @@ describe('the enough-credits rule', () => {
 });
 
 describe('copy', () => {
-  it('counts curators', () => {
-    expect(curatorsPicked(0)).toBe('No curators picked');
-    expect(curatorsPicked(1)).toBe('1 curator picked');
-    expect(curatorsPicked(2)).toBe('2 curators picked');
-  });
-
-  it('names the send button', () => {
-    expect(sendToCurators(0)).toBe('Send to curators');
-    expect(sendToCurators(1)).toBe('Send to 1 curator');
-    expect(sendToCurators(12)).toBe('Send to 12 curators');
+  it('counts pitches and people apart', () => {
+    expect(pitchesPicked(0, 0)).toBe('No curators picked');
+    expect(pitchesPicked(1, 1)).toBe('1 pitch to 1 curator');
+    expect(pitchesPicked(3, 1)).toBe('3 pitches to 1 curator');
+    expect(pitchesPicked(3, 2)).toBe('3 pitches to 2 curators');
   });
 
   it('writes amounts', () => {

@@ -140,11 +140,15 @@ export async function GET(request: NextRequest) {
     isCuratorPageFeatureEnabled() ? loadPublishedCuratorSlugs(auth.adminClient, curatorIds) : Promise.resolve(new Map<string, string>()),
   ]);
 
+  // Numbered per response: enough to group a curator's playlists (#1736), and
+  // still no auth id in the payload.
+  const curatorKeys = new Map([...new Set(curatorIds)].map((id, index) => [id, String(index)]));
+
   return NextResponse.json({
     playlists: rows.map((row) => {
       const curatorId = String(row.curator_user_id || '');
       const state = states?.get(curatorId);
-      const playlist = toBrowsablePlaylist(
+      const base = toBrowsablePlaylist(
         row,
         names.get(curatorId) || 'Playlist owner',
         states
@@ -152,6 +156,7 @@ export async function GET(request: NextRequest) {
           : null,
         photos.get(curatorId) || null
       );
+      const playlist = { ...base, curatorKey: curatorKeys.get(curatorId) };
       const slug = slugs.get(curatorId);
       return slug ? { ...playlist, curatorSlug: slug } : playlist;
     }),

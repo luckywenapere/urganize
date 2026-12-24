@@ -58,6 +58,10 @@ export interface BrowsablePlaylist {
   id: string;
   name: string;
   curatorName: string;
+  /** Which curator on this list, as a number the server gives out per response
+   *  (#1736). Groups a person's playlists and tells two people with one name
+   *  apart, without sending the curator's auth id. */
+  curatorKey?: string;
   /** Signed read URL for the curator's photo, or null. Expires, never cached. */
   curatorPhotoUrl: string | null;
   /** The curator's public page handle (/pitch/{slug}), only once they have
