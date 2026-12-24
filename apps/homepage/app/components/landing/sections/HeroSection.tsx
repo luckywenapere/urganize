@@ -141,7 +141,7 @@ export function HeroSection() {
             <ResponsiveProductShot
               desktop={HERO_LOOP_POSTER.desktop}
               phone={HERO_LOOP_POSTER.phone}
-              alt="An Urganize release plan for the single Harmattan Gold: six tasks with due dates, each with a teammate's name next to it."
+              alt="Urganize after a new drop is planned: Harmattan Gold's tasks are now with the team, next to the drop that comes out in 7 days."
               sizes={HERO_SHOT_SIZES}
               className="block h-auto w-full"
             />

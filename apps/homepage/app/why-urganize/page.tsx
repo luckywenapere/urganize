@@ -54,17 +54,17 @@ const comparisons = [
 // group chat and an old spreadsheet; right, the same release as an Urganize
 // timeline where the task the chat argues about has an owner and a date. Demo
 // data only (Harmattan Gold by Kanmi Gold; Ada, Kemi and Tunde are made up),
-// drawn in the app's light and dark tokens so it follows the theme toggle. If
-// the timeline view changes, redraw both.
+// redrawn 2026-12-24 (#1762) in the app's light look, one look in both site
+// themes. If the timeline view changes, redraw both.
 const beforeAfter: ProductShot = {
   light: "/images/product/why-before-after.webp",
-  dark: "/images/product/why-before-after-dark.webp",
+  dark: "/images/product/why-before-after.webp",
   width: 2000,
   height: 920,
 };
 const beforeAfterPhone: ProductShot = {
   light: "/images/product/why-before-after-phone.webp",
-  dark: "/images/product/why-before-after-phone-dark.webp",
+  dark: "/images/product/why-before-after-phone.webp",
   width: 716,
   height: 1400,
 };
@@ -190,7 +190,7 @@ export default function WhyUrganizePage() {
                     <ResponsiveProductShot
                       desktop={beforeAfter}
                       phone={beforeAfterPhone}
-                      alt="Before: a group chat asks who is sending the master to the distributor, over a spreadsheet with question marks in the Who column. With Urganize: the same release as a timeline, 40 of 64 tasks done, where Send master to distributor belongs to Ada, due Fri 13 Nov."
+                      alt="Before: a group chat asks who is sending the master to the distributor, over a spreadsheet with question marks in the Who column. With Urganize: the same release as a timeline, 40 of 64 tasks done, where Send master to distributor belongs to Ada, due Fri 15 Jan."
                       sizes="(min-width: 1104px) 1024px, calc(100vw - 64px)"
                       phoneSizes="min(24rem, calc(100vw - 48px))"
                       fetchPriority="auto"

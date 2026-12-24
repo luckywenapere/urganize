@@ -15,16 +15,9 @@ const HeroLoopDemo = dynamic(() => import("./HeroLoopDemo"), { ssr: false, loadi
 const PHONE = "(max-width: 639.98px)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 
-type Theme = "light" | "dark";
-
-function readTheme(): Theme {
-  return document.documentElement.dataset.marketingTheme === "light" ? "light" : "dark";
-}
-
 export function HeroLoop({ children, className = "" }: { children: ReactNode; className?: string }) {
   const [motion, setMotion] = useState(false);
   const [phone, setPhone] = useState(false);
-  const [theme, setTheme] = useState<Theme>("light");
   // Which layout's stage has painted its first frame. The loop shows only once
   // the stage for the current layout has, so a remount (breakpoint crossed,
   // motion switched back on) falls back to the poster until it is ready.
@@ -42,15 +35,9 @@ export function HeroLoop({ children, className = "" }: { children: ReactNode; cl
     reduce.addEventListener("change", update);
     narrow.addEventListener("change", update);
 
-    // The site's theme toggle writes data-marketing-theme on <html>.
-    setTheme(readTheme());
-    const themes = new MutationObserver(() => setTheme(readTheme()));
-    themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-marketing-theme"] });
-
     return () => {
       reduce.removeEventListener("change", update);
       narrow.removeEventListener("change", update);
-      themes.disconnect();
     };
   }, []);
 
@@ -63,7 +50,7 @@ export function HeroLoop({ children, className = "" }: { children: ReactNode; cl
       {children}
       {motion ? (
         <div className="hero-loop-stage" aria-hidden="true">
-          <HeroLoopDemo key={layout} theme={theme} compact={phone} onReady={ready} />
+          <HeroLoopDemo key={layout} compact={phone} onReady={ready} />
         </div>
       ) : null}
     </div>

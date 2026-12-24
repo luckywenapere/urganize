@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useState, type ComponentType } from "react";
-import type { Theme } from "@urganize/stageshow";
 
 // One small animation per story step (#953, mocks approved by the founder
 // 2026-11-01), built on the Stageshow kit the way
@@ -12,8 +11,8 @@ import type { Theme } from "@urganize/stageshow";
 // - The kit loads lazily (next/dynamic, ssr: false), so it is not in the
 //   homepage's first load. All three scenes come from one module (scenes.ts),
 //   so they share one chunk and one copy of the kit.
-// - The server renders the poster: the scene's finished state as a WebP, light
-//   and dark, at the stage's exact size, so nothing moves when the animation
+// - The server renders the poster: the scene's finished state as a WebP, at
+//   the stage's exact size, so nothing moves when the animation
 //   swaps in. It is also what reduced motion shows, and the scene is then
 //   never downloaded.
 // - Each scene plays once when it scrolls into view and holds its result
@@ -21,9 +20,9 @@ import type { Theme } from "@urganize/stageshow";
 //
 // The stage picks its phone design when its box is under 520px wide; the
 // poster makes the same choice with a container query on the same box, so the
-// poster and the scene always agree. The scenes are ported from the mock's
-// Stageshow source (examples/urg-plan, urg-owner, urg-late, kept outside the
-// repo); if a scene changes, re-film its four posters from it with --reduced.
+// poster and the scene always agree. Redrawn 2026-12-24 (#1762) to
+// the app's light look, one look in both site themes; if a scene changes,
+// re-film its two posters (docs/notes/2026-11-01-hero-loop.md).
 
 export type StoryDemoName = "plan" | "owner" | "late";
 
@@ -37,7 +36,7 @@ const POSTERS: Record<StoryDemoName, Poster> = {
 };
 
 type Scenes = typeof import("./scenes");
-type Scene = ComponentType<{ theme: Theme }>;
+type Scene = ComponentType;
 
 // A scene whose chunk fails to load (a weak connection, a deploy that removed
 // the old chunk) stays on its poster instead of throwing to the error page.
@@ -67,32 +66,15 @@ function useMotionAllowed() {
   return allowed;
 }
 
-// The site's theme lives on <html data-marketing-theme>, set before paint and
-// changed by the header's toggle. The stage draws in the same theme.
-function useSiteTheme(): Theme {
-  const [theme, setTheme] = useState<Theme>("light");
-  useEffect(() => {
-    const html = document.documentElement;
-    const update = () => setTheme(html.dataset.marketingTheme === "dark" ? "dark" : "light");
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(html, { attributes: true, attributeFilter: ["data-marketing-theme"] });
-    return () => observer.disconnect();
-  }, []);
-  return theme;
-}
-
 function PosterImage({
   name,
   layout,
-  theme,
 }: {
   name: StoryDemoName;
   layout: "wide" | "compact";
-  theme: "light" | "dark";
 }) {
   const [width, height] = POSTERS[name][layout];
-  const file = `/images/product/story-${name}${layout === "compact" ? "-phone" : ""}${theme === "dark" ? "-dark" : ""}.webp`;
+  const file = `/images/product/story-${name}${layout === "compact" ? "-phone" : ""}.webp`;
   return (
     <Image
       src={file}
@@ -100,9 +82,9 @@ function PosterImage({
       width={width}
       height={height}
       sizes={`${width}px`}
-      // Below the fold: only the one this layout and theme shows is fetched
+      // Below the fold: only the one this layout shows is fetched
       loading="lazy"
-      className={`${theme === "light" ? "theme-shot-light" : "theme-shot-dark"} mx-auto h-auto w-full rounded-xl ring-1 ring-[color:var(--marketing-border)]`}
+      className="mx-auto h-auto w-full rounded-xl ring-1 ring-[color:var(--marketing-border)]"
       style={{ maxWidth: width }}
     />
   );
@@ -112,12 +94,10 @@ function StoryPoster({ name }: { name: StoryDemoName }) {
   return (
     <>
       <div className="@[520px]:hidden">
-        <PosterImage name={name} layout="compact" theme="light" />
-        <PosterImage name={name} layout="compact" theme="dark" />
+        <PosterImage name={name} layout="compact" />
       </div>
       <div className="hidden @[520px]:block">
-        <PosterImage name={name} layout="wide" theme="light" />
-        <PosterImage name={name} layout="wide" theme="dark" />
+        <PosterImage name={name} layout="wide" />
       </div>
     </>
   );
@@ -125,11 +105,10 @@ function StoryPoster({ name }: { name: StoryDemoName }) {
 
 export function StoryDemo({ name, label }: { name: StoryDemoName; label: string }) {
   const motion = useMotionAllowed();
-  const theme = useSiteTheme();
   const Demo = DEMOS[name];
   return (
     <div className="@container" role="img" aria-label={label}>
-      {motion ? <Demo theme={theme} /> : <StoryPoster name={name} />}
+      {motion ? <Demo /> : <StoryPoster name={name} />}
     </div>
   );
 }

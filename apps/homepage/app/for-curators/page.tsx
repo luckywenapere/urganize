@@ -86,20 +86,19 @@ const valueBlocks = [
 ] as const;
 
 // The curator inbox still (#959, mock approved by the founder 2026-11-01).
-// It is a drawn picture, not a capture: the pitching flag is off in
-// production, so there is no live curator screen to photograph. Fictional
-// artist (Tobi Rayne), drawn in the app's light and dark tokens so it follows
-// the site's theme toggle. The labels in it are the shipped ones from the
+// It is a drawn picture, not a capture, so no real curator or artist is in it.
+// Fictional artist (Tobi Rayne). Redrawn 2026-12-24 (#1762) in the app's light
+// look, one look in both site themes. The labels in it are the shipped ones from the
 // curator inbox; if that screen changes, redraw both.
 const curatorInbox: ProductShot = {
   light: "/images/product/curator-inbox.webp",
-  dark: "/images/product/curator-inbox-dark.webp",
+  dark: "/images/product/curator-inbox.webp",
   width: 2000,
   height: 1320,
 };
 const curatorInboxPhone: ProductShot = {
   light: "/images/product/curator-inbox-phone.webp",
-  dark: "/images/product/curator-inbox-phone-dark.webp",
+  dark: "/images/product/curator-inbox-phone.webp",
   width: 716,
   height: 1660,
 };
@@ -169,7 +168,7 @@ export default function ForCuratorsPage() {
             <ResponsiveProductShot
               desktop={curatorInbox}
               phone={curatorInboxPhone}
-              alt="A curator's Pitches inbox in Urganize: a pitch for Slow Burn by Tobi Rayne with a short note and a press kit link, a Listen on Spotify button, Add it and Pass buttons, and the artist's press kit open with it."
+              alt="A curator's Pitches inbox in Urganize: a pitch for Slow Burn by Tobi Rayne with a short note, a Listen on Spotify button, a box for a reply, Add it and Pass buttons, and the artist's press kit open with it."
               sizes="(min-width: 1024px) 944px, calc(100vw - 64px)"
               fetchPriority="auto"
             />
