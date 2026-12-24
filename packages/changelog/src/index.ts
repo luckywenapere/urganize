@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.1",
+    date: "December 24, 2026",
+    tag: "Drops",
+    highlights: [
+      "On an iPhone, your release page and buy page now fill the whole screen with your cover's colour. No more black strips at the top and bottom.",
+    ],
+  },
+  {
     version: "1.334.0",
     date: "December 24, 2026",
     title: "Choose which drop your path follows",
