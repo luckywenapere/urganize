@@ -2,8 +2,9 @@
 
 For anyone (person or Claude) changing Urganize. It says what matters, so a
 change is neither careless nor held up over nothing. This repo is public: write
-rules here, never a weakness, a key or a customer's details. A weakness goes to
-Oyin privately.
+rules here, never a weakness that is not fixed, a key or a customer's details.
+A weakness goes to Oyin privately. Anyone outside the team can report one in
+private: the repo's Security tab, then "Report a vulnerability".
 
 ## What matters most, in order
 
@@ -12,6 +13,25 @@ Oyin privately.
    details. People gave these to a team, not to the public.
 3. **Unreleased music**: songs, cover art and release dates before release day.
 4. **Accounts**: sign-in, invites and who is in which team.
+
+## Who can see what
+
+This is the intended rule. If the code lets someone see more, that is a bug:
+tell Oyin privately.
+
+| Who | Can see | Can change |
+| --- | --- | --- |
+| Team owner | Everything in their team | Everything in their team, and only they change, archive or delete a rollout itself |
+| Team member | The team's rollouts, or only the artist or rollouts they were limited to | The work inside the rollouts they can see |
+| Guest | The same rollouts a member with that limit would see | Nothing |
+| Someone in another team | Nothing. They get "not found", never "not allowed", so they cannot tell it exists | Nothing |
+| Curator or creative | Their own portal, and the songs or jobs sent or offered to them | Their own profile and answers |
+| Someone with a share link | Only what that link shares | Only what that link asks for, such as a credit form |
+| Urganize admin | Team, plan and account details, through the admin pages | What those pages offer |
+| Signed out | Public pages | Nothing |
+
+`lib/release-access.ts` decides this for rollouts. Use it; do not write a second
+check.
 
 ## Who we do not trust
 
@@ -24,8 +44,10 @@ Oyin privately.
 
 ## Rules every change keeps
 
-- Every table has row level security, with a policy naming who may read and
-  who may write. A policy that is true for everyone needs a written reason.
+- Every table has row level security. A table the browser reads gets a policy
+  naming who may read and who may write. A table only the server uses gets no
+  policy, which keeps everyone else out. A policy that is true for everyone
+  needs a written reason.
 - The service-role key stays on the server, and is used only after the request
   has been checked.
 - A share link opens only what was shared, and cannot be guessed.
@@ -41,7 +63,13 @@ Marketing pages, public release and artist pages, mocks, docs and the seeded
 local database hold nothing private, so they need no security check. Mocks and
 Oyin's yes still come first for a new design.
 
-## When to stop and ask Oyin
+## What always needs Oyin's yes
 
-A change to sign-in, access rules, payments, secrets or a table's policies. Say
-what it protects, what could go wrong, and what you recommend.
+- Security fixes, sign-in, access rules and a table's policies.
+- Prices, payments, payouts and anything that spends money.
+- Database changes, and any write to production data.
+- Secrets, environment variables and account settings.
+- Messages to people.
+- New features and designs.
+
+Say what it protects, what could go wrong, and what you recommend.
