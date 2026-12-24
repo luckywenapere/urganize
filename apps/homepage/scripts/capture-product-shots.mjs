@@ -154,7 +154,7 @@ const SHOTS = [
   // The rollout list has no search box since the 2026-10 redesign, so wait for
   // the hero release's title instead.
   { name: "catalog", legacy: "workspace-releases", viewport: "desktop", url: "/home", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
-  { name: "catalog-phone", viewport: "phone", url: "/home", waitFor: { text: "Next drop" }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
+  { name: "catalog-phone", viewport: "phone", url: "/home", waitFor: { selector: "h1", timeoutMs: 60_000 }, actions: [{ type: "settle", ms: 800 }, HIDE_CREDITS_BANNER] },
   {
     name: "scoped-release", legacy: "workspace-tasks", viewport: "desktop", url: "/home?release=$ID",
     waitFor: { text: "$HERO_TITLE" },
@@ -603,7 +603,7 @@ async function seed(client) {
 // ---------------------------------------------------------------------------
 const VIEWPORTS = {
   desktop: { metrics: { width: 1440, height: 730, deviceScaleFactor: 2, mobile: false }, outputWidth: 1920 },
-  phone: { metrics: { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }, outputWidth: 780 },
+  phone: { metrics: { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, outputWidth: 780 },
 };
 const MAX_BYTES = 150_000;
 
@@ -732,7 +732,7 @@ async function captureShot(client, shot, context) {
   // the start (its pre-hydration script reads this key).
   await client.evaluate(`localStorage.setItem("urganize.theme", ${JSON.stringify(themes[0])}); true`);
   await client.send("Page.navigate", { url });
-  await client.waitFor('document.readyState === "complete"', "load", 30_000);
+  await client.waitFor('document.readyState === "complete"', "load", 90_000);
   if (shot.waitFor?.selector) await client.waitFor(`Boolean(document.querySelector(${JSON.stringify(fill(shot.waitFor.selector, context))}))`, shot.waitFor.selector, shot.waitFor.timeoutMs ?? 30_000);
   if (shot.waitFor?.text) await client.waitFor(`document.body.innerText.toLowerCase().includes(${JSON.stringify(fill(shot.waitFor.text, context).toLowerCase())})`, shot.waitFor.text, shot.waitFor.timeoutMs ?? 30_000);
   // A transient API failure paints "Could not load …" in the workspace; one

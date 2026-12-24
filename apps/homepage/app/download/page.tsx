@@ -47,7 +47,7 @@ const APK_SIZE = "41 MB";
 
 const bodyText = "text-[var(--marketing-text-muted)]";
 
-// The phone picture (#968; retaken 2026-12-05, #1557). A real capture of
+// The phone picture (#968; retaken 2026-12-24, #1622). A real capture of
 // the phone Home on the Northline Music demo team (Dami and the artists are
 // fictional), framed in a phone. Both theme files use the light capture.
 // Sizes are the WebP files' pixel sizes; update them if it is retaken.
@@ -80,13 +80,13 @@ export default async function DownloadPage() {
             Urganize for Android
           </h1>
 
-          {/* The phone picture (#968, retaken 2026-12-05): Home with Ask Chappi. Phone
+          {/* The phone picture (#968, retaken 2026-12-24): Home with Your path. Phone
               picture below sm, the wide one from sm up. */}
           <div className="mx-auto mt-10 max-w-[24rem] sm:max-w-none">
             <ResponsiveProductShot
               desktop={androidHome}
               phone={androidHomePhone}
-              alt="An Android phone on Urganize's Home. It says Good morning, Dami. What is on your mind? above a box to ask Chappi, with Plan a drop and Add an artist under it."
+              alt="An Android phone on Urganize's Home. It says Good afternoon, Dami. Under it, Your path shows the next step for the drop Harmattan Gold, with a Continue button."
               sizes="(min-width: 640px) 544px, calc(100vw - 48px)"
             />
           </div>
