@@ -507,8 +507,8 @@ export interface AnalyticsEventPropertiesMap {
    *  or a suggestion, and whether it went to a rollout's chat. No text. */
   home_chat_sent: { source: 'box' | 'suggestion'; about: 'rollout' | 'everything'; files: number };
   /**
-   * Your path on Home (#1614 step 5). Viewed: once per drop and phase each
-   * time Home shows it. Step opened: Continue. Step done: a step turned done
+   * Your path on Home (#1614 step 5). Viewed: once per person, drop and
+   * phase in a browser (lib/home/rollout-path-viewed.ts). Step opened: Continue. Step done: a step turned done
    * while Home was open, and how (a tap on the path, the assistant by chat or
    * by voice, or elsewhere: a teammate or another device). No titles.
    */
