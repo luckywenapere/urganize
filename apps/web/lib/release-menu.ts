@@ -304,3 +304,26 @@ export function groupRolloutMenu<T extends { key: ReleaseMenuKey }>(
     entries: ordered.filter((entry) => (GROUP_BY_KEY[entry.key] ?? 'manage') === group.key),
   })).filter((group) => group.entries.length > 0);
 }
+
+/** Places that sit behind the three dots on a computer, first in that menu. */
+const BEHIND_DOTS: ReleaseMenuKey[] = ['brief', 'creatives'];
+
+/**
+ * The computer tab row: what is a tab and what sits behind the three dots.
+ * Plan, Distribute, Fan page and Pitch. Scenes and links are tabs; pop-ups
+ * (Share, Archive) go behind the dots, except Fan page (founder call,
+ * 2026-12-23), which has to be easy to find. The brief and Hire a creative go
+ * behind the dots too (#1552).
+ */
+export function splitRolloutTabs<T extends { key: ReleaseMenuKey; isActive?: boolean; href?: string }>(
+  actions: T[]
+): { tabs: T[]; more: T[] } {
+  const isHidden = (a: T) => BEHIND_DOTS.includes(a.key);
+  const isTab = (a: T) =>
+    !isHidden(a) && (a.isActive !== undefined || Boolean(a.href) || a.key === 'fan-page');
+  const more = actions.filter((a) => !isTab(a));
+  return {
+    tabs: actions.filter(isTab),
+    more: [...more.filter(isHidden), ...more.filter((a) => !isHidden(a))],
+  };
+}

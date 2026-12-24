@@ -1,6 +1,6 @@
 {
   "name": "@urganize/config",
-  "version": "1.334.7",
+  "version": "1.334.8",
   "private": true,
   "type": "module",
   "exports": {
