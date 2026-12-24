@@ -12,13 +12,20 @@ export type CuratorGroup<P> = {
   pitches: P[];
 };
 
+/**
+ * Who a row belongs to. The browse list numbers its curators (`curatorKey`), so
+ * two people with one name stay apart; a sent pitch has only the name.
+ */
+export const curatorGroupKey = (row: { curatorName: string; curatorKey?: string }): string =>
+  row.curatorKey ? `#${row.curatorKey}` : row.curatorName.trim().toLowerCase();
+
 export function groupPitchesByCurator<P extends { curatorName: string; curatorPhotoUrl?: string | null }>(
   pitches: readonly P[]
 ): CuratorGroup<P>[] {
   const groups = new Map<string, CuratorGroup<P>>();
   for (const pitch of pitches) {
     const name = pitch.curatorName.trim();
-    const key = name.toLowerCase();
+    const key = curatorGroupKey(pitch);
     const group = groups.get(key);
     if (group) {
       group.pitches.push(pitch);

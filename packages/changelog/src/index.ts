@@ -67,6 +67,15 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.333.2",
+    date: "December 24, 2026",
+    tag: "Pitching",
+    highlights: [
+      "When you pick curators, each person shows once. Tap a name to see their playlists.",
+      "The count is right now. Three playlists from one curator say 3 pitches to 1 curator.",
+    ],
+  },
+  {
     version: "1.333.1",
     date: "December 24, 2026",
     tag: "AI",

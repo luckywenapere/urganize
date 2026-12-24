@@ -4,8 +4,8 @@
 // docs/mocks/pitch-desktop). Presentational only: CreditPitchPicker keeps
 // every bit of state and every payment path, and hands these what to show.
 //
-// - CuratorRows: one card with the platform chips and the curator rows (tick
-//   box, face, name, playlist, price or "Free"); ticked rows go light green.
+// - CuratorRows: one card with the platform chips and the pick list, each
+//   curator once with their playlists under them (CuratorPickList, #1736).
 // - SummaryCard: the dark card on the right that adds up the credits as rows
 //   are ticked, shows what the team holds, and holds the one send button.
 // - SentCard: this rollout's real sent pitches and what came back.
@@ -29,8 +29,8 @@ import {
   daysLeft,
   daysLeftLabel,
   emptyPlatform,
-  normalizeCreditPrice,
   refundedLine,
+  sendButtonLabel,
   sentReceipt,
   sentTitle,
 } from '@/lib/pitch-credits';
@@ -38,24 +38,18 @@ import {
   NOTHING_PICKED_LINE,
   pickPromise,
   creditsAmount,
-  curatorsPicked,
-  sendToCurators,
+  pitchesPicked,
   sentDayLabel,
   shortLine,
+  summaryLineName,
   type PitchSummary,
 } from '@/lib/pitch-summary';
+import { CuratorPickListSkeleton } from '@/components/loading/CuratorPickListSkeleton';
 import { CuratorFace } from './CuratorFace';
+import { CuratorPickList } from './CuratorPickList';
 
 const INK = 'bg-[#1d2a21] text-[#f5f0e6]';
 const ON_INK_SOFT = 'text-[#f5f0e6]/70';
-
-function Tick() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}
 
 export function CuratorRows({
   platforms,
@@ -82,8 +76,8 @@ export function CuratorRows({
 }) {
   const platformLabel = platform ? PITCH_PLATFORM_LABELS[platform] : '';
   return (
-    <div className="rounded-2xl border border-stroke-default bg-bg-surface px-5 pb-2 pt-4">
-      <div role="radiogroup" aria-label="Platform" className="flex flex-wrap gap-2 pb-3">
+    <div className="rounded-2xl border border-stroke-default bg-bg-surface overflow-hidden pt-4">
+      <div role="radiogroup" aria-label="Platform" className="flex flex-wrap gap-2 px-5 pb-3">
         {platforms.map((entry) => {
           const active = entry === platform;
           return (
@@ -106,7 +100,7 @@ export function CuratorRows({
       </div>
 
       {loadError ? (
-        <div className="border-t border-stroke-subtle py-6">
+        <div className="border-t border-stroke-subtle px-5 py-6">
           <p className="text-sm font-semibold text-content-primary" role="alert">
             {loadErrorText}
           </p>
@@ -115,61 +109,18 @@ export function CuratorRows({
           </button>
         </div>
       ) : !playlists ? (
-        <ul aria-busy="true" aria-label="Loading curators">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <li key={index} className="grid grid-cols-[22px_40px_minmax(0,1fr)_90px] items-center gap-3 border-t border-stroke-subtle py-3">
-              <span className="h-5 w-5 animate-pulse rounded-md bg-bg-elevated" />
-              <span className="h-10 w-10 animate-pulse rounded-full bg-bg-elevated" />
-              <span className="space-y-2">
-                <span className="block h-3 w-2/5 animate-pulse rounded bg-bg-elevated" />
-                <span className="block h-2.5 w-1/4 animate-pulse rounded bg-bg-elevated" />
-              </span>
-              <span className="ml-auto h-3 w-14 animate-pulse rounded bg-bg-elevated" />
-            </li>
-          ))}
-        </ul>
+        <div className="border-t border-stroke-subtle" role="status" aria-label="Loading curators">
+          <CuratorPickListSkeleton />
+        </div>
       ) : visible.length === 0 ? (
-        <div className="border-t border-stroke-subtle py-8 text-center">
+        <div className="border-t border-stroke-subtle px-5 py-8 text-center">
           <p className="text-[15px] font-semibold text-content-primary">{emptyPlatform(platformLabel)}</p>
           <p className="mt-0.5 text-[13px] text-content-secondary">{EMPTY_PLATFORM_LINE}</p>
         </div>
       ) : (
-        <ul aria-label={`${platformLabel} curators`}>
-          {visible.map((playlist) => {
-            const isOn = selected.includes(playlist.id);
-            const price = normalizeCreditPrice(playlist.creditPrice);
-            return (
-              <li key={playlist.id} className={isOn ? '-mx-5 bg-brand/10' : 'border-t border-stroke-subtle'}>
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={isOn}
-                  onClick={() => onToggle(playlist.id)}
-                  className={`motion-focus grid w-full grid-cols-[22px_40px_minmax(0,1fr)_90px] items-center gap-3 py-3 text-left transition-colors ${
-                    isOn ? 'px-5' : 'hover:bg-bg-hover/40'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`grid h-5 w-5 place-items-center rounded-md text-content-inverse transition-colors ${
-                      isOn ? 'bg-brand' : 'border-[1.5px] border-stroke-control'
-                    }`}
-                  >
-                    {isOn ? <Tick /> : null}
-                  </span>
-                  <CuratorFace name={playlist.curatorName} photoUrl={playlist.curatorPhotoUrl} size={40} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-content-primary">{playlist.curatorName}</span>
-                    <span className="block truncate text-xs text-content-secondary">{playlist.name}</span>
-                  </span>
-                  <span className={`text-right text-sm font-semibold tabular-nums ${price > 0 ? 'text-content-primary' : 'text-brand'}`}>
-                    {creditsAmount(price)}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="border-t border-stroke-subtle">
+          <CuratorPickList playlists={visible} selected={selected} onToggle={onToggle} label={`${platformLabel} curators`} />
+        </div>
       )}
     </div>
   );
@@ -213,7 +164,7 @@ export function SummaryCard({
   }
 
   const { count, lines, total, balance, short } = summary;
-  const label = short > 0 ? TOP_UP_AND_SEND : sendToCurators(count);
+  const label = short > 0 ? TOP_UP_AND_SEND : sendButtonLabel(count);
   const promise = pickPromise(count, total);
   const row = 'flex items-baseline justify-between gap-3 border-t border-[#f5f0e6]/[0.14] py-2 first:border-t-0';
 
@@ -221,14 +172,14 @@ export function SummaryCard({
     <div className={`rounded-2xl p-5 ${INK}`}>
       <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${ON_INK_SOFT}`}>Your pitch</p>
       <h3 className="mt-1.5 font-display text-[22px] leading-7" aria-live="polite">
-        {curatorsPicked(count)}
+        {pitchesPicked(count, lines.length)}
       </h3>
       {count === 0 ? <p className={`mt-1 text-sm ${ON_INK_SOFT}`}>{NOTHING_PICKED_LINE}</p> : null}
 
       <dl className="mt-3 text-sm">
         {lines.map((line) => (
           <div key={line.id} className={row}>
-            <dt className={`min-w-0 truncate ${ON_INK_SOFT}`}>{line.name}</dt>
+            <dt className={`min-w-0 truncate ${ON_INK_SOFT}`}>{summaryLineName(line)}</dt>
             <dd className="shrink-0 font-semibold tabular-nums">{line.credits > 0 ? line.credits.toLocaleString('en') : 'Free'}</dd>
           </div>
         ))}
