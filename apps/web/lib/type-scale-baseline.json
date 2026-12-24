@@ -511,10 +511,6 @@
     "size": 1,
     "mono": 1
   },
-  "components/ai/AiConsentSheet.tsx": {
-    "size": 1,
-    "mono": 0
-  },
   "components/app/InviteGate.tsx": {
     "size": 2,
     "mono": 0

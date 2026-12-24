@@ -11,7 +11,8 @@ import {
   transcriptionMetadata,
   validateVoiceClip,
 } from '@/lib/urgans-voice';
-import { requestTranscription } from '@/lib/voice-transcribe-server';
+import { hasGoogleVoiceConsent } from '@/lib/google-voice-consent-server';
+import { requestTranscription, transcriptionFailureBody } from '@/lib/voice-transcribe-server';
 import {
   createAdminClient,
   ensureReleaseTeamWriteAccess,
@@ -86,8 +87,9 @@ export async function POST(
     file,
     hint: typeof hint === 'string' ? hint : null,
     timeoutMs: TRANSCRIBE_TIMEOUT_MS,
+    mayUseGoogle: () => hasGoogleVoiceConsent(adminClient, auth.user.id),
   });
-  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  if (!result.ok) return NextResponse.json(transcriptionFailureBody(result), { status: result.status });
 
   const seconds = parseTranscriptionSeconds(result.rawBody);
   let audioPath: string | null = null;

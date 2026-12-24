@@ -22,10 +22,10 @@
 export const DEFAULT_TRANSCRIBE_MODEL = 'openai/gpt-transcribe';
 
 /**
- * Who to ask when the configured model fails (#1723: on 23 Dec 2026 the gateway
+ * Who to ask when the configured model fails (#1724: on 23 Dec 2026 the gateway
  * answered 502 for one model on every clip, and the microphone was dead with
- * it). OpenAI only: that is who the permission text (lib/ai-consent.ts) says
- * hears a recording. Adding another company means changing that text first.
+ * it). OpenAI only: any other company goes in TRANSCRIBE_GOOGLE_BACKUP's list,
+ * behind the person's own yes.
  */
 export const TRANSCRIBE_BACKUP_MODELS: readonly string[] = [
   DEFAULT_TRANSCRIBE_MODEL,
@@ -33,9 +33,23 @@ export const TRANSCRIBE_BACKUP_MODELS: readonly string[] = [
   'openai/gpt-4o-mini-transcribe',
 ];
 
-/** The models to try for one clip, in order: the configured one, then the backups. */
-export function transcribeModelsFor(first: string): string[] {
-  return [...new Set([first, ...TRANSCRIBE_BACKUP_MODELS])];
+/**
+ * The last resort, when every OpenAI speech model is refused at once (#1724).
+ * Another company, so it is asked only for somebody who agreed to it
+ * (lib/google-voice-consent.ts).
+ */
+export const TRANSCRIBE_GOOGLE_BACKUP = 'google/gemini-3.5-transcribe';
+
+/**
+ * The models to try for one clip, in order. `open` may always hear it: the
+ * configured model, then the backups, all OpenAI. `withPermission` may hear it
+ * only if the person agreed, and that includes a configured model from another
+ * company, so an env var cannot go around the question.
+ */
+export function transcribeModelsFor(first: string): { open: string[]; withPermission: string[] } {
+  const isOpenAi = (model: string) => model.startsWith('openai/');
+  const all = [...new Set([first, ...TRANSCRIBE_BACKUP_MODELS, TRANSCRIBE_GOOGLE_BACKUP])];
+  return { open: all.filter(isOpenAi), withPermission: all.filter((model) => !isOpenAi(model)) };
 }
 
 /** Live captions for a realtime call (input audio transcription). */
