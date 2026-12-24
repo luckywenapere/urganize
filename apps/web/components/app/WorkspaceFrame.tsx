@@ -1,6 +1,10 @@
 'use client';
 
 import { Suspense, useEffect, type ReactNode } from 'react';
+// The phone's chrome (URG-380) comes with the frame since #1786: every phone
+// uses it, and as its own download it was asked for only after React had taken
+// over the page, seconds in on slow 4G. Its tabs are still separate downloads.
+import { SwipeFrame } from '@/components/shell/swipe/SwipeFrame';
 import { startSwipeNav, useSwipeNav } from '@/stores/useSwipeNavStore';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
@@ -67,17 +71,16 @@ import '@/stores/useSceneDataStore';
 
 // The search bar and the floating UrgAns launcher are not needed for first
 // paint. SSR is kept (no ssr:false) so a signed-in first paint is unchanged.
-const CommandBar = dynamic(() =>
-  import('@/components/shell/CommandBar').then((m) => m.CommandBar)
-);
-// The swipe navigation (URG-380): its own chrome, fetched only for a person
-// it is switched on for, so everyone else downloads none of it.
-const SwipeFrame = dynamic(() =>
-  import('@/components/shell/swipe/SwipeFrame').then((m) => m.SwipeFrame)
+// `loading` gives each its own boundary: without one, the frame could not take
+// over the page, or hand it to the phone frame, until their code had arrived (#1786).
+const CommandBar = dynamic(
+  () => import('@/components/shell/CommandBar').then((m) => m.CommandBar),
+  { loading: () => null }
 );
 const TeamChatPanel = dynamic(() => import('@/components/team-chat/TeamChatPanel').then((m) => m.TeamChatPanel));
-const FloatingUrgAns = dynamic(() =>
-  import('@/components/shell/FloatingUrgAns').then((m) => m.FloatingUrgAns)
+const FloatingUrgAns = dynamic(
+  () => import('@/components/shell/FloatingUrgAns').then((m) => m.FloatingUrgAns),
+  { loading: () => null }
 );
 
 // UrgAns is a floating button and drawer on every workspace page.

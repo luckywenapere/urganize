@@ -59,7 +59,7 @@
   "NEXT_PUBLIC_FEATURE_REPORT_ISSUE": { "default": "off", "apps": ["apps/web"], "home": "apps/web/app/api/issue-reports/_shared.ts" },
   "NEXT_PUBLIC_FEATURE_ROADMAP": { "default": "off", "apps": ["apps/homepage"], "home": "apps/homepage/app/components/marketing/MarketingFooter.tsx" },
   "NEXT_PUBLIC_FEATURE_ROLE_VIEWS": { "default": "off", "apps": ["apps/web"], "home": "apps/web/lib/role-views.ts" },
-  "NEXT_PUBLIC_FEATURE_ROLLOUT_IDEAS": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/rollout-ideas.ts" },
+  "NEXT_PUBLIC_FEATURE_ROLLOUT_IDEAS": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/rollout-ideas-flag.ts" },
   "NEXT_PUBLIC_FEATURE_ROLLOUT_OFFER": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/rollout-offer.ts" },
   "NEXT_PUBLIC_FEATURE_ROLLOUT_PATH": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/home/rollout-path-flag.ts" },
   "NEXT_PUBLIC_FEATURE_SHARE_REWARD": { "default": "on", "apps": ["apps/web"], "home": "apps/web/lib/share-reward.ts", "cut": true },

@@ -192,6 +192,40 @@ function isServableShell(response) {
   );
 }
 
+// The build id a newer page was stamped with, or null.
+function newerBuild(response) {
+  const build = header(response, 'x-urg-build');
+  return build && CACHE_VERSION !== 'v1' && build !== CACHE_VERSION ? build : null;
+}
+
+// A new version is out and this open is still on the old one. Fetch the files
+// the new page names now, in the background, so the next open does not wait for
+// them on a slow line (#1786). They go under the new build's own cache name,
+// which its worker keeps when it takes over. Files that did not change are
+// already on the device. Skipped on Data Saver; a failure only means the next
+// open downloads that file itself.
+async function warmNextBuild(response) {
+  const build = newerBuild(response);
+  if (!build || (self.navigator && self.navigator.connection && self.navigator.connection.saveData)) return;
+  const html = await response.text();
+  // Vercel adds ?dpl=<deployment> to every file. The page asks for the full
+  // address, so that is what has to be stored.
+  const files = [
+    ...new Set(html.match(/\/_next\/static\/[A-Za-z0-9_.~/-]+\.(?:js|css|woff2)(?:\?dpl=[A-Za-z0-9_-]+)?/g) || []),
+  ];
+  const next = await caches.open(`${OFFLINE_CACHE_PREFIX}assets-${build}`);
+  for (const file of files) {
+    try {
+      // The name carries a hash of the content, so an older build's copy is the same file.
+      const held = await caches.match(file, { ignoreSearch: true });
+      const copy = held || (await fetch(file));
+      if (copy && copy.ok) await next.put(file, copy.clone());
+    } catch {
+      // Best effort.
+    }
+  }
+}
+
 async function revalidateShell(request) {
   try {
     const response = await fetch(request);
@@ -203,6 +237,7 @@ async function revalidateShell(request) {
       // A newer deploy (or a page that stopped being cacheable): drop the
       // stale copy so the next visit is a real network load.
       await cache.delete(request);
+      await warmNextBuild(response);
     }
   } catch {
     // Offline: keep the copy we have.

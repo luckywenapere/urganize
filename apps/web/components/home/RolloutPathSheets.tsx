@@ -14,7 +14,7 @@
  * completeTask (the same as every list).
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Copy, Mic, X } from '@/components/icons';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Sheet } from '@/components/records/RecordParts';
@@ -44,7 +44,7 @@ import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useTaskStore } from '@/stores/useTaskStore';
 
 type Props = {
-  sheet: Exclude<PathSheet, { kind: 'none' | 'planner' }>;
+  sheet: Exclude<PathSheet, { kind: 'none' }>;
   /** True when the drop already has activities, so a new date only moves them. */
   hasPlan: boolean;
   /** YYYY-MM-DD in Lagos. */
@@ -69,6 +69,7 @@ export function openPathPlanner(releaseId: string, releaseDate?: string): void {
 }
 
 export function RolloutPathSheet({ sheet, hasPlan, today, onClose, onInvited, onInviteSnooze }: Props) {
+  if (sheet.kind === 'planner') return <PlannerStep releaseId={sheet.releaseId} onClose={onClose} />;
   if (sheet.kind === 'date') {
     return <DateSheet releaseId={sheet.releaseId} hasPlan={hasPlan} today={today} onClose={onClose} />;
   }
@@ -76,6 +77,18 @@ export function RolloutPathSheet({ sheet, hasPlan, today, onClose, onInvited, on
     return <InviteSheet releaseId={sheet.releaseId} onClose={onClose} onInvited={onInvited} onSnooze={onInviteSnooze} />;
   }
   return <ActivitySheet taskId={sheet.taskId} today={today} onClose={onClose} />;
+}
+
+/** "Make the plan": hands over to the planner, which draws its own screen. */
+function PlannerStep({ releaseId, onClose }: { releaseId: string; onClose: () => void }) {
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    onClose();
+    openPathPlanner(releaseId);
+  }, [releaseId, onClose]);
+  return null;
 }
 
 function SheetHead({ title, sub, onClose }: { title: string; sub?: string; onClose: () => void }) {

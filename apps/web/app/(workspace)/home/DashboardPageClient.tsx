@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { AlertCircle, CalendarDays } from '@/components/icons';
@@ -11,9 +12,27 @@ import { TASK_DONE_STATUS } from '@/lib/execution-types';
 import { formatArtistName } from '@/lib/release-execution';
 import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
 import { useKnownReleaseCount } from '@/components/loading/known-counts';
-import { WorkspaceView } from '@/components/workspace/WorkspaceView';
-import ArtistsPageClient from '../artistes/ArtistsPageClient';
+import { WorkspaceViewLazy } from '@/components/workspace/WorkspaceViewLazy';
 import { isArtistPageEnabled } from '@/lib/artist-page';
+import { runWhenIdle, shouldBackgroundPrefetch } from '@/lib/connection';
+import { SWIPE_NAV_MEDIA_QUERY } from '@/lib/swipe-nav';
+import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
+import { useSwipeNav } from '@/stores/useSwipeNavStore';
+
+// Three screens share this address and a visit shows one, so each is its own
+// download (#1786): a drop, Home on a computer, and Home on a phone (drawn by
+// the phone frame, not here).
+const loadArtists = () => import('../artistes/ArtistsPageClient');
+// No `loading` on purpose: the page's own boundary (WorkspaceFrame) keeps the
+// screen it already shows until this arrives, instead of a blank page.
+const ArtistsPageClient = dynamic(loadArtists);
+
+// Ask for the right one as soon as this file runs, before React draws the page.
+// Best effort: the screen asks again if this fails.
+if (typeof window !== 'undefined' && window.location.pathname === '/home') {
+  if (new URLSearchParams(window.location.search).get('release')) WorkspaceViewLazy.preload();
+  else if (!window.matchMedia?.(SWIPE_NAV_MEDIA_QUERY).matches) loadArtists().catch(() => undefined);
+}
 
 // Feature flag — when 'true', /home renders the consolidated workspace
 // (releases + tasks side by side) in place of the legacy greeting/cards layout.
@@ -39,19 +58,40 @@ function formatDate(value: string | null): string | null {
 // the artist page keeps the old list, the only list it has.
 export default function DashboardPage() {
   const releaseId = useSearchParams().get('release');
+  const phoneFrame = useSwipeNav();
   // The page is running, so the server's first-frame rollout skeleton (see
   // app/dashboard/loading.tsx) has done its job. Clear its mark so a later
   // in-app visit that shows the fallback again never draws a rollout on Home.
   useEffect(() => {
     document.documentElement.removeAttribute('data-dash-release');
   }, []);
+  // The next tap is often a drop, so have its code ready (HomeTabPane does the
+  // same on a phone).
+  useEffect(() => {
+    if (releaseId || phoneFrame) return;
+    return runWhenIdle(() => {
+      if (shouldBackgroundPrefetch()) WorkspaceViewLazy.preload();
+    });
+  }, [releaseId, phoneFrame]);
   if (WORKSPACE_ENABLED && !releaseId && isArtistPageEnabled()) {
-    return <ArtistsPageClient />;
+    return phoneFrame ? <PhoneHomeWarmup /> : <ArtistsPageClient />;
   }
   if (WORKSPACE_ENABLED) {
-    return <WorkspaceView />;
+    return <WorkspaceViewLazy />;
   }
   return <LegacyDashboard />;
+}
+
+/** On a phone the frame draws Home itself and this page is never seen. Until the
+ *  frame arrives, ask for Home's work and artists so they land with it. */
+function PhoneHomeWarmup() {
+  const loadCommandCenter = useReleaseStore((state) => state.loadCommandCenter);
+  const loadRoster = useArtistRosterStore((state) => state.load);
+  useEffect(() => {
+    void loadCommandCenter();
+    void loadRoster();
+  }, [loadCommandCenter, loadRoster]);
+  return null;
 }
 
 // LegacyDashboard's own loading shape (2026-08-04) — it used to reuse

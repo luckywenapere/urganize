@@ -25,6 +25,52 @@ We are still over budget. The table is the target, not a description of today.
 A change that grows shared first-load JS by more than 5 KB gzip needs a reason
 in its commit message.
 
+## Home on a phone, end to end (2026-12-24, v1.334.10, #1786)
+
+The figure a person feels: from opening `/home` signed in to their own work on
+screen. Local production build and local database, Chromium at 390x844 with a
+4x slower processor and slow 4G (150 ms, 1.6 Mbps down). The local API answers
+faster than production, and the once-a-day opening animation is left out, so
+read these as before and after, not as a promise.
+
+| | before | after v1.334.10 |
+| --- | --- | --- |
+| First open on a phone (nothing saved) | 7.4 s | 4.1 to 5.2 s, mostly about 4.4 s |
+| Every open after that | 2.0 s | 1.7 to 1.9 s |
+| App code before content, gzip | 941 to 949 KB | 396 to 562 KB |
+
+What was wrong, and the rules that follow:
+
+- **A helper file can carry node:crypto into the browser.** The Billing screen
+  read a date helper from `lib/bachs-trial.ts`, which reaches `lib/bachs.ts` and
+  its signature check; the browser build then ships a crypto library (~140 KB).
+  Screen copy lives in `lib/card-trial-display.ts`. Same shape for a flag:
+  `lib/rollout-ideas-flag.ts`, because `lib/rollout-ideas.ts` reaches the planner.
+- **The phone frame comes with the workspace; its tabs do not.** `SwipeFrame` is
+  a plain import in `WorkspaceFrame`. As a `next/dynamic` it was asked for only
+  after React took over. Artists, Team, Assistant, Sessions and Settings are
+  separate downloads that start once Home is up.
+- **`next/dynamic` without `loading` has no boundary of its own.** Whatever is
+  above it waits for the download. In the frame that held back the whole screen,
+  so every `dynamic()` in `SwipeFrame` and `WorkspaceFrame` that is not already
+  inside a `<Suspense>` passes `loading`, even `() => null`. The tabs use
+  `lazyScreen` instead, so one that fails to download does not take Home with it.
+- **One `import()` site per lazy screen.** Turbopack builds a separate copy of
+  the chunks for each place that imports it from a different part of the page.
+  A preloader in the root layout downloaded the frame twice.
+- **`/home` is three screens at one address** (a drop, Home on a computer, Home on
+  a phone). `DashboardPageClient` fetches the one it shows.
+- **A new version is fetched in the background.** When the worker's refresh sees a
+  newer build it downloads the files that page names, so the next open is not a
+  first open again (`warmNextBuild` in `public/sw-offline.js`; skipped on Data Saver).
+
+Guards: `lib/shared-chain-guard.test.ts` ("Home carries only its own code"),
+`lib/swipe-nav.test.ts`, `lib/offline/sw-offline.test.ts`.
+
+What is left on a first open is about 2.7 s of download on this line and 1.5 s
+of the phone running the code. Until then the page shows the wallpaper and the
+old bottom bar, not Home's outline.
+
 ## Architecture notes
 
 **Root layout is the shared bundle.** `app/layout.tsx` mounts `AppShell`, which

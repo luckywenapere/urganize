@@ -1,5 +1,7 @@
-import type { BillingInterval } from '@urganize/pricing';
 import { bachsAmountToKobo, koboToBachsAmount, type BachsEvent } from '@/lib/bachs';
+import { formatChargeDay, formatUsd, pricePerPeriod, type CardTrialPeriod } from '@/lib/card-trial-display';
+
+export { formatChargeDay, formatUsd, isLiveBachsStatus, pricePerPeriod, type CardTrialPeriod } from '@/lib/card-trial-display';
 
 // Card trial for customers abroad (2026-11-14, #1266). Pure pieces only, so
 // vitest holds them. The network and the database live in
@@ -31,8 +33,6 @@ export const CARD_TRIAL_RECHECK_MS = 60 * 60 * 1000;
 
 /** Sent to Bachs with the checkout, and copied by Bachs onto the subscription. */
 export const CARD_TRIAL_SOURCE = 'urganize_trial';
-
-export type CardTrialPeriod = Extract<BillingInterval, 'monthly' | 'annual'>;
 
 export function isCardTrialPeriod(value: unknown): value is CardTrialPeriod {
   return value === 'monthly' || value === 'annual';
@@ -179,11 +179,6 @@ export function parseBachsSubscription(raw: unknown): BachsSubscription | null {
   };
 }
 
-/** A card is on file and Bachs will still try to charge it. */
-export function isLiveBachsStatus(status: string | null | undefined): boolean {
-  return status === 'trialing' || status === 'active' || status === 'past_due';
-}
-
 /** The day access runs to: the trial end while trialing, the paid period after. */
 export function subscriptionAccessEnd(sub: Pick<BachsSubscription, 'status' | 'trialEnd' | 'currentPeriodEnd'>): string | null {
   if (sub.status === 'trialing') return sub.trialEnd ?? sub.currentPeriodEnd;
@@ -233,28 +228,6 @@ export function invoiceFromEvent(event: BachsEvent): PaidInvoice | null {
 }
 
 // ── The words ────────────────────────────────────────────────────────────────
-
-/** "$19", or "$8.50" when there are cents. */
-export function formatUsd(amount: number): string {
-  return `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
-}
-
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-/** "16 November". UTC, so the server, the email and the page print the same day. */
-export function formatChargeDay(iso: string | null | undefined): string {
-  const ms = Date.parse(String(iso ?? ''));
-  if (!Number.isFinite(ms)) return '';
-  const date = new Date(ms);
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
-}
-
-export function pricePerPeriod(amountUsd: number, period: CardTrialPeriod): string {
-  return `${formatUsd(amountUsd)} a ${period === 'annual' ? 'year' : 'month'}`;
-}
 
 export type CardTrialOfferCopy = {
   title: string;

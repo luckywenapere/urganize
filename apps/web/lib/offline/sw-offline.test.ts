@@ -99,10 +99,11 @@ function createFakeCacheStorage() {
     async delete(name: string) {
       return stores.delete(name);
     },
-    async match(request: { url: string } | string) {
-      const key = resolveCacheKey(request);
+    async match(request: { url: string } | string, options?: { ignoreSearch?: boolean }) {
+      const strip = (url: string) => (options?.ignoreSearch ? url.split('?')[0] : url);
+      const key = strip(resolveCacheKey(request));
       for (const store of stores.values()) {
-        if (store.has(key)) return store.get(key);
+        for (const [stored, response] of store) if (strip(stored) === key) return response;
       }
       return undefined;
     },
@@ -425,6 +426,36 @@ describe('sw-offline.js stale-while-revalidate shell (URG-314)', () => {
     await (await dispatchFetch(listeners, nav('/home')))!;
     const second = await (await dispatchFetch(listeners, nav('/home')))!;
     expect(await second.text()).toBe('<html>net</html>');
+  });
+
+  it('fetches the next build\'s files in the background when a refresh finds one (#1786)', async () => {
+    // Vercel stamps every file with its deployment, and the browser asks with the stamp.
+    const page =
+      '<html><script src="/_next/static/chunks/same.js?dpl=dpl_2"></script><script src="/_next/static/chunks/new~1.js?dpl=dpl_2"></script></html>';
+    const answers: Record<string, () => FakeResponse> = {
+      '/_next/static/chunks/same.js': () => stamped('same', {}),
+      '/_next/static/chunks/new~1.js': () => stamped('new', {}),
+    };
+    let build = 'b1';
+    const fetchImpl = vi.fn().mockImplementation(async (request: { url: string } | string) => {
+      const path = new URL(typeof request === 'string' ? request : request.url, 'https://urganize.co').pathname;
+      return answers[path]?.() ?? stamped(page, { 'x-nextjs-prerender': '1', 'x-urg-build': build });
+    });
+    const { listeners, cacheStorage } = loadServiceWorker(fetchImpl as unknown as typeof fetch, '?v=b1');
+    await (await dispatchFetch(listeners, nav('/home')))!;
+    await (await dispatchFetch(listeners, fakeRequest('https://urganize.co/_next/static/chunks/same.js?dpl=dpl_1')))!;
+
+    build = 'b2';
+    const shown = await (await dispatchFetch(listeners, nav('/home')))!;
+    expect(await shown.text()).toBe(page);
+    await vi.waitFor(async () => {
+      const next = await cacheStorage.open('urganize-offline-assets-b2');
+      expect(await next.match('/_next/static/chunks/same.js?dpl=dpl_2')).toBeTruthy();
+      expect(await next.match('/_next/static/chunks/new~1.js?dpl=dpl_2')).toBeTruthy();
+    });
+    // The unchanged file came from the device, not the network again.
+    const asked = fetchImpl.mock.calls.map(([request]) => (typeof request === 'string' ? request : request.url));
+    expect(asked.filter((url) => url.includes('same.js'))).toHaveLength(1);
   });
 
   it('keeps dynamic pages and /login network-first', async () => {

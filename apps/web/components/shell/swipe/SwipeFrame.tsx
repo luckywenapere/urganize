@@ -3,8 +3,7 @@
 import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import ArtistsPageClient from '@/app/(workspace)/artistes/ArtistsPageClient';
-import TeamPageClient from '@/app/(workspace)/team/TeamPageClient';
+import { lazyScreen, ScreenWaiting } from '@/components/app/lazyScreen';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { PageBar } from '@/components/shell/PageBar';
 import { MainMorph } from '@/components/motion/MainMorph';
@@ -46,16 +45,25 @@ import { useReleaseStore } from '@/stores/useReleaseStore';
 import { displayReleaseTitle } from '@/types/releases';
 import { SwipeTopBar } from './SwipeTopBar';
 import { SwipePager } from './SwipePager';
-import { UrgAnsPane, showMain } from './UrgAnsPane';
-import { SessionsPane } from './SessionsPane';
-import { SettingsPane } from './SettingsPane';
+import { showMain } from './main-thread';
 import { BackPill } from './BackPill';
 import { HomeTabPane } from './HomeTabPane';
-import { TeamTabCards } from './TeamTabCards';
 
 const TeamChatPanel = dynamic(() => import('@/components/team-chat/TeamChatPanel').then((m) => m.TeamChatPanel));
-const CommandBar = dynamic(() => import('@/components/shell/CommandBar').then((m) => m.CommandBar));
-const FloatingUrgAns = dynamic(() => import('@/components/shell/FloatingUrgAns').then((m) => m.FloatingUrgAns));
+const CommandBar = dynamic(() => import('@/components/shell/CommandBar').then((m) => m.CommandBar), { loading: () => null });
+const FloatingUrgAns = dynamic(() => import('@/components/shell/FloatingUrgAns').then((m) => m.FloatingUrgAns), { loading: () => null });
+// Only the Home tab comes with the frame. The other tabs are their own
+// downloads, asked for when the pager mounts them (at once for the tab the
+// address opens, once Home is up and the phone is idle for the rest), so Home
+// does not wait for screens nobody is looking at (#1786). lazyScreen, not
+// next/dynamic: a tab that fails to download in the background must not take
+// Home down with it.
+const ArtistsPageClient = lazyScreen<{ swipe?: boolean; active?: boolean }>(() => import('@/app/(workspace)/artistes/ArtistsPageClient').then((m) => m.default), ScreenWaiting);
+const TeamPageClient = lazyScreen(() => import('@/app/(workspace)/team/TeamPageClient').then((m) => m.default), ScreenWaiting);
+const TeamTabCards = lazyScreen(() => import('./TeamTabCards').then((m) => m.TeamTabCards), () => null);
+const UrgAnsPane = lazyScreen(() => import('./UrgAnsPane').then((m) => m.UrgAnsPane), ScreenWaiting);
+const SessionsPane = lazyScreen(() => import('./SessionsPane').then((m) => m.SessionsPane), ScreenWaiting);
+const SettingsPane = lazyScreen(() => import('./SettingsPane').then((m) => m.SettingsPane), ScreenWaiting);
 const CHAPPI_ENABLED = process.env.NEXT_PUBLIC_FEATURE_CHAPPI === 'true';
 
 /**

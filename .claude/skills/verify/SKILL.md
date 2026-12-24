@@ -16,10 +16,16 @@ the production database.
 
 ```bash
 docker info >/dev/null 2>&1 || (dockerd >/tmp/dockerd.log 2>&1 &)   # cloud sessions
+until docker info >/dev/null 2>&1; do sleep 1; done
 [ -d node_modules ] || pnpm install --frozen-lockfile
-pnpm db:local:start     # slow the first time: run it in the background
+pnpm db:local:start     # about 30 s, or a few minutes if the images are not here yet
 pnpm db:local:reset     # once per fresh database, and after adding a migration
 ```
+
+New cloud sessions on the "Default" environment run a setup script (24 Dec 2026)
+that installs the packages, pulls the images and fills the database, so there
+the reset is only needed after a new migration. If something is missing, its
+logs are `/tmp/setup-pnpm.log` and `/tmp/setup-db.log`; the steps above still work.
 
 If the seed changed but no migration did, `pnpm db:local:seed` is enough.
 Accounts, password and known gaps: `docs/notes/2026-10-29-local-test-environment.md`.
