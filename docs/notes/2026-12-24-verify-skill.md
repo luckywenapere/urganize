@@ -13,3 +13,4 @@ Added with it:
 - Followed the skill from nothing: Docker started, database up in 80 seconds, reset in 68 seconds, all flows run at both sizes, screenshots opened.
 - Step 3 found a real bug on its first use: `/locked` never finishes loading for someone who is signed out.
 - The `three-tabs-chat` flow looked for the box by its old name ("Message AI"); it now looks for "Message Chappi".
+- `plan-page-signed-out` flow added with the fix for #1770 (v1.334.7): `planPageGate` in `lib/plan-page-view.ts` decides loading, sign in or open, and checks for the user before the plan.

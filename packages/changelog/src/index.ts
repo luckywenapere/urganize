@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.7",
+    date: "December 24, 2026",
+    tag: "Account",
+    highlights: [
+      "The plan page asks you to sign in when you are signed out. Before, it kept loading.",
+    ],
+  },
+  {
     version: "1.334.6",
     date: "December 24, 2026",
     tag: "App",
