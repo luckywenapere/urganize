@@ -5,16 +5,18 @@
 //   node tools/promo-kit/run.mjs --demo         the demo curator only; reads and writes nothing in production
 //
 //   --check       with --pending: only count who needs a kit (reads production, films nothing)
+//   --reuse-takes keep takes already filmed in the work folder (for re-running after a failure)
 //   --no-upload   make the files but do not upload them
 //   --max <n>     at most n curators in one run (default 5)
 //
 // Needs: local Supabase running with every migration and supabase/local/seed.sql,
 // the stand-in AI (ai-standin.mjs) and the local app on port 3100 (see README.md).
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
-  DEMO_CURATOR, HERE, WORK, initialsPhoto, isSlug, isUuid, localSql, localUpload, prodDownload,
+  APP_URL, DEMO_CURATOR, HERE, WORK, initialsPhoto, isSlug, isUuid, localSql, localUpload, prodDownload,
   prodList, prodSelect, prodUploadKitFile, fileUrl, sqlLit,
 } from './lib.mjs';
 
@@ -28,6 +30,22 @@ const MAX = Math.max(1, Number(option('--max') || 5));
 const KIT_FILES = [['video.mp4', 'video/mp4'], ['story.png', 'image/png'], ['post.png', 'image/png']];
 const SONG_PATH = 'songs/353797b8-a82f-40f4-bf36-43e52b9979b2/f146a68e-42e6-4ff9-827c-1de1b0abb43b-Harmattan-Gold.mp3';
 
+// Filming needs a quiet computer: wait until it is, up to QUIET_MINUTES, then film anyway.
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const busy = () => {
+  const read = () => os.cpus().reduce((sum, { times }) => [sum[0] + times.idle, sum[1] + times.idle + times.user + times.sys + times.irq], [0, 0]);
+  const a = read(); pause(8000); const b = read();
+  return 1 - (b[0] - a[0]) / (b[1] - a[1]);
+};
+const waitForQuiet = () => {
+  const until = Date.now() + Number(process.env.QUIET_MINUTES || 0) * 60_000;
+  let calm = 0; let said = false;
+  while (Date.now() < until && calm < 2) {
+    const load = busy(); const free = os.freemem() / 1024 ** 2;
+    calm = load < 0.5 && free > 900 ? calm + 1 : 0;
+    if (!calm && !said) { said = true; console.log(`waiting for a quiet computer (${Math.round(load * 100)}% busy, ${Math.round(free)} MB free)`); }
+  }
+};
 const node = (script, scriptArgs, env = {}, timeoutMinutes = 15) => {
   const result = spawnSync(process.execPath, [path.join(HERE, script), ...scriptArgs], {
     stdio: 'inherit', env: { ...process.env, ...env }, timeout: timeoutMinutes * 60 * 1000,
@@ -74,6 +92,22 @@ async function hasKit(curator) {
 }
 
 // ── The demo, ready to film ─────────────────────────────────────────────────
+/** Ask the app for every page the takes visit, so each is built before filming starts. */
+async function warmApp(slug) {
+  const pages = ['/manifest.webmanifest', `/pitch/${slug}`, '/home', '/chappi',
+    `/home?release=00000000-0000-4000-a000-000000000031&scene=pitch&curator=${slug}`];
+  for (const page of pages) {
+    const started = Date.now();
+    try {
+      const res = await fetch(APP_URL + page, { signal: AbortSignal.timeout(15 * 60 * 1000) });
+      await res.arrayBuffer();
+      console.log(`warm ${page}: ${res.status} in ${Math.round((Date.now() - started) / 1000)}s`);
+    } catch (error) {
+      console.log(`warm ${page}: ${error.message}`);
+    }
+  }
+}
+
 async function prepareDemo() {
   localSql(fs.readFileSync(path.join(HERE, 'demo.sql'), 'utf8'));
   // The song on the rollout: a quiet test tone, since only its name is seen.
@@ -106,7 +140,7 @@ const ANSWER_SQL = `update public.playlist_pitches set status = 'added',
 /** The demo curator (c1) becomes this curator: name, bio, photo, link and one free playlist. */
 async function dress(curator) {
   const dir = path.join(WORK, 'kits', curator.slug);
-  fs.rmSync(dir, { recursive: true, force: true });
+  if (!flag('--reuse-takes')) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(path.join(dir, 'takes'), { recursive: true });
 
   let photoUrl = initialsPhoto(curator.name);
@@ -169,19 +203,25 @@ function clip(dir, take) {
 
 async function makeKit(curator) {
   const current = await dress(curator);
+  await warmApp(curator.slug);
   const { dir } = current;
   const takes = {};
+  const filmed = (take) => flag('--reuse-takes') && fs.existsSync(path.join(dir, 'takes', take, 'take.json'));
   for (const take of ['team', 'pick', 'ai']) {
-    await retry(`${curator.slug} ${take}`, 2, () => {
-      localSql(RESET_SQL);
+    if (filmed(take)) continue;
+    await retry(`${curator.slug} ${take}`, 8, () => {
+      if (process.env.QUIET_MINUTES) waitForQuiet();
+      localSql(RESET_SQL); // after the wait, so nothing can land in the chat in between
       node('record.mjs', [take], {}, 14);
     });
   }
-  localSql(ANSWER_SQL);
-  await retry(`${curator.slug} answer`, 2, () => node('record.mjs', ['answer'], {}, 10));
+  if (!filmed('answer')) {
+    localSql(ANSWER_SQL);
+    await retry(`${curator.slug} answer`, 4, () => { waitForQuiet(); node('record.mjs', ['answer'], {}, 10); });
+  }
   for (const take of ['team', 'pick', 'ai', 'answer']) {
     const t = clip(dir, take);
-    takes[take] = { end: t.end, ...Object.fromEntries(t.markers.map((m) => [m.id, m.t])) };
+    takes[take] = { end: t.end, taps: t.taps || [], ...Object.fromEntries(t.markers.map((m) => [m.id, m.t])) };
   }
   const { team, pick, ai, answer } = takes;
   for (const [take, need] of [['team', ['tapped']], ['pick', ['sheet', 'picked', 'resume']], ['ai', ['typing']]]) {
@@ -190,11 +230,12 @@ async function makeKit(curator) {
   // Each clip window starts and stops at the same moments in every kit,
   // measured from the take's markers rather than fixed times.
   const m = {
-    v1a: Math.max(0, team.tapped - 2.6), v1b: team.tapped + 0.5,
+    v1a: Math.max(0, team.tapped - 2.6), v1b: team.tapped - 0.15,
     v3a: Math.max(0, pick.sheet - 2.0), v3b: pick.picked - 0.35, // stops before picking steps the history back
     v2a: Math.max(0, pick.resume - 0.9), v2b: pick.end - 0.3,
     v6a: Math.max(0, ai.typing - 0.2), v6b: ai.end - 0.6,
     v5b: answer.end - 0.2,
+    taps: { v1: team.taps, v3: pick.taps, v2: pick.taps, v6: ai.taps, v5: [{ t: 2.6, x: 50, y: 88, ease: 2.2, hold: 30 }] },
   };
   const kitFile = path.join(dir, 'kit.json');
   fs.writeFileSync(kitFile, JSON.stringify({ name: curator.name, slug: curator.slug, photo: current.photoUrl, out: dir, m }, null, 1));
