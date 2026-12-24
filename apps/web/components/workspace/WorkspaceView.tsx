@@ -25,7 +25,7 @@ import { Toast } from '@/components/shared/Toast';
 import { NewReleaseGuide } from '@/components/releases/NewReleaseGuide';
 import { ReleaseAccessStep } from '@/components/releases/ReleaseAccessStep';
 import { SetReleaseDateCard } from '@/components/releases/SetReleaseDateCard';
-import { WorkspaceSkeleton } from '@/components/loading/WorkspaceSkeleton';
+import { SceneLoadingSkeleton, WorkspaceSkeleton } from '@/components/loading/WorkspaceSkeleton';
 import { FirstReleaseWin } from './FirstReleaseWin';
 import { useStartTestRelease } from '@/components/releases/useStartTestRelease';
 import { TestReleaseBanner } from './TestReleaseBanner';
@@ -56,7 +56,6 @@ import { useScenePrefetch } from './useScenePrefetch';
 import { useIsDesktopViewport } from './useIsDesktopViewport';
 import { usePlanMenuFoldGestures } from './usePlanMenuFoldGestures';
 import { runWhenIdle, shouldBackgroundPrefetch } from '@/lib/connection';
-import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
 import { WorkspaceDesktopFocused } from './WorkspaceDesktopFocused';
 import { BriefBackButton, BriefEntryCard, useEscapeToPlan } from './BriefEntry';
 import { useReleaseScope } from './useReleaseScope';
@@ -160,22 +159,13 @@ const TEST_RELEASE_ENABLED = isTestReleaseEnabled();
 // connection that can afford it, so opening a scene stays instant.
 const loadReleaseScenePanel = () => import('@/components/releases/ReleaseScenePanel');
 const loadTimelineScene = () => import('@/components/releases/TimelineScene');
-function SceneLoading() {
-  return (
-    <div className="space-y-4 p-4" aria-busy="true" aria-label="Loading">
-      <SkeletonBlock className="h-7 w-1/2 rounded-lg" />
-      <SkeletonBlock className="h-32 rounded-xl" />
-      <SkeletonBlock className="h-32 rounded-xl" />
-    </div>
-  );
-}
 const ReleaseScenePanel = dynamic(() => loadReleaseScenePanel().then((m) => m.ReleaseScenePanel), {
   ssr: false,
-  loading: () => <SceneLoading />,
+  loading: () => <SceneLoadingSkeleton />,
 });
 const TimelineScene = dynamic(() => loadTimelineScene().then((m) => m.TimelineScene), {
   ssr: false,
-  loading: () => <SceneLoading />,
+  loading: () => <SceneLoadingSkeleton />,
 });
 function warmReleaseScenes() {
   void loadReleaseScenePanel().catch(() => undefined);

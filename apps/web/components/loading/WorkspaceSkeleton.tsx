@@ -168,6 +168,78 @@ function CatalogueSkeleton({ count }: { count: number }) {
   );
 }
 
+/** Which body is coming, as an outline. The timeline paints a legend strip and
+ * then week groups, nothing like the bucket cards, so reserving the wrong one
+ * is a guaranteed shift on first data. */
+function PanelBodySkeleton({ panelBody }: { panelBody: PanelBody }) {
+  // Read the REAL `?scene=` param, not just the main view: the two
+  // disagreeing is what made every scene URL reserve a timeline (or
+  // bucket) body and then paint a scene over it. A scene gets a neutral
+  // block: its own section owns the internal skeleton, so guessing its
+  // shape here would just be a second wrong answer.
+  if (panelBody === 'timeline') return <TimelineBodySkeleton />;
+  if (panelBody === 'activities') return <BucketBodySkeleton />;
+  // Distribute on a computer is a two-column page that also holds the
+  // Cover art and Details editors (#1210), so those three reserve it.
+  // Release details on a computer is its own page (#1230): three
+  // cards of fields left, the count and the credits right.
+  if (panelBody === 'metadata') {
+    return (
+      <>
+        <div className="lg:hidden">
+          <SceneBodySkeleton />
+        </div>
+        <DetailsDeskBodySkeleton />
+      </>
+    );
+  }
+  // The brief on a computer is a four-column board (#1230).
+  if (panelBody === 'brief') {
+    return (
+      <>
+        <div className="lg:hidden">
+          <SceneBodySkeleton />
+        </div>
+        <BriefDeskBodySkeleton />
+      </>
+    );
+  }
+  if (panelBody === 'distribute' || panelBody === 'coverart') {
+    return (
+      <>
+        <div className="lg:hidden">
+          <SceneBodySkeleton />
+        </div>
+        <DistributeDeskBodySkeleton />
+      </>
+    );
+  }
+  // Pitch this! on a computer is two columns (#1215).
+  if (panelBody === 'pitch') {
+    return (
+      <>
+        <PitchPhoneSkeleton className="lg:hidden" />
+        <PitchDeskBodySkeleton />
+      </>
+    );
+  }
+  return <SceneBodySkeleton />;
+}
+
+/**
+ * A scene while its code downloads (#1675): the same outline the page skeleton
+ * draws for it, so the two frames match. WorkspaceView used to draw one bar and
+ * two grey slabs here for every scene. Reads the same `?scene=` param.
+ */
+export function SceneLoadingSkeleton() {
+  const searchParams = useSearchParams();
+  return (
+    <div className="space-y-3" role="status" aria-label="Loading">
+      <PanelBodySkeleton panelBody={resolvePanelBody(searchParams.get('scene'))} />
+    </div>
+  );
+}
+
 /** The activity list's placeholders. Structurally mirrors TasksPanel's real
  * `<aside>` (flex column, a flex-1 scrolling body, then the sticky mobile pill
  * dock) so it can stretch to fill the locked focused column on desktop, or sit
@@ -184,64 +256,7 @@ function TasksPanelSkeleton({ panelBody }: { panelBody: PanelBody }) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 space-y-3 pb-4 lg:overflow-hidden">
-        {/* Which body is coming. The timeline paints a legend strip and then
-            week groups, nothing like the bucket cards, so reserving the wrong
-            one is a guaranteed shift on first data. */}
-        {(() => {
-          // Read the REAL `?scene=` param, not just the main view: the two
-          // disagreeing is what made every scene URL reserve a timeline (or
-          // bucket) body and then paint a scene over it. A scene gets a neutral
-          // block: its own section owns the internal skeleton, so guessing its
-          // shape here would just be a second wrong answer.
-          const body = panelBody;
-          if (body === 'timeline') return <TimelineBodySkeleton />;
-          if (body === 'activities') return <BucketBodySkeleton />;
-          // Distribute on a computer is a two-column page that also holds the
-          // Cover art and Details editors (#1210), so those three reserve it.
-          // Release details on a computer is its own page (#1230): three
-          // cards of fields left, the count and the credits right.
-          if (body === 'metadata') {
-            return (
-              <>
-                <div className="lg:hidden">
-                  <SceneBodySkeleton />
-                </div>
-                <DetailsDeskBodySkeleton />
-              </>
-            );
-          }
-          // The brief on a computer is a four-column board (#1230).
-          if (body === 'brief') {
-            return (
-              <>
-                <div className="lg:hidden">
-                  <SceneBodySkeleton />
-                </div>
-                <BriefDeskBodySkeleton />
-              </>
-            );
-          }
-          if (body === 'distribute' || body === 'coverart') {
-            return (
-              <>
-                <div className="lg:hidden">
-                  <SceneBodySkeleton />
-                </div>
-                <DistributeDeskBodySkeleton />
-              </>
-            );
-          }
-          // Pitch this! on a computer is two columns (#1215).
-          if (body === 'pitch') {
-            return (
-              <>
-                <PitchPhoneSkeleton className="lg:hidden" />
-                <PitchDeskBodySkeleton />
-              </>
-            );
-          }
-          return <SceneBodySkeleton />;
-        })()}
+        <PanelBodySkeleton panelBody={panelBody} />
       </div>
       {/* The mobile top-tabs strip reserved here (Content / Metadata / Pitch,
           plus Timeline once that flag landed) went away with the real row on
