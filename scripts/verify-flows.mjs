@@ -18,6 +18,7 @@ export const SEED = {
 
 export const SEED_ACCOUNTS = {
   owner: 'owner@test.localhost',
+  lapsed: 'lapsed@test.localhost',
 };
 
 export const FLOWS = {
@@ -26,6 +27,18 @@ export const FLOWS = {
     account: null,
     path: '/login',
     ready: 'input[type="email"]',
+  },
+  'sign-up': {
+    description: 'The first sign-up screen, signed out',
+    account: null,
+    path: '/signup',
+    ready: 'text=A manager',
+  },
+  'plan-page': {
+    description: 'The plan page a team sees once its trial has ended',
+    account: 'lapsed',
+    path: '/locked',
+    ready: 'text=Solo Plus',
   },
   home: {
     description: 'Home for the seeded team owner',
@@ -74,7 +87,7 @@ export const FLOWS = {
     path: '/home?tabs=three',
     ready: '[data-home-tab]',
     steps: async (page) => {
-      await page.locator('.swipe-dock input[aria-label="Message AI"]').click();
+      await page.locator('.swipe-dock input[aria-label="Message Chappi"]').click();
       await page.locator('[data-assistant-header]').first().waitFor({ state: 'visible' });
       await page.waitForTimeout(600);
     },

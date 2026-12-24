@@ -148,7 +148,13 @@ async function goto(page, url) {
 
 async function runOne(browser, base, name, flow, viewportName) {
   const report = { flow: name, viewport: viewportName, url: null, consoleErrors: [], pageErrors: [], failedRequests: [], error: null };
-  const context = await browser.newContext({ viewport: VIEWPORTS[viewportName], ...VIEWPORTS[viewportName] });
+  // No service worker: its offline page replaces any load slower than 5 seconds,
+  // which the first local compile often is, and that page logs no error (#1767).
+  const context = await browser.newContext({
+    viewport: VIEWPORTS[viewportName],
+    ...VIEWPORTS[viewportName],
+    serviceWorkers: 'block',
+  });
   // Answer the cookie banner up front ("rejected", which loads nothing), so it
   // does not cover the screenshots. Same format as lib/consent.ts.
   await context.addInitScript(() => {
