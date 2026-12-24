@@ -1,6 +1,6 @@
 {
   "name": "@urganize/web",
-  "version": "1.334.10",
+  "version": "1.334.11",
   "private": true,
   "scripts": {
     "dev": "next dev",

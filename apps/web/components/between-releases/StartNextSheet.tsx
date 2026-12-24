@@ -11,6 +11,7 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { projectHref } from '@/lib/artist-page';
 import { patchRecord, startRecord } from '@/lib/next-records-client';
 import { lagosToday } from '@/lib/next-records';
+import { showDetailsFromForm } from '@/lib/shows/form';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 
 /** What can be started (songs first, #1618). An idea is a song at its Idea
@@ -89,9 +90,9 @@ export function StartNextSheet({
       setBusy(false);
       return;
     }
-    // The day goes in as a detail, which builds the prep plan. If it fails the
-    // show still exists and its page asks for the day again.
-    if (choice === 'show') await patchRecord(result.record.id, { details: { show_date: showDate } });
+    // The day and the place go in as details, and the day builds the prep plan.
+    // If it fails the show still exists and its page asks for both again.
+    if (choice === 'show') await patchRecord(result.record.id, { details: showDetailsFromForm(title, showDate) });
     captureAnalyticsEvent({ name: 'project_started', properties: { source, stage: choice } });
     onClose();
     router.push(projectHref(artistId, result.record.id));

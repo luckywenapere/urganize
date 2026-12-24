@@ -14,6 +14,7 @@ import { ProjectChatSheet } from '@/components/records/ProjectChatSheet';
 import { TeamChatButton } from '@/components/team-chat/TeamChatButton';
 import { FactTile, FeedbackCard, StageTrack } from '@/components/projects/SongParts';
 import { ShowTop } from '@/components/projects/ShowParts';
+import { showRenamePatch } from '@/lib/shows/form';
 import { BudgetCard, CutTabs, ShootCard, SongVideoCard } from '@/components/projects/VideoParts';
 import { feedbackApi } from '@/lib/feedback/client';
 import { countNewSince } from '@/lib/feedback/share';
@@ -1652,7 +1653,7 @@ export default function ProjectPageClient() {
                 closeSheet();
                 return;
               }
-              void run(() => patchRecord(record.id, { title: next }), { record_id: record.id, action: 'details' }).then((ok) => {
+              void run(() => patchRecord(record.id, record.type === 'show' ? showRenamePatch(record, next) : { title: next }), { record_id: record.id, action: 'details' }).then((ok) => {
                 if (ok) setSheet(null);
               });
             }}
