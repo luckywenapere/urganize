@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 // Keep this date REAL. It only moves when the policy text actually changes —
 // never wire it to new Date() (the old version did, which made the policy
 // claim it was updated every day).
-const LAST_UPDATED = "December 23, 2026";
+const LAST_UPDATED = "December 24, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.co?subject=Privacy%20question%20-%20Urganize";
@@ -223,7 +223,8 @@ export default function PrivacyPolicy() {
               <p>
                 If you talk to AI instead of typing, the voice clip is sent
                 to the same AI provider to turn into text, and the clip is not
-                stored. The text lands in the message box for you to read and
+                stored. If that provider is down, we ask you first before
+                sending the clip to Google instead. The text lands in the message box for you to read and
                 edit before anything is sent.
               </p>
               <p>

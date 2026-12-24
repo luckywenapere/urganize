@@ -65,6 +65,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ to
       file: new File([bytes], `voice.${ext}`, { type }),
       hint: `Feedback on a song called ${track.title}.`,
       timeoutMs: 25_000,
+      // A listener has no account to say yes with, so Google never hears them.
+      mayUseGoogle: async () => false,
     });
     if (result.ok) {
       transcript = result.text.slice(0, 2000);

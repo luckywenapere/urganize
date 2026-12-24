@@ -2,6 +2,7 @@
 
 import { memo } from 'react';
 import { AiConsentSection } from '../AiConsentSection';
+import { GoogleVoiceSection } from '../GoogleVoiceSection';
 import { TeamBriefSection } from '../TeamBriefSection';
 import { WhatsappChasingSection } from '../WhatsappChasingSection';
 import { isTeamBriefEnabled } from '@/lib/team-brief';
@@ -18,6 +19,7 @@ function UrgansSegmentView() {
   return (
     <div className="divide-y divide-stroke-subtle">
       <AiConsentSection />
+      <GoogleVoiceSection />
       {isTeamBriefEnabled() ? <TeamBriefSection /> : null}
       <WhatsappChasingSection />
     </div>

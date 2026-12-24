@@ -19,7 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 // Keep this date real — it moves only when the list changes.
-const LAST_UPDATED = "December 23, 2026";
+const LAST_UPDATED = "December 24, 2026";
 
 // Rule: this list reflects services actually in use. Add entries in the same
 // PR that introduces a new provider; remove them when the integration is
@@ -70,6 +70,12 @@ const subprocessors = [
     purpose:
       "Powering AI, only when you use it",
     data: "Release context (details, task progress). Never your uploaded files, and never used to train models",
+  },
+  {
+    name: "Google, through the RodiumAi gateway",
+    purpose:
+      "Turning your voice into text when OpenAI is down, only if you agree",
+    data: "The recording you make",
   },
   {
     name: "Apple",
