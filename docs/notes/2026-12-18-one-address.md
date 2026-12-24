@@ -91,6 +91,12 @@ not routes; bare `/epk` and `/shows` go Home.
 
 ## Traps
 
+- **Link preloads need their own rewrite (#1777, 24 Dec 2026).** Vercel turns a
+  preload for `/pricing` into `/pricing.segments/_tree.segment.rsc` before the
+  rewrites run and passes the headers on too, so the marketing project added
+  the ending twice and answered 404. `SITE_PREFETCH_REWRITE` in
+  `next.config.js` hands over the plain path. It must stay before the
+  catch-all. `next start` does not do this, so only the live site shows it.
 - **Order of the cutover matters.** The domain must sit on the `urganize`
   project and `MARKETING_ORIGIN` must be set when this code goes live.
   Otherwise the app forwards studio visitors to urganize.co pages the

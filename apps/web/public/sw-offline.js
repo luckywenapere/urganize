@@ -257,10 +257,17 @@ async function handleNavigation(request, event) {
 // Network first, so online behaviour is exactly what it was; the cached copy
 // only answers when the network fails. Vary is ignored on lookup because the
 // router state header differs between a prefetch and the click that follows.
+// A link preload for a page outside the app (the marketing site shares this
+// origin). Each of its pages preloads a dozen others, and storing them would
+// push the app's own pages out of the capped cache (#1777).
+function isSitePreload(request) {
+  return Boolean(header(request, 'next-router-segment-prefetch')) && !isAppChromePath(new URL(request.url).pathname);
+}
+
 async function handleRsc(request) {
   try {
     const response = await fetch(request);
-    if (isStorable(response)) {
+    if (isStorable(response) && !isSitePreload(request)) {
       const cache = await caches.open(RSC_CACHE);
       cache.put(request, response.clone());
       trimCache(RSC_CACHE, MAX_CACHED_RSC_ENTRIES);
