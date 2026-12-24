@@ -22,18 +22,18 @@ export const metadata: Metadata = buildPageMetadata({
 
 // One small still per feature section (#962, mock approved by the founder
 // 2026-11-01). Drawn pictures, not captures: the same window and the same
-// card on every one so the six read as a set, in the app's light and dark
-// tokens so they follow the site's theme toggle. The demo team is made up
+// card on every one so the six read as a set. Redrawn 2026-12-24 (#1762) in
+// the app's light look, one look in both site themes. The demo team is made up
 // (Owambe Weather, Ife Mi, Temi Ivory). The numbers in them are the live ones
-// (playbooks 64/90/113); if a screen they show changes, redraw both themes.
+// (playbooks 64/90/113); if a screen they show changes, redraw them.
 // Desktop 520x340 and phone 358x300, filmed at 2x.
 type FeatureStillName = "plan" | "tasks" | "presskit" | "assistant" | "milestones" | "visibility";
 
 function featureStill(name: FeatureStillName): { desktop: ProductShot; phone: ProductShot } {
   const base = `/images/product/features-${name}`;
   return {
-    desktop: { light: `${base}.webp`, dark: `${base}-dark.webp`, width: 1040, height: 680 },
-    phone: { light: `${base}-phone.webp`, dark: `${base}-phone-dark.webp`, width: 716, height: 600 },
+    desktop: { light: `${base}.webp`, dark: `${base}.webp`, width: 1040, height: 680 },
+    phone: { light: `${base}-phone.webp`, dark: `${base}-phone.webp`, width: 716, height: 600 },
   };
 }
 
@@ -70,7 +70,7 @@ const features = [
     ],
     still: {
       ...featureStill("plan"),
-      alt: "A drop in Urganize grouped by week, counted back from release day, with the playbook card showing Single 64 tasks, EP 90 tasks picked, and Album 113 tasks.",
+      alt: "The plan for an EP in Urganize, each task with its weeks to go before release day, and the playbook card showing Single 64 tasks, EP 90 tasks picked, and Album 113 tasks.",
     },
   },
 ] as const;
@@ -85,7 +85,7 @@ const compactFeatures = [
     body: "Every task has an owner, a due date and a priority. Finish one and Urganize asks how it went, so you can see what worked when the release is out.",
     still: {
       ...featureStill("tasks"),
-      alt: "A task list in Urganize: Lock the master file done, Upload to distributor open now, the next tasks locked, and a card showing its owner, its due date and High priority.",
+      alt: "A task list in Urganize: Lock the master file done, Upload to distributor next, the rest with their dates, and a card showing its owner, its due date and High priority.",
     },
   },
   {
@@ -93,11 +93,11 @@ const compactFeatures = [
     title: "Your press kit goes with every pitch.",
     body: "Each artist gets a press kit with its own link, and Urganize sends it along when you pitch a curator.",
     still: {
-      desktop: { light: "/images/product/guide-pitch.webp", dark: "/images/product/guide-pitch-dark.webp", width: 1360, height: 1200 },
+      desktop: { light: "/images/product/guide-pitch.webp", dark: "/images/product/guide-pitch.webp", width: 1360, height: 1200 },
       // The wide shot on phones too: the tall phone shot (716x1200) is twice the
       // height of the other stills and left a gap in the list.
-      phone: { light: "/images/product/guide-pitch.webp", dark: "/images/product/guide-pitch-dark.webp", width: 1360, height: 1200 },
-      alt: "A pitch to the curator Lola Adeyemi for Lagos Late Nights, with a private song link, a short note, a tick saying your kit goes with it, and a Send pitch button.",
+      phone: { light: "/images/product/guide-pitch.webp", dark: "/images/product/guide-pitch.webp", width: 1360, height: 1200 },
+      alt: "A pitch to the curator Lola Adeyemi for Lagos Late Nights, with the song Harmattan Gold, a short note, a tick saying your kit goes with it, and a Send pitch button.",
     },
   },
   {
@@ -106,7 +106,7 @@ const compactFeatures = [
     body: "Tell the AI inside Urganize to add a release, add a task or mark something done.",
     still: {
       ...featureStill("assistant"),
-      alt: "A message to AI asking it to add a task to Ife Mi to book the video shoot for Nov 12, its reply saying it is done, and the new task due Nov 12.",
+      alt: "A message to Chappi asking it to add a task to Ife Mi to book the video shoot for 12 Feb, its reply saying it is done, and the new task due Fri 12 Feb.",
     },
   },
   {
@@ -115,7 +115,7 @@ const compactFeatures = [
     body: "Listening party, shoot, drop day, all dated on the timeline the whole team sees.",
     still: {
       ...featureStill("milestones"),
-      alt: "A drop timeline in Urganize with today marked, the listening party and the video shoot dated, and release day on Dec 13.",
+      alt: "A drop timeline in Urganize with today marked, the listening party and the video shoot dated, and release day on Fri 5 Mar.",
     },
   },
   {
@@ -124,7 +124,7 @@ const compactFeatures = [
     body: "One list shows every release, with progress, what\u2019s overdue and what\u2019s due this week.",
     still: {
       ...featureStill("visibility"),
-      alt: "Every drop on the roster in one list with progress bars, one with 2 late and one with 3 due this week, and a card saying 2 tasks are late and 7 are due this week.",
+      alt: "The Artists tab in Urganize on a phone, each artist with their next drop and its date, and a card saying 2 tasks are late and 7 are due this week.",
     },
   },
 ] as const;

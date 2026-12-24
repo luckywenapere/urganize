@@ -82,7 +82,7 @@ const STEPS: readonly {
     title: "Keep track of every task.",
     line: "Every task has one owner and one date. Work solo, or bring your team in and each person sees what\u2019s theirs.",
     demo: "owner",
-    alt: "A task open in Urganize with Ife Bassey as its owner and Fri 13 Nov as its date.",
+    alt: "A task open in Urganize with Ife Bassey as its owner and Fri 15 Jan as its date.",
   },
   {
     title: "See what\u2019s late, and what worked.",

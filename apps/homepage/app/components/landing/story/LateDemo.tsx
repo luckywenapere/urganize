@@ -1,7 +1,7 @@
 'use client'
 
 import { Check as Tick, Flag } from 'lucide-react'
-import { Bar, Collapse, Stage, Tooltip, type Act, type Layout, type Theme } from '@urganize/stageshow'
+import { Bar, Collapse, Stage, Tooltip, type Act, type Layout } from '@urganize/stageshow'
 import './story.css'
 import './late.css'
 
@@ -29,11 +29,11 @@ const GEO: Record<Layout, { weeks: number; col: number }> = {
   compact: { weeks: 3, col: 30 },
 }
 
-// Release day is Fri 27 Nov 2026; a mark r weeks before it falls on this day
+// Release day is Fri 26 Feb 2027; a mark r weeks before it falls on this day
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 function dateAt(r: number) {
   const back = Math.round(r * 7)
-  return `${DAYS[(((5 - back) % 7) + 7) % 7]} ${27 - back} Nov`
+  return `${DAYS[(((5 - back) % 7) + 7) % 7]} ${26 - back} Feb`
 }
 
 async function script(a: Act<S>) {
@@ -78,7 +78,7 @@ const ROWS: Item[] = [
   { name: 'Release day', r: { wide: 0 }, kind: 'release' },
 ]
 
-export default function LateDemo({ theme }: { theme: Theme }) {
+export default function LateDemo() {
   return (
     <Stage<S>
       width={560}
@@ -87,7 +87,7 @@ export default function LateDemo({ theme }: { theme: Theme }) {
       initial={initial}
       poster={poster}
       script={script}
-      theme={theme}
+      theme="light"
       play="once"
       cursor={{ at: { wide: { x: 480, y: 340 }, compact: { x: 300, y: 350 } } }}
       className="urg ul"

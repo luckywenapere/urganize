@@ -113,7 +113,7 @@
   align-items: center;
   height: 40px;
   padding: 0 16px;
-  border-radius: var(--ss-radius-md);
+  border-radius: 999px;
   background: var(--ss-accent);
   color: var(--urg-on-strong);
   font-size: 14px;
@@ -145,6 +145,9 @@
   padding: 8px 0 0;
   margin-bottom: -6px;
   color: var(--ss-text-faint);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11.5px;
 }
 
 .up .up-week__label[data-release] {
@@ -234,4 +237,9 @@
 .up .up-week__label.up-swap {
   display: grid;
   min-height: 21px;
+}
+
+/* DM Sans sets a narrow 1 in the counter's wide cell; close the gap after it */
+.up .up-count__n .ss-count__digit + .ss-count__digit {
+  margin-left: -0.16em;
 }

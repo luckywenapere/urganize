@@ -50,20 +50,19 @@ export const metadata: Metadata = buildPageMetadata({
 // earlier ban on container metaphors is the one rule that flipped, since
 // "from one place" is now the product's own promise.
 // The roster still (#958, mock approved by the founder 2026-11-01). A drawn
-// picture of the Home page as it is today, not a capture: the next drop on
-// top, then one row per artist with the next rollout, its date, progress and
-// what is due or late. Northline Music's artists and titles are made up.
-// Drawn in the app's light and dark tokens so it follows the site's theme
-// toggle; if the Home page changes, redraw both.
+// picture of the Home page as it is today, not a capture: the next drop,
+// your own tasks and what is delegated; on a phone, the Artists tab. Northline Music's artists and titles are made up.
+// Redrawn 2026-12-24 (#1762) in the app's light look, one look in both site
+// themes; if the Home page changes, redraw both.
 const executiveRoster: ProductShot = {
   light: "/images/product/executive-roster.webp",
-  dark: "/images/product/executive-roster-dark.webp",
+  dark: "/images/product/executive-roster.webp",
   width: 2200,
   height: 1400,
 };
 const executiveRosterPhone: ProductShot = {
   light: "/images/product/executive-roster-phone.webp",
-  dark: "/images/product/executive-roster-phone-dark.webp",
+  dark: "/images/product/executive-roster-phone.webp",
   width: 716,
   height: 1080,
 };
@@ -169,7 +168,7 @@ export default function ForExecutivesPage() {
             <ResponsiveProductShot
               desktop={executiveRoster}
               phone={executiveRosterPhone}
-              alt="The Urganize Home page for a team running five artists: Harmattan Blue by Ebi Marlow drops in 12 days with 1 task late, and below it one row per artist with the next drop, its date, progress and what is due or late. Kezia Dune's EP has 2 late."
+              alt="Urganize for a team running several artists: Love Letters from Yaba by Yaba Kid drops in 7 days with 14 of 17 tasks done, next to what is open and what is late across the other drops."
               sizes="(min-width: 1024px) 944px, calc(100vw - 64px)"
               fetchPriority="auto"
             />

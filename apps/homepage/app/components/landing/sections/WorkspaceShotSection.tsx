@@ -5,25 +5,24 @@ import { SectionShell } from "../SectionShell";
 import { wideContainerClass } from "./shared";
 
 // The roster still (#955, mock approved by the founder 2026-11-01). The hero
-// already shows the catalog, so this beat shows the roster instead: four
-// artists at four stages, with one release (Harmattan Gold) opened in place
-// with its stages and next move. It serves the four persona pages.
+// already shows Home, so this beat shows one drop's plan (Harmattan Gold) on a
+// computer and the whole roster on a phone. It serves the persona pages.
 //
-// It is a drawn picture, not a capture: the Current rollout and Stage columns
-// do not exist on the Artists page today, so there is no live screen to
-// photograph. Demo team Northline Music with made-up artists, drawn in the
-// app's light and dark tokens so it follows the site's theme toggle. Below sm
+// It is a drawn picture, not a capture: demo team Northline Music with made-up
+// artists. Redrawn 2026-12-24 (#1762) in the app's light look, one look in
+// both site themes, from screens that exist (the old one had columns that never
+// did). Below sm
 // it is the phone drawing; from sm up the wide one (ResponsiveProductShot
-// picks one per theme). If the Artists page changes, redraw all four.
+// picks one). If the drop page or the Artists tab changes, redraw both.
 const workspaceRoster: ProductShot = {
   light: "/images/product/workspace-roster.webp",
-  dark: "/images/product/workspace-roster-dark.webp",
+  dark: "/images/product/workspace-roster.webp",
   width: 2200,
   height: 1240,
 };
 const workspaceRosterPhone: ProductShot = {
   light: "/images/product/workspace-roster-phone.webp",
-  dark: "/images/product/workspace-roster-phone-dark.webp",
+  dark: "/images/product/workspace-roster-phone.webp",
   width: 716,
   height: 896,
 };
@@ -49,7 +48,7 @@ export function WorkspaceShotSection() {
           <ResponsiveProductShot
             desktop={workspaceRoster}
             phone={workspaceRosterPhone}
-            alt="The Urganize Artists page for Northline Music: several artists, each with a current drop at a different stage, and Harmattan Gold by Kanmi Gold opened in place with its pre-release, release and post-release progress and its next task."
+            alt="Urganize for a team running six artists: the Artists tab on a phone with each artist and their next drop and, on a wider screen, the plan for Harmattan Gold by Kanmi Gold with who has each task and when it is due."
             sizes="(min-width: 1440px) 1344px, (min-width: 1024px) calc(100vw - 80px), 100vw"
             className="h-auto w-full"
             fetchPriority="auto"

@@ -1,24 +1,24 @@
 'use client'
 
 import { useEffect } from 'react'
-import { ArrowUp, ChevronUp, Info, RotateCcw } from 'lucide-react'
+import { ArrowUp, ChevronUp, Info, Mic, Plus, RotateCcw } from 'lucide-react'
 import { Check, Collapse, Field, Stage, Stream, Text, Window, type Act } from '@urganize/stageshow'
 import './demo-loop.css'
 
-// The UrgAns demo loop (#956, item 5 of #951; founder approved the mock).
-// Northline Music demo team, fictional artists. Beats: the empty UrgAns
+// The Ask Chappi demo loop (#956, item 5 of #951; founder approved the mock).
+// Northline Music demo team, fictional artists. Beats: the empty
 // screen; a manager types a question and sends it; Thinking; the answer
 // streams in and ends on an offer; the confirmation card drops in under it;
 // the manager presses Assign, the button goes busy, then Assigned. The loop
 // resets through New chat, the way the product clears a thread.
 //
-// Loaded only by DemoLoop.tsx, client side. Colours live in demo-loop.css and
-// follow the site's theme toggle; `theme` only tells the kit which cursor and
-// shadows to draw.
+// Loaded only by DemoLoop.tsx, client side. Redrawn 2026-12-24 (#1762) to the
+// app's Ask Chappi screen: white glass over the day picture, one look in both
+// site themes.
 
-const Q = "What's still open on Golden Hour?"
+const Q = "What's still open on Harmattan Gold?"
 const A =
-  'Golden Hour by Kemi Vale goes out Friday 13 Nov. Two things are open: the cover art is with Dayo and due today, and the playlist pitch is due Friday with nobody on it. Want me to give the pitch to Ife?'
+  'Harmattan Gold by Kanmi Gold goes out Friday 26 Feb. Two things are open: the cover art is with Tobi and due today, and the playlist pitch is due Friday with nobody on it. Want me to give the pitch to Ada?'
 const WORDS = A.split(' ').length
 const PROMPTS = ["What's late this week?", 'Plan a new single', 'Write a status update']
 
@@ -74,7 +74,6 @@ async function script(a: Act<S>) {
 const COMPACT = { below: Infinity, width: 358, height: 580 }
 
 type Props = {
-  theme: 'light' | 'dark'
   /** The phone design. DemoLoop decides it with the same media query as the
    *  poster's <picture>, so the still and the loop always match. */
   compact: boolean
@@ -82,7 +81,7 @@ type Props = {
   onReady?: () => void
 }
 
-export default function DemoLoopScene({ theme, compact, onReady }: Props) {
+export default function DemoLoopScene({ compact, onReady }: Props) {
   // Two frames: one for the stage to measure its box, one to paint at scale.
   useEffect(() => {
     let second = 0
@@ -100,7 +99,7 @@ export default function DemoLoopScene({ theme, compact, onReady }: Props) {
       width={720}
       height={440}
       compact={compact ? COMPACT : undefined}
-      theme={theme}
+      theme="light"
       fill
       initial={initial}
       poster={POSTER}
@@ -110,7 +109,7 @@ export default function DemoLoopScene({ theme, compact, onReady }: Props) {
       className="urg-demo"
     >
       {(s) => (
-        <Window title="AI" className="urg-win">
+        <Window title="Ask Chappi" className="urg-win">
           <div className="urg-body">
             <div className="urg-head" data-on={s.sent || undefined}>
               <span className="urg-new" data-target="new-chat" data-cursor="pointer">
@@ -148,8 +147,8 @@ export default function DemoLoopScene({ theme, compact, onReady }: Props) {
                   <div className="urg-card__top">
                     <Info className="urg-card__icon" size={16} strokeWidth={1.75} />
                     <div>
-                      <div className="urg-card__title">Assign the playlist pitch to Ife</div>
-                      <div className="urg-card__detail">Golden Hour · due Fri 6 Nov</div>
+                      <div className="urg-card__title">Assign the playlist pitch to Ada</div>
+                      <div className="urg-card__detail">Harmattan Gold · due Fri 15 Jan</div>
                     </div>
                   </div>
                   <div className="urg-card__actions">
@@ -171,19 +170,25 @@ export default function DemoLoopScene({ theme, compact, onReady }: Props) {
             <Field
               className="urg-composer"
               value={s.draft}
-              placeholder="Ask AI…"
+              placeholder="Ask Chappi…"
               focused={s.focused}
               box={{ 'data-target': 'composer' }}
               leading={
+                <>
                 <span className="urg-scope">
-                  All releases
+                  All drops
                   <ChevronUp size={12} strokeWidth={2} />
                 </span>
+                <Plus size={14} strokeWidth={2} className="urg-mic" />
+                </>
               }
               trailing={
+                <>
+                <Mic size={15} strokeWidth={1.8} className="urg-mic" />
                 <span className="urg-send" data-target="send" data-cursor="pointer" data-ready={s.draft ? '' : undefined}>
                   <ArrowUp size={16} strokeWidth={2} />
                 </span>
+                </>
               }
             />
           </div>

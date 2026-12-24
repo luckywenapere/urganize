@@ -79,21 +79,20 @@ const compactBlocks = [
 ] as const;
 
 // The manager's-week still (#957, mock approved by the founder 2026-11-01).
-// A drawn picture, not a capture: the Artists page with its due and late
-// pills, and one teammate's card (the Team person panel) in front. Made-up
-// artists, drawn in the app's light and neutral dark tokens so it follows the
-// site's theme toggle. The ground around the window is transparent (filmed on
-// white and on black and matted), so the hero's glow shows through it. If the Artists page or the person panel changes,
-// redraw both.
+// A drawn picture, not a capture: Home with My tasks and Delegated, and one
+// teammate's card (the Team person panel) in front. Made-up artists. Redrawn
+// 2026-12-24 (#1762) in the app's light look, one look in both site themes.
+// The ground around the window is transparent, so the hero's glow shows
+// through it. If Home or the person panel changes, redraw both.
 const managerWeek: ProductShot = {
   light: "/images/product/manager-week.webp",
-  dark: "/images/product/manager-week-dark.webp",
+  dark: "/images/product/manager-week.webp",
   width: 1920,
   height: 1040,
 };
 const managerWeekPhone: ProductShot = {
   light: "/images/product/manager-week-phone.webp",
-  dark: "/images/product/manager-week-phone-dark.webp",
+  dark: "/images/product/manager-week-phone.webp",
   width: 716,
   height: 1000,
 };
@@ -163,7 +162,7 @@ export default function ForManagersPage() {
             <ResponsiveProductShot
               desktop={managerWeek}
               phone={managerWeekPhone}
-              alt="The Urganize Artists page: Kanmi Gold has 2 tasks due and 1 late, Hadiza Moon has 4 due. A card in front shows teammate Tobi Adeyemi: Final cover art for Kanmi Gold is late, Send press photos for Hadiza Moon is due Thursday."
+              alt="The Urganize Home page: the next drop is 7 days away and 9 tasks are with the team. A card in front shows teammate Tobi Ade with 5 tasks open and 1 late: Final cover art for Harmattan Gold, 2 days late."
               sizes="(min-width: 1024px) 944px, calc(100vw - 64px)"
               fetchPriority="auto"
             />

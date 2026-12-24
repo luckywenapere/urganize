@@ -190,7 +190,7 @@
   height: 14px;
   translate: -50% -50%;
   border-radius: 50%;
-  background: #6f9f84;
+  background: #1a1611;
   color: var(--urg-on-strong);
 }
 
@@ -210,7 +210,7 @@
   translate: -50% -50%;
   border-radius: 50%;
   border: 1.5px solid var(--ss-icon-faint);
-  background: var(--ss-surface);
+  background: #fbf9f4;
   transition: background 0.25s ease, border-color 0.25s ease, scale 0.2s ease, box-shadow 0.2s ease;
 }
 

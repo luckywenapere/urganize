@@ -2,7 +2,8 @@
 
 import { CalendarDays, Check as Tick, ChevronDown, CircleDot, Layers, UserRound, X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Avatar, Bar, Menu, Popover, Stage, States, type Act, type Rect, type Theme } from '@urganize/stageshow'
+import { Bar, Menu, Popover, Stage, States, type Act, type Rect } from '@urganize/stageshow'
+import { Face } from './Face'
 import './story.css'
 import './owner.css'
 
@@ -22,13 +23,13 @@ const poster: S = { ...initial, owner: true, date: true }
 const TEAM = ['Dami Okafor', 'Ife Bassey', 'Tolu Ade']
 const PICK = 1
 const DAYS = [
-  { d: 'M', n: 9 },
-  { d: 'T', n: 10 },
-  { d: 'W', n: 11 },
+  { d: 'M', n: 11 },
   { d: 'T', n: 12 },
-  { d: 'F', n: 13 },
-  { d: 'S', n: 14 },
-  { d: 'S', n: 15 },
+  { d: 'W', n: 13 },
+  { d: 'T', n: 14 },
+  { d: 'F', n: 15 },
+  { d: 'S', n: 16 },
+  { d: 'S', n: 17 },
 ]
 const DAY = 4
 
@@ -67,7 +68,7 @@ async function script(a: Act<S>) {
 
 const MENU_W = 228
 
-export default function OwnerDemo({ theme }: { theme: Theme }) {
+export default function OwnerDemo() {
   return (
     <Stage<S>
       width={560}
@@ -76,7 +77,7 @@ export default function OwnerDemo({ theme }: { theme: Theme }) {
       initial={initial}
       poster={poster}
       script={script}
-      theme={theme}
+      theme="light"
       play="once"
       cursor={{ at: { wide: { x: 480, y: 330 }, compact: { x: 300, y: 380 } } }}
       className="urg uo"
@@ -109,14 +110,14 @@ export default function OwnerDemo({ theme }: { theme: Theme }) {
                 <Field icon={<UserRound size={16} strokeWidth={1.75} />} target="owner" open={s.ownerMenu}>
                   <span className="uo-value">
                     <span className="uo-who" data-on={s.owner || undefined}>
-                      <Avatar name="Ife Bassey" size={22} />
+                      <Face name="Ife Bassey" />
                     </span>
                     <States align="start" value={s.owner ? 'on' : 'off'} states={{ off: <span className="uo-empty">Add an owner</span>, on: <span>Ife Bassey</span> }} />
                   </span>
                   <ChevronDown size={15} strokeWidth={1.75} className="uo-chev" />
                 </Field>
                 <Field icon={<CalendarDays size={16} strokeWidth={1.75} />} target="date" open={s.dateMenu}>
-                  <States align="start" value={s.date ? 'on' : 'off'} states={{ off: <span className="uo-empty">Add a date</span>, on: <span>Fri 13 Nov</span> }} />
+                  <States align="start" value={s.date ? 'on' : 'off'} states={{ off: <span className="uo-empty">Add a date</span>, on: <span>Fri 15 Jan</span> }} />
                   <ChevronDown size={15} strokeWidth={1.75} className="uo-chev" />
                 </Field>
                 <Field icon={<Layers size={16} strokeWidth={1.75} />}>Pre-release</Field>
@@ -139,7 +140,7 @@ export default function OwnerDemo({ theme }: { theme: Theme }) {
                 value={s.hover}
                 items={TEAM.map((name) => (
                   <span className="uo-person" key={name}>
-                    <Avatar name={name} size={22} />
+                    <Face name={name} />
                     <span className="uo-person__name">{name}</span>
                     <span className="uo-person__tick">{s.owner && name === TEAM[PICK] && <Tick size={14} strokeWidth={2.25} />}</span>
                   </span>
@@ -149,7 +150,7 @@ export default function OwnerDemo({ theme }: { theme: Theme }) {
             </Popover>
 
             <Popover show={s.dateMenu} origin="top left" className="uo-pop uo-week" style={below(date, 262)}>
-              <div className="uo-week__head">November</div>
+              <div className="uo-week__head">January</div>
               <div className="uo-week__days">
                 {DAYS.map((day, i) => (
                   <span key={day.n} className="uo-day" data-target={`day-${i}`} data-cursor="pointer" data-on={(s.date && i === DAY) || undefined}>

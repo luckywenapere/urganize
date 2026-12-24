@@ -1,7 +1,8 @@
 'use client'
 
 import { CalendarDays } from 'lucide-react'
-import { Avatar, Bar, Collapse, Count, Spinner, Stage, States, type Act, type Theme } from '@urganize/stageshow'
+import { Avatar, Bar, Collapse, Count, Spinner, Stage, States, type Act } from '@urganize/stageshow'
+import { Face } from './Face'
 import './story.css'
 import './plan.css'
 
@@ -22,10 +23,10 @@ const poster: S = { busy: false, built: true, weeks: 4, count: 18 }
 type Week = { label: string; release?: boolean; rows: { title: string; who: string }[] }
 
 const WEEKS: Week[] = [
-  { label: 'W8 · 2 Oct', rows: [{ title: 'Choose distributor', who: 'Dami Okafor' }, { title: 'Lock the master file', who: 'Ife Bassey' }] },
-  { label: 'W6 · 16 Oct', rows: [{ title: 'Brief designer on cover art', who: 'Tolu Ade' }] },
-  { label: 'W3 · 6 Nov', rows: [{ title: 'Pitch to curators', who: 'Ife Bassey' }] },
-  { label: 'Release · 27 Nov', release: true, rows: [{ title: 'Post the release', who: 'Tolu Ade' }] },
+  { label: '8 weeks to go · 1 Jan', rows: [{ title: 'Choose distributor', who: 'Dami Okafor' }, { title: 'Lock the master file', who: 'Ife Bassey' }] },
+  { label: '6 weeks to go · 15 Jan', rows: [{ title: 'Brief designer on cover art', who: 'Tolu Ade' }] },
+  { label: '3 weeks to go · 5 Feb', rows: [{ title: 'Pitch to curators', who: 'Ife Bassey' }] },
+  { label: 'Release · 26 Feb', release: true, rows: [{ title: 'Post the release', who: 'Tolu Ade' }] },
 ]
 // Running total as each week lands; the last one is the whole plan
 const COUNTS = [5, 9, 14, 18]
@@ -52,7 +53,7 @@ async function script(a: Act<S>) {
   await a.wait(2400)
 }
 
-export default function PlanDemo({ theme }: { theme: Theme }) {
+export default function PlanDemo() {
   return (
     <Stage<S>
       width={560}
@@ -61,7 +62,7 @@ export default function PlanDemo({ theme }: { theme: Theme }) {
       initial={initial}
       poster={poster}
       script={script}
-      theme={theme}
+      theme="light"
       play="once"
       cursor={{ at: { wide: { x: 470, y: 360 }, compact: { x: 300, y: 380 } } }}
       className="urg up"
@@ -87,7 +88,7 @@ export default function PlanDemo({ theme }: { theme: Theme }) {
                 <div className="up-form__row">
                   <span className="up-date">
                     <CalendarDays size={15} strokeWidth={1.75} />
-                    Fri 27 Nov
+                    Fri 26 Feb
                   </span>
                   <span className="up-make" data-target="make" data-cursor="pointer" data-busy={s.busy || undefined}>
                     <States
@@ -128,7 +129,7 @@ export default function PlanDemo({ theme }: { theme: Theme }) {
                       </span>
                       <span className="up-swap">
                         <Avatar plain size={22} className="up-swap__bar" />
-                        <Avatar name={r.who} size={22} className="up-swap__real" />
+                        <Face name={r.who} className="up-swap__real" />
                       </span>
                     </div>
                   ))}
