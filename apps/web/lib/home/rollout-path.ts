@@ -16,9 +16,10 @@
  *    visit ends for good once any activity on the drop is done, so a teammate
  *    leaving, or a team that never invites, never brings it back.
  *  - After that, the week (Monday to Sunday): the activities that are yours
- *    (isMyTask: given to you, or to nobody on a drop you own) on the drop's
- *    short main list (selectKeyTaskIds, the same pick as Home's list), with
- *    last week's late ones kept. The big step is the oldest late one,
+ *    (isMyTask: given to you, or to nobody on a drop you own) due that week,
+ *    all of them (Oyin, 24 Dec 2026, #1723), with last week's late ones kept
+ *    when they are on the drop's short main list (selectKeyTaskIds, the same
+ *    pick as Home's list). The big step is the oldest late one,
  *    otherwise the earliest due. An invite not yet sent and not put off this
  *    week is one more step at the end.
  *  - After release day, or with no drop coming, Home shows the plain list.
@@ -157,15 +158,15 @@ export function buildRolloutPath(input: RolloutPathInput): RolloutPath {
   const owned = new Set(releases.filter((entry) => entry.ownedByViewer).map((entry) => entry.id));
   const key = selectKeyTaskIds([...onDrop]);
   const mine = onDrop.filter(
-    (task) => key.has(task.id) && isMyTask(task, viewerId, owned) && !(isTaskClosed(task.status) && !isDone(task))
+    (task) => isMyTask(task, viewerId, owned) && !(isTaskClosed(task.status) && !isDone(task))
   );
   const dated = mine.flatMap((task) => {
     const due = dayOf(task.dueDate);
     return due ? [{ task, due }] : [];
   });
-  // Late work from last week stays; older late work lives in the plan.
+  // Late work from last week stays while it is on the short main list; the rest lives in the plan.
   const lateFrom = addDays(week.start, -7);
-  const late = dated.filter(({ task, due }) => isOpen(task) && due >= lateFrom && due < week.start);
+  const late = dated.filter(({ task, due }) => key.has(task.id) && isOpen(task) && due >= lateFrom && due < week.start);
   const thisWeek = dated.filter(({ due }) => due >= week.start && due <= week.end);
   const byDue = (a: { task: PathTask; due: string }, b: { task: PathTask; due: string }) =>
     a.due.localeCompare(b.due) || a.task.title.localeCompare(b.task.title);
