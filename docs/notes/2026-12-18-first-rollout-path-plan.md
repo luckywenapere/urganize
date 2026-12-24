@@ -31,7 +31,7 @@ This plan does not stand alone. It slots into these, in this order:
 1. **The rules, tested first.** `lib/home/rollout-path.ts`, pure, with `lib/home/rollout-path.test.ts` written before it. It answers:
    - which rollout the path follows: the nearest release day today or later that you are on, or one with no date yet;
    - the 4 first-visit steps and which are done: release day set, plan has activities, a second person on the team or an invite sent, any activity done. The first visit ends for good once any activity is done (review, 22 Dec), so a teammate leaving never brings it back;
-   - this week's activities that are yours (given to you, or given to nobody when you own the team) on the drop's short main list (the same pick as Home's list), Monday to Sunday by due date, with last week's late ones kept and older late ones left to the plan. An invite not yet sent is one more step at the end of the week;
+   - this week's activities that are yours (given to you, or given to nobody when you own the team), all of them, Monday to Sunday by due date (Oyin, 24 Dec 2026, #1723: until then only those on the drop's short main list, so old late work could fill the list and the path said "Nothing due this week"), with last week's late ones kept when they are on the short main list (the same pick as Home's list) and older late ones left to the plan. An invite not yet sent is one more step at the end of the week;
    - the one current step: the oldest late one, otherwise the earliest due;
    - when the card shows the path and when it goes back to the list (release day passed, or no rollout).
    "Not now" on the invite step is remembered per person in the browser, the way dismissals already are, and the step comes back the next week.
