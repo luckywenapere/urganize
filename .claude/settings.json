@@ -16,7 +16,7 @@
           },
           {
             "type": "command",
-            "command": "jq -r '.cwd // \".\"' | { read -r d; git -C \"$d\" config core.hooksPath .githooks; } 2>/dev/null || true",
+            "command": "jq -r '.cwd // \".\"' | { read -r d; node \"$(git -C \"$d\" rev-parse --show-toplevel)/scripts/install-hooks.mjs\"; } 2>/dev/null || true",
             "statusMessage": "Installing the pre-push check"
           }
         ]
