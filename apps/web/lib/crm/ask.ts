@@ -4,6 +4,8 @@
 // notes do not answer the question, and every answer is labelled as written
 // by AI on screen.
 
+import { readModelJson } from './model-json';
+
 export type AskNote = { ref: string; person: string; date: string; author: string; text: string };
 
 export const ASK_NOTES_MAX = 60;
@@ -45,7 +47,7 @@ export function buildAnswerMessages(question: string, notes: AskNote[], today: s
 
 export function parseAnswer(raw: string, refs: ReadonlySet<string>): CrmAnswer | null {
   try {
-    const data = JSON.parse(raw) as Record<string, unknown>;
+    const data = (readModelJson(raw) ?? {}) as Record<string, unknown>;
     if (typeof data.answer !== 'string' || typeof data.found !== 'boolean') return null;
     const answer = data.answer.replace(/\s*—\s*/g, ', ').trim().slice(0, 1500);
     if (!answer) return null;
@@ -82,7 +84,7 @@ export function buildSummaryMessages(subject: string, notes: AskNote[]): { role:
 
 export function parseSummary(raw: string): string | null {
   try {
-    const data = JSON.parse(raw) as Record<string, unknown>;
+    const data = (readModelJson(raw) ?? {}) as Record<string, unknown>;
     if (typeof data.summary !== 'string') return null;
     const summary = data.summary.replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').trim().slice(0, 600);
     return summary || null;

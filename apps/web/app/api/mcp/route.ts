@@ -28,6 +28,7 @@ import type { Db } from '@/lib/supabase/database';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { CURRENT_VERSION } from '@urganize/changelog';
+import { parseAdminEmails } from '@/app/api/admin/_shared';
 import { createAdminClient } from '@/app/api/_shared/auth';
 import { requireActiveAccount } from '@/app/api/_shared/paywall';
 import { afterResponse } from '@/lib/after-response';
@@ -38,6 +39,7 @@ import {
   buildPortableWorkspaceContext,
   buildReleaseContext,
 } from '@/lib/chappi/portable-context';
+import { CRM_MCP_TOOLS, isCrmMcpTool, runCrmMcpTool } from '@/lib/mcp/crm-tools';
 import { getMcpConfig, isMcpConnectEnabled, verifyMcpAccessKey } from '@/lib/mcp/config';
 import { extractBearerToken } from '@/lib/mcp/oauth';
 import { resolveMcpToken } from '@/lib/mcp/tokens-server';
@@ -101,6 +103,13 @@ type McpActor = {
   /** The credential to hand the REST-proxied tools, so they resolve as us. */
   authToken: string;
 };
+
+/** True when the account behind this call is one of ADMIN_EMAILS. */
+async function isAdminActor(adminClient: Db, userId: string): Promise<boolean> {
+  const { data } = await adminClient.auth.admin.getUserById(userId);
+  const email = data?.user?.email?.toLowerCase();
+  return Boolean(email && parseAdminEmails().includes(email));
+}
 
 /**
  * Which account is calling.
@@ -168,7 +177,9 @@ export async function POST(request: NextRequest) {
   }
 
   if (method === 'tools/list') {
-    return NextResponse.json(jsonRpcResult(id, { tools: getMcpToolDescriptors() }));
+    // The CRM tools are listed for our own admins only (lib/mcp/crm-tools.ts).
+    const extra = (await isAdminActor(adminClient, actor.userId)) ? CRM_MCP_TOOLS : [];
+    return NextResponse.json(jsonRpcResult(id, { tools: [...getMcpToolDescriptors(), ...extra] }));
   }
 
   // ── Resources ────────────────────────────────────────────────────────────
@@ -251,6 +262,19 @@ export async function POST(request: NextRequest) {
 
   if (method === 'tools/call') {
     const name = typeof params.name === 'string' ? params.name : '';
+    // Ours only. Anyone else gets the same answer as for a tool that does not exist.
+    if (isCrmMcpTool(name) && (await isAdminActor(adminClient, actor.userId))) {
+      try {
+        const result = await runCrmMcpTool(adminClient, actor.userId, name, params.arguments);
+        return NextResponse.json(jsonRpcResult(id, toolResultToMcp(result)));
+      } catch (toolError) {
+        console.error(`[mcp] tools/call "${name}" failed:`, toolError);
+        return NextResponse.json(
+          jsonRpcResult(id, { content: [{ type: 'text', text: 'The CRM could not be read or saved. Check it before trying again.' }], isError: true })
+        );
+      }
+    }
+
     if (!isMcpToolName(name)) {
       return NextResponse.json(
         jsonRpcError(id, JSON_RPC_INVALID_PARAMS, `Unknown tool: ${name || '(none)'}`)
