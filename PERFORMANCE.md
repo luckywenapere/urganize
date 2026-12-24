@@ -49,7 +49,8 @@ What was wrong, and the rules that follow:
 - **The phone frame comes with the workspace; its tabs do not.** `SwipeFrame` is
   a plain import in `WorkspaceFrame`. As a `next/dynamic` it was asked for only
   after React took over. Artists, Team, Assistant, Sessions and Settings are
-  separate downloads that start once Home is up.
+  separate downloads that start once Home's work has arrived, or after four
+  seconds (v1.334.12; before that they shared the line with it, about 0.2 s).
 - **`next/dynamic` without `loading` has no boundary of its own.** Whatever is
   above it waits for the download. In the frame that held back the whole screen,
   so every `dynamic()` in `SwipeFrame` and `WorkspaceFrame` that is not already
@@ -70,6 +71,11 @@ Guards: `lib/shared-chain-guard.test.ts` ("Home carries only its own code"),
 What is left on a first open is about 2.7 s of download on this line and 1.5 s
 of the phone running the code. Until then the page shows the wallpaper and the
 old bottom bar, not Home's outline.
+
+The next real step is the wait for sign-in: Home's work is only asked for after
+the session, profile and plan checks have answered one after another (about 1 s
+here, longer against production). Asking earlier means changing `checkAuth`, where
+two session reads at once can sign a person out, so it is not a speed tweak.
 
 ## Architecture notes
 

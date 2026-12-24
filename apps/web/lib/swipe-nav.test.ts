@@ -156,6 +156,12 @@ describe('flag isolation (guard)', () => {
     }
   });
 
+  it('downloads the other tabs after the work on screen has arrived, or after four seconds', () => {
+    const pager = readFileSync(join(web, 'components/shell/swipe/SwipePager.tsx'), 'utf8');
+    expect(pager).toMatch(/const waitingForWork = useReleaseStore\(\(state\) => state\.isInitialLoading\)/);
+    expect(pager).toMatch(/if \(waitingForWork\) \{\s*const timer = window\.setTimeout\(mountAll, 4000\)/);
+  });
+
   it('keeps the old chrome as the default branch', () => {
     expect(frame).toMatch(/if \(swipeNav && showWorkspaceChrome\)/);
     expect(frame).toMatch(/<BottomBar showHelp=\{showHelpMenu\} \/>/);

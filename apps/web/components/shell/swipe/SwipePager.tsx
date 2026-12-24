@@ -19,6 +19,7 @@ import {
 } from '@/lib/swipe-nav';
 import { isEdgeStart } from '@/lib/swipe-edge';
 import { prefersReducedMotion } from '@/lib/home-chat-glide';
+import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
 import { useTabMemoryStore } from '@/stores/useTabMemoryStore';
 import { useSettingsPageStore } from '@/stores/useSettingsPageStore';
@@ -88,6 +89,7 @@ export function SwipePager({ panes, layout = 'two' }: { panes: Partial<Record<Sw
   // Pages mount on first need: the one on screen at once, the others when idle
   // or the moment a finger starts to move.
   const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set([swipeTabIndex(routeTab, layout)]));
+  const waitingForWork = useReleaseStore((state) => state.isInitialLoading);
   const setGo = useSwipeNavStore((state) => state.setGo);
   const router = useRouter();
   // Set when a swipe or a tab tap brings Home back while it remembers a rollout
@@ -193,16 +195,29 @@ export function SwipePager({ panes, layout = 'two' }: { panes: Partial<Record<Sw
     animateTo(index, { push: false });
   }, [routeTab, animateTo, layout]);
 
-  // First paint at the right page, then the other pages when the browser is idle.
+  // First paint at the right page.
   useEffect(() => {
     paint(position.current);
+    return () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    };
+  }, [paint]);
+
+  // Then the other pages, when the browser is idle and the work on this one has
+  // arrived: their code would share a slow line with it (#1786). Four seconds at
+  // most, so a load that never answers does not hold them. A swipe or a tap
+  // mounts what it needs at once either way.
+  useEffect(() => {
+    if (waitingForWork) {
+      const timer = window.setTimeout(mountAll, 4000);
+      return () => window.clearTimeout(timer);
+    }
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
     const handle = idle ? idle(mountAll) : window.setTimeout(mountAll, 600);
     return () => {
       if (!idle) window.clearTimeout(handle);
-      if (frame.current !== null) cancelAnimationFrame(frame.current);
     };
-  }, [mountAll, paint]);
+  }, [mountAll, waitingForWork]);
 
   // Pinned to the committed page (URG-380 hotfix). The track moves only by
   // transform, so the viewport and each pane must never scroll sideways. A
