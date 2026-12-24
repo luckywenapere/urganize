@@ -25,6 +25,7 @@ Password for every seeded and test account: `Local-rz4BgKBeRTFyxF` (local only; 
 | Email | What it is |
 |---|---|
 | `owner@test.localhost` | Approved owner of "Test Owner's Team" (14-day team trial), artist "Test Artist", rollout "First Light" (single, 30 days out, 4 tasks) |
+| `lapsed@test.localhost` | Approved owner of "Lapsed Team", whose trial ended yesterday with no plan. Lands on the plan page |
 | `invited@test.localhost` | No account. Pending invite (role admin, shown as "manager") to the owner's team. Sign up with it to see the Join card. Link: `/invite/accept?token=00000000-0000-4000-a000-0000000000a1` |
 | `tester1@test.localhost` … `tester20@test.localhost` | No account. Each has an open founder invite, so sign-up passes the closed sign-up gate |
 | `waiting@test.localhost` | No account, same kind of invite. Use it for "I'm joining someone's team" |

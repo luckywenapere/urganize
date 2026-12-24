@@ -46,4 +46,4 @@ Once, a dev server stopped while another started (a manual kill during a test) l
 ## Not done
 
 - The promo-kit recorder (the curator video pipeline) lives on the founder's laptop, not in this repo, so nothing here was built from it. This is a separate, smaller tool for checking screens.
-- No video, and no flows for sign-up, the plan wall or other accounts yet.
+- No video. (Sign-up and the plan page got flows on 2026-12-24, #1767.)

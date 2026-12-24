@@ -14,7 +14,7 @@ This file holds only what applies to every session: strategy, principles, the st
 - **Read when relevant:**
   - Database types, `pnpm db:types` and the typed Supabase client: `docs/notes/2026-12-16-database-types.md`
   - Feature flags: every flag, its default and the cut list are in `packages/config/feature-flags.json`, held to the code by a test: `docs/notes/2026-12-16-feature-flags.md`
-  - Seeing a change in the real app: `pnpm verify <flow>` saves phone and desktop screenshots and the errors from the LOCAL app: `docs/notes/2026-12-16-pnpm-verify.md`
+  - Seeing a change in the real app: `pnpm verify <flow>` saves phone and desktop screenshots and the errors from the LOCAL app: `docs/notes/2026-12-16-pnpm-verify.md`. The `verify` skill says when to run it and what to try
   - Scope, what is in or out, the sanctioned expansions: `docs/notes/v1-scope.md`
   - AI providers, models, UrgAns transport, the confirmation gate: `docs/notes/ai-integration.md` (and the model router note)
   - Hosting, Vercel limits, crons, the deploy rate limit: `docs/notes/deployment.md`

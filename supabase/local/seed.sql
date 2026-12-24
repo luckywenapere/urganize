@@ -8,6 +8,8 @@
 --   owner@test.localhost    approved owner of "Test Owner's Team" (14-day team
 --                           trial), with the artist "Test Artist" and the
 --                           rollout "First Light" (single, 30 days out, 4 tasks)
+--   lapsed@test.localhost   approved owner of "Lapsed Team", whose trial ended
+--                           yesterday with no plan: lands on the plan page
 --   invited@test.localhost  NO account: a pending invite (role admin = Manager)
 --                           to the owner's team. Sign up with this address to
 --                           test the Join card. Invite link:
@@ -85,6 +87,57 @@ values (
   '00000000-0000-4000-a000-000000000010',
   '00000000-0000-4000-a000-000000000001',
   'owner@test.localhost', 'owner', 'active', now() - interval '10 days', now() - interval '10 days'
+);
+
+-- ── A team whose trial has ended, with no plan (#1767): sees the plan page ──
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, last_sign_in_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+) values (
+  '00000000-0000-0000-0000-000000000000',
+  '00000000-0000-4000-a000-000000000002',
+  'authenticated', 'authenticated',
+  'lapsed@test.localhost',
+  extensions.crypt('Local-rz4BgKBeRTFyxF', extensions.gen_salt('bf')),
+  now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"name":"Ada Lapsed","full_name":"Ada Lapsed"}'::jsonb,
+  now() - interval '20 days', now(), now() - interval '1 day',
+  '', '', '', '', '', '', '', ''
+);
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
+values (
+  '00000000-0000-4000-a000-000000000002',
+  '00000000-0000-4000-a000-000000000002',
+  jsonb_build_object('sub', '00000000-0000-4000-a000-000000000002', 'email', 'lapsed@test.localhost',
+                     'email_verified', true, 'phone_verified', false),
+  'email', now(), now(), now()
+);
+
+insert into public.profiles (
+  id, name, email, role, onboarding_completed, onboarding_step, onboarding_persona,
+  onboarding_completed_at, access_approved_at, access_source
+) values (
+  '00000000-0000-4000-a000-000000000002', 'Ada Lapsed', 'lapsed@test.localhost', 'manager',
+  true, 3, 'music_manager', now() - interval '20 days', now() - interval '20 days', 'admin'
+);
+
+insert into public.workspaces (id, owner_id, name, trial_started_at, trial_ends_at, created_at)
+values (
+  '00000000-0000-4000-a000-000000000011',
+  '00000000-0000-4000-a000-000000000002',
+  'Lapsed Team',
+  now() - interval '15 days', now() - interval '1 day', now() - interval '20 days'
+);
+
+insert into public.workspace_members (workspace_id, user_id, email, role, status, invited_at, joined_at)
+values (
+  '00000000-0000-4000-a000-000000000011',
+  '00000000-0000-4000-a000-000000000002',
+  'lapsed@test.localhost', 'owner', 'active', now() - interval '20 days', now() - interval '20 days'
 );
 
 -- ── Artist and one rollout with a few tasks ─────────────────────────────────
