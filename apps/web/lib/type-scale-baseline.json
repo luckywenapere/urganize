@@ -991,10 +991,6 @@
     "size": 1,
     "mono": 1
   },
-  "components/pitching/PitchComposer.tsx": {
-    "size": 2,
-    "mono": 1
-  },
   "components/pitching/PitchDeskParts.tsx": {
     "size": 3,
     "mono": 0
@@ -1562,10 +1558,6 @@
   "components/workspace/PlanViewToggle.tsx": {
     "size": 1,
     "mono": 0
-  },
-  "components/workspace/ReleaseDeliveredMark.tsx": {
-    "size": 1,
-    "mono": 1
   },
   "components/workspace/RolloutCoverTile.tsx": {
     "size": 1,

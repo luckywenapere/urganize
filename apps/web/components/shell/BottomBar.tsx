@@ -88,7 +88,7 @@ const TAB_ICON: Record<string, IconComponent> = {
  * Since 2026-10-14 the sheet ends with the same help rows as the desktop
  * account menu (Report an issue, Docs, Get help, Community, and the rollout
  * replay when there is one), read from the one list in HelpMenu.tsx and behind
- * the same showHelpMenu gate AppShell hands WorkspaceMenu.
+ * the showHelpMenu gate.
  *
  * Since 2026-10-17 (founder call, approved mock) the sheet is three rows:
  * Relationships, Opportunities and Settings, with Help as a quiet footer line

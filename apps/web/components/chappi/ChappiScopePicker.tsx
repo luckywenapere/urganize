@@ -72,7 +72,7 @@ export function ChappiScopePicker({
     ? releases.find((release) => release.id === scopedReleaseId) ?? null
     : null;
 
-  // Outside-click close — mousedown, matching WorkspaceMenu/HelpMenu.
+  // Outside-click close, on mousedown.
   useEffect(() => {
     if (!open) return;
     const handler = (event: MouseEvent) => {

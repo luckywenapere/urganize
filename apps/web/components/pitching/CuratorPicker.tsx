@@ -8,7 +8,7 @@
 // story, and "Your kit goes with it". One button: Send pitch. On a phone the
 // sheet rises from the bottom; from `lg` it is a panel on the right.
 //
-// Why it replaced PitchComposer here: the audit found one outside pitch ever
+// Why it replaced the old composer (PitchComposer, deleted) here: the audit found one outside pitch ever
 // sent, and the composer sent a bare song link with an empty note. The kit is
 // now attached (its link is the note's last line, so it reaches the curator in
 // the inbox and in the email alike, with no new column), and the note starts

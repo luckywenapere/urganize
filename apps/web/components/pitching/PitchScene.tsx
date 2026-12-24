@@ -4,11 +4,10 @@
 // workspace's activity slot like every other release scene.
 //
 // Two halves: what has been sent for this release (with each curator's answer)
-// and a composer for sending the next one.
+// and the curator picker for sending the next one.
 //
-// Since 2026-09-09 both halves are shared components — SentPitchRow and
-// PitchComposer — because /push renders the same things across
-// every release. This file is the release-scoped shell over them: it owns the
+// Since 2026-09-09 the halves are shared components, because /push renders the
+// same things across every release. This file is the release-scoped shell over them: it owns the
 // scene cache read and the per-release waiting count, and nothing else. The
 // behaviour is deliberately unchanged from before the extraction.
 //

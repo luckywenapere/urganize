@@ -101,22 +101,6 @@ describe('the page bar', () => {
   });
 });
 
-describe('the account menu', () => {
-  const menu = read('components', 'app', 'WorkspaceMenu.tsx');
-
-  it('shows credits as one row to the history, warm when low, nothing when unknown', () => {
-    expect(menu).toContain('href="/funds"');
-    expect(menu).toContain("credits.low ? 'text-status-warning'");
-    expect(menu).toContain('{credits ? (');
-    expect(menu).toContain('{credits?.low ? (');
-  });
-
-  it('holds the help rows behind the showHelp gate', () => {
-    expect(menu).toContain('useHelpMenuGroups()');
-    expect(menu).toContain('showHelp ? helpGroups.flat() : []');
-  });
-});
-
 describe('the app shell', () => {
   const shell = read('components', 'app', 'AppShell.tsx');
   // The chrome itself is the workspace frame's (URG-314 batch 7).

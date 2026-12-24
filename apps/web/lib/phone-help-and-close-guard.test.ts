@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Two phone-only pieces (2026-10-14, founder call):
- *  - the More sheet carries the desktop account menu's help rows, read from the
- *    one list in HelpMenu.tsx behind the same showHelpMenu gate;
+ *  - the More sheet carries the same help rows as Settings on a computer, read
+ *    from the one list in HelpMenu.tsx, behind the showHelpMenu gate;
  *  - the notifications panel has a visible Close button below lg, and closing
  *    on purpose hands focus back to the bell (or More, where the bell is hidden).
  * Read from the source, since there are no component tests in this repo.
@@ -16,18 +16,17 @@ const strip = (text: string) =>
   text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 const read = (...parts: string[]) => strip(readFileSync(join(WEB, ...parts), 'utf8'));
 
-describe('the More sheet has the account menu’s help rows', () => {
+describe('the More sheet has the same help rows as Settings on a computer', () => {
   const bar = read('components', 'shell', 'BottomBar.tsx');
-  const menu = read('components', 'app', 'WorkspaceMenu.tsx');
+  const desk = read('components', 'settings', 'desk', 'SettingsDesk.tsx');
   // The chrome is mounted by the workspace frame (URG-314 batch 7), with the
   // same showHelpMenu rule AppShell used.
   const shell = read('components', 'app', 'WorkspaceFrame.tsx');
 
-  it('reads the same help list as the desktop account menu', () => {
-    expect(menu).toContain('useHelpMenuGroups()');
+  it('reads the same help list as Settings on a computer', () => {
+    expect(desk).toContain('useHelpMenuGroups()');
     expect(bar).toContain("import { useHelpMenuGroups } from '@/components/app/HelpMenu';");
     expect(bar).toContain('const helpItems = showHelp ? helpGroups.flat() : [];');
-    expect(menu).toContain('const helpItems = showHelp ? helpGroups.flat() : [];');
   });
 
   it('defines no help labels or links of its own', () => {
@@ -36,7 +35,7 @@ describe('the More sheet has the account menu’s help rows', () => {
     }
   });
 
-  it('sits behind the same showHelpMenu gate AppShell gives WorkspaceMenu', () => {
+  it('sits behind the showHelpMenu gate', () => {
     expect(shell).toContain('<Sidebar userName={workspaceUserName} showHelp={showHelpMenu} />');
     expect(shell).toContain('<BottomBar showHelp={showHelpMenu} />');
   });
