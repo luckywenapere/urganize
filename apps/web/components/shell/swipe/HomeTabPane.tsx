@@ -26,6 +26,7 @@ import { useWorkspaceIdentityStore } from '@/stores/useWorkspaceIdentityStore';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { clearPlanStarted, readActed, readPlansStarted } from '@/lib/home/rollout-path-acted';
 import { newlyDoneSteps, pathStepName, plansMade, whoActed, whoMadePlan } from '@/lib/home/rollout-path-events';
+import { markPathViewed } from '@/lib/home/rollout-path-viewed';
 import { showMain } from './main-thread';
 import { TeamFeedCard } from './TeamFeedCard';
 
@@ -142,16 +143,13 @@ export function HomeTabPane({ active }: { active: boolean }) {
   // team and what this browser remembers have loaded, or loading alone would
   // look like a step getting done.
   const countReady = workLoaded && browserReadFor === viewerId && teamLoadedFor === viewerId && viewerId !== '';
-  const viewedRef = useRef<string | null>(null);
   const seenPathRef = useRef<typeof path>(null);
 
-  // Viewed: once per drop and phase, and only with Home on screen (the pager
+  // Viewed: once per drop and phase in this browser, and only with Home on screen (the pager
   // also mounts this page behind the other tabs).
   useEffect(() => {
     if (!countReady || !active || !path) return;
-    const seenKey = `${path.releaseId}:${path.phase}`;
-    if (viewedRef.current === seenKey) return;
-    viewedRef.current = seenKey;
+    if (!markPathViewed(viewerId, path.releaseId, path.phase)) return;
     captureAnalyticsEvent({
       name: 'rollout_path_viewed',
       properties: {
@@ -161,7 +159,7 @@ export function HomeTabPane({ active }: { active: boolean }) {
         drops: path.others.length + 1,
       },
     });
-  }, [active, countReady, path]);
+  }, [active, countReady, path, viewerId]);
 
   // Step done: a step that turned done since the last look, and how.
   useEffect(() => {
