@@ -4,459 +4,281 @@ This file is the source of truth for AI coding assistants working in this reposi
 
 ---
 
-## How this file is organised (2026-10-22)
+## How this file is organised (2026-10-22, shortened 2026-12-24)
 
-This file holds only what applies to every session: strategy, principles, the stack, conventions, known issues, how to deploy and version. Everything about one feature (how it works, why, its traps, what was verified) lives in its own file under `docs/notes/`, indexed in `docs/notes/README.md`.
+This file holds only rules that apply to every session. Everything about one feature (how it works, why, its traps, what was verified) lives in its own file under `docs/notes/`, indexed in `docs/notes/README.md`. The long version of this file, with the history behind each rule, is `docs/notes/2026-12-24-claude-md-long-version.md`.
 
 - **Before you touch a feature, read its note.** Search `docs/notes/README.md`, or grep `docs/notes/` for the feature name, flag, route or table name. Notes record traps that the code alone does not show.
-- **Text in this file or in a note that says "above", "below", "at the end of this file" or "see the X section"** points at the old single file. Find X by its heading in `docs/notes/README.md`.
-- **New feature notes go in a new `docs/notes/YYYY-MM-DD-slug.md` file plus one line in the index**, never as a new section here. Keep this file under about 80,000 characters. Add a rule here only if every session needs it.
+- **A code comment or note that points at a section of this file you cannot find** means the long version, or the note with that heading in `docs/notes/README.md`.
+- **New feature notes go in a new `docs/notes/YYYY-MM-DD-slug.md` file plus one line in the index**, never here. Keep this file under about 40,000 characters: a rule goes in only if every session needs it, in one or two sentences, with the story in a note.
 - **Read when relevant:**
+  - Who can see what, and what always needs Oyin's yes: `docs/SECURITY.md`
+  - Working alone, overnight or on a schedule: `docs/notes/2026-12-24-unattended-work.md`
   - Database types, `pnpm db:types` and the typed Supabase client: `docs/notes/2026-12-16-database-types.md`
-  - Feature flags: every flag, its default and the cut list are in `packages/config/feature-flags.json`, held to the code by a test: `docs/notes/2026-12-16-feature-flags.md`
-  - Seeing a change in the real app: `pnpm verify <flow>` saves phone and desktop screenshots and the errors from the LOCAL app: `docs/notes/2026-12-16-pnpm-verify.md`. The `verify` skill says when to run it and what to try
+  - Feature flags (every flag, its default and the cut list are in `packages/config/feature-flags.json`, held to the code by a test): `docs/notes/2026-12-16-feature-flags.md`
+  - Seeing a change in the local app: `docs/notes/2026-12-16-pnpm-verify.md` and the `verify` skill
   - Scope, what is in or out, the sanctioned expansions: `docs/notes/v1-scope.md`
-  - AI providers, models, UrgAns transport, the confirmation gate: `docs/notes/ai-integration.md` (and the model router note)
+  - AI providers, models, UrgAns transport, the confirmation gate: `docs/notes/ai-integration.md`
   - Hosting, Vercel limits, crons, the deploy rate limit: `docs/notes/deployment.md`
-  - Build phases and current status: `docs/notes/v1-build-sequence-and-current-progress.md`, `docs/notes/working-notes.md`
-  - Paywall and billing history: `docs/notes/resolved-v1-blockers.md`, plus the pricing and trial notes
+  - Web, mobile and desktop architecture: `docs/notes/2026-09-29-multi-platform-architecture.md`
+  - Speed, and the size budget each page is held to: `PERFORMANCE.md`
+  - Build phases and status: `docs/notes/v1-build-sequence-and-current-progress.md`, `docs/notes/working-notes.md`
+  - Paywall and billing: `docs/notes/resolved-v1-blockers.md`, `docs/notes/2026-11-08-pricing-v4.md`, `docs/notes/2026-11-14-card-trial-abroad.md`
 
 ---
 
 ## Company strategy comes first (2026-10-02)
 
-**Read `docs/strategy/company-strategy.md` before this file.** It is a copy of the founder's "Urganize Company Strategy & Operating System" (dated 2026-10-01), and that document says of itself: "If another page disagrees with this one, this one wins until it is changed here." So on strategy, who we sell to, pricing, product shape, metrics and priorities, the strategy doc outranks everything below, including the v1 scope list and the architectural principles. This file still governs HOW to build: conventions, guards, deploys, flags, and the record of what was built and why.
+**Read `docs/strategy/company-strategy.md` before this file.** On strategy, who we sell to, pricing, product shape, metrics and priorities, it outranks everything below, including the v1 scope list and the principles. This file governs HOW to build. It is a word-for-word copy of the founder's document: refresh it from the source, never edit it on its own. Strategy changes are agreed at the founder's Monday review, not in a coding session.
 
-The copy is word for word. If the founder's document changes, refresh the copy from it; do not edit the copy on its own. One exception, 2026-10-10: the founder's name changed from Lucky to Oyin and the copy was updated to match on his instruction, so the source document needs the same one-word change to stay word for word. Changes to the strategy itself are agreed at the founder's Monday review and logged in the company's Major Decisions Archive, not decided in a coding session.
-
-**The test a feature has to pass now** (the doc's product rule): it earns a sprint if it moves weekly active paying teams or the second-release rate. "Does it serve a release?" is still a good question, but it is no longer the whole test.
+**The test a feature has to pass:** it earns a sprint if it moves weekly active paying teams or the second-release rate.
 
 ### What the strategy doc changes in this file
 
-1. **Who we sell to.** It supersedes "Target user for v1" below. First: artist managers running more than one artist, small management teams and small labels. Second: independent artists. Rule: sell to the manager, serve the artist, speak to the ecosystem. Nigeria first, priced in naira.
-2. **The product has six areas**: Home, Catalogue, Relationships (CRM), Opportunities, UrgAns, Audience. Catalogue and UrgAns exist. Relationships, Opportunities and Audience are not built. **Shows was removed 2026-10-17 (founder call):** every Shows page, API, component, store, UrgAns tool and nav entry (events, setlists, DJ packs, run of show, the songs catalogue) is deleted from the code, `/dashboard/shows*` redirects to `/dashboard`, and the nine Shows tables and their rows and files are KEPT untouched (no migration). Deleting an artist now also deletes that artist's show rows (`deleteArtistShows` in `lib/artists-server.ts`) instead of refusing. **Song upload was removed the same day:** Urganize does not take audio; the team sends the master to the distributor from their own files, and new `audio` asset uploads are refused. **Files went to cover art only the same day (v1.156.3, founder approved mocks "cuts-3"):** `NEXT_PUBLIC_FEATURE_FILES` is forced off in `lib/cut-features.json`, `UPLOADABLE_ASSET_CATEGORIES` is `['cover_art']` (old rows of every category still list; enum unchanged), and the Distribute handoff shows only Cover art and Metadata (`SHOWN_HANDOFF_ITEMS`; `master` stays a key so old records and tasks read). **The standalone press kit was hidden the same day (v1.156.3):** no artist-page bar, Settings fold, search words, post-plan prompt or nav tip; `/dashboard/press-kits*` redirects to Artists. The flag `NEXT_PUBLIC_FEATURE_PRESS_KITS` stays ON because Pitch this! (Copy kit link), the public `/k` pages, directory profile facts and UrgAns kit tools run on it. The artist's short bio and contact email are edited inline in Pitch this!'s About row (`PUT /api/releases/[id]/pitch-kit/artist`, `saveReleaseKitArtist`), which makes the kit on first edit and, when the kit is live, also writes those two sections' `published_content`. Read the Events, Song upload and Shows sections below as history.
-3. **Four out-of-scope lines are now committed direction, not v2**, because the strategy doc names them:
-   - Sync licensing (part of Opportunities: deals, grants, sync, brands and partnerships).
-   - Analytics dashboards (part of Audience: fan capture, streaming and social analytics).
-   - Third-party music platform integrations, for distribution ordered inside the rollout (partner: Therealmusicdistro, agreement signed; user price is partner price plus our margin, paid through Paystack) and for the streaming and social data Audience needs.
-   - The rest of the out-of-scope list stands until the strategy doc says otherwise.
+1. **Who we sell to.** First: artist managers running more than one artist, small management teams and small labels. Second: independent artists. Sell to the manager, serve the artist, speak to the ecosystem. Nigeria first, priced in naira.
+2. **The product has six areas**: Home, Catalogue, Relationships (CRM), Opportunities, UrgAns, Audience. **Removed on 2026-10-17 (founder call):** the old Shows pages, code and tools (their tables and rows are kept, untouched), general song and file uploads (Files takes cover art only), and the standalone press kit page. `NEXT_PUBLIC_FEATURE_PRESS_KITS` stays ON because Pitch this!, the public `/k` pages and UrgAns run on it. Some of this has come back in a new shape (songs you pitch, a show project type), so read the feature's note before you call something gone. There is one song object, a `record_songs` row with its audio in `song_files`: do not add a second song table.
+3. **Committed direction, not v2:** sync licensing (in Opportunities), analytics (in Audience), distribution ordered inside the rollout (partner: Therealmusicdistro) and streaming and social data for Audience. Each still has to earn a sprint and starts behind a flag that is off. The rest of the out-of-scope list stands.
+4. **Group is a plan** (custom price, for distributors and multi-label groups), and Group teams count as paying teams.
+5. **Credits without a plan unlock the AI only** (founder call, 2026-11-10, #1164). A team with no plan is walled, or read-only after a paid lapse, whatever its balance.
+6. **The directory**: search is open to every plan, trials included. Unclaimed profiles are allowed, built only from credits already on a released release's public credit link, and removed on request. The app asks people to publish their profile right after their first release plan.
+7. **"Interaction app" is internal only** and never goes into copy.
 
-   Committed is not the same as "build it now". Each still has to earn a sprint under the rule above, and ships behind a flag that starts off, like everything else here.
-4. **Group is a plan again** (custom price, for distributors and multi-label groups), and Group teams count as paying teams. The code removed it on 2026-09-09; see the fixes list.
-5. **Credits-only accounts are a real way to use Urganize**: no monthly fee, Solo features, ₦30 a credit. **Changed 2026-11-10 (founder call, #1164): credits without a plan unlock the AI only.** A team with no plan is walled (or read-only after a paid lapse) whatever its balance and uses UrgAns on credits from the wall. The `credits_only` access state, `isFundedForAccess` and `couldBeCreditsOnly` are gone. The strategy doc needs the same change at the Monday review.
-6. **The directory**: search is open to every plan, Solo and trials included; seeded, unclaimed profiles are allowed (built only from credits already on a released release's public credit link, removed on request); and the app asks people to publish their profile right after their first release plan.
-7. **Copy**: the doc's one-liner is "Urganize is where music teams do everything after the music is made". Since 2026-10-17 (founder approved, URG-344) the product's own copy says "Urganize is where music teams plan every release and deliver it on time" instead, to follow the homepage v2 hero; the strategy doc copy is left word for word until the founder changes the source. "Interaction app" is internal only and never goes into copy.
+**One definition, so it is not invented twice:** "has this release happened" is `lib/recap-eligibility.ts` (release date passed, or every task done), and WHEN is `releaseLiveAt` in `lib/scoreboard.ts`. Nothing writes a `released` status. Do not add a third definition.
 
-### Where the code disagrees with the strategy doc (not fixed yet)
-
-Found on 2026-10-02. Items 1 to 10 are fixed, decided or reversed since; item 11 is partly built (distribution hand-off, referral code and referral credits built, crypto payments not built). The table is in `docs/notes/2026-10-02-code-vs-strategy-doc.md` (moved 2026-12-16, #1596).
-
-**One definition the scoreboard will need, recorded so it is not invented twice:** the doc's second-release rate counts from when a release "goes live", and nothing in this product writes a `released` status. `lib/recap-eligibility.ts` (release date passed, or every task done) is the product's existing answer to "has this release happened", and the Urganize Directory already reuses it for the same reason. Use it, or get a different definition from the founder, but do not add a third. (The scoreboard uses it: `releaseLiveAt` in `lib/scoreboard.ts` is the same rule, answering WHEN rather than yes or no.)
-
----
-
+Where the code still disagrees with the strategy doc: `docs/notes/2026-10-02-code-vs-strategy-doc.md`.
 
 ### Build order after the credits sprint (2026-10-02, founder)
 
-Five phases, one at a time, each behind its own flag, each reversible, nothing deleting or rewriting user data. A phase is not started until the one before it has passed its checklist and a real team has used it. The founder approved the Phase 0 audit and these answers on 2026-10-02:
+Five phases, one at a time, each behind its own flag, each reversible, nothing deleting or rewriting user data. A phase does not start until the one before it has passed its checklist and a real team has used it. The code is current reality.
 
-1. **Catalogue** (artist, then releases, then each release's record). New artist pages at `/dashboard/artists`. The standing EPK stays one per artist; a release snapshots it when the release counts as delivered (the same rule as `lib/recap-eligibility.ts`).
-2. **Relationships**, built ON the directory, not beside it. One person, one profile (`person_profiles`, extended so `user_id` can be empty until the person claims it), plus a private per-team layer. Unclaimed profiles come from being credited on a task, pitched, sent songs for a show, or added by hand. Dedupe on email, then phone, then exact name plus role, and never merge on name alone.
-3. **Opportunities**, as the strategy doc defines it: what a team can pursue (deals, grants, sync, brands, partnerships). Hiring stays in Relationships through the existing work requests and joins later as one more kind. The money flow for hired work is its own spec.
+1. **Catalogue** (artist, then releases, then each release's record). One standing EPK per artist; a release snapshots it when it counts as delivered.
+2. **Relationships**, built ON the directory. One person, one profile (`person_profiles`; `user_id` is empty until claimed), plus a private per-team layer. Dedupe on email, then phone, then exact name plus role. Never merge on name alone.
+3. **Opportunities**: deals, grants, sync, brands, partnerships. Hiring stays in Relationships.
 4. **Audience**, only against data sources with access confirmed in writing, starting with numbers a team enters or uploads.
-5. **Financials**, a read-only ledger inside Catalogue, collecting money that already moves through the app. No new payment flows.
-
-Where the code disagrees with this, the code is current reality. Status is recorded in the sections for each phase as it ships; the fan capture page (`/capture/[token]`) is the one piece of fan data that already exists, and it stays per release.
+5. **Financials**, a read-only ledger inside Catalogue. No new payment flows.
 
 ## What Urganize is
 
-**Since 2026-11-26 (founder call, #1405): "Urganize is the operating system for independent music careers."** Joshua Perez (Greylight) recommended it after reviewing the pre-seed deck and Oyin agreed the same day. It helps independent artists and managers run their careers as businesses: planning, coordinating and growing a career, not just keeping a task list. The headline "A music career shouldn't run on a group chat." and the subhead stay. New short line "Run your music career like a business.", eyebrow and brand line say the operating-system line, `AUDIENCE` is independent artists and managers (the Label plan is still sold). **This reverses the 2026-09-24 retirement of "operating system for music":** the pattern is off the guard's retired list and `positioning-guard.test.ts` pins the new line instead; "a planning and coordination app" (2026-11-15 to 2026-11-26) is retired in its place. Share card redrawn (`SHARE_IMAGE_VERSION` 2026-11-26-operating-system). The pre-seed deck is updated separately. The rest of this section is history.
+**"Urganize is the operating system for independent music careers."** (founder call, 2026-11-26, #1405). It helps independent artists and managers run their careers as businesses: planning, coordinating and growing a career, not just keeping a task list. Headline: "A music career shouldn't run on a group chat." Short line: "Run your music career like a business."
 
-**Since 2026-10-31 (founder approved, #944): short line "From idea to execution.", core line "Urganize is where music teams manage everything from idea to execution."** `SHORT_LINE`, `CORE_CLAUSE` and `CANONICAL_DESCRIPTION` changed in both copies of the module; the homepage hero says it over the unchanged `PROMISE_LINE`; "Every release, on plan" and "plan every release and deliver it on time" are on the guard's retired list ("on plan" alone stays where it describes a plan); the share card already said it (#939). The rest of this paragraph is the history. **Before that, short line since 2026-10-17: "Every release, on plan."** (founder approved the homepage v2 hero, URG-334). `SHORT_LINE`, `BRAND_LINE`, the new `PROMISE_LINE` ("Add a release. Get the plan. Your team knows what to do and when.") and `CANONICAL_DESCRIPTION` changed in both copies of the module, and the share card was regenerated. **Core line since 2026-10-17 (URG-344): "Urganize is where music teams plan every release and deliver it on time."** `CORE_CLAUSE` changed in both copies of the module, so UrgAns's instructions, every page built from it, the app email footer ("Urganize. Every release, on plan."), the package descriptions and the store listing follow; "Everything after the music" is now on the positioning guard's retired list. It said "do everything after the music is made" from 2026-09-24 ("music teams" since 2026-10-02, "your team" before). The 2026-09-24 positioning (see "Everything after the music" at the end of this file) replaced the category line "AI Music Business Manager" (locked 2026-09-09, widened 2026-09-11, audience narrowed the same day and widened back to three on 2026-09-24), which UrgAns's system prompt kept for one more day, until the founder decided on 2026-09-25 that the assistant says the new line too. The canonical strings live in `apps/web/lib/positioning.ts` and are enforced by `apps/web/lib/positioning-guard.test.ts`. What v1 BUILDS is unchanged and is the six-feature list below: a release management surface, described here in the words a customer reads rather than the words the build used.
+The canonical strings live in `apps/web/lib/positioning.ts` (and its copy in the marketing site). `apps/web/lib/positioning-guard.test.ts` enforces them and lists retired lines: never bring one back.
 
-**Target user for v1** (superseded 2026-10-02 by the strategy doc, see "Company strategy comes first" above; kept as the record of the v1 build): an artist manager or small label running more than one artist's releases at once. Not enterprise teams, not artists directly. Team-scale coordination (handoffs, files, status across a roster) is the paying pain point, confirmed directly: a solo manager with one artist already has a workable system (WhatsApp, Drive, calendar) and won't switch. Labels running a full roster are served by the premium Label tier (founder-delivered onboarding + template tailoring), not the self-serve core wedge.
-
-**The central object is the release.** Every feature, every data model, every UI surface in v1 should answer the question: *how does this serve a release?* If a feature can't tie back to a specific release, it does not belong in v1.
-
-**The product thesis:** the music industry runs on chaos. Tribal knowledge, scattered group chats, spreadsheets, and one overworked person holding every release together. Urganize is the system of record for the release — where the plan lives, where the work happens, where the team sees status. AI helps where it's genuinely useful; templates carry the domain knowledge.
+**The product thesis:** the music industry runs on chaos: tribal knowledge, scattered group chats, spreadsheets, and one overworked person holding every release together. Urganize is the system of record for the release: where the plan lives, where the work happens, where the team sees status. AI helps where it is genuinely useful; templates carry the domain knowledge.
 
 ---
 
 ## Architectural principles
 
-These are the principles that govern v1 build decisions. When in doubt, return to these.
+Numbered, because code comments cite them by number.
 
-1. **The release is the spine.** Every feature serves a release. If you find yourself building something that doesn't tie back to a specific release, stop and ask whether it belongs in v1. **The workspace's scoped release view (`/dashboard?release=<id>`) is where the product converges** — the standalone release detail page (`/dashboard/releases/[releaseId]`) that used to hold this role was removed 2026-08-04 (founder call) and its content (Activities, Motion progress, Tailor plan, Generate status update, the one-time getting-started guide) absorbed into the workspace. The workspace is the single navigational + working surface; new features attach to the release (via a scoped-header pill, same as Metadata/Calendar/Files/Press kit), not to standalone surfaces. **AMENDED 2026-08-30: the release now has a sibling.** Events (shows) hang off the ARTIST, not off a release, and the Song is the join between the two — so "does this tie back to a release?" is no longer the whole test. The rest of this principle is unchanged and still binds everything release-shaped: a metadata hub, a press kit, a content calendar and a capture page are all still release scenes, and a new feature that IS about a release still attaches to the workspace rather than growing its own page. What changed is that "it does not tie back to a release" is now a question with two possible right answers instead of one, and the second one is a founder call, not a default (see "Scope expansion (2026-08-30)").
-
-2. **Templates carry domain knowledge; AI is a removable polish layer.** Hand-crafted release templates are the product's IP. AI adjusts them and writes prose around them. If AI failed tomorrow, the product would still work — users pick a template, get a plan, edit it, run their release. Build it so AI is *removable* without the product dying. (Exception under active build: **Chappi**, the conversational front door — see AI integration. It's a conscious expansion of the AI surface, but still honors this principle's spirit: Chappi degrades to a deterministic command bar + action chips when no model is configured.)
-
-3. **Structured data over free text.** A release has a type. A task has a status, an owner, a due date, a dependency. A file has a category. Enumerate these. Don't let users type them as free strings. Structured data is what makes AI prompts contextual, status views correct, and analytics possible later.
-
-4. **Single-tenant mental model, multi-tenant implementation.** Each user/team works in their own workspace as if alone. Database is shared with proper isolation (RLS). Do not build per-tenant deployments or environments.
-
-5. **Boring stack.** Use what's already in the codebase. Next.js App Router, Supabase, Tailwind, Zustand, XState where appropriate. No new frameworks, no new languages, no new patterns introduced in v1 unless they're solving a documented problem the existing stack can't handle.
-
-6. **Build for the case we have, not the case we might have.** We have 1 paying user, 1 design partner team, 1 contract in legal review. Build for them. Do not design for scale, multi-region, SSO, or enterprise features until the problem is real.
-
-7. **Feature flags from day one.** Use a simple feature-flag mechanism (env-based, user-based, or workspace-based) so partial features can ship to yourself first, then the paying user, then design partners, then everyone. Without flags, releases stall waiting for "done."
-
-8. **Visible state changes.** The user always knows what state their release is in, what's blocking it, what's next. No silent operations. No "did it save?" moments. Trust is built through visibility.
-
-9. **Schema is changed only through migration files.** `supabase/migrations/` is the source of truth for schema. Never alter schema through the Supabase dashboard, never with ad-hoc SQL in production. If a migration is needed urgently, write it, commit it, then apply it. No exceptions. Migrations are the source of truth for schema. **Every new table grants explicitly (Supabase stopped auto-granting new `public` tables on 30 Oct 2026).** In the same migration as the `create table`: `enable row level security`, its policies, then `grant select, insert, update, delete on public.<table> to authenticated, service_role;` (add `anon` only if logged-out visitors need it), and `grant usage, select on sequence ...` for any serial. `20261024120000_explicit_table_grants.sql` restores the old default privileges as a safety net, but don't rely on it.
+1. **The release is the spine.** A feature about a release attaches to the workspace's release view, not to a page of its own. Some things (projects, shows, artists) sit beside a release instead; adding another of those is a founder call, not a default.
+2. **Templates carry domain knowledge; AI is a removable polish layer.** If AI failed tomorrow the product must still work: pick a template, get a plan, edit it, run the release. The assistant falls back to a plain command bar when no model is set up.
+3. **Structured data over free text.** A release has a type; a task has a status, an owner, a due date, a dependency. Enumerate these. Do not let people type them as free strings.
+4. **Single-tenant mental model, multi-tenant implementation.** Each team works as if alone. The database is shared, isolated by RLS. No per-tenant deployments.
+5. **Boring stack.** Use what is already here. No new frameworks, languages or patterns unless they solve a documented problem the existing stack cannot.
+6. **Build for the case we have, not the case we might have.** No scale, multi-region, SSO or enterprise work until the problem is real.
+7. **Feature flags from day one**, so partial work can go to ourselves first, then a few users, then everyone.
+8. **Visible state changes.** People always know what state their release is in, what is blocking it and what is next. No silent operations, no "did it save?" moments.
+9. **Schema is changed only through migration files** in `supabase/migrations/`, never in the Supabase dashboard's table editor or with ad-hoc SQL. Write it, commit it, then apply it. **Every new table grants explicitly**, in the same migration as the `create table`: `enable row level security`, its policies, then `grant select, insert, update, delete on public.<table> to authenticated, service_role;` (add `anon` only if logged-out visitors need it), and `grant usage, select on sequence ...` for any serial. A table only the server uses takes no policy and no grant to `authenticated`.
 
 ---
 
 ## Stack and runtime
 
-(Derived from the codebase audit. If any of this drifts from the actual code, the code is the truth — update this section.)
-
-**Language:** TypeScript 5 (strict mode), targeting ES2017, `moduleResolution: bundler`, JSX react-jsx.
-
-**Frontend and backend:** Next.js 16 App Router on both apps. React 19. Server Components by default; `'use client'` for stateful UI. No separate backend service — Next.js Route Handlers serve as the API layer.
-
-**Package manager:** pnpm 10.6.4 with workspaces. Lockfile is `pnpm-lock.yaml`. Ignore stale references to npm in old docs.
-
-**Node runtime:** Node 20+. Vercel default in prod. Pinned via root `.nvmrc` (added 2026-06-11).
-
-**Build tooling:** Turborepo 2.3.3 orchestrates `build`, `dev`, `lint` across the workspace. Next 16 / Turbopack for bundling. Tailwind v4 (PostCSS plugin) on homepage; Tailwind v3 + autoprefixer on web. Prisma 6 generator on homepage only.
-
-**Monorepo structure:**
+- **TypeScript 5** strict, **Next.js 16** App Router, **React 19**. No separate backend: Route Handlers are the API.
+- **pnpm 10.6.4** workspaces (ignore npm in old docs), Turborepo 2.3.3, Node 20+ (`.nvmrc`).
+- `apps/web` uses Tailwind v3; `apps/homepage` uses Tailwind v4, so shared `packages/ui` styles do not fully carry over.
 
 ```
-urganize/
-├── apps/
-│   ├── homepage/      # Marketing + waitlist + admin growth (urganize.co)
-│   ├── web/           # Authenticated product app (studio.urganize.co)
-│   └── mobile/        # Expo native shell (iOS + Android): a webview on studio.urganize.co
-├── packages/
-│   ├── ui/            # Shared React primitives (Button, Card, Input, etc.)
-│   ├── config/        # Shared tsconfig, ESLint, Tailwind preset
-│   ├── pricing/       # Single source of truth for plan tiers/prices
-│   ├── native-bridge/ # Web <-> Expo shell message protocol (pure TS)
-│   ├── lib/           # Stub placeholder
-│   └── db/            # Stub placeholder
-├── supabase/migrations/   # SQL migrations for the web app
-├── scripts/run-turbo.cjs  # Build/dev/lint wrapper
-└── turbo.json, pnpm-workspace.yaml, tsconfig.json, vercel.json
+apps/homepage/        # Marketing site
+apps/web/             # The product
+apps/mobile/          # Expo shell (iOS + Android): a webview on the product
+apps/docs/            # Help docs
+packages/ui/          # Shared React primitives
+packages/config/      # tsconfig, ESLint, Tailwind preset, feature flags
+packages/pricing/     # Single source of truth for plans and prices
+packages/changelog/   # The version and the public changelog
+packages/native-bridge/  # Web <-> Expo shell messages (pure TS)
+supabase/migrations/  # SQL migrations for the product
 ```
 
-**Path aliases** (from root `tsconfig.json`): `@urganize/web/*`, `@urganize/homepage/*`, `@urganize/ui`, `@urganize/config/*`.
-
----
-
-## Multi-platform architecture: a Tauri desktop client, and native-first mobile (2026-09-29, founder decision)
-
-Moved to `docs/notes/2026-09-29-multi-platform-architecture.md` on 2026-12-16 (#1596). Read it before touching this area.
+Path aliases: `@urganize/web/*`, `@urganize/homepage/*`, `@urganize/ui`, `@urganize/config/*`.
 
 ---
 
 ## Databases
 
-Two separate databases, one per app. They do not share schema. This is a known limitation (see "Known issues" below).
+Two databases that share nothing.
 
-**`apps/homepage`** → PostgreSQL on **Neon** via `@neondatabase/serverless`.
-- ORM: **Prisma 6** for app code. The `app/api/signup` route uses raw `neon()` SQL for cold-path speed.
-- Schema: `apps/homepage/prisma/schema.prisma`, migrations in `apps/homepage/prisma/migrations/`.
-- Models: `User` (waitlist record only).
-
-**`apps/web`** → PostgreSQL on **Supabase**.
-- No ORM. Direct `@supabase/supabase-js` client (anon for browser, service-role for privileged server routes).
-- Schema: `supabase/migrations/*.sql`.
-- **RLS is enabled on every owned table.** Policies are owner-scoped (`owner_user_id = auth.uid()`).
-- Shared `set_updated_at()` plpgsql trigger function across all owned tables.
-
-**v1 tables in web (post-reconciliation):** `profiles`, `releases`, `release_metadata`, `release_events`, `release_playbook_steps`, `release_collaborators`, `release_workspaces`, `collaborators`, `tasks`, `task_groups`, `task_activity`, `task_attachments`, `task_comments`, `assets`, `activity_logs`, `workspaces`, `workspace_members`, `organizations`, `organization_members`, `subscriptions`, `payments`, `app_settings`, `notifications`, `ui_state_drafts`, `pricing_validation_responses`, `artists`, `notes`, `release_plan_drafts`. This list has drifted behind several later additions (`push_subscriptions`, `scheduled_notifications`, `task_outcomes`, `release_epks`, `release_recaps`, the curator/pitching tables) — `device_push_tokens` (2026-08-10, native push) is added here as a partial catch-up, not a claim the rest is now complete. `urgans_conversations` (2026-09-24, saved UrgAns chats, flag-off — see "Saved UrgAns chats" near the end of this file) likewise.
+- **`apps/homepage`** → PostgreSQL on Neon, Prisma 6 (`apps/homepage/prisma/`), one model: `User`, the waitlist. `app/api/signup` uses raw `neon()` SQL for cold-start speed.
+- **`apps/web`** → PostgreSQL on Supabase, no ORM, `@supabase/supabase-js`. Schema is `supabase/migrations/*.sql`. RLS is on for every table. `updated_at` uses the shared `set_updated_at()` trigger.
 
 ---
 
 ## Authentication
 
-**`apps/web`:** Supabase Auth (email/password + Google OAuth).
-- Client: `apps/web/lib/supabase/client.ts`.
-- Session and profile state: Zustand store at `apps/web/lib/auth-store.ts`, persisted to localStorage.
-- The auth store rebuilds a fallback `Profile` from `auth.user_metadata` when the `profiles` row is missing or RLS-blocked.
-- **No Next.js `middleware.ts`** — protection happens per-route via `getAuthenticatedUser(request)` from `apps/web/app/api/releases/_shared.ts`. This reads `Authorization: Bearer <token>` and validates against the Supabase anon client.
-- Server-side privileged operations use the **service-role key** via `createAdminClient(supabaseUrl)`. Only use this when bypassing RLS is required *and* the request is already authorized.
-
-**`apps/homepage`:** No auth. ~~Lightweight shared-secret cookie auth for admin/growth views (`lib/dashboard-auth.ts`, `ADMIN_WAITLIST_TOKEN`)~~ — retired 2026-07-30 when the internal dashboards moved into the web app's `/admin` hub (see "Admin hub" in Working notes).
-
-**User roles in web:** `artist | manager | artist-team | artist-manager | team-member | viewer`.
-
-**Email confirmation (2026-10-19, URG-386) — built, dormant.** Production keeps Supabase `mailer_autoconfirm = true`; with it on, `signup()` returns `{ status: 'signed_in' }` and nothing below runs. When Oyin turns confirmation on, `signup()` returns `{ status: 'confirmation_sent', email }` (an address that already has an account answers the same way, never leak it) and the host shows `CheckInbox` (`components/auth/EmailConfirmation.tsx`). Pieces: `lib/email-confirmation.ts` (pure: pending record in localStorage `urganize.email_confirmation.pending`, compact `user_metadata.onboarding_draft`, redirect-error parsing, `isSafeNextPath`), `lib/email-confirmation-client.ts` (resend, `claimEmailResume`: Web Locks + localStorage marker + metadata draft nulled, so exactly one tab on one device builds the rollout), `components/auth/useConfirmationPickup.ts` (waiting tab picks up a same-browser session). `/auth/callback` shows "This link has expired." for `otp_expired`, "You're in" for a fresh email-link session, and finishes curator joins (`curator_join_code`), team invites (`pending_invite_token`) and closed-sign-up codes (`pending_access_code`, `pending_welcome_token`) from metadata, so a link opened on another device still works. The confirm link is the implicit flow (`flowType: 'implicit'`), which is what makes cross-device work; do not switch auth to PKCE without reworking this. `next` on the callback must pass `isSafeNextPath` (open-redirect fix). Auth email templates (confirm, magic link, reset, invite, email change) live in `supabase/templates/` (see its README) and are installed through the Supabase Management API, not read from the repo; the confirm headline is fixed ("Confirm your email to start your rollout.") and no template reads `.Data.*`: sign-up metadata is user-supplied and must never appear in mail sent from verify@urganize.app. Known gap: the *waiting* tab on device A does not notice a confirmation on device B (device B builds the rollout; A stays on Check your inbox).
+- **`apps/web`:** Supabase Auth (email and password, Google). Browser client: `apps/web/lib/supabase/client.ts`. Session and profile: the Zustand store in `apps/web/lib/auth-store.ts`, which rebuilds a fallback `Profile` from `auth.user_metadata` when the row is missing or blocked.
+- **There is no `middleware.ts`.** Each route protects itself with `getAuthenticatedUser(request)` or a wrapper around it (see API layer).
+- The **service-role key** (`createAdminClient`) is only for a request that is already authorized and must bypass RLS.
+- **`apps/homepage`** has no auth. Internal dashboards live in the product at `/admin`.
+- Roles: `artist | manager | artist-team | artist-manager | team-member | viewer`, plus `curator`, which is outside every team.
+- **Release access has one rule**, `lib/release-access.ts` (with `lib/release-access-server.ts`). Never write a local ownership check.
+- **Email confirmation is built but off** (production keeps `mailer_autoconfirm = true`). Do not switch auth to PKCE: the confirm link relies on the implicit flow to work on another device. `next` on `/auth/callback` must pass `isSafeNextPath`. Never tell someone that an address already has an account. Never put sign-up metadata (`.Data.*`) in an auth email template: people type it themselves. The templates in `supabase/templates/` are installed through the Management API, not read from the repo. Details: the long version of this file.
 
 ---
 
 ## API layer
 
-REST-style Next.js Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
+REST-style Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
 
 **Patterns to follow:**
 
-- **For protected routes that need the admin client**, use `requireAuthenticatedAdmin(request)` — auth + payment gate + service-role client in one call, returning `{ error }` or `{ user, supabaseUrl, adminClient }` (added 2026-07-10; 33 handlers use it). Fall back to the split calls (`requireActiveAuthenticatedUser(request)` then `createAdminClient(auth.supabaseUrl)`) ONLY when code must run between the two checks — params validation or a per-feature paywall — so the 400-before-500 error precedence is preserved (the release-detail/assets/collaborators/metadata/AI routes do this deliberately). Canonical definitions live in `apps/web/app/api/_shared/auth.ts`; `releases/_shared.ts`, `tasks-server.ts`, and `ui-drafts/_shared.ts` re-export them so domain import sites stay stable. The gate wraps `getAuthenticatedUser` and adds a `requireActiveAccount(userId, email)` check that returns **402** + `{ redirect: '/locked', reason }` when the user lacks active paid/trial access. Email allowlist short-circuits before any DB read.
-- **For open routes** (auth, trial/start, payments/verify, webhooks/paystack, subscription-status, admin/*, account/delete-now, user/onboarding, pricing-validation), use `getAuthenticatedUser(request)` directly — these must work when the user is unpaid/locked.
-- Each domain has a `_shared.ts` (e.g., `releases/_shared.ts`) holding table-name constants, error detection helpers, and shared logic. Auth helpers were consolidated into `app/api/_shared/auth.ts` on 2026-06-11; do not re-introduce per-domain copies.
-- Errors via `NextResponse.json({ error, ... }, { status })`. Use `apps/web/lib/errors.ts` helpers where they exist.
-- Long-running AI calls go through `apps/web/lib/ai/provider.ts` (retry + timeout already implemented). Do not open a parallel fetch loop per feature.
+- **Protected routes that need the admin client** use `requireAuthenticatedAdmin(request)`: auth, payment gate and service-role client in one call. Split it into `requireActiveAuthenticatedUser(request)` then `createAdminClient(auth.supabaseUrl)` ONLY when code must run between the two (params validation, a per-feature paywall), so a 400 still comes before a 500. All of these live in `apps/web/app/api/_shared/auth.ts`; do not make per-domain copies.
+- The gate answers **402** with `{ redirect: '/locked', reason }` when the person has no active paid or trial access.
+- **Open routes** use `getAuthenticatedUser(request)` directly, because they must work for an unpaid person: auth, trial start, payment verify, payment webhooks, subscription status, admin, account deletion, onboarding, pricing validation.
+- Each domain keeps its table names, error helpers and shared logic in its own `_shared.ts`.
+- Errors: `NextResponse.json({ error, ... }, { status })`, with the helpers in `apps/web/lib/errors.ts`.
+- AI calls go through `apps/web/lib/ai/provider.ts` (retry and timeout built in). No parallel fetch loops per feature.
 
 **Patterns being deprecated in v1 — do not extend:**
 
-- The "schema-missing fallback" pattern (`buildMissingTableResponse` returning migration SQL the user must run). This was defensive coding for environments where migrations hadn't run. In v1, environments must be properly migrated. Keep the helpers for dev convenience, but do not rely on them as a production safety net, and do not add this pattern to new routes.
+- The "schema-missing fallback" (`buildMissingTableResponse`, which returns migration SQL to the user). Do not add it to new routes or rely on it in production. `schema-fallback-guard.test.ts` holds this.
 
 ---
 
 ## Frontend
 
-**Framework:** Next.js 16 App Router. React 19. Server Components by default; `'use client'` for interactive UI.
-
-**State management (web only):**
-
-- **Zustand** for auth, releases, tasks, activity. Stores in `apps/web/stores/` and `apps/web/lib/auth-store.ts`.
-- localStorage caches for perceived speed on dashboard pages.
-
-**Styling:**
-
-- `apps/web`: Tailwind v3 + autoprefixer. Supports both dark and light themes via the `data-theme` attribute plus a pre-hydration inline script reading `urganize.theme`; falls back to OS `prefers-color-scheme` on first visit with nothing stored. Dark remains the default for no-JS/SSR clients. Toggle lives in Settings → Appearance (`ThemeToggle` from `@urganize/ui`).
-- `apps/homepage`: Tailwind v4 via `@tailwindcss/postcss`. Custom typography via four `next/font/google` families.
-- Shared Tailwind preset at `packages/config/tailwind/preset.js`.
-
-**Component library:** In-house. Shared primitives in `packages/ui/src/`. Feature components in each app's `components/`. **Since 2026-11-04 (founder call, #1071) shadcn/ui is set up in `apps/web`:** registry components live in `apps/web/components/ui/` (added with `pnpm dlx shadcn@latest add`, themed through the semantic tokens aliased onto the Urganize palette), and that is where new primitives come from; the `packages/ui` primitives stay for the pages that already use them. See `docs/notes/2026-11-04-shadcn-ui.md`. Icons: `lucide-react` + `react-icons`. Animations: **CSS only** — `framer-motion` was removed 2026-08-08 (its last consumer, homepage `/pricing`, used it for 13 plain fade/slide-ins the site already expresses via the `hero-fade-in`/`hero-delay-*` classes and the IntersectionObserver-based `ScrollReveal`; shipping an animation library to duplicate that was pure weight on a slow mobile link). Do not re-add it without a motion need CSS genuinely can't express. (chart.js was removed with the homepage admin retirement, 2026-07-30 — the hub's Growth chart is plain CSS bars.)
-
-**Root `layout.tsx` in `apps/web` is a SERVER component** (it exports `metadata`; corrected 2026-07-10 — earlier revisions of this file called it a client component, which had drifted from the code). The client boundary starts at `AppShell`/`PostHogProvider`, and every page individually declares `'use client'` because they consume Zustand. Six routes (dashboard, settings, release detail, locked, onboarding, auth) have thin server `page.tsx` wrappers exporting per-page `metadata` titles, with the real page in a `*PageClient.tsx` sibling — follow that pattern when adding routes. NOTE: references to these routes' `page.tsx` files elsewhere in this document (spec sections and dated deploy logs written before 2026-07-10) now mean the `*PageClient.tsx` sibling — e.g. the LegacyDashboard revert path lives in `app/dashboard/DashboardPageClient.tsx`.
+- **State:** Zustand for auth, releases, tasks and activity (`apps/web/stores/`, `apps/web/lib/auth-store.ts`), with localStorage caches for speed.
+- **Themes:** `data-theme` plus a script that runs before hydration; first visit follows the device; dark is the default without JavaScript. Everything must work in both.
+- **Components:** new primitives come from shadcn/ui in `apps/web/components/ui/` (`pnpm dlx shadcn@latest add`, themed with the Urganize tokens; `docs/notes/2026-11-04-shadcn-ui.md`). `packages/ui` stays for pages that already use it. Icons: `lucide-react` and `react-icons`.
+- **Animations are CSS only.** Do not add `framer-motion` back unless a motion truly cannot be done in CSS.
+- **The root `layout.tsx` in `apps/web` is a server component**; the client boundary starts at `AppShell`. A page with a title is a thin server `page.tsx` that exports `metadata`, with the real page in a `*PageClient.tsx` beside it. Follow that for new routes.
+- **What the root layout imports, every page downloads.** Check `PERFORMANCE.md` before adding a static import there.
 
 ---
 
 ## External services
 
-- **Database:** Neon (homepage), Supabase (web).
-- **File storage:** Supabase Storage. Buckets: `release-assets`, `proofs`. No S3/R2.
-- **Email:** Resend, on the FREE plan (100 emails a day, about 3,000 a month) — corrected 2026-09-30; this line said "not wired up yet" long after invites (2026-08-21) and the react-email rebuild (2026-09-25) shipped. `lib/email/` is the whole layer: react-email templates, a per-send log (`email_log`), suppressions and unsubscribe links (`email_suppressions`), a Svix-signed delivery webhook (`/api/webhooks/resend`), and since 2026-09-30 a queue for mail that goes out later (`email_outbox`: the onboarding sequence and emails written in the admin). Sending domain `urganize.app`, verified in the Resend account signed in as theurganization@gmail.com. See "Email from the admin, and the onboarding sequence" at the end of this file.
-- **Payments** (the tiers and prices in this bullet are from 2026-09-10 and out of date; the current plans are in `docs/notes/2026-11-08-pricing-v4.md` and `packages/pricing`)**:** Paystack, server-initiated recurring checkout (`POST /api/billing/start-checkout` → Paystack hosted page → webhook credits by `payments.reference` / `metadata.user_id`). **THREE TIERS, BOTH INTERVALS, MONTHLY-ANCHORED, since 2026-09-10 (#580), and the Plans behind it were minted 2026-09-11** — defined in `packages/pricing`, the single source of truth for both the marketing /pricing page and the in-app wall. **A tier declares a MONTHLY price and nothing else; the yearly figure is arithmetic** — `ANNUAL_MONTHS_BILLED = 10`, so two months free, computed in `getTierPrice` and nowhere else: **Solo ₦5,000/month → ₦50,000/year, Manager ₦22,000/month → ₦220,000/year, Label ₦50,000/month → ₦500,000/year**, all three self-serve. **There is no sales-led tier at all** — Group (id `enterprise`) was removed outright on 2026-09-09 and is no longer a `PricingTierId`, so this bullet's old "FOUR TIERS … plus Group" wording was stale for a day before the reprice made it stale twice over. Both surfaces carry an interval toggle again, opening on monthly (`DEFAULT_SELLING_INTERVAL`); there is still no USD leg (the Paystack account offers NGN alone in plan creation). Plan codes come from env — **SIX of them now, `PAYSTACK_PLAN_{SOLO,MANAGER,LABEL}_PER_{MONTH,YEAR}_NGN`** — and `_PER_MONTH_`/`_PER_YEAR_` are deliberately NOT the superseded `_YEARLY_` and `_ANNUAL_` names, which only the renewal sanity check reads. Full account, the plan codes, and how the chain was verified in "Monthly is the price, yearly is arithmetic" under Working notes. **This bullet described the pre-tier Monthly/Annual/Label shape until then; the legacy `BILLING_PLANS` generation it named is untouched in code and is what existing subscribers renew against.** Legacy: standalone Payment Page (flat ₦15,000 access SKU, `urganize.app/pay` vanity URL) credits by `customer.email` for grandfathered users; `plan: 'custom'` rows are admin-provisioned relics. The webhook at `api/webhooks/paystack` validates HMAC-SHA512.
-- **Analytics:** PostHog (browser + node) in `apps/web`. Vercel Analytics in both apps. Google Analytics in homepage. Formbricks survey provider in homepage.
-- **Customer support (corrected 2026-09-03 — this entry was stale for two weeks):** ~~the floating pill in `apps/web/components/support/SupportChat.tsx` (label cycles "Chat with the founder" / "Report a bug" / "Contact support"), with the WhatsApp founder link in the ChappiDock / side-rail footers~~ — **`components/support/SupportChat.tsx` and `lib/support-contact.ts` were DELETED 2026-08-17 (`d9c9fa68`, "Remove founder chat…"), along with those footer links.** With `NEXT_PUBLIC_FEATURE_CHAPPI` off there is now no support surface at all beyond the topbar's `?` menu; the only surviving founder WhatsApp link in the app is inlined in `app/global-error.tsx`, reachable only from a top-level crash. Today's support surfaces are: **`HelpMenu`** (`components/app/HelpMenu.tsx` — Docs, a `mailto:contact@urganize.app`, a WhatsApp community link; note it is `hidden md:block`, so it does not exist on a phone), the assistant's own surfaces when Chappi is on, and — behind `NEXT_PUBLIC_FEATURE_REPORT_ISSUE` — **in-app issue reporting to Linear** (see the dated section below). The former Tawk.to widget was replaced 2026-06-11; the `NEXT_PUBLIC_TAWK_*` env vars are retired.
+- **Storage:** Supabase Storage. No S3 or R2.
+- **Email:** Resend, on the FREE plan (100 a day, about 3,000 a month). All of it is in `lib/email/`: templates, a log per send, suppressions and unsubscribe, and a queue for later mail. See `docs/notes/2026-09-30-email-from-the-admin-and-the-onboarding-sequence.md`.
+- **Payments:** Bachs, in naira in Nigeria and dollars elsewhere (`lib/bachs.ts`, `lib/bachs-server.ts`, #1718). Only dollar cards can renew on their own. Paystack code remains as a fallback when no Bachs key is set. **`packages/pricing` is the only place a price is written**: a plan declares its monthly price and the longer periods are arithmetic. Webhooks check their signature before anything else.
+- **Analytics:** PostHog in the product, Vercel Analytics in both apps, Google Analytics and Formbricks on the marketing site.
+- **Support:** the help menu and dialog, and reporting an issue from inside the app (`docs/notes/2026-09-03-report-an-issue-straight-into-linear.md`).
 
 ---
 
 ## Conventions
 
-**Every task gets a GitHub issue first (2026-10-29, founder decision; replaces Linear for new work).** Linear hit its free issue limit on 2026-10-26, so new work is tracked in GitHub issues on `luckywenapere/urganize`. For every substantive task (a feature, a fix, a copy or design change, research, a migration, an outreach or ops task done in a session; not a quick question or a one-line read), before starting: `gh issue create` with a plain title, a short body (what and why, what done looks like), one `area:` label and a type label (`bug`, `enhancement`, `documentation`, `chore`). Search open issues first (`gh issue list --search`) and reuse a match instead of opening a duplicate. While working, comment on the issue when something notable is found or decided. Every commit names its issue: `Fixes #123` closes it when the commit reaches `main`; `#123` links without closing. After a version-bumping push, comment "Delivered in vX.Y.Z" on it. Write issues as Oyin, with no AI attribution. Old `URG-` numbers still stand for work already filed in Linear; the rest of the paragraph below now applies to GitHub issues wherever it says Linear.
+**Every task gets a GitHub issue first (2026-10-29, founder decision).** For every substantive task (a feature, a fix, a copy or design change, research, a migration, outreach; not a quick question or a one-line read), before starting: a plain title, a short body (what and why, what done looks like), one `area:` label and a type label (`bug`, `enhancement`, `documentation`, `chore`). Search open issues first and reuse a match. Comment when something notable is found or decided. Every commit names its issue: `Fixes #123` closes it, `#123` links. Write issues as Oyin, with no AI attribution. Old `URG-` numbers are Linear and still stand for the work filed there.
 
-**Content always goes through the hook skill (2026-11-09, #1149, founder call).** Whenever a session drafts, edits or reviews content for people to read (LinkedIn or X posts, captions, emails and subject lines, DMs, newsletters, scripts, ads, headlines), load the `writing-hooks` skill first and run the opening through its 5 checks, even if Oyin does not mention hooks. Product UI copy is out of scope.
+**The repo is public.** Never write a key, a customer's details, or a weakness that is not fixed in the repo, an issue or a pull request.
 
-**The work log (2026-11-06, #1107).** `worklog/` holds the team's ideas (`ideas.md`, newest first), one file per day (`days/YYYY-MM-DD.md`) and saved pastes (`pastes/YYYY-MM-DD-slug.md`). When Oyin or a teammate says "add this idea", "log today" or "save this", write it there in the format its README sets, and commit. When asked "what ideas do we have about X" or "what did we do on Y", search `worklog/` first and quote back what is there. Never store passwords, keys or private customer data in it.
+**Every change goes through a reviewed pull request (2026-10-29, #859), and the session merges it itself (founder call, 2026-12-24).** Oyin's yes still comes first for mocks, new features and designs, prices, payments, sign-in, security fixes, database changes, spending, messages to people, and anything beyond what was agreed. The flow:
 
-**Every change goes through a reviewed pull request (2026-10-29, founder decision, #859; replaces "straight to `main`, no PRs" from 2026-10-14).** GitHub does not let you approve your own pull request, so a GitHub App, **Urganize Bot** (app id 5530716, installed on luckywenapere's repos), opens them and the review goes on them as `luckywenapere`. **Since 2026-12-24 (founder call) the session approves and merges them itself: do not wait for Oyin.** His yes still comes first for mocks, spending, outbound messages and anything beyond what he agreed to. The flow: issue, branch, commits (authored by Oyin as usual), push with the normal `gh` login, then open the PR as the bot with `GH_TOKEN=$(node scripts/bot-token.cjs) gh pr create ...` (body says `Fixes #N`). Review the diff yourself (`/code-review`), fix what it finds and post the findings on the PR as the bot. Open the PR page in the in-app browser so Oyin can see it. Once `pnpm check` has passed on the latest commit, run `gh pr review <n> --approve` under the normal login and merge. Nobody presses the green Merge button, because a merge from the GitHub page makes the bot the commit author (this happened on #861, commit `ef296d2`, left as is). Keep each PR to one commit (squash it on the branch before the review) and merge with `gh pr merge <n> --rebase` under the normal login. Rebase merge keeps the commit's own author (Oyin), while squash makes the PR author (the bot) the commit author, and `--author-email` does not change that (tried on #863, commit `f71cdad`, left as is). Put `[deploy]` in that commit's message only when the change should go live; PR branches never build because of the `[deploy]` gate, so PRs cost no Vercel deploys. The bot's key lives at `~/.config/urganize-bot/private-key.pem` with `config.json` beside it, never in the repo. Branch protection cannot enforce the review (free plan, private repo), so this is a rule we keep, not one GitHub keeps for us.
+1. Issue, branch, commits authored by Oyin (see Commit authorship). One commit per PR: squash on the branch before the review.
+2. Push with the normal login, then open the PR as **Urganize Bot**, since GitHub does not let you approve your own: `GH_TOKEN=$(node scripts/bot-token.cjs) gh pr create ...`, body with `Fixes #N`. The bot's key lives at `~/.config/urganize-bot/`, never in the repo; a cloud session without it opens the PR as `luckywenapere`.
+3. Review the diff with `/code-review`, fix what it finds, and post the findings on the PR. Open the PR page in the in-app browser when there is one.
+4. When `pnpm check` has passed on the latest commit, approve and merge with **rebase** (`gh pr merge <n> --rebase`). Never the green Merge button and never squash: both make the bot the commit author.
+5. Put `[deploy]` in that commit's message only when the change should go live.
 
-**Releases, tags and Linear (2026-10-14, founder decision).** Every push that changes the product bumps the root `package.json` version and adds a `packages/changelog` entry, as before. After each version-bumping push, create the tag and GitHub Release by hand (REST API, `target_commitish` = full sha, body = that version's changelog highlights) and comment "Shipped in vX.Y.Z" on each Linear issue it names (since 2026-10-29 new work is GitHub issues, and the comment is "Delivered in vX.Y.Z"; see the first Conventions rule). (A `release.yml` Actions workflow did this automatically but was removed on 2026-10-15: GitHub refused to start it on this private repo, likely Actions billing, and every push sent a failure alert. Restore it from git history once Actions works.) So **every commit message names its Linear issue**: `Fixes URG-123` (Linear's GitHub integration moves it to Done when it reaches `main`) or just `URG-123` to link without closing. Linear projects are ongoing product areas with no version numbers in their names (Onboarding & Growth, Navigation & Views, UrgAns (AI), Releases, Tasks & Teams, Directory & Opportunities, Video Pre-production, Partnerships & Outreach); file every new issue under one. The version lives in git tags, GitHub Releases and the changelog, never in a project name.
+**Working with nobody watching (2026-12-24, #1748):** a scheduled or overnight run, or any thread told to carry on alone, follows `docs/notes/2026-12-24-unattended-work.md`. Read `docs/SECURITY.md` before touching sign-in, access, payments or anyone's data.
 
-**TypeScript:** strict mode everywhere. Use the existing `packages/config/typescript/base.json` config.
+**Content always goes through the hook skill (2026-11-09, #1149, founder call).** Whenever you draft, edit or review content for people to read (LinkedIn or X posts, captions, emails and subject lines, DMs, newsletters, scripts, ads, headlines), load the `writing-hooks` skill first and run the opening through its 5 checks. Product UI copy is out of scope.
 
-**Linting:** `eslint-config-next/core-web-vitals` + `eslint-config-next/typescript`. Two intentional overrides:
-- `@typescript-eslint/no-unused-vars` honors leading-`_` for unused.
-- `react-hooks/set-state-in-effect` and `react-hooks/preserve-manual-memoization` are downgraded to **warn** during React 19 migration.
+**The work log (2026-11-06, #1107).** When Oyin or a teammate says "add this idea", "log today" or "save this", write it in `worklog/` in the format its README sets, and commit. When asked "what ideas do we have about X" or "what did we do on Y", search `worklog/` first and quote what is there. Never store passwords, keys or private customer data in it.
 
-**Loading skeletons change with the UI, every time (2026-11-15, founder rule, #1297).** Any change to what a screen draws updates that screen's loading skeleton in the same PR: the same blocks in the same order, the same row counts, line heights and spacing. Check the whole skeleton, not only the block you touched, and compare its height to the live screen in the browser. Skeletons live in `components/loading/` and also beside their components (`HomeDesktopSkeleton`, `HomeChatCardSkeleton`, `HomeTeamRowSkeleton`); grep `Skeleton` in the files you change.
+**TypeScript:** strict everywhere, using `packages/config/typescript/base.json`.
 
-**Mocks are high quality, every time (2026-11-09, founder rule).** Oyin dislikes the current UI, so a mock never just copies it: every mock improves on it (clearer hierarchy, better spacing, real components, one obvious action per screen). Build mock screens from shadcn/ui (new-york) components and their real class strings, themed with the app's tokens (`apps/web/app/globals.css`), with lucide icons, light and dark. **Follow the `urganize-mocks` skill (`.claude/skills/urganize-mocks/SKILL.md`, 2026-12-02, founder rule): DM Sans like the logo, the real wordmark, the app wallpaper and 60% glass cards.** Compile Tailwind into the file so it works offline; start from `docs/mocks/feedback-form/build.js` or `docs/mocks/founder-crm/build.js`. **Never start from `docs/mocks/song-to-review/` or any mock from before 15 Nov 2026** (founder call, 3 Dec 2026): retired fonts, flat solid cards. Before showing it, run the `design:design-critique` skill on it, fix what it finds, and say what changed. A plain hand-styled HTML board is not good enough.
+**Linting:** `eslint-config-next` core-web-vitals and typescript. A leading `_` marks an unused variable. `react-hooks/set-state-in-effect` and `react-hooks/preserve-manual-memoization` are warnings while the React 19 move finishes.
 
-**Testing flows locally (2026-10-29, #862):** `pnpm db:local:reset` then `pnpm dev:local` runs the app on http://localhost:3100 against a local Supabase in Docker, never production. Test sign-ups and onboarding there, not on the production database. See `docs/notes/2026-10-29-local-test-environment.md`.
+**Loading skeletons change with the UI, every time (2026-11-15, founder rule, #1297).** Any change to what a screen draws updates its loading skeleton in the same PR: same blocks, same order, same row counts, line heights and spacing. Check the whole skeleton, and compare its height to the live screen in the browser. Skeletons live in `components/loading/` and beside their components; grep `Skeleton` in the files you change.
 
-**Working with nobody watching (2026-12-24, #1748):** a scheduled or overnight run, or any thread told to carry on alone, follows `docs/notes/2026-12-24-unattended-work.md`: what it may do, what waits for Oyin's yes, and how not to stop on an Allow button. What we protect, and from whom, is in `docs/SECURITY.md`; read it before touching sign-in, access, payments or anyone's data.
+**Mocks come first and are high quality, every time (2026-11-09, founder rule).** Oyin dislikes the current UI, so a mock never just copies it: clearer hierarchy, better spacing, real components, one obvious action per screen, light and dark. Follow the `urganize-mocks` skill: shadcn/ui components and class strings, the app's tokens, lucide icons, DM Sans like the logo, the real wordmark, the wallpaper and 60% glass cards. Compile Tailwind into the file so it works offline. Start from `docs/mocks/feedback-form/build.js` or `docs/mocks/founder-crm/build.js`, **never from `docs/mocks/song-to-review/` or any mock from before 15 Nov 2026**. Before showing it, run the `design:design-critique` skill, fix what it finds, and say what changed.
 
-**Tests and the gate (2026-12-16, #1587):** `pnpm check` (`scripts/check.mjs`) runs the web app's Vitest suite, lint and types plus the marketing site's lint and types, one after another so a busy laptop does not time the tests out (#1646; `--parallel` runs lint and types side by side). Only one check runs on the machine at a time: a second one, from any folder, waits and says which folder it is waiting for (#1668, `scripts/check-lock.mjs`), and the one that has waited longest goes next (#1703). It takes several minutes; lint remembers the files that passed, so the next check in the same folder reads only what changed (#1740, `scripts/lint-cache.mjs`). A pre-push hook (`.githooks/pre-push`, installed by `pnpm install` and the SessionStart hook) runs it before every push that touches more than docs, and the product's Vercel build runs the tests again before `next build` (`apps/web/turbo.json`), so a red `main` can neither be pushed nor go live. If it fails, fix the code: never `--no-verify`, never skip, loosen or delete a test to get green; a guard that pins an exact class string should be rewritten to test the rule it protects. Tests live next to their modules as `lib/*.test.ts` (config `apps/web/vitest.config.ts`).
+**Testing flows locally (2026-10-29, #862):** `pnpm db:local:reset` then `pnpm dev:local` runs the app on http://localhost:3100 against a local Supabase in Docker. Test sign-ups and onboarding there, never on the production database. See `docs/notes/2026-10-29-local-test-environment.md`. Use the `verify` skill before finishing any change to what the product shows or does.
 
-**How new logic gets tested here (2026-09-03, TDD as the default habit).** Write the test before the implementation, and name the exact assertion it makes before writing a line of the thing it's testing. This isn't a new mechanism — `lib/chappi/` already carries four working patterns; the discipline is picking the right one up front rather than bolting a test on after:
+**Tests and the gate (2026-12-16, #1587):** `pnpm check` runs the tests, lint and types for both apps and takes several minutes. One check runs on a machine at a time; a second one waits its turn. The pre-push hook runs it on every push that touches more than docs, and the Vercel build runs the tests again. If it fails, fix the code: never `--no-verify`, and never skip, loosen or delete a test to get green. A guard that pins an exact class string should be rewritten to test the rule it protects. Tests live beside their modules as `lib/*.test.ts`.
 
-1. **Pure function, no mocks.** The default for anything that can be expressed as data in, data out — most business logic belongs here. Plain vitest, small fixture-builder functions (`function release(over: Partial<X> & {id: string}): X { return {...defaults, ...over} }`), no IO. See `lib/chappi/tool-families/insights.test.ts` or `lib/chappi/workspace-summary.test.ts`.
-2. **Flag-dependent.** Anything reading a `NEXT_PUBLIC_*` flag at module scope needs `vi.resetModules()` + `vi.stubEnv(...)` + a dynamic `import()` inside each test case, because the flag is inlined at build time and stubbing after import is too late. See `lib/chappi/intent-router.test.ts`'s `loadRouter` helper.
-3. **Full-loop behavior.** When the thing under test is the orchestration itself (a tool-calling loop, a multi-step flow), mock only the IO edges (`vi.mock` the module that touches the network/DB) and drive the real function through them with canned responses. See `lib/chappi/confirmation-flow.test.ts`.
-4. **Structural/registry invariant.** For a set of things that must stay consistent with each other (every tool has a description, every gated tool is excluded from MCP, a route a tool proxies actually accepts the caller it gets), scan the real data or real source files rather than asserting a fixed list — a fixed list only catches a name changing, not a new entry silently violating the rule. See `lib/chappi/tool-registry.test.ts`.
-5. **Manual pass.** Anything needing a live model call, a live session, or a live deploy cannot be reached by vitest in this repo — say so explicitly (as every feature's activation checklist in the Working notes section already does) rather than skip it silently or claim it's covered.
+**How new logic gets tested here (2026-09-03, TDD as the default habit).** Write the failing test first, and name the exact assertion before the code. Pick the pattern up front:
 
-`pnpm check` green is the bar before calling anything done. A failing assertion gets written first; it never gets added afterward to describe code that already exists.
+1. **Pure function, no mocks.** The default: data in, data out, with small fixture builders. See `lib/chappi/workspace-summary.test.ts`.
+2. **Flag-dependent.** A module that reads a `NEXT_PUBLIC_*` flag needs `vi.resetModules()`, `vi.stubEnv(...)` and a dynamic `import()` in each case. See `lib/chappi/intent-router.test.ts`.
+3. **Full-loop behavior.** When the orchestration is the thing under test, mock only the network and database edges. See `lib/chappi/confirmation-flow.test.ts`.
+4. **Structural/registry invariant.** For things that must stay consistent, scan the real source or data, not a fixed list. See `lib/chappi/tool-registry.test.ts`.
+5. **Manual pass.** Anything that needs a live model, session or deploy cannot be tested here. Say so; never skip it silently or claim it is covered.
 
-**Naming:**
+**Naming:** components PascalCase `.tsx`; hooks `use*`; stores `use*Store` in `apps/web/stores/`; route handlers `route.ts` with a per-domain `_shared.ts`; DB columns `snake_case`, TS types for rows `camelCase`.
 
-- Components: PascalCase `.tsx` (`ReleaseHeader.tsx`, `TaskDetailDrawer.tsx`).
-- Hooks: camelCase, `use*` prefix.
-- Stores: `use*Store` in `apps/web/stores/`.
-- Route handlers: always `route.ts`. Per-domain helpers in `_shared.ts`.
-- DB columns: `snake_case`. TS types for DB rows: `camelCase`. (Legacy `Db*` prefixed types were removed — they drifted from the schema and were unused.)
-
-**Commit authorship (2026-08-27, founder call; audited 2026-08-28).** Every commit in this repo should be authored **`Oyin Wenapere <luckydio10@gmail.com>`** (the founder's name changed on 2026-10-10, so new commits carry the new name while older ones keep the old; the EMAIL did not change, so blame and the graph still read as one person) — that address is the one GitHub resolves to the account, so it is what makes blame, the contribution graph and Vercel's per-deployment attribution read correctly. The 2026-08-28 audit found 629 of the 631 commits on `main` authored that way (one other author is `prosper20`, a real contributor; the single exception is recorded in the last bullet). Three things hold that in place; do not remove any of them without replacing it:
-
-- **`.claude/settings.json`** carries `attribution` (`commit: ""`, `pr: ""`, `sessionUrl: false`), which suppresses the assistant's commit trailer, PR-description line and session link, and a `SessionStart` hook that sets the **repo-local** identity (`.git/config` only — never the machine's global config). A fresh container's global git identity is not this one, so the hook is what corrects it each session. Project hooks require the workspace-trust step, so on the very first session in a new clone it may not have run yet — check `git config --local user.email` before the first commit.
-- **Squash was the merge method until 2026-10-29; PRs are now rebase-merged, one commit each, because Urganize Bot opens them (see the reviewed pull request rule above)** — but know exactly what it does and does not cover, because this bullet overstated it until 2026-08-28. Under squash, GitHub rewrites author → PR author and committer → `GitHub`, and re-signs the result, which is why merged work on `main` reads correctly and shows Verified. **It governs the merge path and nothing else.** Measured 2026-08-28: of 631 commits on `main`, **381 were committed by GitHub (squash) and 248 arrived by direct push** — and a direct push keeps whatever identity the container had, since no squash rewrite ever sees it. So there are two ways this regresses, not one: switching to a merge commit or a rebase merge (which lands branch commits verbatim, carrying whatever identity and signature they were made with), and pushing straight to `main` from a container whose identity was never corrected. The second is not hypothetical — it produced `1408c76` (see below). **The repo-local identity hook in the first bullet is the only thing covering the direct-push path**, so `git config --local user.email` is worth checking before any direct push to `main`, not just before the first commit of a session.
-- Commits already on `main` that carry an assistant trailer are history and stay as they are; removing them would mean rewriting and force-pushing the branch Vercel deploys from. The 2026-08-28 audit put numbers on it: **319 of 631 commit messages** carry a `Co-authored-by:` trailer or a session link (194 the trailer alone, 125 both), spanning 2026-05-14 to 2026-08-27. Those affect neither authorship, blame nor the graph — GitHub just renders a co-author on the commit page. **One commit is a genuine exception and was deliberately left alone (founder call, 2026-08-28): `1408c76` ("feat(urgans): put overdue work… (#384)", 2026-08-24) is authored AND committed by `Claude <noreply@anthropic.com>`**, because it was a direct push and nothing reattributed it. Re-authoring it means rewriting the 42 commits from it forward, and **41 of those are GitHub-signed** — any rewrite re-signs them with the container's key (`/home/claude/.ssh/commit_signing_key.pub`, which is not registered to the account) or leaves them unsigned, so 41 commits would flip Verified → Unverified permanently, `abc407a` among them. One Claude-authored commit out of 631 was judged the cheaper of the two. Do not "tidy" this later without re-reading that trade.
-
----
-
-## Known issues (acceptable for v1, address later)
-
-These are real but not blockers:
-
-- **Two unconnected databases** (Neon for homepage waitlist, Supabase for web). Identity unification is expensive and not v1.
-- **React 19 migration is incomplete.** Two `react-hooks` lint rules downgraded to warn. Live with this in v1.
-- **Tailwind v3 (web) vs v4 (homepage) mismatch.** Shared `packages/ui` styles don't fully port between apps. Acceptable for v1.
-- ~~**Root `layout.tsx` in web is a client component.**~~ Stale — the root layout is a server component (it exports `metadata`); the client boundary is `AppShell`. The page CONTENT remains client-side (`'use client'` in the `*PageClient.tsx` files behind the six thin server `page.tsx` wrappers), which is the actual (acceptable) v1 compromise.
-- ~~**Outdated top-level docs** (`README.md`, `PROJECT_SUMMARY.md`, `QUICKSTART.md`) reference an old single-app, npm-based, pre-Neon setup.~~ Resolved 2026-07-10: all three rewritten against the monorepo reality (pnpm + Turborepo, two apps, Neon + Supabase, Vercel two-project deploy, `pnpm test`). `DEPLOYMENT.md` is still the old single-app deploy guide — the authoritative deploy reference is the "Deploy Configuration" section of this file; update or delete DEPLOYMENT.md when convenient.
-- **Possible duplicate artists:** 6 releases across 2 users have 6 distinct `artist_id` values. Either expected at small scale, or the artist lookup-or-create flow always creates instead of looking up. Investigate when scale increases or if duplicate-artist issues surface.
-- ~~**`getAuthenticatedUser` drift.**~~ Resolved 2026-06-11: consolidated into `app/api/_shared/auth.ts` (see the dead-code sweep block in Working notes). The `plans/*` and `organization/*` route groups that held inline copies were dead and deleted outright.
-- ~~**Dead code from the old card-on-file trial flow.**~~ Resolved: `lib/trial-checkout.ts` and the `trial_claim` machinery were deleted in earlier cleanups. The only remaining reference is a vestigial `.neq('plan', 'trial_claim')` filter in `account/delete-now` — harmless.
-- ~~**`app_settings.global_paywall` toggle row remains in DB.**~~ Resolved 2026-06-11: `POST /api/admin/paywall` and `GET /api/paywall-status` (both caller-less) were deleted along with `lib/paywall-config.ts`; migration `20260611_drop_global_paywall_setting.sql` removes the orphaned row. **Needs applying to production.**
-- ~~**There are no React error boundaries anywhere in `apps/web`** (no `error.tsx`, no `global-error.tsx`).~~ **Stale, corrected 2026-09-03 — there are three**: `app/error.tsx`, `app/global-error.tsx`, and `components/app/ErrorBoundary.tsx`, the last wrapping four floating surfaces in `AppShell` (`android-app-banner`, `identity-panel`, `urgans-rail`, `support-launcher`) so a throwing widget cannot take the application down with it. All of them report through `lib/report-boundary-error.ts` as `app_error_shown`. The original entry's REASONING still stands for anything they do not wrap: a client-side exception during hydration on a page with no boundary above it still leaves the user staring at whatever the server rendered, which is what made the 2026-08-13 front-door dead end present as an eternal loading screen (see "The front door is server-rendered" — the fix there was to make the pages useful without JS rather than to add boundaries). Wrapping every page is still open.
-- **Snapshot fallback is fail-CLOSED.** If `getSubscriptionSnapshot` errors out (DB down, network blip), `hasAccess` returns false → user is locked. Trade-off: a hiccup locks users instead of letting them through. Existing paying users are protected by the `is_subscribed` back-compat branch which fires before the network error path; this should be safe in practice but flag it if you see lockout reports without an obvious cause.
-
----
-
-## Hand-crafted release templates
-
-The hand-crafted templates are the heart of v1. Template infrastructure (types, loader, instantiator) and the single template are built and wired into release creation as of 2026-05-26. **EP and album playbooks were authored 2026-08-14 as v0.1 drafts behind `NEXT_PUBLIC_FEATURE_EP_ALBUM_TEMPLATES` (default off) — see "EP and album playbooks" in Working notes.** Music video remains to be authored (and has no DB enum value).
-
-**Templates needed for v1:**
-
-1. **Single release** — `single_v0.3`, signed off by two design partners (2026-05-26). 64 tasks across 11 weeks (8 pre-release + 3 post-release). Markdown source at `apps/web/lib/release-templates/single-v0.3.md`; encoded as TypeScript at `single.ts`. Use as the base for other templates.
-2. **EP release** — `ep_v0.1` (2026-08-14, DRAFT, flag-gated). 90 tasks across 16 weeks (13 pre-release + 3 post-release), built around a lead single dropping at offset −42. Multi-track logic + lead-single staggering, as this list always called for. Source `ep-v0.1.md`, encoded at `ep.ts`. **Not yet design-partner reviewed** — that review is what takes it to v0.2.
-3. **Album release** — `album_v0.1` (2026-08-14, DRAFT, flag-gated). 113 tasks across 21 weeks (17 pre-release + 4 post-release), built around two staggered singles at −84 and −42. Source `album-v0.1.md`, encoded at `album.ts`. Same review caveat.
-4. **Music video release** — different shape entirely; can be standalone or attached to an audio release.
-
-**Where templates should live in code:**
-
-- Static TypeScript files under `apps/web/lib/release-templates/`.
-- Each template exports a typed object: release type, default duration in days, list of task definitions (each with role, default offset from release date, dependency, type — task vs event milestone).
-- Templates are *data*, not code logic. They should be readable and editable without touching application code.
-
-**The AI rollout planner's job is to:**
-
-1. Pick the right template based on release type.
-2. Adjust task offsets and roles based on context (artist scale, budget, team size, compressed timeline).
-3. Drop tasks that don't apply (no marketing budget → drop paid promo tasks).
-4. Output a list of concrete tasks ready to insert into the `tasks` table.
-
-~~The template provides the structure. The AI provides the tailoring. Never let the AI invent tasks from scratch without a template — that's the failure mode we're explicitly avoiding.~~
-
-**UrgAns may write its own tasks — Oyin approved 24 Oct 2026.** Planner v2 (`lib/planner-v2/`, v1.176.0, flag `NEXT_PUBLIC_FEATURE_PLANNER_V2`, on unless `'false'`) lets the model write the whole plan, using the playbooks plus a Nigeria pack as a menu of moves rather than a fence. The fence is code: `validatePlanV2` checks every plan (dates against release day, distributor and release-day tasks present, dependencies ordered, spend within the Naira budget, ₦0 means free only, only the channels picked, pace for the team), one retry sends back only the errors, code repairs what it can, and anything still failing becomes the playbook quick plan with a visible Retry. Templates stay the domain knowledge and the fallback, so the product still works with AI off. See `docs/notes/2026-10-26-planner-v2.md`.
-
----
-
-## Notes for AI coding assistants
-
-- **Always read this file first** before making structural decisions.
-- **When in doubt about scope, ask.** Do not add features not in v1 scope to be helpful.
-- **Prefer the simplest implementation that works.** Refactor when justified by real use, not anticipated use.
-- **Match existing conventions exactly.** If the codebase does it a certain way, do it that way unless there's a documented reason not to.
-- **If a request would violate a principle in this file, flag it before proceeding.** Don't silently comply with requests that contradict the architectural principles.
-- **When you find anti-patterns documented here** (the schema-missing fallback), do not propagate them. Fix or work around them; don't extend them.
-- **The "Resolved v1 blockers" section is closed.** If you discover a new v1 blocker, surface it immediately before proceeding.
-- **Anything the user has to READ or COPY goes in the reply, not a Bash command.** Tool output is shown to the assistant, not reliably to the user, so `cat`-ing a file at them delivers nothing — this happened with a migration on 2026-08-25 and the founder's answer was "I cant see the sql you want me to run". **Migration SQL especially: paste the whole file into a fenced ```sql block in the message.** He applies migrations by hand in the Supabase dashboard, and `supabase/migrations/` is the only sanctioned way to change schema (principle 9), so every feature here eventually needs its SQL handed over that way. Same for anything else meant to be copied — an env block, a generated config, a command to run. Reading a file to understand it is what Bash is for; delivering it to a human is not.
-
----
-
-## Deploy Configuration (configured by /setup-deploy)
-
-**The domain is urganize.co since 2026-12-18 (#1611).** urganize.app lapsed at the registrar on 17 Dec 2026 and was not renewed, so nothing may depend on it. The site is `urganize.co` and the app is `studio.urganize.co`; share links use `go.urganize.co`. Email addresses still say `@urganize.app` until the mail domain is moved. Dated notes in this file and in `docs/notes/` that name urganize.app, or the old app., my. and team. addresses, are history.
-
-**One address since 2026-12-18 (#1615, Oyin): the site and the app are both urganize.co.** The app left `studio.urganize.co/dashboard/...` for short names at the top: `/home`, `/artistes`, `/drops`, `/push`, `/distro`, `/moves`, `/plug`, `/fans`, `/funds`, `/chappi`, `/team`, `/notes`, with `/login` (was `/auth`) and `/signup` (was `/onboarding`). The `urganize` project owns the domain and passes what it has no page for to the marketing project (`MARKETING_ORIGIN`). Old addresses, studio.urganize.co included, forward with a 307. The app's pages are in `apps/web/app/(workspace)/`; ask `isWorkspacePath` (`lib/workspace-paths.ts`), never `startsWith('/dashboard')`. Where this file says studio.urganize.co, `/dashboard`, `/auth` or `go.urganize.co` below a date before this one, read it as history. See `docs/notes/2026-12-18-one-address.md`.
-- Platform: Vercel — monorepo, TWO projects from this one repo:
-  - `Web` → https://studio.urganize.co (since 18 Dec 2026, #1611; it was studio.urganize.app from 29 Nov 2026, and team., app. and my.urganize.app before that, all on the lapsed domain) (builds `apps/web`)
-  - `the-urganization` → https://urganize.co (builds `apps/homepage`; since 18 Dec 2026, #1611, and `www.urganize.co` is not set up. History: **`www.urganize.app` 308s to the bare `urganize.app` apex** — this line said the reverse until 2026-08-13, when a post-deploy health check measured the real chain: `www` → 308 → apex → 200. The "reconcile that doc" note under the URG-118 section is now discharged.)
-  - **`the-urganization` HAS an Ignored Build Step and `urganize` does NOT (measured 2026-09-11 from the commit statuses on #579 and #582).** So a push rebuilds the product app always, and the marketing app only when the change reaches it. This bullet said both use `npx turbo-ignore @urganize/<app>`, then said the field was empty on both (founder, 2026-09-08); the first was never true and the second was true until something was installed on the marketing project two days later. The evidence, what it cannot tell you about WHICH command is installed, and the value still to install on `urganize` are all under Hosting above and in *"A docs-only merge no longer costs four deployments"*.
-- **The marketing site deploys itself again since 2026-10-31 (founder call, #947), but only for marketing changes.** `the-urganization` has Root Directory `apps/homepage` (since 2026-10-19), so it reads `apps/homepage/vercel.json`, not the root file: `"main": true` there, and its `ignoreCommand` is `scripts/vercel-ignore-homepage.sh`, which builds only when the commit has `[deploy]` AND something under `apps/homepage/`, `packages/{pricing,ui,config}` or `pnpm-lock.yaml` changed since its last deploy. Version-only `package.json` bumps and `packages/changelog` do not count, so a product release does not rebuild urganize.co (its `/changelog` page catches up at the next marketing deploy). From 2026-10-19 to 2026-10-31 the site did not deploy from `main` at all.
-- **DEPLOYS ARE OPT-IN SINCE 2026-10-27 (founder call, to save Vercel deploys and Active CPU): a push to `main` only builds when its commit message contains `[deploy]`.** Root `vercel.json` has `"ignoreCommand": "git log -1 --pretty=%B | grep -qF '[deploy]' && exit 1 || exit 0"` (exit 0 = skip, exit 1 = build). Both Vercel projects read the root file, so this gate applies to the product app AND the marketing site, and it overrides the dashboard Ignored Build Step. Batch work in plain commits, then put `[deploy]` in the message of the commit that should go live; that build ships everything since the last deploy.
-- Production URL: https://urganize.co for both since 2026-12-18 (#1615): the product project answers, the marketing project is behind it
-- Deploy workflow: auto-deploy on push to `main` (production); PR branches do not build (no `[deploy]` in their commits); the reviewed PR's one commit, rebase-merged with `[deploy]` in its message, is what goes live (the merge method line below; squash was the method until 2026-10-29). **An empty `[deploy]` commit merged with rebase-merge is dropped by GitHub, so nothing deploys (2026-12-01, #1470): put `[deploy]` on a commit that changes something.**
-- Deploy status command: the Vercel REST API with `$VERCEL_TOKEN` (set in cloud sessions). Team `team_Q8ifaV1Kre3IPoxveXwUTLcW`; the product app (studio.urganize.co) is project `urganize` (`prj_4CymLx7edCv8X8NIoy4oapTgfFp5`), the marketing site is `the-urganization`. `GET /v6/deployments?projectId=...&teamId=...&target=production&limit=3` shows the latest builds and their state.
-- **Check Vercel yourself, never ask the founder (founder, 2026-11-03).** Whether a flag or env var is on in production, whether a deploy has finished: read it from the API with `$VERCEL_TOKEN` (`GET /v10/projects/{id}/env?teamId=...` lists keys; `GET /v1/projects/{id}/env/{envId}?teamId=...` reads one value) and report what you found. Never write "if it's switched on" or ask him to look. Reading is fine; changing a production env var or triggering a deploy still needs his yes, as before. Never print secret values in the reply; a `NEXT_PUBLIC_*` flag value is fine to state.
-- Merge method: rebase, one commit per PR (since 2026-10-29: squash would author bot-opened PRs as the bot)
-- Project type: web app (SaaS product + marketing site, Next.js App Router)
-- Post-deploy health check: `https://urganize.co/login` must return 200 (public page that exercises the web app end to end); `https://urganize.co/` and `https://urganize.co/pricing` must return 200 (the marketing site behind it)
-
-### Custom deploy hooks
-- Pre-merge: `pnpm check` (the pre-push hook runs it; the Vercel build reruns the tests)
-- Deploy trigger: automatic on push to main
-- Deploy status: poll production URLs until the new deployment serves (script asset hashes change)
-- Health check: `curl -sf https://urganize.co/login` and `curl -sf https://urganize.co/pricing`
-
-### Versioning (reversed 2026-07-13 — the repo now tracks a version)
-
-The earlier decision (2026-07-10) NOT to version was an early-stage call and has been **reversed**. The product now has a tracked, incrementing version.
-
-- **Single source of truth:** `packages/changelog/src/index.ts` (the `@urganize/changelog` workspace package — corrected 2026-08-04; this section previously named `apps/homepage/content/changelog.ts`, which is now only a re-export shim of the package, so edits must go to the package). The **top entry's `version`** is the current product version, exported as `CURRENT_VERSION` (derived from `changelog[0].version`, so it can't drift). There is no separate VERSION file — the ledger is the record.
-- **All `package.json` versions mirror it.** Root + every workspace (`apps/*` — including `apps/mobile` — and `packages/*`; 10 files as of 2026-08-04) carry the same number. They are bumped together with the ledger, never independently.
-- **App-only scope (founder decision, 2026-07-18):** the changelog and the version track the product app (`apps/web`) ONLY. Marketing-site (`apps/homepage`) changes, however visible on the site (homepage copy, pricing display, OG/share images, brand/team/press/roadmap pages), never earn a ledger entry or a version bump. Pricing display updates count as marketing under this rule. Applied retroactively on 2026-07-18: marketing entries were purged from the ledger and the version recalculated (0.14.7 dropped to 0.14.3). Removed numbers stay retired, survivors keep their historical numbers, and gaps in the sequence are expected.
-- **Current version:** whatever the ledger's top entry says, always read it from there. Do not restate the number in this file: an earlier revision hardcoded `0.10.0` here and drifted. Versions before v0.10.0 in the ledger are reconstructed milestones; strict per-release semver applies from v0.10.0 forward.
-- **`v1.0.0` SHIPPED 2026-08-24 (founder call).** It was reserved for AI activation, and the founder called that met once UrgAns was running on a real tool-calling model in production (RodiumAi, `openai/gpt-4o-mini` — see the AI integration section). Note "AI activation" was judged on the assistant rather than on all three surfaces. **Corrected 2026-09-07, twice in one day.** It first said both the planner and the status generator were still behind their own flags; the correction to that said only the planner still was. Both readings were wrong in the same direction: the status generator had been live since v0.33.0 (2026-07-26) and the planner since v0.53.0 (2026-08-14), so all three AI surfaces were already on when 1.0.0 shipped, and the caveat was unnecessary rather than merely imprecise. There is nothing left here to flip for a second 1.0.
-- **Entry fields for /changelog (2026-10-19, URG-388):** the public page reads the ledger as features, PostHog-style. Every minor (`x.y.0`) entry carries a short plain `title` (what it does for you, no version talk) and one `tag` from `RELEASE_TAGS` (Rollouts, Pitching, Team, AI, Account, App); patch entries take a `tag` and fold into their month's "smaller improvements". Housekeeping a visitor gains nothing from (marketing-site copy, metadata/SEO, internal monitoring, test-account analytics, admin-only screens) takes `listed: false`: it stays in the ledger and CURRENT_VERSION, but not on the page. All three fields are optional, so the in-app What's new is unchanged.
-- **Bump rules (from 1.0 on):** patch (`1.0.x`) = fixes/polish; minor (`1.x.0`) = new user-facing feature(s); major = a breaking change. Before 1.0 the middle number was the feature counter and the same rules applied one place to the right.
-
-### Release procedure (how to ship a version)
-
-When shipping a **user-facing app change** (a new feature, visible behavior change, or bug fix in `apps/web` that a user of the product would notice):
-
-1. Add a release entry at the **top** of `changelog` in `packages/changelog/src/index.ts`: `{ version, date, highlights }`. Bump `version` per the rules above; `date` is a display string (e.g. `"July 13, 2026"`). Batch same-day changes into one entry rather than minting a version per commit.
-
-   **Voice rules for `highlights` (founder call, 2026-08-24 — the v0.61.0 entry was rejected as "too bogus and technical" and rewritten):**
-   - **A fifth grader has to understand it.** Short everyday words. If a sentence needs a second read, rewrite it.
-   - **Straight to the point.** One or two short sentences per highlight, and few highlights. Do not explain the mechanism, the trade-off, or the reasoning — say what the user can now do. The pre-2026-08-24 entries are the wordy house style this rule replaces; leave them as the historical record and do not copy their tone.
-   - **Say "you", not "users" or "your team can now".** No jargon, no file names, no flag names, no feature-branding.
-   - **NEVER put a marketing-site (`apps/homepage`) change in here.** This is the in-app announcement, and it covers the product app only. The app-only scope rule under Versioning already said so and it was broken anyway on v0.61.0 (a pricing-page bullet), so treat this as the second, louder statement of the same rule: if the change is on urganize.co rather than studio.urganize.co, it does not go in the ledger at all.
-2. Set every `package.json` `version` (root + all workspaces) to the new number.
-3. No separate CHANGELOG.md. Since 2026-10-14 the tag and GitHub Release are made by hand after the push (see "Releases, tags and Linear" under Conventions); this step said "no git tag" until 2026-12-16. Production still deploys continuously from `main`; the ledger renders publicly at `/changelog` with a "current version" badge.
-
-Skip internal-only work (refactors, dependency bumps, test/tooling, docs) AND all marketing-site (`apps/homepage`) work, however visible on the site: neither earns a ledger entry, and neither requires a version bump (see the app-only scope rule under Versioning). gstack `/ship`'s version step now **applies** here (steps 1–2 above) rather than being skipped, but only for `apps/web` changes; PR titles still use plain conventional-commit prefixes (no `vX.Y.Z` prefix).
-
-### Reading the ledger backwards (2026-09-07)
-
-Moved to `docs/notes/2026-09-07-reading-the-ledger-backwards.md` on 2026-12-16 (#1596). Read it before touching this area.
-
-## Pricing v4: five plans, Solo Plus (2026-11-08, v1.261.0, #1112; Free removed 2026-11-09, v1.261.3)
-
-Moved to `docs/notes/2026-11-08-pricing-v4.md` on 2026-12-16 (#1596). Read it before touching this area.
+**Commit authorship (founder call).** Every commit is authored **`Oyin Wenapere <luckydio10@gmail.com>`**, with no assistant trailer or session link. `.claude/settings.json` sets both, through `attribution` and a `SessionStart` hook that writes the repo-local identity; do not remove either. The hook may not have run in a fresh clone, so check `git config --local user.email` before your first commit. Do not rewrite old commits on `main` to tidy their authorship.
 
 ---
 
 ## State machines: one rule per flow (2026-11-09, #1148)
 
-Read `docs/state-machines.md` before adding a status, a busy flag, or a second
-"open" slot. In short: the decision of which state comes next lives in ONE pure
-function in `lib/` with a test; a database status moves with
-`.eq('status', <from>)` plus `.select('id')`, and zero rows means someone else
-moved it; prefer one union over several flags; a request that can be
-superseded carries a token captured at its start; anything holding one
-account's data registers a sign-out reset. That file also ranks the machines
-still open, `subscriptions.status` and the `tasks.status` PATCH first.
+Read `docs/state-machines.md` before adding a status, a busy flag, or a second "open" slot. In short: the decision of which state comes next lives in ONE pure function in `lib/` with a test; a database status moves with `.eq('status', <from>)` plus `.select('id')`, and zero rows means someone else moved it; prefer one union over several flags; a request that can be superseded carries a token captured at its start; anything holding one account's data registers a sign-out reset.
 
 ---
 
-## One Assistant chat, and the morning brief (2026-11-11, #1207)
+## Known issues (acceptable for v1, address later)
 
-Moved to `docs/notes/2026-11-11-one-assistant-chat.md` on 2026-12-16 (#1596). Read it before touching this area.
-
----
-
-## Card trial for customers abroad (2026-11-14, v1.284.0, #1266)
-
-Moved to `docs/notes/2026-11-14-card-trial-abroad.md` on 2026-12-16 (#1596). Read it before touching this area.
-
----
-
-## The new-user entry path: one hop, one canonical host (2026-11-23, #1380)
-
-Moved to `docs/notes/2026-11-23-entry-path.md` on 2026-12-16 (#1596). Read it before touching this area.
+- **Two unconnected databases** (Neon for the waitlist, Supabase for the product).
+- **The React 19 move is not finished**: two `react-hooks` lint rules are warnings.
+- **Tailwind v3 and v4 side by side.**
+- **Possible duplicate artists**: the look-up-or-create flow may always create. Look into it if duplicates show up.
+- **A failed subscription read locks the person out** (`getSubscriptionSnapshot` fails closed). If you see lockout reports with no clear cause, start there.
+- **`DEPLOYMENT.md` is an old guide.** The section below is the real one.
 
 ---
 
-## Each activity opens its own page (2026-11-29, #1446)
+## Hand-crafted release templates
 
-Moved to `docs/notes/2026-11-29-activity-page.md` on 2026-12-16 (#1596). Read it before touching this area.
+The templates in `apps/web/lib/release-templates/` are the product's own knowledge. They are data, not logic: a typed object with a release type, a length in days, and tasks (role, offset from release day, dependency, task or milestone). Each has a Markdown source beside its TypeScript.
 
-## Songs you pick and pitch (2026-12-03, v1.305.0, #1501)
+- **Single** `single_v0.3`: signed off by two design partners. The base for any other.
+- **EP** `ep_v0.1` and **album** `album_v0.1`: drafts behind `NEXT_PUBLIC_FEATURE_EP_ALBUM_TEMPLATES`, not yet reviewed by a design partner.
+- **Music video**: not written, and it has no database enum value.
 
-One song object: a `record_songs` row (project, rollout or both); its audio is `song_files`, one row per version. Send to curators picks a song instead of taking a pasted link; a song that is out sends the rollout's Altlink smart link (Oyin, 3 Dec). Do not add a second song table. See `docs/notes/2026-12-03-pitch-pick-song.md`.
+**UrgAns may write its own tasks (Oyin approved 24 Oct 2026).** Planner v2 (`lib/planner-v2/`) lets the model write the whole plan, with the playbooks as a menu. The fence is code: `validatePlanV2` checks every plan, one retry sends back the errors, code repairs what it can, and anything still failing becomes the playbook quick plan with a visible Retry. See `docs/notes/2026-10-26-planner-v2.md`.
 
-## The creative portal (2026-12-03, #1507; jobs live 2026-12-04, v1.314.0)
+---
 
-Marketing people apply and are approved like curators, then pick paid requests a team posts for a rollout. One Paystack payment splits at once (Urganize keeps 20%); a job not delivered two days after its due date is refunded and the creative's share is taken back from their next job. First to pick gets it. A creative is a curator-portal member plus a `creative_profiles` row and reuses the curator's bank details, which they add on My jobs. **Jobs have their own switch, `isCreativeJobsEnabled()` in `lib/creative-portal.ts`: on wherever pitching is on, `NEXT_PUBLIC_FEATURE_CREATIVE_JOBS=false` turns them off.** They were first tied to paid pitches, which are cut and forced off in `next.config.js` (URG-319), so they could never go live; a guard test now fails if creative code reads the paid pitch switch. See `docs/notes/2026-12-03-creative-portal.md`.
+## Notes for AI coding assistants
 
-## Curator promo kits (2026-12-04, v1.310.0, #1503)
+- **When in doubt about scope, ask.** Do not add features to be helpful.
+- **Prefer the simplest implementation that works.** Refactor when real use justifies it.
+- **Match existing conventions exactly** unless there is a documented reason not to.
+- **If a request would break a principle in this file, say so before you start.**
+- **When you find a deprecated pattern, do not spread it.** Fix it or work around it.
+- **If you find a new blocker, raise it immediately.**
+- **Anything Oyin has to READ or COPY goes in the reply, not a Bash command.** Tool output does not reach them. **Migration SQL especially: paste the whole file into a fenced ```sql block in the message**, because Oyin applies migrations by hand in the Supabase dashboard. Same for an env block, a config or a command.
 
-Moved to `docs/notes/2026-12-04-curator-promo-kits.md` on 2026-12-16 (#1596). Read it before touching this area.
+---
+
+## Deploy Configuration (configured by /setup-deploy)
+
+**The site and the app are both https://urganize.co (2026-12-18, #1611, #1615).** urganize.app lapsed and nothing may depend on it. The app's pages have short names at the top (`/home`, `/artistes`, `/drops`, `/push`, `/distro`, `/moves`, `/plug`, `/fans`, `/funds`, `/chappi`, `/team`, `/notes`, `/login`, `/signup`) and live in `apps/web/app/(workspace)/`. Ask `isWorkspacePath` (`lib/workspace-paths.ts`), never `startsWith('/dashboard')`. Old addresses forward. In older notes, read `studio.urganize.co`, `/dashboard`, `/auth` and `go.urganize.co` as history. See `docs/notes/2026-12-18-one-address.md`.
+
+- **Two Vercel projects from this repo**, team `team_Q8ifaV1Kre3IPoxveXwUTLcW`: `urganize` (`prj_4CymLx7edCv8X8NIoy4oapTgfFp5`, builds `apps/web`) owns the domain and passes pages it does not have to `the-urganization` (builds `apps/homepage`).
+- **Deploys are opt-in (2026-10-27):** a push to `main` builds only when its commit message contains `[deploy]`, and that build carries everything since the last one. Pull request branches never build. The marketing site also needs a change under `apps/homepage/`, `packages/{pricing,ui,config}` or the lockfile. Batch work in plain commits.
+- **Put `[deploy]` on a commit that changes something.** GitHub drops an empty commit in a rebase merge, so nothing deploys.
+- **Check Vercel yourself, never ask Oyin (2026-11-03).** With `$VERCEL_TOKEN` (cloud sessions): `GET /v6/deployments?projectId=...&teamId=...&target=production&limit=3` for builds, `GET /v10/projects/{id}/env?teamId=...` for env names, `GET /v1/projects/{id}/env/{envId}?teamId=...` for one value. Reading is fine; changing a production env var needs a yes. Never print a secret; a `NEXT_PUBLIC_*` value is fine to state.
+
+### Custom deploy hooks
+
+- Before merging: `pnpm check`.
+- After a deploy: wait for the new build, then `https://urganize.co/`, `/pricing` and `/login` must all answer 200.
+
+### Versioning
+
+- **The version is the top entry in `packages/changelog/src/index.ts`.** Every `package.json` (root and all workspaces) carries the same number, changed together with it. Never write the number in this file.
+- **The product only.** Marketing-site changes never earn an entry or a version bump, however visible. Neither does internal work (refactors, tooling, docs).
+- **Bumps:** patch for fixes and polish, minor for a new feature, major for a breaking change. Removed numbers stay retired; gaps are fine.
+- **Entry fields:** a minor entry has a short plain `title` and one `tag` from `RELEASE_TAGS`; a patch takes a `tag`. Housekeeping a visitor gains nothing from takes `listed: false`.
+
+### Release procedure (how to ship a version)
+
+For a change in `apps/web` that a user would notice:
+
+1. Add an entry at the **top** of `changelog`: `{ version, date, highlights }`, with a date like `"July 13, 2026"`. Batch same-day changes into one entry. **Voice (founder call, 2026-08-24):** a fifth grader understands it; one or two short sentences each, few highlights; say what you can now do, not how it works; say "you", not "users"; no jargon, file names or flag names. Do not copy the tone of older, wordier entries.
+2. Set every `package.json` to the new number.
+3. After it is live, create the git tag and GitHub Release by hand (`target_commitish` = the full sha, body = the highlights) and comment "Delivered in vX.Y.Z" on each issue it names. PR titles use plain prefixes (`fix:`, `feat:`), with no version in them.

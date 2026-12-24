@@ -347,3 +347,4 @@ Adding a note: create `docs/notes/YYYY-MM-DD-short-slug.md` (start it with a `# 
 - [Marketing pictures and animations redrawn (2026-12-24, #1762)](2026-12-24-marketing-pictures-redraw.md): every product picture and homepage loop in today's light look for both site themes; the source is `docs/mocks/marketing-pictures/pics.html`; the roster is only ever drawn on a phone.
 - [The verify skill (2026-12-24, #1767)](2026-12-24-verify-skill.md): when and how a session checks its own work on the local app; flows for sign-up and the plan page
 - [Working with nobody watching (2026-12-24, #1748)](2026-12-24-unattended-work.md): what a scheduled or overnight run may do, what waits for Oyin, and why some tools still ask for Allow
+- [CLAUDE.md, the long version (2026-12-24, #1748)](2026-12-24-claude-md-long-version.md): the root file before it was shortened, word for word: the history behind each rule, and the full account of sign-in emails
