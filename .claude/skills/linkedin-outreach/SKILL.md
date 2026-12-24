@@ -84,7 +84,7 @@ Write only in phrases he uses. From his DMs:
 - "Who are you working with right now, if you don't mind me asking?"
 - "What are you working on next with them?"
 - "I'm the founder of a music tech startup and we're trying to solve problems for people such as yourself."
-- "Anytime works, you can pick here https://call.urganize.co"
+- "Anytime works, you can pick here https://urganize.co/call"
 
 Short, loose punctuation, no polished marketing lines. Write like him from the first draft: he rejected polished drafts as "robotic". Reuse his phrases but never a product description from his old DMs.
 
@@ -94,7 +94,7 @@ Second replies stay short. If they say they'll check their calendar, "Sounds goo
 
 They say what they're working on, ask what Urganize is, or sound interested. Send the approved line (Oyin picked it, 27 Nov 2026):
 
-> Oh very nice. Most managers I talk to run their artists' whole careers on WhatsApp group chats. Urganize is the place for that instead: the next record, shows, pitching, distribution and the team, all in one plan. Let me set it up with you for your artist on a 15 minute call, you can pick a time here https://call.urganize.co
+> Oh very nice. Most managers I talk to run their artists' whole careers on WhatsApp group chats. Urganize is the place for that instead: the next record, shows, pitching, distribution and the team, all in one plan. Let me set it up with you for your artist on a 15 minute call, you can pick a time here https://urganize.co/call
 
 Then add the offer (Oyin, 3 Dec 2026): "Your first month is free." Oyin grants the month by hand; the app trial is still 3 days, so flag every outreach sign-up (name and email) to Oyin the same day.
 

@@ -104,7 +104,13 @@ const RENAMED = {
   'front-desk': '/front-desk', opportunities: '/opportunities', relationships: '/relationships', sessions: '/sessions',
   trash: '/trash',
 };
+// Oyin's booking page (#1691): urganize.co/call opens his 15 minute Google
+// Calendar page. Temporary (307), so a new page can take over without phones
+// remembering the old one.
+const CALL_BOOKING_URL =
+  'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0aBEHVdtlzhBx_q65e-sWKprOA121C_0CBJ9Zhhp-J-fPTX7bz6zvqK7ob7k7DKbea4AmXD_OS';
 const pathRedirects = [
+  { source: '/call', destination: CALL_BOOKING_URL, permanent: false },
   { source: '/dashboard', destination: '/home', permanent: false },
   // Shows were deleted (Oct 17, 2026) and the standalone press kit is hidden:
   // the lists go Home, an artist's kit to that artist.
