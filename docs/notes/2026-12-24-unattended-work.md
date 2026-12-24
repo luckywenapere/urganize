@@ -23,8 +23,22 @@ follow this. CLAUDE.md still applies; this says what to do when nobody answers.
 - Spending, and any message to a person.
 - New packages, environment variables and account settings.
 
-Do not wait on a yes. Write down what you need, leave the pull request open if
-there is one, and go to the next piece of work.
+Do not wait on a yes. Write down what you need for the morning update, leave the
+pull request open if there is one, and go to the next piece of work.
+
+## Everything else: decide it yourself
+
+Oyin's call, 24 December 2026: questions that are not on the list above do not
+go to them. Another Claude answers them.
+
+- Pick the option you would recommend, do it, and say in one line what you chose
+  and why. Prefer one that is easy to undo.
+- Not sure? Give a fresh Claude (a subagent) the facts without your own answer,
+  ask what it would do, and then decide.
+- Do not post a question, a decision card or "shall I?" for these. Merging your
+  own reviewed docs, bug fix or speed work is one of them.
+- Not sure whether something is on the list? Treat it as on the list. A second
+  Claude can settle a question, but it can never give Oyin's yes.
 
 ## One bug, start to finish
 
@@ -71,5 +85,6 @@ steps 4 and 7 cannot be done. Say so rather than merging unchecked work.
 
 One short update each morning, not one per run: what went live, and what needs
 Oyin. A run in the project writes its lines to the project's memory
-(`bug-fixer-log.md`) and the morning update collects them. Write sooner only if
-the live site broke and you had to undo a change.
+(`bug-fixer-log.md`) and the morning update collects them, with your
+recommendation beside each thing that needs a yes. Write sooner only if the live
+site broke and you had to undo a change.
