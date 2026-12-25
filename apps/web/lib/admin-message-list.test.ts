@@ -109,6 +109,8 @@ describe('messageComposeHref (Draft in Emails)', () => {
     const draft = parseComposePrefill(new URL(href as string, 'https://urganize.co').searchParams);
     expect(draft).toEqual({
       to: 'ada@example.com',
+      toAll: false,
+      look: 'note',
       subject: 'Checking in on Obi & Co',
       body: messageDraft({ teamName: 'Obi & Co', stage: 'convert' }).ask,
     });

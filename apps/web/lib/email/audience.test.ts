@@ -9,6 +9,10 @@ import {
 } from './audience';
 
 describe('parseAudience', () => {
+  it('accepts everyone plus the waitlist as one audience', () => {
+    expect(parseAudience({ kind: 'all' })).toEqual({ ok: true, audience: { kind: 'all' } });
+  });
+
   it('accepts everyone and the waitlist', () => {
     expect(parseAudience({ kind: 'everyone' })).toEqual({ ok: true, audience: { kind: 'everyone' } });
     expect(parseAudience({ kind: 'waitlist' })).toEqual({ ok: true, audience: { kind: 'waitlist' } });

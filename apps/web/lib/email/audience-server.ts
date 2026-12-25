@@ -183,6 +183,13 @@ export async function resolveAudience(
     } else if (audience.kind === 'person') {
       const match = profiles.find((row) => (row.email || '').trim().toLowerCase() === audience.email);
       candidates = [match ? toCandidate(match) : { email: audience.email, name: '', userId: null }];
+    } else if (audience.kind === 'all') {
+      if (!options.loadWaitlist) return { ok: false, error: 'The waitlist is not connected on this deployment.' };
+      // finalizeRecipients drops the duplicates, keeping the account's entry.
+      candidates = [
+        ...profiles.filter((row) => Boolean(row.email)).map(toCandidate),
+        ...(await options.loadWaitlist()).map((row) => ({ email: row.email, name: row.name, userId: null })),
+      ];
     } else if (audience.kind === 'waitlist') {
       if (!options.loadWaitlist) return { ok: false, error: 'The waitlist is not connected on this deployment.' };
       // People who already made an account are "everyone", not the waitlist.

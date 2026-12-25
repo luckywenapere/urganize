@@ -1,5 +1,6 @@
 // A draft handed to the admin composer through its link (iteration 5 of the
 // admin dashboard, 2026-10-10): /admin/emails/new?to=…&subject=…&body=…
+// (or audience=all, and look=holiday for the holiday card)
 //
 // The founder cockpit's "Needs a message" list links here so a message to a
 // stalled team goes out from the Urganize address and is logged with the other
@@ -16,7 +17,7 @@
 //
 // Pure and client-safe.
 
-import { ANNOUNCEMENT_BODY_MAX, ANNOUNCEMENT_SUBJECT_MAX } from './announcement';
+import { ANNOUNCEMENT_BODY_MAX, ANNOUNCEMENT_SUBJECT_MAX, readAnnouncementLook, type AnnouncementLook } from './announcement';
 import { isValidEmailAddress } from './audience';
 
 export const COMPOSE_PATH = '/admin/emails/new';
@@ -24,8 +25,11 @@ export const COMPOSE_PATH = '/admin/emails/new';
 export type ComposePrefill = {
   /** One recipient, or null when the link named none (or a bad one). */
   to: string | null;
+  /** True when the link asks for every account plus the waitlist. */
+  toAll: boolean;
   subject: string;
   body: string;
+  look: AnnouncementLook;
 };
 
 type ParamReader = { get: (name: string) => string | null };
@@ -58,7 +62,7 @@ export function parseComposePrefill(params: ParamReader | null | undefined): Com
   const body = cleanBody(params.get('body'));
   const to = isSingleEmail(rawTo) ? rawTo.trim().toLowerCase() : null;
   if (!to && !subject && !body.trim()) return null;
-  return { to, subject, body };
+  return { to, toAll: !rawTo && params.get('audience') === 'all', subject, body, look: readAnnouncementLook(params.get('look')) };
 }
 
 /** A link to the composer with this draft filled in. Null without a usable

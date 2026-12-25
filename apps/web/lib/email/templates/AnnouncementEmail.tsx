@@ -1,7 +1,8 @@
 import { EmailLayout } from './Layout';
 import { UnsubscribeFooter } from './components';
 import { FounderNoteBody } from './FounderNote';
-import { announcementPreview, announcementSubject } from '../announcement';
+import { HolidayEmail } from './HolidayEmail';
+import { announcementPreview, announcementSubject, type AnnouncementLook } from '../announcement';
 
 export type AnnouncementEmailProps = {
   subject: string;
@@ -10,6 +11,8 @@ export type AnnouncementEmailProps = {
   recipientName: string;
   includeGreeting: boolean;
   signOff: boolean;
+  /** Unset on rows queued before looks existed: the plain note. */
+  look?: AnnouncementLook;
   /** Added by sendEmail for unsubscribable categories; the footer link. */
   unsubscribeUrl?: string;
 };
@@ -21,8 +24,21 @@ export function AnnouncementEmail({
   recipientName,
   includeGreeting,
   signOff,
+  look,
   unsubscribeUrl,
 }: AnnouncementEmailProps) {
+  if (look === 'holiday') {
+    return (
+      <HolidayEmail
+        preview={announcementPreview(body)}
+        body={body}
+        recipientName={recipientName}
+        includeGreeting={includeGreeting}
+        signOff={signOff}
+        unsubscribeUrl={unsubscribeUrl}
+      />
+    );
+  }
   return (
     <EmailLayout
       preview={announcementPreview(body)}

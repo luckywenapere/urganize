@@ -212,7 +212,7 @@ describe('readOutboxTemplate', () => {
       readOutboxTemplate({ template: 'announcement', props: { subject: 'S', body: 'B', recipientName: 'A' } })
     ).toEqual({
       templateId: 'announcement',
-      props: { subject: 'S', body: 'B', recipientName: 'A', includeGreeting: true, signOff: true },
+      props: { subject: 'S', body: 'B', recipientName: 'A', includeGreeting: true, signOff: true, look: 'note' },
     });
     expect(readOutboxTemplate({ template: 'announcement', props: { subject: '', body: 'B' } })).toBeNull();
   });

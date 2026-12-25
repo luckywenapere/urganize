@@ -1,4 +1,4 @@
-import { parseAnnouncementDraft } from '@/lib/email/announcement';
+import { parseAnnouncementDraft, type AnnouncementLook } from '@/lib/email/announcement';
 import { isOnboardingStepKey, type OnboardingStepKey } from '@/lib/email/onboarding-sequence';
 
 // What the preview and test routes are asked to show: either a draft from the
@@ -11,6 +11,7 @@ export type EmailToShow =
       body: string;
       includeGreeting: boolean;
       signOff: boolean;
+      look: AnnouncementLook;
     }
   | { kind: 'sequence'; step: OnboardingStepKey };
 

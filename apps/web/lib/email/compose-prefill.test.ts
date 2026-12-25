@@ -10,7 +10,16 @@ describe('parseComposePrefill', () => {
       to: 'ada@example.com',
       subject: 'Checking in',
       body: 'Line one\nLine two',
+      toAll: false,
+      look: 'note',
     });
+  });
+
+  it('reads the holiday look and the everyone-plus-waitlist audience, and never both that and one person', () => {
+    expect(parseComposePrefill(params('audience=all&look=holiday&subject=Hi'))).toMatchObject({ to: null, toAll: true, look: 'holiday' });
+    expect(parseComposePrefill(params('to=a@b.com&audience=all&subject=Hi'))?.toAll).toBe(false);
+    expect(parseComposePrefill(params('to=broken&audience=all&subject=Hi'))?.toAll).toBe(false);
+    expect(parseComposePrefill(params('look=other&subject=Hi'))?.look).toBe('note');
   });
 
   it('is null when the link carries no draft', () => {
@@ -66,6 +75,8 @@ describe('composeDraftHref', () => {
     const query = new URL(href!, 'https://urganize.co').searchParams;
     expect(parseComposePrefill(query)).toEqual({
       to: 'ada@example.com',
+      toAll: false,
+      look: 'note',
       subject: 'Checking in on Sound & Co',
       body: 'How is it going?\nAll well?',
     });

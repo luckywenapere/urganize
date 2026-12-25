@@ -10,7 +10,7 @@
 // everyone. So the count carries a key for the audience it was made for, and
 // the page shows it only while that key is the one chosen now.
 
-export type AudienceKind = 'everyone' | 'group' | 'person' | 'waitlist';
+export type AudienceKind = 'everyone' | 'group' | 'person' | 'waitlist' | 'all';
 
 export type AudienceChoice = {
   kind: AudienceKind;
