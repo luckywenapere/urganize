@@ -67,6 +67,12 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.336.1",
+    date: "December 25, 2026",
+    tag: "AI",
+    highlights: ["More room to read your chat on a phone. The title bar is gone, and the buttons step aside while you type."],
+  },
+  {
     version: "1.336.0",
     listed: false,
     title: "Pay on one screen",

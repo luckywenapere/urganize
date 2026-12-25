@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Home as HomeIcon, MessageSquare } from '@/components/icons';
+import { ChevronDown, Home as HomeIcon, MessageSquare } from '@/components/icons';
 import { ChappiConversation } from '@/components/chappi/ChappiConversation';
 import { ChappiScopePicker } from '@/components/chappi/ChappiScopePicker';
 import { InviteTeamBanner } from '@/components/chappi/InviteTeamBanner';
@@ -13,7 +13,7 @@ import { reportBoundaryError } from '@/lib/report-boundary-error';
 import { isChappiHistoryEnabled } from '@/lib/chappi/history-flag';
 import { formatRelativeTime } from '@/lib/relative-time';
 import { getNotificationMessage, type TaskNotification } from '@/lib/tasks';
-import { SESSIONS_HREF, readUrgansLink } from '@/lib/swipe-nav';
+import { SESSIONS_HREF, chatCloseTarget, readUrgansLink } from '@/lib/swipe-nav';
 import Link from 'next/link';
 import { useChappiStore } from '@/stores/useChappiStore';
 import { refreshMainChat, useChappiHistoryStore } from '@/stores/useChappiHistoryStore';
@@ -154,7 +154,30 @@ export function UrgAnsPane({ active }: { active: boolean }) {
 
   return (
     <div className="swipe-urgans flex h-full min-h-0 flex-col px-5 lg:mx-auto lg:max-w-[46rem]">
-      <div className="flex shrink-0 items-center gap-2 pt-2">
+      {/* One row on a phone (#1841): the way out, what the chat is about, the
+          drop chats. No title bar above it, and the whole block folds away
+          while someone types, so the chat gets the room (globals.css). */}
+      <div className="swipe-urgans-top shrink-0">
+      <div className="min-h-0">
+      <div className="flex items-center gap-2 pt-2">
+        {threeTabs ? (
+          <>
+            <h1 className="sr-only md:hidden">Assistant</h1>
+            <button
+              type="button"
+              // A fade, not the slide: the tabs come back above the page at the same time.
+              onClick={() => {
+                const { go, lastTab } = useSwipeNavStore.getState();
+                go?.(chatCloseTarget(lastTab), { fade: true });
+              }}
+              aria-label="Close the assistant"
+              data-assistant-close
+              className="motion-focus motion-press -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full text-content-primary hover:bg-content-primary/[0.06] md:hidden"
+            >
+              <ChevronDown className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </>
+        ) : null}
         <ChappiScopePicker
           placement="header"
           releases={releases}
@@ -169,16 +192,17 @@ export function UrgAnsPane({ active }: { active: boolean }) {
             const go = useSwipeNavStore.getState().go;
             if (!go || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
             event.preventDefault();
-            go('sessions');
+            go('sessions', { fade: threeTabs });
           }}
           className="motion-focus motion-press ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-stroke-default bg-bg-surface/70 px-3.5 text-[13px] font-semibold text-content-primary"
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
-          {threeTabs ? 'Drop chats' : 'Drop chats'}
+          Drop chats
         </Link>
       </div>
-      <div className="shrink-0">
-        <InviteTeamBanner />
+        {/* Only before the first message: once you are talking, the room is the chat's. */}
+        {messageCount === 0 ? <InviteTeamBanner /> : null}
+      </div>
       </div>
       <div className="swipe-urgans-body min-h-0 flex-1 pt-3">
         <ErrorBoundary name="swipe-urgans-conversation" onError={reportBoundaryError}>

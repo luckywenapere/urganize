@@ -3929,6 +3929,22 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
   :root[data-swipe-nav][data-keyboard-open='true'] .swipe-dock {
     bottom: calc(0.5rem + var(--app-address-strip, 0px) + var(--app-keyboard-inset, 0px) - var(--dock-caption-tuck, 0px));
   }
+  /* On the tabs the box hangs from the TOP of the screen, by the same numbers as
+     .swipe-frame, so the chat and the box end at one line whatever iOS says
+     about the bottom. Measured from the bottom, the box and the chat could
+     disagree by a browser toolbar, which showed as a gap over the keyboard. */
+  :root[data-swipe-nav='tab'] .swipe-dock {
+    bottom: auto;
+    top: calc(100dvh - 1rem - env(safe-area-inset-bottom, 0px));
+    transform: translateY(-100%);
+  }
+  :root[data-swipe-nav='tab'][data-keyboard-open='true'] .swipe-dock {
+    bottom: auto;
+    top: calc(
+      var(--app-visual-top, 0px) + var(--app-viewport-height, 100dvh) - 0.5rem - var(--app-address-strip, 0px) +
+        var(--dock-caption-tuck, 0px)
+    );
+  }
   /* Any other field on the tab being typed in: the box steps aside, as it
      does on pushed pages (.page-dock). */
   :root[data-swipe-nav][data-keyboard-open='true']:not([data-keyboard-moving]) .swipe-dock:not(:focus-within) {
@@ -3953,7 +3969,9 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
    (lib/keyboard-viewport.ts), so nothing else is ever animated. */
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   :root[data-swipe-nav][data-keyboard-moving] .swipe-dock {
-    transition: bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition:
+      top 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   :root[data-swipe-nav][data-keyboard-moving] .swipe-frame {
     transition: height 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -4088,6 +4106,53 @@ html.urgans-leaving .home-scene-container > :not([data-urgans-source]) {
 .chat-fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+
+/* ── Room to read while you type (#1841) ─────────────────────────────────────
+   With the keyboard up a phone has about 300px left for the chat. The row of
+   buttons above it folds away, and the fade and the space at the end of the
+   chat shrink to what a line of text needs. It all opens again with the
+   keyboard's own closing. Sizes animate only while the keyboard moves, on the
+   same curve as the box (.swipe-dock above): keep them the same. */
+@media (max-width: 767px) {
+  :root:has([data-assistant-close]) .assistant-title-bar {
+    display: none;
+  }
+}
+.swipe-urgans-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+@media (max-width: 1023px) {
+  :root[data-keyboard-open='true'] .swipe-urgans-top {
+    grid-template-rows: minmax(0, 0fr);
+    opacity: 0;
+    visibility: hidden;
+  }
+  :root:is([data-keyboard-open='true'], [data-keyboard-moving]) .swipe-urgans-top > * {
+    overflow: hidden;
+  }
+  :root[data-swipe-nav][data-keyboard-open='true'] .swipe-urgans-body .chat-end-space {
+    height: 1rem;
+    margin-top: -1rem;
+  }
+  :root[data-swipe-nav][data-keyboard-open='true'] .swipe-urgans-body .chat-fade-bottom {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 16px), transparent);
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  :root[data-keyboard-moving] .swipe-urgans-top {
+    transition:
+      grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 160ms ease-out;
+  }
+  :root[data-keyboard-moving] .chat-end-space {
+    transition:
+      height 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      margin-top 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
 }
 
 /* ── Email confirmation screens (URG-386, approved v2 mocks, Oct 18, 2026) ──

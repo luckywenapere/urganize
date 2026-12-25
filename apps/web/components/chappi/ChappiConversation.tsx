@@ -2234,7 +2234,7 @@ function Transcript({
         </div>
       ) : null}
 
-      <div ref={bottomRef} className="h-12 shrink-0" aria-hidden="true" />
+      <div ref={bottomRef} className="chat-end-space h-12 shrink-0" aria-hidden="true" />
 
       {/* Screen readers: the transcript changes under a composer that keeps
           focus, so one stable live region carries what just happened. It is

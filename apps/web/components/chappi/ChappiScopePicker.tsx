@@ -108,7 +108,7 @@ export function ChappiScopePicker({
     // shrink-0: this is a leading chip inside the composer's single-row pill
     // (2026-08-16), so it must hold its size rather than be squeezed by a
     // long typed message. The label carries its own cap instead.
-    <div ref={rootRef} className="relative shrink-0">
+    <div ref={rootRef} className={`relative ${header ? 'min-w-0' : 'shrink-0'}`}>
       <button
         ref={triggerRef}
         type="button"

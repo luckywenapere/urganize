@@ -115,10 +115,16 @@ export function SwipeTopBar({ showHelp, pagerActive }: { showHelp: boolean; page
       data-swipe-topbar
     >
       {chatHeader ? (
-        <div className="relative flex h-[50px] items-center gap-1 px-2 md:h-[72px] md:px-6" data-assistant-header>
+        // On a phone the assistant has no title bar (#1841): its close button
+        // sits in the chat's own row (UrgAnsPane), so the chat has the room. Until
+        // that row has downloaded, this bar stays as the way out (globals.css).
+        <div
+          className={`relative flex h-[50px] items-center gap-1 px-2 md:h-[72px] md:px-6 ${area === 'urgans' ? 'assistant-title-bar' : ''}`}
+          data-assistant-header
+        >
           <button
             type="button"
-            onClick={() => go?.(chatHeader.back ?? chatCloseTarget(lastTab))}
+            onClick={() => go?.(chatHeader.back ?? chatCloseTarget(lastTab), { fade: true })}
             aria-label={chatHeader.back ? 'Back to the assistant' : 'Close the assistant'}
             className="motion-focus grid h-11 w-11 place-items-center rounded-full text-content-primary hover:bg-content-primary/[0.06]"
           >
