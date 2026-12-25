@@ -169,7 +169,9 @@ REST-style Route Handlers at `app/api/**/route.ts`. No tRPC, no GraphQL.
 
 ## Conventions
 
-**Every task gets a GitHub issue first (2026-10-29, founder decision).** For every substantive task (a feature, a fix, a copy or design change, research, a migration, outreach; not a quick question or a one-line read), before starting: a plain title, a short body (what and why, what done looks like), one `area:` label and a type label (`bug`, `enhancement`, `documentation`, `chore`). Search open issues first and reuse a match. Comment when something notable is found or decided. Every commit names its issue: `Fixes #123` closes it, `#123` links. Write issues as Oyin, with no AI attribution. Old `URG-` numbers are Linear and still stand for the work filed there.
+**Every task gets a GitHub issue first (2026-10-29, founder decision).** For every substantive task (a feature, a fix, a copy or design change, research, a migration, outreach; not a quick question or a one-line read), before starting: a plain title, a short body (what and why, what done looks like), one `area:` label and a type label (`bug`, `enhancement`, `documentation`, `chore`). Search open issues first and reuse a match. Comment when something notable is found or decided. Every commit names its issue: `Fixes #123` closes it, `#123` links. Write issues as Oyin, with no AI attribution. Old `URG-` numbers in this repo are from an earlier Linear list and still stand for the work filed there.
+
+**Linear is the team's main list; GitHub is the detailed log (2026-12-25).** Linear holds planned work, who has it and where it stands. When the work you finish has a Linear issue, move that issue once it is live, on proof (the live site, a merged PR), not a guess. If you cannot change Linear without stopping for approval, say in your last message which issue should move and carry on. Do not copy every GitHub issue into Linear, turn on Linear's GitHub Issues sync, or paste Linear text here.
 
 **The repo is public.** Never write a key, a customer's details, or a weakness that is not fixed in the repo, an issue or a pull request.
 
