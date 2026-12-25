@@ -12,6 +12,7 @@ import {
   filterCrewItems,
   pickCrewNeed,
   playlistFollowers,
+  playlistListenLink,
   type CrewItem,
 } from './crew';
 import type { DirectoryEntry } from './directory-search';
@@ -210,6 +211,30 @@ describe('playlistFollowers', () => {
     expect(playlistFollowers(12400)).toBe('12,400 followers');
     expect(playlistFollowers(0)).toBeNull();
     expect(playlistFollowers(null)).toBeNull();
+  });
+});
+
+describe('playlistListenLink', () => {
+  it('keeps the link and platform from the browse', () => {
+    const [curator] = buildCrewItems({ people: [], playlists: [playlist({ id: 'p1' })] });
+    if (curator.kind !== 'curator') throw new Error('expected a curator');
+    expect(playlistListenLink(curator.playlists[0])).toEqual({
+      href: 'https://open.spotify.com/playlist/x',
+      hint: 'Listen on Spotify, opens in a new tab',
+    });
+  });
+
+  it('names no app when the platform is other', () => {
+    expect(playlistListenLink({ platform: 'other', url: ' https://example.com/mix ' })).toEqual({
+      href: 'https://example.com/mix',
+      hint: 'Listen, opens in a new tab',
+    });
+  });
+
+  it('gives no link for anything but a web address, so no row is a dead or unsafe button', () => {
+    for (const url of ['', 'spotify:playlist:x', 'javascript:alert(1)']) {
+      expect(playlistListenLink({ platform: 'spotify', url })).toBeNull();
+    }
   });
 });
 

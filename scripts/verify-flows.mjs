@@ -94,6 +94,33 @@ export const FLOWS = {
     },
     ready: 'button:has-text("Add a video")',
   },
+  'crew-curator': {
+    description: 'One playlist curator in Crew, whose playlists open in a new tab',
+    account: 'owner',
+    path: async ({ sql }) => {
+      await sql(
+        `insert into public.curator_profiles (user_id, display_name)
+         select id, 'Verify Curator' from auth.users where email = '${SEED_ACCOUNTS.lapsed}'
+         on conflict (user_id) do nothing`
+      );
+      await sql(
+        `insert into public.curator_playlists (curator_user_id, name, platform, genres, follower_count, url)
+         select id, v.name, v.platform, v.genres, v.followers, v.url
+         from auth.users, (values
+           ('Verify Playlist', 'spotify', array['afrobeats', 'amapiano'], 12400, 'https://open.spotify.com/playlist/verify'),
+           ('Verify Mix', 'other', array['alternative'], null, 'https://example.com/mix')
+         ) as v(name, platform, genres, followers, url)
+         where email = '${SEED_ACCOUNTS.lapsed}'
+           and not exists (select 1 from public.curator_playlists where name = v.name)`
+      );
+      return '/crew';
+    },
+    ready: 'text=Verify Curator',
+    steps: async (page) => {
+      await page.locator('text=Verify Curator').locator('visible=true').first().click();
+      await page.locator('a[href="https://open.spotify.com/playlist/verify"]').waitFor({ state: 'visible' });
+    },
+  },
   // The phone in three tabs (#1621). ?tabs=three turns it on for the local
   // owner and stays on (?tabs=two turns it off), so run these after `home`.
   'three-tabs': {
