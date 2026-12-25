@@ -12,6 +12,10 @@
  * service-role client, which bypasses RLS entirely, so testing through them
  * would prove nothing about the policies. Direct table calls are the point.
  *
+ * Since 20261225020000_browser_table_access.sql the browser may read its own
+ * curator profile and nothing else here: pitches, playlists and team tables are
+ * refused outright, for both sides, and reached through the routes instead.
+ *
  * ── Why this is env-gated ────────────────────────────────────────────────────
  * `pnpm test` in this repo is pure-logic, node-environment, no network (see
  * apps/web/vitest.config.ts). This file keeps that true: with no RLS_TEST_* env
@@ -96,6 +100,12 @@ async function signIn(email: string, password: string): Promise<SupabaseClient> 
   return client;
 }
 
+/** Refused at the table itself (Postgres 42501), not merely filtered to nothing. */
+function expectRefused(result: { data: unknown; error: { code?: string } | null }) {
+  expect(result.error?.code).toBe('42501');
+  expect(result.data).toBeNull();
+}
+
 describe.skipIf(!configured)('playlist pitching row-level security', () => {
   let teamA: SupabaseClient;
   let teamB: SupabaseClient;
@@ -121,37 +131,27 @@ describe.skipIf(!configured)('playlist pitching row-level security', () => {
     );
   });
 
-  // ── Positive controls ─────────────────────────────────────────────────────
-  // These come first: if the setup is wrong, the negative tests below would all
-  // "pass" for the wrong reason (nothing visible to anyone).
+  // ── Positive control ──────────────────────────────────────────────────────
+  // First, because if the setup is wrong the refusals below would "pass" for
+  // the wrong reason.
 
-  describe('the two sides can each read their own pitch', () => {
-    it('the curator it was sent to sees it', async () => {
-      const { data, error } = await curator1
-        .from('playlist_pitches')
-        .select('id,song_title,status')
-        .eq('id', pitchId);
-      expect(error).toBeNull();
-      expect(data).toHaveLength(1);
+  it('a curator reads their own profile', async () => {
+    const { data, error } = await curator1.from('curator_profiles').select('user_id');
+    expect(error).toBeNull();
+    expect(data).toEqual([{ user_id: curator1UserId }]);
+  });
+
+  describe('pitches and playlists go through the routes, even for their owners', () => {
+    it('the curator it was sent to cannot read the table directly', async () => {
+      expectRefused(await curator1.from('playlist_pitches').select('id').eq('id', pitchId));
     });
 
-    it('the team that sent it sees it', async () => {
-      const { data, error } = await teamA
-        .from('playlist_pitches')
-        .select('id,song_title,status')
-        .eq('id', pitchId);
-      expect(error).toBeNull();
-      expect(data).toHaveLength(1);
+    it('the team that sent it cannot read the table directly', async () => {
+      expectRefused(await teamA.from('playlist_pitches').select('id').eq('id', pitchId));
     });
 
-    it('a curator reads their own profile and playlists', async () => {
-      const profile = await curator1.from('curator_profiles').select('user_id').limit(1);
-      expect(profile.error).toBeNull();
-      expect(profile.data?.length).toBeGreaterThan(0);
-
-      const playlists = await curator1.from('curator_playlists').select('id').limit(5);
-      expect(playlists.error).toBeNull();
-      expect(playlists.data?.length).toBeGreaterThan(0);
+    it('a curator cannot read their playlists directly', async () => {
+      expectRefused(await curator1.from('curator_playlists').select('id').limit(5));
     });
   });
 
@@ -159,21 +159,21 @@ describe.skipIf(!configured)('playlist pitching row-level security', () => {
 
   describe('a curator cannot see another curator', () => {
     it('curator 2 cannot read curator 1 pitches', async () => {
-      const { data, error } = await curator2
+      expectRefused(
+        await curator2
         .from('playlist_pitches')
         .select('id')
-        .eq('curator_user_id', curator1UserId);
-      expect(error).toBeNull();
-      expect(data).toEqual([]);
+        .eq('curator_user_id', curator1UserId)
+      );
     });
 
     it('curator 2 cannot read the seeded pitch by id', async () => {
-      const { data, error } = await curator2
+      expectRefused(
+        await curator2
         .from('playlist_pitches')
         .select('id')
-        .eq('id', pitchId);
-      expect(error).toBeNull();
-      expect(data).toEqual([]);
+        .eq('id', pitchId)
+      );
     });
 
     it('curator 2 cannot read curator 1 profile', async () => {
@@ -186,44 +186,41 @@ describe.skipIf(!configured)('playlist pitching row-level security', () => {
     });
 
     it('curator 2 cannot read curator 1 playlists', async () => {
-      const { data, error } = await curator2
+      expectRefused(
+        await curator2
         .from('curator_playlists')
         .select('id')
-        .eq('curator_user_id', curator1UserId);
-      expect(error).toBeNull();
-      expect(data).toEqual([]);
+        .eq('curator_user_id', curator1UserId)
+      );
     });
   });
 
   describe('a curator cannot see any team data', () => {
-    // The whole account type is defined by this. Each of these tables is
-    // owner-scoped, and a curator owns nothing in any of them.
+    // The whole account type is defined by this.
     it.each(['releases', 'tasks', 'assets', 'notes', 'release_metadata', 'activity_logs'])(
       'curator reads nothing from %s',
       async (table) => {
-        const { data, error } = await curator1.from(table).select('id').limit(5);
-        expect(error).toBeNull();
-        expect(data).toEqual([]);
+        expectRefused(
+          await curator1.from(table).select('id').limit(5)
+        );
       }
     );
 
     it('curator cannot read invite codes', async () => {
-      // curator_invites has RLS on with ZERO policies, so this must come back
-      // empty for every non-service-role caller.
-      const { data, error } = await curator1.from('curator_invites').select('code').limit(5);
-      expect(error).toBeNull();
-      expect(data).toEqual([]);
+      expectRefused(
+        await curator1.from('curator_invites').select('code').limit(5)
+      );
     });
   });
 
   describe('one team cannot see another team pitches', () => {
     it('team B cannot read the pitch team A sent', async () => {
-      const { data, error } = await teamB
+      expectRefused(
+        await teamB
         .from('playlist_pitches')
         .select('id')
-        .eq('id', pitchId);
-      expect(error).toBeNull();
-      expect(data).toEqual([]);
+        .eq('id', pitchId)
+      );
     });
   });
 
@@ -274,10 +271,6 @@ describe.skipIf(!configured)('playlist pitching row-level security', () => {
         .eq('id', pitchId)
         .select('id');
       expect(error !== null || (data || []).length === 0).toBe(true);
-
-      // And it is still there.
-      const check = await teamA.from('playlist_pitches').select('id').eq('id', pitchId);
-      expect(check.data).toHaveLength(1);
     });
 
     it('nobody can create a curator profile for themselves', async () => {
