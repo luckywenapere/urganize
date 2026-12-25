@@ -232,10 +232,9 @@ describe('the button and the first charge', () => {
     expect(`${charge.lead} ${charge.rest}`).not.toMatch(/[₦$]/);
     expect(wallUpgradeCharge({ tier: 'pro', interval: 'monthly', currency: 'USD', quote: { amount: 1, daysRemaining: 1, periodEndsAt: '2026-12-30' }, now: NOW }).button).toBe('Move to Pro Plus');
   });
-  it('promises the refund only where asked', () => {
-    expect(wallSmallPrint('NGN', true)).toBe('Card or bank transfer through Paystack. Not for you? Full refund within 30 days.');
-    expect(wallSmallPrint('NGN', false)).toBe('Card or bank transfer through Paystack.');
-    expect(wallSmallPrint('USD', false)).toBe('Pay by card.');
+  it('says how to pay online, and names no provider', () => {
+    expect(wallSmallPrint('NGN')).toBe('Card or bank transfer.');
+    expect(wallSmallPrint('USD')).toBe('Pay by card.');
   });
 });
 

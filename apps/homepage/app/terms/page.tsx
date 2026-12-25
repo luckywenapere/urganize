@@ -4,7 +4,7 @@ import { LegalSection as Section } from "../components/marketing/LegalSection";
 import { MarketingFooter } from "../components/marketing/MarketingFooter";
 import { MarketingHeader } from "../components/marketing/MarketingHeader";
 import { CORE_LINE } from "@/lib/positioning";
-import { MONEY_BACK_GUARANTEE_DAYS } from "@urganize/pricing";
+import { GUARANTEE_CLAIM_DAYS, GUARANTEE_SINCE } from "@urganize/pricing";
 import { buildPageMetadata } from "@/lib/seo";
 import { PageDawn } from "../components/marketing/PageDawn";
 
@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 // Real date discipline: moves only when the terms text changes.
-const LAST_UPDATED = "December 23, 2026";
+const LAST_UPDATED = "December 25, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.co?subject=Terms%20question%20-%20Urganize";
@@ -106,10 +106,20 @@ export default function TermsPage() {
                 is locked.
               </p>
               <p>
-                Every paid plan comes with a {MONEY_BACK_GUARANTEE_DAYS}-day
-                money-back guarantee. If Urganize is not for you, email us
-                within {MONEY_BACK_GUARANTEE_DAYS} days of your first payment
-                and we refund that payment in full. After that, refunds are
+                If you follow every step of one release plan in Urganize and
+                your song still does not drop on its date, we pay you back
+                double your first month. To claim, every step of that plan must
+                be ticked done in the app, and you must email us within{" "}
+                {GUARANTEE_CLAIM_DAYS} days of the release date on that plan. In
+                the email, tell us that you used Urganize, that you followed
+                every step, and that you still missed the date. Each team can claim once.
+              </p>
+              <p>
+                Double your first month means two times what you paid for your
+                first month. If you paid for several months at once, your first
+                month is that payment divided by the number of months it covers.
+                If you first paid before {GUARANTEE_SINCE}, you keep the 30-day
+                money-back guarantee you paid under. Any other refund is
                 handled case by case. Email{" "}
                 <a
                   href={CONTACT_HREF}

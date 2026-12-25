@@ -32,7 +32,7 @@ import { WORKSPACE_SEGMENTS } from './workspace-paths';
 
 /** The team trial length: 0, pay first (founder, 2026-12-05, #1549). The
  * free trial was replaced by a money-back guarantee
- * (MONEY_BACK_GUARANTEE_DAYS in @urganize/pricing), so a new team meets the
+ * (now the founder offer, GUARANTEE_PROMISE in @urganize/pricing), so a new team meets the
  * plan wall before its first project, as it did from 2026-10-31. It was 3
  * days for every new account from 2026-11-13 (#1262). It was 0 from 2026-10-31 (pay
  * first), when a new team was stamped with a trial that had already ended and

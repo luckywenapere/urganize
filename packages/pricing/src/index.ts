@@ -71,12 +71,31 @@ export const SALES_CONTACT_EMAIL = 'contact@urganize.co';
 // the duplication is accepted. Change both together.
 export const SALES_WHATSAPP_URL = 'https://wa.me/2347067367057';
 
-// The money-back guarantee (founder, 2026-12-05, #1549): it replaced the free
-// trial. A team pays to start, and gets a full refund if it asks within this
-// many days of its first payment. Refunds are done by hand in Paystack from an
-// email to SALES_CONTACT_EMAIL; nothing refunds automatically. The site, the
-// terms and the in-app plan wall all read this one number.
-export const MONEY_BACK_GUARANTEE_DAYS = 30;
+// The founder's offer (2026-12-25): it replaced the 30-day money-back guarantee
+// (#1549). A team that ticks every step of one release plan and still misses its
+// date gets double its FIRST MONTH back, once, if it emails SALES_CONTACT_EMAIL
+// within this many days of that plan's release date. Paid by hand; nothing pays
+// out automatically. The full terms are on the site's /terms page, and teams
+// that first paid before GUARANTEE_SINCE keep the 30-day guarantee.
+export const GUARANTEE_CLAIM_DAYS = 30;
+export const GUARANTEE_SINCE = 'December 25, 2026';
+/** In the founder's own voice, beside the call button. */
+export const GUARANTEE_PROMISE = 'Drop your song on your date. If you don’t, I’ll give you double your money back.';
+/** Goes wherever the promise goes, with a link to /terms: the promise leaves the
+ *  steps to the terms page (founder, 2026-12-25), so it must always point there. */
+export const GUARANTEE_LIMITS = 'Double your first month.';
+/** The same offer in one neutral sentence, for the site. Follow it with
+ *  "Terms apply", linked where the page can hold a link. */
+export const GUARANTEE_SENTENCE = 'Drop your song on your date, or get double your first month back.';
+
+/** Proof under the offer on the plan wall. Real, and the artist agreed to be
+ *  named (founder, 2026-12-25). */
+export const GUARANTEE_PROOF =
+  '“Honest” dropped on its date, 6 November, with Urganize. Dorian, managed by me.';
+
+// The number the founder publishes for this offer: call to pay, or to talk.
+export const FOUNDER_PHONE = '0916 045 8340';
+export const FOUNDER_PHONE_HREF = 'tel:+2349160458340';
 
 // Source of truth for the three recurring tiers. If these values change,
 // both the paywall display and the marketing pricing page move together —

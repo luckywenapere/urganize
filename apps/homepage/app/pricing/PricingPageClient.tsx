@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ProofLine } from "../components/landing/ProofLine";
 import { ScrollReveal } from "../components/landing/ScrollReveal";
 import { WaitlistForm } from "../components/landing/WaitlistForm";
@@ -8,7 +9,7 @@ import { MarketingHeader } from "../components/marketing/MarketingHeader";
 import { PricingTierCards } from "../components/pricing/PricingTierCards";
 import { PageDawn } from "../components/marketing/PageDawn";
 import { SIGNUP_OPEN } from "@/lib/app-urls";
-import { MONEY_BACK_GUARANTEE_DAYS, SALES_CONTACT_EMAIL } from "@urganize/pricing";
+import { FOUNDER_PHONE, FOUNDER_PHONE_HREF, GUARANTEE_SENTENCE, SALES_CONTACT_EMAIL } from "@urganize/pricing";
 import { TrialButton } from "../components/landing/TrialButton";
 
 // THE PRICE TABLE IS UNCONDITIONAL. Do not put it back behind a flag.
@@ -164,7 +165,12 @@ export function PricingPageClient() {
               <ScrollReveal>
                 <h2 className="text-3xl md:text-4xl">Not sure which plan?</h2>
                 <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-[var(--marketing-text-muted)]">
-                  Start on the one that fits today. You can cancel or change your plan any time, and we will help you pick. If it’s not for you, email us within {MONEY_BACK_GUARANTEE_DAYS} days of paying and we refund you in full.
+                  Start on the one that fits today. You can cancel or change your plan any time, and we will help you pick. {GUARANTEE_SENTENCE}{" "}
+                  <Link href="/terms" className="underline underline-offset-4 hover:opacity-80">Terms apply</Link>.
+                </p>
+                <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-[var(--marketing-text)]">
+                  Pay online, or call me to pay:{" "}
+                  <a href={FOUNDER_PHONE_HREF} data-track="founder_call_clicked" data-location="pricing_end" className="whitespace-nowrap font-medium underline underline-offset-4 hover:opacity-80">{FOUNDER_PHONE}</a>. Oyin, founder
                 </p>
               </ScrollReveal>
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
