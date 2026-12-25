@@ -95,9 +95,9 @@ export function isMusicPath(pathname: string): boolean {
 
 /** Pages that show the wallpaper for a signed-out visitor too: the music side,
  *  the public feedback form (#1481, founder: "the same look as the app"), and
- *  sign-in and onboarding (#1512, founder: "maintain the same wallpapers"), so
+ *  sign-in, onboarding and paying (#1512, #1837, founder: "maintain the same wallpapers"), so
  *  the first screens a new person sees are the app's own. */
-const WALLPAPER_FOR_EVERYONE_PATH = /^\/(?:music|feedback|song|login|signup)(?:\/|$)/;
+const WALLPAPER_FOR_EVERYONE_PATH = /^\/(?:music|feedback|song|login|signup|checkout|payment)(?:\/|$)/;
 
 /** Whether a page shows the wallpaper for a signed-out visitor too. */
 export function wallpaperForEveryone(pathname: string): boolean {

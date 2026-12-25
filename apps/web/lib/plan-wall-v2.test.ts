@@ -175,8 +175,8 @@ describe('the plan rows', () => {
     expect(planTicks('solo', 'annual').join(' ')).not.toContain('stores');
   });
   it('shows the year price with what it is a month', () => {
-    expect(planRowPrice('manager', 'monthly', 'NGN')).toEqual({ amount: '₦15,000', per: '/month', monthly: null });
-    expect(planRowPrice('manager', 'annual', 'NGN')).toEqual({ amount: '₦150,000', per: '/year', monthly: '₦12,500 a month' });
+    expect(planRowPrice('manager', 'monthly', 'NGN')).toEqual({ amount: '₦16,100', per: '/month', monthly: null });
+    expect(planRowPrice('manager', 'annual', 'NGN')).toEqual({ amount: '₦161,000', per: '/year', monthly: '₦13,417 a month' });
     expect(planRowPrice('manager', 'annual', 'USD')?.amount).toBe('$280');
     expect(planRowPrice('label', 'monthly', 'NGN')).toBeNull();
   });
@@ -197,8 +197,8 @@ describe('the plan rows', () => {
 describe('the button and the first charge', () => {
   it('says the amount, today and the next payment in naira', () => {
     expect(wallCharge({ tier: 'manager', interval: 'monthly', currency: 'NGN', introMonthsLeft: 0, now: NOW })).toEqual({
-      button: 'Pay ₦15,000 for Pro',
-      lead: '₦15,000 today, 18 Dec.',
+      button: 'Pay ₦16,100 for Pro',
+      lead: '₦16,100 today, 18 Dec.',
       rest: 'Next payment 18 Jan 2027, then every month. Cancel any time.',
     });
     expect(wallCharge({ tier: 'manager', interval: 'annual', currency: 'NGN', introMonthsLeft: 0, now: NOW })?.rest).toBe(
@@ -220,7 +220,7 @@ describe('the button and the first charge', () => {
     expect(wallUpgradeCharge({ tier: 'pro', interval: 'monthly', currency: 'NGN', quote, now: NOW })).toEqual({
       button: 'Pay ₦10,000 and move to Pro Plus',
       lead: '₦10,000 today, 18 Dec,',
-      rest: 'for the 12 days left. Then ₦40,000 on 30 Dec and every month. Cancel any time.',
+      rest: 'for the 12 days left. Then ₦41,300 on 30 Dec and every month. Cancel any time.',
     });
     expect(wallUpgradeCharge({ tier: 'pro', interval: 'monthly', currency: 'NGN', quote: { ...quote, amount: 0 }, now: NOW }).button).toBe(
       'Move to Pro Plus'

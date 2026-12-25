@@ -474,24 +474,24 @@ function rosterLine(target: PricingTierId): string {
   return `${artists === null ? 'unlimited' : artists} artists and ${seats === null ? 'unlimited' : seats} people`;
 }
 
-/** A refusal that names the next plan's numbers and monthly price, all read
- *  from the pricing package so a re-cut tier cannot leave the copy lying. Used
+/** A refusal that names the next plan's numbers, read from the pricing package
+ *  so a re-cut tier cannot leave the copy lying. No price: a team that paid
+ *  before a reprice keeps its own (#1837), and the plans page shows it. Used
  *  when the next plan is bought by card (Solo and Manager). */
 function selfServeLimitMessage(key: CountableLimitKey, limit: number, tier: PricingTierId): string {
   const target = upgradeTargetFor(tier, key);
   const next = PRICING_TIERS[target];
   const name = tierLabel(tier);
   const nextName = next.label;
-  const price = next.monthlyPrice ? ` for ₦${next.monthlyPrice.amount.toLocaleString('en-US')} a month` : '';
   const credit = ` The days left on ${name} come off the price.`;
   switch (key) {
     case 'artists':
-      return `${name} covers ${limit} ${limit === 1 ? 'artist' : 'artists'}. Upgrade to ${nextName} for ${rosterLine(target)}${price}.${credit}`;
+      return `${name} covers ${limit} ${limit === 1 ? 'artist' : 'artists'}. Upgrade to ${nextName} for ${rosterLine(target)}.${credit}`;
     case 'seats':
-      return `${name} includes ${limit} ${limit === 1 ? 'person' : 'people'}. Upgrade to ${nextName} for ${rosterLine(target)}${price}.${credit}`;
+      return `${name} includes ${limit} ${limit === 1 ? 'person' : 'people'}. Upgrade to ${nextName} for ${rosterLine(target)}.${credit}`;
     case 'active_releases': {
       const releases = next.limits.activeReleases;
-      return `${name} covers ${limit} ${limit === 1 ? 'drop' : 'drops'} at a time. Archive one you have finished, or upgrade to ${nextName} for ${releases === null ? 'unlimited drops' : `${releases} at a time`}${price}.${credit}`;
+      return `${name} covers ${limit} ${limit === 1 ? 'drop' : 'drops'} at a time. Archive one you have finished, or upgrade to ${nextName} for ${releases === null ? 'unlimited drops' : `${releases} at a time`}.${credit}`;
     }
     case 'urgans_monthly_actions': {
       const actions = next.limits.urgansMonthlyActions;

@@ -20,7 +20,7 @@ import { APP_URL } from '@/lib/email/links';
 import { settingsDeepLink } from '@/lib/settings-nav';
 import { loadChecklistTeam } from '@/lib/self-serve-checklist-server';
 import { loadPaymentAccount, trackSelfServe } from '@/lib/self-serve-server';
-import { loadIntroMonthsLeft } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
 import { loadSelfRenewingUserIds } from '@/lib/bachs-trial-server';
 import { getChargePrice, getTierPriceUsd } from '@urganize/pricing';
 import {
@@ -210,13 +210,26 @@ export async function runRenewalReminderSweep(admin: Admin, now = new Date()): P
       }
       const owner = await readOwner(admin, team.owner_id);
       if (!owner) continue;
-      const sendId = await reserveSend(admin, team.id, 'renewal_reminder', due.key);
-      if (!sendId) continue;
-      budget -= 1;
+      const plan = row.plan;
       const period = isCheckoutPeriod(row.billing_interval) ? row.billing_interval : 'monthly';
       // A team that last paid in US dollars through Bachs (#1120) is reminded
       // in dollars and sent to the checkout page, not to a bank transfer.
       const usdPrice = (await lastPaidInDollars(admin, team.owner_id)) ? getTierPriceUsd(row.plan, period) : null;
+      // Read before the reminder is claimed: a team whose price cannot be read
+      // is tried again on the next run, never told the wrong amount.
+      const nairaPrice = usdPrice
+        ? null
+        : await Promise.all([loadIntroMonthsLeft(admin, team.owner_id), loadPriceList(admin, team.owner_id)]).then(
+            ([months, list]) => getChargePrice(plan, period, months, list),
+            () => undefined
+          );
+      if (nairaPrice === undefined) {
+        result.skipped += 1;
+        continue;
+      }
+      const sendId = await reserveSend(admin, team.id, 'renewal_reminder', due.key);
+      if (!sendId) continue;
+      budget -= 1;
       const account = usdPrice ? null : await loadPaymentAccount(admin, team.owner_id);
       const renewPath = usdPrice
         ? checkoutPath({ plan: row.plan, period })
@@ -231,9 +244,7 @@ export async function runRenewalReminderSweep(admin: Admin, now = new Date()): P
           recipientName: owner.name,
           plan: row.plan,
           expiresAt: row.expires_at,
-          amountNaira: usdPrice
-            ? null
-            : (getChargePrice(row.plan, period, await loadIntroMonthsLeft(admin, team.owner_id))?.amount ?? null),
+          amountNaira: nairaPrice?.amount ?? null,
           amountUsd: usdPrice?.amount ?? null,
           account: account
             ? { bankName: account.bankName, accountNumber: account.accountNumber, accountName: account.accountName }

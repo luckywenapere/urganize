@@ -343,16 +343,16 @@ describe('tier plan codes and prices', () => {
 
   it('prices every self-serve tier at both intervals, in kobo', () => {
     // Monthly is the stored figure; yearly is ten months of it, computed.
-    // Solo ₦5,000, Manager ₦15,000, Pro ₦40,000 since 2026-11-07 (#1112).
-    expect(getTierMinorUnit('solo', 'monthly')).toBe(5_000_00);
-    expect(getTierMinorUnit('manager', 'monthly')).toBe(15_000_00);
-    expect(getTierMinorUnit('pro', 'monthly')).toBe(40_000_00);
+    // Solo ₦5,300, Manager ₦16,100, Pro ₦41,300 since 2026-12-25 (#1112).
+    expect(getTierMinorUnit('solo', 'monthly')).toBe(5_300_00);
+    expect(getTierMinorUnit('manager', 'monthly')).toBe(16_100_00);
+    expect(getTierMinorUnit('pro', 'monthly')).toBe(41_300_00);
     expect(getTierMinorUnit('label', 'monthly')).toBe(100_000_00);
-    expect(getTierMinorUnit('solo', 'annual')).toBe(50_000_00);
-    expect(getTierMinorUnit('manager', 'annual')).toBe(150_000_00);
-    expect(getTierMinorUnit('pro', 'annual')).toBe(400_000_00);
-    expect(getTierMinorUnit('solo', 'semiannual')).toBe(25_000_00);
-    expect(getTierMinorUnit('manager', 'semiannual')).toBe(75_000_00);
+    expect(getTierMinorUnit('solo', 'annual')).toBe(53_000_00);
+    expect(getTierMinorUnit('manager', 'annual')).toBe(161_000_00);
+    expect(getTierMinorUnit('pro', 'annual')).toBe(413_000_00);
+    expect(getTierMinorUnit('solo', 'semiannual')).toBe(26_500_00);
+    expect(getTierMinorUnit('manager', 'semiannual')).toBe(80_500_00);
     expect(getTierMinorUnit('label', 'annual')).toBe(1_000_000_00);
   });
 });
@@ -448,13 +448,13 @@ describe('resolveCheckoutPurchase', () => {
       ok: true,
       planId: 'pro',
       planCode: 'PLN_pro_m',
-      amountMinorUnit: 40_000_00,
+      amountMinorUnit: 41_300_00,
       interval: 'monthly',
     });
     expect(resolveCheckoutPurchase({ plan: 'pro', currency: 'NGN', interval: 'annual', pricingV2: true })).toMatchObject({
       ok: true,
       planCode: 'PLN_pro_y',
-      amountMinorUnit: 400_000_00,
+      amountMinorUnit: 413_000_00,
     });
   });
 
@@ -471,7 +471,7 @@ describe('resolveCheckoutPurchase', () => {
       ok: true,
       planId: 'manager',
       planCode: 'PLN_mgr_y',
-      amountMinorUnit: 150_000_00,
+      amountMinorUnit: 161_000_00,
       interval: 'annual',
     });
   });
@@ -506,7 +506,7 @@ describe('resolveCheckoutPurchase', () => {
       ok: true,
       planId: 'manager',
       planCode: 'PLN_mgr_m',
-      amountMinorUnit: 15_000_00,
+      amountMinorUnit: 16_100_00,
       interval: 'monthly',
     });
   });

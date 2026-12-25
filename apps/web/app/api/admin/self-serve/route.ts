@@ -12,6 +12,7 @@ import { parseSendPaymentLink } from '@/lib/call-led';
 import { grantClearance } from '@/lib/call-led-server';
 import { checkoutPath, formatNaira, periodAmount, periodLabel, planName } from '@/lib/self-serve';
 import { sendEmail } from '@/lib/email';
+import { loadPriceList } from '@/lib/referrals-server';
 import { resolveAppBaseUrl } from '@/lib/tasks-server';
 import { logBillingEvent } from '@/lib/billing-events-server';
 import { invalidateTeamAccess } from '@/lib/team-billing-server';
@@ -184,7 +185,12 @@ export async function POST(request: NextRequest) {
     const granted = await grantClearance(admin, { email, plan, period, clearedBy: gate.userId });
     if (!granted) return NextResponse.json({ error: 'Could not save the link. Try again.' }, { status: 500 });
     const name = planName(plan);
-    const amount = periodAmount(plan, period);
+    // Quote what this person will be charged: a team that paid before the last
+    // reprice keeps its price (#1837).
+    const payer = await admin.from('profiles').select('id').ilike('email', email.replace(/[%_]/g, (c) => `\\${c}`)).limit(1).maybeSingle();
+    const payerId = (payer.data as { id: string } | null)?.id;
+    const priceList = payerId ? await loadPriceList(admin, payerId).catch(() => undefined) : undefined;
+    const amount = periodAmount(plan, period, 0, 'NGN', priceList);
     const planLine = `${name}, ${periodLabel(period).toLowerCase()}${amount ? `, ${formatNaira(amount)}` : ''}`;
     const payUrl = `${resolveAppBaseUrl()}${checkoutPath({ plan, period })}&cleared=1`;
     const sent = await sendEmail(admin, {

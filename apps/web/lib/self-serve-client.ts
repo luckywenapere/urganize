@@ -9,6 +9,11 @@ export function readStoredFlag(key: string): boolean {
   }
 }
 
+/** Set once a new payer has moved on from the paid screen to their first drop. */
+export function welcomeSeenKey(userId: string): string {
+  return `urganize.welcome-seen.${userId}`;
+}
+
 export function writeStoredFlag(key: string): void {
   try {
     window.localStorage.setItem(key, new Date().toISOString());

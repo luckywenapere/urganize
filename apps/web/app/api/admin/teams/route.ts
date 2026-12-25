@@ -7,7 +7,7 @@ import { invalidateTeamAccess } from '@/lib/team-billing-server';
 import { invalidateSubscriptionSnapshot } from '@/lib/subscription-access';
 import { ACTION_EVENT_TYPE, parseTeamAdminAction } from '@/lib/admin-teams';
 import { logBillingEvent } from '@/lib/billing-events-server';
-import { recordSubscriptionCharge, rewardReferrerOnFirstPayment } from '@/lib/referrals-server';
+import { priceListPaidOn, recordSubscriptionCharge, rewardReferrerOnFirstPayment } from '@/lib/referrals-server';
 import { intervalCoveringPeriod } from '@/lib/trm/partner-fee';
 import { notifyFounder } from '@/lib/billing-alerts-server';
 import { loadBriefCompletionByWorkspace } from '@/lib/team-brief-server';
@@ -305,8 +305,17 @@ export async function PATCH(request: NextRequest) {
       // invoice-settled team — a Label or Group deal, exactly the customer
       // most likely to be on an invoice — would hit the full wall when their
       // year lapsed instead of keeping their catalogue readable.
+      // Which price list this team is on (#1837): a team first settled by hand
+      // after a reprice is on the new one, and one that paid before keeps its own.
+      const planVersion = await priceListPaidOn(client, {
+        userId: workspace.owner_id,
+        plan: action.plan,
+        interval: action.billingInterval ?? null,
+        amountKobo: action.amountMinorUnit,
+      });
       const subscriptionUpsert = await client.from('subscriptions').upsert(
         {
+          plan_version: planVersion,
           user_id: workspace.owner_id,
           plan: action.plan,
           status: 'active',

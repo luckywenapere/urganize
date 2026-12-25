@@ -15,7 +15,7 @@ import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { createPostHogEvent } from '@/lib/analytics/shared';
 import { HOME_PATH } from '@/lib/home-path';
 import { offersSetupCall, setupCallUrl } from '@/lib/self-serve';
-import { readStoredFlag, writeStoredFlag } from '@/lib/self-serve-client';
+import { readStoredFlag, welcomeSeenKey, writeStoredFlag } from '@/lib/self-serve-client';
 
 const STEPS = ['Add your drop and its date', 'Get a week-by-week plan', 'Bring in the people doing the work'];
 
@@ -44,7 +44,7 @@ export default function WelcomePageClient() {
       router.replace('/login');
       return;
     }
-    const key = `urganize.welcome-seen.${user.id}`;
+    const key = welcomeSeenKey(user.id);
     if (readStoredFlag(key)) {
       router.replace(HOME_PATH);
       return;

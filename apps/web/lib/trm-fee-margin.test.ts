@@ -286,8 +286,8 @@ describe('what one payment owes TRM', () => {
 
   it('percent basis owes a share of what the team paid, whatever the period', () => {
     const c = config({ costBasis: 'percent', revenueShareBps: 1000 });
-    expect(pay('pro', 'monthly', c)?.owedKobo).toBe(400_000);
-    expect(pay('pro', 'semiannual', c)?.owedKobo).toBe(2_000_000);
+    expect(pay('pro', 'monthly', c)?.owedKobo).toBe(413_000);
+    expect(pay('pro', 'semiannual', c)?.owedKobo).toBe(2_065_000);
     expect(pay('label', 'annual', c)?.owedKobo).toBe(10_000_000);
     expect(pay('label', 'annual', c)?.feeAnnualKobo).toBeNull();
   });
@@ -460,7 +460,7 @@ describe('the Distribute step', () => {
   });
 
   it('offers a year only, with its saving: 6 months is not on sale (#1264)', () => {
-    expect(prepayOffers('pro')).toEqual([{ interval: 'annual', priceKobo: 40_000_000, savingNaira: 80_000 }]);
+    expect(prepayOffers('pro')).toEqual([{ interval: 'annual', priceKobo: 41_300_000, savingNaira: 82_600 }]);
   });
 });
 
@@ -496,11 +496,10 @@ describe('the margin view', () => {
     expect(mapPaystackChannel('dedicated_nuban')).toBe('transfer');
   });
 
-  it('counts no fee on a dollar card through Bachs: the customer pays it', () => {
-    // Our Bachs account is set to "Customer pays fees" (#1276), so the whole
-    // price reaches us.
+  it('counts the dollar card fee Bachs takes out of the price', () => {
+    // Prices are all in since #1837: 6.5% + $0.40, so $1.635 of a $19 price.
     const nineteen = usdCentsToKoboEquivalent(1900);
-    expect(estimatePaystackFeeKobo(nineteen, 'bachs', { dollars: true })).toBe(0);
+    expect(estimatePaystackFeeKobo(nineteen, 'bachs', { dollars: true })).toBe(usdCentsToKoboEquivalent(163.5));
     // A Naira payment through Bachs keeps the flat 5%.
     expect(estimatePaystackFeeKobo(30_000_00, 'bachs')).toBe(1_500_00);
     expect(estimatePaystackFeeKobo(0, 'bachs', { dollars: true })).toBe(0);
@@ -509,8 +508,9 @@ describe('the margin view', () => {
       { workspaceId: 'w', teamName: 'T', plan: 'solo_plus', interval: 'annual', channel: 'bachs', dollars: true, path: null, periodAmountKobo: year, trmOwedMonthKobo: 0, creditsUsed: 0 },
       684
     );
-    expect(row.paystackFeeMonthKobo).toBe(0);
-    expect(row.contributionKobo).toBe(Math.round(year / 12));
+    const fee = Math.round(usdCentsToKoboEquivalent(19000 * 0.065 + 40) / 12);
+    expect(row.paystackFeeMonthKobo).toBe(fee);
+    expect(row.contributionKobo).toBe(Math.round(year / 12) - fee);
     expect(mapPaystackChannel('ussd')).toBe('other');
   });
 

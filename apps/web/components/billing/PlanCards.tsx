@@ -11,6 +11,7 @@ import {
   tierFeatures,
   type BillingInterval,
   type PricingCurrencyCode,
+  type PriceListVersion,
   type PricingTierId,
 } from '@urganize/pricing';
 import { PlanPicture } from '@/components/billing/PlanPicture';
@@ -45,7 +46,8 @@ export function planCardPrice(
   tierId: PricingTierId,
   interval: BillingInterval,
   introMonthsLeft: number,
-  currency: PricingCurrencyCode = 'NGN'
+  currency: PricingCurrencyCode = 'NGN',
+  priceList?: PriceListVersion
 ): { figure: string; sub: string | null; was?: string } | null {
   // Dollars outside Nigeria (#1120): one fixed price, no starting price.
   if (currency === 'USD') {
@@ -56,14 +58,14 @@ export function planCardPrice(
     }
     return { figure: formatMoney(usd.amount, 'USD'), sub: null };
   }
-  const charge = getChargePrice(tierId, interval, introMonthsLeft);
+  const charge = getChargePrice(tierId, interval, introMonthsLeft, priceList);
   if (!charge) return null;
   if (interval === 'annual') {
     return { figure: naira(Math.round(charge.amount / 12)), sub: `${naira(charge.amount)} billed once a year` };
   }
   if (interval !== 'monthly') return { figure: naira(charge.amount), sub: null };
   const intro = getIntroPrice(tierId);
-  const full = getTierPrice(tierId, 'monthly');
+  const full = getTierPrice(tierId, 'monthly', priceList);
   if (intro && full && introMonthsLeft > 0 && charge.amount === intro.amount) {
     const months = introMonthsLeft === 1 ? '1 month' : `${introMonthsLeft} months`;
     // The full price, struck through above the offer (founder, Nov 2, 2026).
@@ -77,6 +79,8 @@ type PlanCardsProps = {
   selectedInterval: BillingInterval;
   onSelectInterval: (interval: BillingInterval) => void;
   introMonthsLeft: number;
+  /** The price list this team buys from (#1837). */
+  priceList?: PriceListVersion;
   /** Dollars outside Nigeria (#1120). Naira when absent. */
   currency?: PricingCurrencyCode;
   /** Called with the plan whose button was tapped. */
@@ -99,6 +103,7 @@ export function PlanCards({
   selectedInterval,
   onSelectInterval,
   introMonthsLeft,
+  priceList,
   currency = 'NGN',
   onChoose,
   busyTier,
@@ -148,7 +153,7 @@ export function PlanCards({
       <div className={`grid gap-4 ${tiers.length > 2 ? 'sm:grid-cols-2 lg:grid-cols-3' : tiers.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {tiers.map((tierId) => {
           const tier = getTier(tierId);
-          const price = planCardPrice(tierId, selectedInterval, introMonthsLeft, currency);
+          const price = planCardPrice(tierId, selectedInterval, introMonthsLeft, currency, priceList);
           const features = tierFeatures(tierId, currency, selectedInterval);
           // Solo has no plan below it, so its list opens with who it is for.
           const lead = features.heading.startsWith('Everything in') ? features.heading : tier.audience;

@@ -374,6 +374,14 @@ export const ArrowLeft = icon(
   </>
 );
 
+/** Call. A plain handset, one even line (2026-12-25). */
+export const Phone = icon(
+  'Phone',
+  <>
+    <path d="M5 4.5h3.2l1.6 4-2 1.6a12 12 0 0 0 6.1 6.1l1.6-2 4 1.6V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5Z" strokeWidth={G} strokeLinejoin="round" />
+  </>
+);
+
 export const ChevronDown = icon(
   'ChevronDown',
   <>
