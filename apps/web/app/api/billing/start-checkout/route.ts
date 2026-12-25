@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isBillingInterval, isPricingCurrency, isPricingTierId, type BillingInterval } from '@urganize/pricing';
+import { getTierPrice, isBillingInterval, isPricingCurrency, isPricingTierId, type BillingInterval } from '@urganize/pricing';
 import { CALL_REQUIRED_ERROR } from '@/lib/call-led';
 import { mayPay } from '@/lib/call-led-server';
 import { getAuthenticatedUser, createAdminClient } from '@/app/api/releases/_shared';
 import { applyIntroPrice, resolveCheckoutPurchase } from '@/lib/billing-plans';
-import { loadIntroMonthsLeft } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
 import { isPricingV2Enabled } from '@/lib/entitlements';
 import { isHardPaywallEnabled } from '@/lib/team-billing';
 import { resolveCheckoutSubject } from '@/lib/billing-events';
@@ -211,6 +211,11 @@ export async function POST(request: NextRequest) {
   // The starting price (2026-10-26) depends on the team owner's payment
   // history, so it is applied once the owner is known, and the live Plan check
   // runs against the amount actually charged.
+  // A team that paid before the last reprice is charged its own price (#1837).
+  if (purchase.ok && purchase.interval && isPricingTierId(purchase.planId)) {
+    const own = getTierPrice(purchase.planId, purchase.interval, await loadPriceList(admin, subjectUserId));
+    if (own) purchase.amountMinorUnit = own.minorUnit;
+  }
   const priced = applyIntroPrice(purchase, await loadIntroMonthsLeft(admin, subjectUserId));
   if (!priced.ok) {
     return NextResponse.json({ error: priced.error }, { status: priced.status });

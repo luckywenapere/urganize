@@ -17,11 +17,15 @@ import {
   INTRO_MONTHS,
   PRICING_TIERS,
   distributionIncluded,
+  intervalSavingCopy,
   type BillingInterval,
+  type PriceListVersion,
 } from '@urganize/pricing';
 import { Logo, LoadingMark } from '@urganize/ui';
 import { useAuthStore } from '@/lib/auth-store';
-import { CallFounder } from '@/components/billing/FounderOffer';
+import { CallFounder, OfferLine } from '@/components/billing/FounderOffer';
+import { ArrowLeft } from '@/components/icons';
+import { ALLOWANCE_CREDITS } from '@/lib/credits/allowance';
 import { isIOSApp } from '@/lib/platform';
 import { BOOK_CALL_LABEL, needsOnboardingCall } from '@/lib/call-led';
 import { supabase } from '@/lib/supabase/client';
@@ -45,7 +49,6 @@ import {
   periodsForMethod,
   planName,
   setupCallUrl,
-  youGet,
   type CheckoutIntent,
   type CheckoutPlan,
   type PaymentMethodChoice,
@@ -55,19 +58,15 @@ import { useIsDesktopViewport } from '@/components/workspace/useIsDesktopViewpor
 import { SetupSteps } from '@/components/onboarding/SetupSteps';
 import { planRowLine, planTiles, showsIntervalChoice } from '@/lib/checkout-plan-rows';
 
-/** How someone in Nigeria pays on Bachs's page (on in our account, 23 Dec 2026). */
-const BACHS_WAYS_TO_PAY = ['Bank transfer', 'OPay', 'Naira card', 'USDT or USDC'] as const;
-
-/** Outside Nigeria the checkout is priced in US dollars (#1120). Mobile money
- *  is left off until we have seen Bachs offer it on a dollar checkout. */
-const BACHS_WAYS_TO_PAY_USD = ['Visa or Mastercard', 'USDT or USDC'] as const;
-
 type Options = {
   /** Call-led plans this person may pay for now, as "plan:period": a payment link from the founder, or a renewal. */
   callLedAllowed: string[];
   cardPeriods: Record<CheckoutPlan, BillingInterval[]>;
   /** Starting-price months left (2026-10-26). */
   introMonthsLeft?: number;
+  /** The price list this person buys from: a team that paid before the last
+   *  reprice keeps its price (#1837). */
+  priceList?: PriceListVersion;
   transferAccounts: boolean;
   /** Bachs (2026-11-01): one Pay button, any currency or way to pay. */
   payWithBachs?: boolean;
@@ -104,6 +103,9 @@ type TransferAccount = { bankName: string; accountNumber: string; accountName: s
 
 const primaryButton =
   'flex min-h-12 w-full items-center justify-center rounded-full bg-brand px-5 text-base font-semibold text-content-inverse transition-colors duration-fast hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60';
+/** The one main button on the phone checkout. */
+const payButton =
+  'motion-press flex min-h-[52px] w-full items-center justify-center rounded-full bg-content-primary px-5 text-[15px] font-semibold text-bg-base transition-colors duration-fast hover:bg-content-primary/90 disabled:cursor-not-allowed disabled:opacity-60';
 const outlineButton =
   'flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-stroke-control bg-bg-surface px-5 text-base font-semibold text-content-primary transition-colors duration-fast hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-60';
 const fieldClass =
@@ -300,47 +302,47 @@ function CheckoutPageInner() {
       userEmail={user.email ?? ''}
       onPickMonthly={monthlyFallback}
       onPaid={() => router.replace('/checkout/welcome')}
+      onBack={() => (window.history.length > 1 ? router.back() : router.push('/locked'))}
     />
   );
 }
 
 // ---------------------------------------------------------------- plan picker
 
-function PlanChip({
+/** The plan's name with "Change plan" beside it; open, every plan on sale is a
+ *  row with its monthly price. */
+function PlanPicker({
   plan,
-  onChange,
   open,
   setOpen,
-  suffix,
-  introMonthsLeft = 0,
-  currency = 'NGN',
+  onChange,
+  priceOf,
 }: {
   plan: CheckoutPlan;
-  onChange: (plan: CheckoutPlan) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
-  suffix?: string;
-  introMonthsLeft?: number;
-  currency?: 'NGN' | 'USD';
+  onChange: (plan: CheckoutPlan) => void;
+  priceOf: (plan: CheckoutPlan) => string;
 }) {
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-brand/15 px-3 py-1 font-mono text-xs uppercase tracking-[0.12em] text-brand">
-          {planName(plan)}
-          {suffix ? ` · ${suffix}` : ''}
-        </span>
+      <div className="flex items-center justify-between">
+        <span className="text-[15px] font-medium text-content-primary">{planName(plan)}</span>
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="min-h-11 text-sm text-content-secondary underline underline-offset-4 hover:text-content-primary"
+          className="motion-focus min-h-11 text-[15px] font-medium text-content-primary underline underline-offset-4"
         >
-          Change plan
+          {open ? 'Close' : 'Change plan'}
         </button>
       </div>
       {open ? (
-        <div role="radiogroup" aria-label="Plan" className="mt-3 flex flex-wrap gap-2">
+        <div
+          role="radiogroup"
+          aria-label="Plan"
+          className="mb-4 divide-y divide-stroke-subtle overflow-hidden rounded-xl border border-stroke-default bg-bg-surface/60 backdrop-blur-[14px]"
+        >
           {CHECKOUT_PLANS.map((option) => (
             <button
               key={option}
@@ -351,13 +353,13 @@ function PlanChip({
                 onChange(option);
                 setOpen(false);
               }}
-              className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${
-                option === plan
-                  ? 'border-brand bg-brand/10 text-content-primary'
-                  : 'border-stroke-control text-content-secondary hover:bg-bg-hover'
-              }`}
+              className={`flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left ${option === plan ? 'bg-brand/10' : ''}`}
             >
-              {planName(option)} · {formatPrice(periodAmount(option, 'monthly', introMonthsLeft, currency) ?? 0, currency)}/month
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-content-primary">{planName(option)}</span>
+                <span className="block text-[13px] text-content-secondary">{planRowLine(option)}</span>
+              </span>
+              <span className="shrink-0 text-[15px] tabular-nums text-content-primary">{priceOf(option)}</span>
             </button>
           ))}
         </div>
@@ -580,6 +582,7 @@ function CheckoutStep({
   userEmail,
   onPickMonthly,
   onPaid,
+  onBack,
 }: {
   intent: CheckoutIntent;
   setIntent: (update: (current: CheckoutIntent) => CheckoutIntent) => void;
@@ -591,6 +594,7 @@ function CheckoutStep({
   userEmail: string;
   onPickMonthly: (plan: CheckoutPlan) => void;
   onPaid: () => void;
+  onBack: () => void;
 }) {
   const [options, setOptions] = useState<Options | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -680,7 +684,8 @@ function CheckoutStep({
   }, [changing, current, effectiveMethod, cardPeriods, intent.plan]);
   const period = periods.includes(intent.period) ? intent.period : (periods[0] ?? 'monthly');
   const introMonthsLeft = options?.introMonthsLeft ?? 0;
-  const amount = periodAmount(intent.plan, period, introMonthsLeft, currency) ?? 0;
+  const priceList = options?.priceList;
+  const amount = periodAmount(intent.plan, period, introMonthsLeft, currency, priceList) ?? 0;
   const saving = introSubline(intent.plan, period, introMonthsLeft, currency) ?? periodSaving(period);
 
   const pickMethod = (next: PaymentMethodChoice) => {
@@ -853,8 +858,8 @@ function CheckoutStep({
       : 'The change starts when your current period ends.'
     : bachs
       ? currency === 'USD'
-        ? 'Prices are in US dollars. A processing fee is added to each payment. Each payment covers the time you pick, and we remind you before it ends.'
-        : 'A processing fee is added to each payment. Each payment covers the time you pick, and we remind you before it ends.'
+        ? `Prices are in US dollars. ${SELF_SERVE_COPY.bachsFine}`
+        : SELF_SERVE_COPY.bachsFine
       : effectiveMethod === 'card'
       ? SELF_SERVE_COPY.cardFine
       : SELF_SERVE_COPY.transferFine;
@@ -969,7 +974,7 @@ function CheckoutStep({
                         <span className="block text-[13px] text-content-secondary">{planRowLine(option)}</span>
                       </span>
                       <span className="font-semibold text-content-primary">
-                        {periodHeadline(option, period, introMonthsLeft, currency)}
+                        {periodHeadline(option, period, introMonthsLeft, currency, priceList)}
                       </span>
                     </button>
                   );
@@ -1025,16 +1030,7 @@ function CheckoutStep({
               ) : (
                 <>
                   {bachs ? (
-                    <>
-                      <h2 className="mb-3 font-semibold text-content-primary">Pay your way</h2>
-                      <ul className="grid grid-cols-2 gap-2 text-[13px] text-content-primary" aria-label="Ways to pay">
-                        {(currency === 'USD' ? BACHS_WAYS_TO_PAY_USD : BACHS_WAYS_TO_PAY).map((way) => (
-                          <li key={way} className="rounded-xl border border-stroke-default px-3 py-2.5">
-                            {way}
-                          </li>
-                        ))}
-                      </ul>
-                    </>
+                    <h2 className="font-semibold text-content-primary">{planName(intent.plan)}</h2>
                   ) : (
                     <>
                       <h2 id="checkout-pay-with" className="mb-1 font-semibold text-content-primary">
@@ -1139,6 +1135,7 @@ function CheckoutStep({
                   </button>
                   <CallFounder className="mt-2.5" />
                   <p className="mt-2.5 text-center text-xs text-content-secondary">{fineprint}</p>
+                  {current ? null : <OfferLine className="mt-4 border-t border-stroke-default pt-4" />}
                 </>
               )}
             </aside>
@@ -1148,117 +1145,116 @@ function CheckoutStep({
     );
   }
 
-  return (
-    <main className="min-h-screen px-5 pb-60 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
-      <div className="mx-auto max-w-5xl">
-        <Mark />
-        {options.openInvoice && options.openInvoice.paidKobo > 0 ? (
-          <div className="mt-6 rounded-2xl border border-stroke-default bg-bg-surface px-4 py-3 text-sm text-content-secondary">
-            {partPaidCopy(
-              Math.max(0, options.openInvoice.amountKobo - options.openInvoice.creditKobo - options.openInvoice.paidKobo),
-              options.openInvoice.paidKobo
-            ).title}{' '}
-            Pick bank transfer to see your account number.
-          </div>
-        ) : null}
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <section className="space-y-6">
-            <PlanChip
-              plan={intent.plan}
-              open={pickingPlan}
-              setOpen={setPickingPlan}
-              onChange={(plan) => setIntent((current) => ({ ...current, plan }))}
-              introMonthsLeft={introMonthsLeft}
-              currency={currency}
-            />
-            <div>
-              <h1 className="font-display text-[34px] leading-tight text-content-primary lg:text-[44px]">
-                {periodHeadline(intent.plan, period, introMonthsLeft, currency)}
-              </h1>
-              {saving ? <p className="mt-1.5 text-content-secondary">{saving}</p> : null}
-            </div>
-            <div
-              role="radiogroup"
-              aria-label="How often"
-              className={`grid gap-2 ${periods.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
-            >
-              {periods.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={option === period}
-                  onClick={() => setIntent((current) => ({ ...current, period: option }))}
-                  className={`flex min-h-14 flex-col items-center justify-center rounded-2xl border px-2 py-2 text-sm font-semibold ${
-                    option === period
-                      ? 'border-brand bg-brand/10 text-content-primary'
-                      : 'border-stroke-control text-content-secondary hover:bg-bg-hover'
-                  }`}
-                >
-                  {periodLabel(option)}
-                  <small className="mt-0.5 font-mono text-xs font-normal">
-                    {formatPrice(periodAmount(intent.plan, option, introMonthsLeft, currency) ?? 0, currency)}
-                  </small>
-                </button>
-              ))}
-            </div>
-            <div className="rounded-2xl border border-stroke-default bg-bg-surface px-5 py-4">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-content-tertiary">You get</div>
-              <dl className="mt-2 divide-y divide-stroke-subtle">
-                {youGet(intent.plan, options.distributionOn, period).map((row) => (
-                  <div key={row.label} className="flex items-center justify-between py-2.5">
-                    <dt className="text-content-secondary">{row.label}</dt>
-                    <dd className="font-mono text-content-primary">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
+  // The phone checkout (#1837): one screen with the price, one total and one
+  // Pay button. How to pay is picked on the next page, so nothing here looks
+  // like a choice it is not. The amount is the one `pay()` charges.
+  const nameAndPicker = (
+    <PlanPicker
+      plan={intent.plan}
+      open={pickingPlan}
+      setOpen={setPickingPlan}
+      onChange={(plan) => setIntent((value) => ({ ...value, plan }))}
+      priceOf={(plan) => formatPrice(periodAmount(plan, 'monthly', introMonthsLeft, currency, priceList) ?? 0, currency)}
+    />
+  );
+  const notYou = (
+    <p className="mt-1 text-center text-[13px] text-content-secondary">
+      {userEmail ? `Paying as ${userEmail}. ` : null}
+      <button type="button" onClick={() => void signOut()} className="min-h-11 underline underline-offset-4">
+        Not you?
+      </button>
+    </p>
+  );
+  const problem = error ? (
+    <p role="alert" className="mb-2 text-center text-sm text-status-error">
+      {error}
+    </p>
+  ) : null;
 
-          <section className="space-y-5 lg:self-start lg:rounded-3xl lg:border lg:border-stroke-default lg:bg-bg-surface lg:p-6">
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-[env(safe-area-inset-top)]">
+      <header className="flex h-14 shrink-0 items-center justify-between">
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={onBack}
+          className="motion-focus -ml-2 grid h-11 w-11 place-items-center rounded-full text-content-primary"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden />
+        </button>
+        <Mark />
+        <span className="w-9" aria-hidden />
+      </header>
+
+      {alreadyOnIt || changeNote || (changing && current) ? (
+        <>
+          <div className="mt-3">{nameAndPicker}</div>
+          <p className="mt-2 text-content-primary">
+            {alreadyOnIt || changeNote
+              ? (changeNote ?? `You're already on ${planName(intent.plan)}. It renews by itself.`)
+              : upgrading && current
+                ? `You're on ${planName(current.plan)}. You see the price for the days left in this period before you pay.`
+                : current
+                  ? `You're on ${planName(current.plan)}. ${planName(intent.plan)} starts when this period ends.`
+                  : null}
+          </p>
+          <div className="mt-auto pt-6">
             {alreadyOnIt || changeNote ? (
-              <div className="space-y-4">
-                <p className="text-content-primary">
-                  {changeNote ?? `You're already on ${planName(intent.plan)}. It renews by itself.`}
-                </p>
-                <Link href="/home" className={primaryButton}>
-                  Go to Home
-                </Link>
-              </div>
-            ) : changing && current ? (
-              <div className="space-y-4">
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-content-tertiary">Change plan</div>
-                <p className="text-content-secondary">
-                  {upgrading
-                    ? `You're on ${planName(current.plan)}. Paystack shows the price for the days left in this period before you pay.`
-                    : `You're on ${planName(current.plan)}. ${planName(intent.plan)} starts when this period ends.`}
-                </p>
-                {error ? (
-                  <p role="alert" className="text-sm text-status-error">
-                    {error}
-                  </p>
-                ) : null}
-                <button type="button" onClick={() => void pay()} disabled={busy} className={primaryButton}>
+              <Link href="/home" className={payButton}>
+                Go to Home
+              </Link>
+            ) : (
+              <>
+                {problem}
+                <button type="button" onClick={() => void pay()} disabled={busy} className={payButton}>
                   {payLabel}
                 </button>
-                <p className="text-center text-xs text-content-secondary">{fineprint}</p>
-              </div>
-            ) : (
-            <>
-            {bachs ? (
-              <>
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-content-tertiary">Pay your way</div>
-                <ul className="grid grid-cols-2 gap-2 text-sm text-content-primary" aria-label="Ways to pay">
-                  {(currency === 'USD' ? BACHS_WAYS_TO_PAY_USD : BACHS_WAYS_TO_PAY).map((way) => (
-                    <li key={way} className="rounded-2xl border border-stroke-default px-4 py-3">
-                      {way}
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-2 text-center text-[13px] text-content-secondary">{fineprint}</p>
               </>
-            ) : (
-            <>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-content-tertiary">Pay with</div>
+            )}
+            {notYou}
+          </div>
+        </>
+      ) : (
+        <>
+          {options.openInvoice && options.openInvoice.paidKobo > 0 ? (
+            <div className="mb-3 rounded-xl border border-stroke-default bg-bg-surface/60 px-4 py-3 text-sm text-content-secondary">
+              {partPaidCopy(
+                Math.max(0, options.openInvoice.amountKobo - options.openInvoice.creditKobo - options.openInvoice.paidKobo),
+                options.openInvoice.paidKobo
+              ).title}{' '}
+              Pick bank transfer to see your account number.
+            </div>
+          ) : null}
+          <div className="mt-1">{nameAndPicker}</div>
+          <h1 className="font-display text-[40px] font-bold leading-none tracking-[-0.02em] text-content-primary">
+            {formatPrice(amount, currency)}
+          </h1>
+          <p className="mt-2 text-[15px] text-content-secondary">
+            {period === 'annual' ? 'a year' : period === 'semiannual' ? 'for 6 months' : 'a month'}. {planRowLine(intent.plan)},{' '}
+            {ALLOWANCE_CREDITS[intent.plan].toLocaleString('en-NG')} credits{period === 'monthly' ? '' : ' a month'}.
+          </p>
+          {periods
+            .filter((option) => option !== period)
+            .map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setIntent((value) => ({ ...value, period: option }))}
+                className="motion-focus mt-1 flex min-h-11 items-center gap-2 self-start text-left text-[15px]"
+              >
+                <span className="font-semibold text-content-primary underline underline-offset-4">
+                  {option === 'annual' ? 'Pay for a year' : option === 'semiannual' ? 'Pay for 6 months' : 'Pay monthly'}:{' '}
+                  {formatPrice(periodAmount(intent.plan, option, introMonthsLeft, currency, priceList) ?? 0, currency)}
+                </span>
+                {intervalSavingCopy(intent.plan, option) ? (
+                  <span className="text-content-secondary">{intervalSavingCopy(intent.plan, option)}</span>
+                ) : null}
+              </button>
+            ))}
+
+          {bachs ? null : (
+            <div className="mt-3 space-y-2">
             <div role="radiogroup" aria-label="Pay with" className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -1276,7 +1272,7 @@ function CheckoutStep({
                     aria-checked={checked}
                     disabled={disabled}
                     onClick={() => pickMethod(option.id)}
-                    className={`flex min-h-16 items-start gap-3 rounded-2xl border px-4 py-3 text-left disabled:opacity-50 ${
+                    className={`flex min-h-16 items-start gap-3 rounded-xl border px-4 py-3 text-left disabled:opacity-50 ${
                       checked ? 'border-brand bg-brand/10' : 'border-stroke-control hover:bg-bg-hover'
                     }`}
                   >
@@ -1292,10 +1288,7 @@ function CheckoutStep({
                 );
               })}
             </div>
-            </>
-            )}
-
-            {bachs ? null : codeOpen ? (
+              {codeOpen ? (
               <div>
                 <label className="block text-sm text-content-secondary" htmlFor="checkout-code">
                   Code
@@ -1335,35 +1328,29 @@ function CheckoutStep({
                 Have a code?
               </button>
             )}
+            </div>
+          )}
 
-            <hr className="border-stroke-default" />
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-content-primary">{period === 'monthly' ? 'Total today' : 'Total'}</span>
-              <span className="font-display text-[22px] text-content-primary">{formatPrice(amount, currency)}</span>
+          <div className="mt-3 rounded-xl border border-stroke-default bg-bg-surface/60 p-4 shadow-[0_6px_16px_rgba(26,22,17,.06)] backdrop-blur-[14px]">
+            <div className="flex items-baseline justify-between text-[15px] font-semibold text-content-primary">
+              <span>Total today</span>
+              <span className="font-display text-[28px] font-bold tabular-nums tracking-[-0.02em]">{formatPrice(amount, currency)}</span>
             </div>
-            {error ? (
-              <p role="alert" className="text-sm text-status-error">
-                {error}
-              </p>
-            ) : null}
-            <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stroke-default bg-bg-base px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4 lg:static lg:border-0 lg:bg-transparent lg:p-0">
-              <button type="button" onClick={() => void pay()} disabled={busy || amount <= 0} className={primaryButton}>
-                {payLabel}
-              </button>
-              {changing ? null : <CallFounder className="mt-2" />}
-              <p className="mt-2 text-center text-xs text-content-secondary">{fineprint}</p>
-            </div>
-            </>
-            )}
-          </section>
-        </div>
-        <p className="mt-10 text-center text-sm text-content-tertiary">
-          Paying as {userEmail}.{' '}
-          <button type="button" onClick={() => void signOut()} className="min-h-11 underline underline-offset-4">
-            Not you?
-          </button>
-        </p>
-      </div>
+            <p className="mt-1.5 text-[13px] leading-snug text-content-secondary">{fineprint}</p>
+          </div>
+
+          {current ? null : <OfferLine className="mt-4" />}
+
+          <div className="mt-auto pt-4">
+            {problem}
+            <button type="button" onClick={() => void pay()} disabled={busy || amount <= 0} className={payButton}>
+              {payLabel}
+            </button>
+            <CallFounder className="mt-2.5" />
+            {notYou}
+          </div>
+        </>
+      )}
     </main>
   );
 }

@@ -247,14 +247,14 @@ describe('tier prices and the sales-led tier', () => {
   // repo has five times advertised one price and charged another. If this fails,
   // the arithmetic moved: mint the Plans and repoint the vars BEFORE shipping it.
   it('resolves the yearly prices to the figures the Plans must be minted at', () => {
-    // 2026-11-07 (#1112): Solo ₦5,000 / ₦50,000, Manager ₦15,000 / ₦150,000,
-    // Pro ₦40,000 / ₦400,000. The _V3_ Plans must be minted at these.
-    expect(getTierPrice('solo', 'annual')?.amount).toBe(50_000);
-    expect(getTierPrice('manager', 'annual')?.amount).toBe(150_000);
-    expect(getTierPrice('pro', 'annual')?.amount).toBe(400_000);
-    expect(getTierPrice('solo', 'monthly')?.amount).toBe(5_000);
-    expect(getTierPrice('manager', 'monthly')?.amount).toBe(15_000);
-    expect(getTierPrice('pro', 'monthly')?.amount).toBe(40_000);
+    // 2026-12-25 (#1837). Paystack is only the fallback now: its _V3_ Plans are
+    // still at the previous list, so a card there is refused, never overcharged.
+    expect(getTierPrice('solo', 'annual')?.amount).toBe(53_000);
+    expect(getTierPrice('manager', 'annual')?.amount).toBe(161_000);
+    expect(getTierPrice('pro', 'annual')?.amount).toBe(413_000);
+    expect(getTierPrice('solo', 'monthly')?.amount).toBe(5_300);
+    expect(getTierPrice('manager', 'monthly')?.amount).toBe(16_100);
+    expect(getTierPrice('pro', 'monthly')?.amount).toBe(41_300);
     expect(getTierPrice('label', 'annual')?.amount).toBe(1_000_000);
   });
 
@@ -262,14 +262,14 @@ describe('tier prices and the sales-led tier', () => {
     // "/month" and "/year" rather than "/mo" and "/yr": the founder's copy rules
     // ask for fifth-grade readable, and an abbreviation is one more thing to
     // decode. The no-argument call takes the default, which is monthly.
-    expect(formatTierPrice('solo')).toBe('₦5,000/month');
-    expect(formatTierPrice('manager')).toBe('₦15,000/month');
-    expect(formatTierPrice('pro')).toBe('₦40,000/month');
-    expect(formatTierPrice('manager', 'semiannual')).toBe('₦75,000 for 6 months');
+    expect(formatTierPrice('solo')).toBe('₦5,300/month');
+    expect(formatTierPrice('manager')).toBe('₦16,100/month');
+    expect(formatTierPrice('pro')).toBe('₦41,300/month');
+    expect(formatTierPrice('manager', 'semiannual')).toBe('₦80,500 for 6 months');
     // Label is a custom deal: never a checkout price, only a starting one.
     expect(formatTierPrice('label')).toBeNull();
-    expect(formatTierPrice('solo', 'annual')).toBe('₦50,000/year');
-    expect(formatTierPrice('pro', 'annual')).toBe('₦400,000/year');
+    expect(formatTierPrice('solo', 'annual')).toBe('₦53,000/year');
+    expect(formatTierPrice('pro', 'annual')).toBe('₦413,000/year');
     expect(formatTierPrice('label', 'annual')).toBeNull();
     // No price is shown for Label at all since #1120, in Naira or dollars.
     expect(formatTierFromPrice('label')).toBe('Custom');
@@ -972,7 +972,7 @@ describe('limits point at the next plan that lifts them (self-serve checkout)', 
     expect(!rollouts.allowed && rollouts.upgradeTo).toBe('solo_plus');
     if (!rollouts.allowed) {
       expect(rollouts.message.toLowerCase()).toContain('upgrade to solo plus');
-      expect(rollouts.message).toContain('12,000');
+      expect(rollouts.message).toContain('12,500');
     }
     for (const key of ['seats', 'artists'] as const) {
       const verdict = at(key);
@@ -980,7 +980,7 @@ describe('limits point at the next plan that lifts them (self-serve checkout)', 
       if (verdict.allowed) continue;
       expect(verdict.upgradeTo).toBe('manager');
       expect(verdict.message.toLowerCase()).toContain('upgrade to pro');
-      expect(verdict.message).toContain('15,000');
+      expect(verdict.message).toContain('16,100');
       expect(verdict.message).toContain('come off the price');
       expect(verdict.message).not.toMatch(/\u2014/);
     }
@@ -992,7 +992,7 @@ describe('limits point at the next plan that lifts them (self-serve checkout)', 
     expect(!verdict.allowed && verdict.upgradeTo).toBe('pro');
     if (!verdict.allowed) {
       expect(verdict.message).toContain('Upgrade to Pro Plus');
-      expect(verdict.message).toContain('40,000');
+      expect(verdict.message).toContain('41,300');
     }
   });
 
@@ -1023,8 +1023,8 @@ describe('pricing v4 without Free', () => {
   });
 
   it('Solo Plus sits between Solo and Pro (id manager)', () => {
-    expect(PRICING_TIERS.solo_plus.monthlyPrice?.amount).toBe(12_000);
-    expect(getTierPrice('solo_plus', 'annual')?.amount).toBe(120_000);
+    expect(PRICING_TIERS.solo_plus.monthlyPrice?.amount).toBe(12_500);
+    expect(getTierPrice('solo_plus', 'annual')?.amount).toBe(125_000);
     expect(getEntitlement('solo_plus', 'active_releases')).toBe(3);
     expect(PRICING_TIERS.solo_plus.urgansMonthlyCredits).toBe(400);
     expect(PRICING_TIERS.solo_plus.includesDistribution).toBe(true);

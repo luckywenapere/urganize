@@ -13,7 +13,11 @@ import {
   describeTrialCardFailure,
   type TrialCardFailureKind,
 } from '@/lib/trial-card';
-import { LoadingMark, LoadingScreen } from '@urganize/ui';
+import { CallFounder } from '@/components/billing/FounderOffer';
+import { AlertCircle } from '@/components/icons';
+import { readStoredFlag, welcomeSeenKey, writeStoredFlag } from '@/lib/self-serve-client';
+import { useShellStore } from '@/stores/useShellStore';
+import { Logo, LoadingMark, LoadingScreen } from '@urganize/ui';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { createPostHogEvent } from '@/lib/analytics/shared';
 import { PAID_ROLLOUT_KEY, isPlanWallV2Enabled, paidScreen, readPaidRollout } from '@/lib/plan-wall-v2';
@@ -23,6 +27,7 @@ import {
   checkoutPath,
   isCheckoutPeriod,
   isCheckoutPlan,
+  formatPrice,
   planName,
 } from '@/lib/self-serve';
 
@@ -65,6 +70,8 @@ type VerifyResponse = {
   selfServe?: boolean;
   interval?: string | null;
   method?: 'card' | 'transfer' | 'bachs';
+  /** What was paid, in the payer's currency (Bachs only). */
+  paid?: string | null;
 };
 
 const POLL_INTERVAL_MS = 1_500;
@@ -79,6 +86,8 @@ function PaymentCallbackContent() {
   const reference = searchParams.get('reference');
   // Bachs (2026-11-01): its own status route, which also asks Bachs.
   const isBachs = searchParams.get('provider') === 'bachs';
+  // They came back from Bachs without paying: ask once, then say so (#1837).
+  const leftBachs = isBachs && searchParams.get('left') === '1';
   const { checkAuth } = useAuthStore();
 
   const [status, setStatus] = useState<PaymentStatus>('verifying');
@@ -86,6 +95,9 @@ function PaymentCallbackContent() {
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [activeUntil, setActiveUntil] = useState<string | null>(null);
   const userEmail = useAuthStore((state) => state.user?.email ?? null);
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const openCreate = useShellStore((state) => state.openCreate);
+  const firstTime = !userId || !readStoredFlag(welcomeSeenKey(userId));
 
   useEffect(() => {
     if (!reference) {
@@ -109,13 +121,22 @@ function PaymentCallbackContent() {
             headers: { Authorization: `Bearer ${token}` },
             cache: 'no-store',
           });
-          const bachs = (await res.json().catch(() => ({}))) as { status?: string; plan?: string; period?: string };
+          const bachs = (await res.json().catch(() => ({}))) as {
+            status?: string;
+            plan?: string;
+            period?: string;
+            amountMinor?: number;
+            currency?: string;
+          };
           payload = {
-            status: bachs.status === 'paid' ? 'success' : 'pending',
+            status: bachs.status === 'paid' ? 'success' : leftBachs && bachs.status === 'waiting' ? 'failed' : 'pending',
             selfServe: true,
             plan: bachs.plan ?? null,
             interval: bachs.period ?? null,
             method: 'bachs',
+            paid: bachs.amountMinor
+              ? formatPrice(bachs.amountMinor / 100, bachs.currency === 'USD' ? 'USD' : 'NGN')
+              : null,
           };
         } else {
           res = await fetch(`/api/payments/verify?reference=${encodeURIComponent(reference)}`, {
@@ -240,7 +261,7 @@ function PaymentCallbackContent() {
     return () => {
       cancelled = true;
     };
-  }, [checkAuth, isBachs, reference]);
+  }, [checkAuth, isBachs, leftBachs, reference]);
 
   const isTrialCard = result.plan === TRIAL_CARD_PLAN;
   // Shared with Settings rather than re-deriving here: that helper knows the
@@ -260,7 +281,16 @@ function PaymentCallbackContent() {
         method={result.method ?? 'card'}
         activeUntil={activeUntil}
         email={userEmail}
-        onContinue={() => router.replace('/checkout/welcome')}
+        paid={result.paid ?? null}
+        firstTime={firstTime}
+        onContinue={() => {
+          // Straight on to the first drop; someone renewing goes Home.
+          if (firstTime) {
+            if (userId) writeStoredFlag(welcomeSeenKey(userId));
+            openCreate('template');
+          }
+          router.replace(HOME_PATH);
+        }}
         onRetry={(path) => router.replace(path)}
       />
     );
@@ -412,6 +442,8 @@ function SelfServeReturn({
   method,
   activeUntil,
   email,
+  paid,
+  firstTime,
   onContinue,
   onRetry,
 }: {
@@ -421,6 +453,10 @@ function SelfServeReturn({
   method: 'card' | 'transfer' | 'bachs';
   activeUntil: string | null;
   email: string | null;
+  /** "₦5,300", when we know it. */
+  paid: string | null;
+  /** No drop started from this screen before on this device. */
+  firstTime: boolean;
   onContinue: () => void;
   onRetry: (path: string) => void;
 }) {
@@ -428,24 +464,36 @@ function SelfServeReturn({
   const period = isCheckoutPeriod(interval) ? interval : 'monthly';
   const retryPath = checkoutPath({ plan: checkoutPlan, period });
   const primary =
-    'min-h-12 w-full rounded-full bg-brand px-5 text-base font-semibold text-content-inverse hover:bg-brand-hover';
+    'motion-press min-h-[52px] w-full rounded-full bg-content-primary px-5 text-[15px] font-semibold text-bg-base hover:bg-content-primary/90';
   const quiet =
     'min-h-12 w-full rounded-full px-5 text-base font-semibold text-content-primary hover:bg-bg-hover';
 
   if (status === 'success') {
     const until = activeUntil ? formatBillingDate(activeUntil) : null;
     return (
-      <div role="status" className="w-full max-w-sm text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-muted text-2xl text-brand" aria-hidden="true">
-          ✓
+      <div className="flex min-h-[calc(100dvh-6rem)] w-full max-w-sm flex-col sm:min-h-0 text-center">
+        <div className="flex justify-center">
+          <Logo />
         </div>
-        <h1 className="mt-5 font-display text-3xl text-content-primary">{SELF_SERVE_COPY.successTitle}</h1>
-        <p className="mt-3 text-content-secondary">
-          {planName(checkoutPlan)} is active{until ? ` until ${until}` : ''}.
-          {email ? ` A receipt is on its way to ${email}.` : ''}
-        </p>
-        <button type="button" onClick={onContinue} className={`mt-8 ${primary}`}>
-          Continue
+        <div role="status" className="mt-16">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mx-auto h-12 w-12 text-brand">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+          <h1 className="mt-4 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-content-primary">{SELF_SERVE_COPY.successTitle}</h1>
+          <p className="mx-auto mt-2 max-w-[28ch] text-[15px] leading-relaxed text-content-secondary">
+            {planName(checkoutPlan)} is on{until ? ` until ${until}` : ''}.
+            {method === 'card' ? '' : ' We’ll remind you before it ends.'}
+            {email ? ` A receipt is on its way to ${email}.` : ''}
+          </p>
+        </div>
+        {paid ? (
+          <div className="mt-8 flex items-baseline justify-between rounded-xl border border-stroke-default bg-bg-surface/60 p-4 text-[15px] font-semibold text-content-primary backdrop-blur-[14px]">
+            <span>Paid today</span>
+            <span className="font-display text-[28px] font-bold tabular-nums tracking-[-0.02em]">{paid}</span>
+          </div>
+        ) : null}
+        <button type="button" onClick={onContinue} className={`mt-auto sm:mt-10 ${primary}`}>
+          {firstTime ? 'Plan my drop' : 'Go to Home'}
         </button>
       </div>
     );
@@ -472,15 +520,18 @@ function SelfServeReturn({
   }
 
   return (
-    <div role="alert" className="w-full max-w-sm text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-status-error/15 text-2xl font-bold text-status-error" aria-hidden="true">
-        !
+    <div className="flex min-h-[calc(100dvh-6rem)] w-full max-w-sm flex-col sm:min-h-0 text-center">
+      <div className="flex justify-center">
+        <Logo />
       </div>
-      <h1 className="mt-5 font-display text-3xl text-content-primary">{SELF_SERVE_COPY.failedTitle}</h1>
-      <p className="mt-3 text-content-secondary">
-        {method === 'card' ? SELF_SERVE_COPY.failedBody : 'Nothing was taken. Nothing is lost.'}
-      </p>
-      <div className="mt-8 space-y-2">
+      <div role="alert" className="mt-16">
+        <AlertCircle className="mx-auto h-11 w-11 text-status-warning" aria-hidden />
+        <h1 className="mt-4 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-content-primary">{SELF_SERVE_COPY.failedTitle}</h1>
+        <p className="mx-auto mt-2 max-w-[28ch] text-[15px] leading-relaxed text-content-secondary">
+          {method === 'card' ? SELF_SERVE_COPY.failedBody : SELF_SERVE_COPY.failedBachsBody}
+        </p>
+      </div>
+      <div className="mt-auto space-y-2.5 pt-8 sm:mt-0">
         <button type="button" onClick={() => onRetry(retryPath)} className={primary}>
           Try again
         </button>
@@ -489,6 +540,7 @@ function SelfServeReturn({
             Pay by bank transfer instead
           </button>
         ) : null}
+        <CallFounder />
       </div>
     </div>
   );
@@ -498,11 +550,6 @@ export default function PaymentCallbackPage() {
   return (
     <main className="min-h-screen text-content-primary">
       <div className="relative mx-auto flex min-h-screen w-full max-w-[720px] items-center justify-center px-6 py-12">
-        {/* Gold-thread ray fan (NEXT_PUBLIC_FEATURE_TEXTILE). Replaces the
-            blurred brand blobs below, which the same flag hides. Inert off. */}
-        <div className="urg-ground-sunburst" aria-hidden="true" />
-        <div className="urg-blob pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/15 blur-3xl" />
-        <div className="urg-blob pointer-events-none absolute -left-20 bottom-0 h-60 w-60 rounded-full bg-status-info/12 blur-3xl" />
         <Suspense
           fallback={
             <div className="w-full">

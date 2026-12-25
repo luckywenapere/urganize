@@ -35,14 +35,14 @@ describe('starting price amounts', () => {
   });
 
   it('charges the full monthly price even with offer months left', () => {
-    expect(getChargePrice('solo', 'monthly', 1)?.amount).toBe(5_000);
-    expect(getChargePrice('manager', 'monthly', 1)?.amount).toBe(15_000);
-    expect(getChargePrice('pro', 'monthly', 1)?.amount).toBe(40_000);
+    expect(getChargePrice('solo', 'monthly', 1)?.amount).toBe(5_300);
+    expect(getChargePrice('manager', 'monthly', 1)?.amount).toBe(16_100);
+    expect(getChargePrice('pro', 'monthly', 1)?.amount).toBe(41_300);
     expect(getChargePrice('label', 'monthly', 1)?.amount).toBe(100_000);
   });
 
   it('charges ten months for a year', () => {
-    expect(getChargePrice('solo', 'annual', 1)?.amount).toBe(50_000);
-    expect(getChargePrice('pro', 'annual', 1)?.amount).toBe(400_000);
+    expect(getChargePrice('solo', 'annual', 1)?.amount).toBe(53_000);
+    expect(getChargePrice('pro', 'annual', 1)?.amount).toBe(413_000);
   });
 });

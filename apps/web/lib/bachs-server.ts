@@ -18,7 +18,7 @@ import {
 import { logBillingEvent } from '@/lib/billing-events-server';
 import { creditPurchase } from '@/lib/credits/credits-server';
 import { applyTransferPeriod, trackSelfServe } from '@/lib/self-serve-server';
-import { loadIntroMonthsLeft } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
 import type { CheckoutPlan } from '@/lib/self-serve';
 
 // Bachs network calls and fulfilment (2026-11-01, #946). Server only.
@@ -104,10 +104,21 @@ export async function startBachsCheckout(
   const currency: PricingCurrencyCode = input.currency === 'USD' ? 'USD' : 'NGN';
   // A dollar price has no starting price: the fixed dollar price is what
   // everyone outside Nigeria pays from the first month.
-  const price =
-    currency === 'USD'
-      ? getTierPriceUsd(input.plan, input.period)
-      : getChargePrice(input.plan, input.period, await loadIntroMonthsLeft(admin, input.userId));
+  let price: ReturnType<typeof getTierPriceUsd>;
+  try {
+    price =
+      currency === 'USD'
+        ? getTierPriceUsd(input.plan, input.period)
+        : getChargePrice(
+            input.plan,
+            input.period,
+            await loadIntroMonthsLeft(admin, input.userId),
+            await loadPriceList(admin, input.userId)
+          );
+  } catch (error) {
+    console.error('[bachs] price not read', error instanceof Error ? error.message : error);
+    return { ok: false, error: 'Could not start the payment. Try again.' };
+  }
   if (!price) return { ok: false, error: 'That plan cannot be bought here.' };
   // Our books stay in kobo: a dollar checkout is recorded at its naira
   // equivalent, and amount_minor keeps the cents Bachs is asked for.
@@ -136,7 +147,9 @@ export async function startBachsCheckout(
     reference,
     metadata: { user_id: input.userId, plan: input.plan, interval: input.period, currency, source: 'urganize_plan' },
     success_url: `${base}/payment/callback?provider=bachs&reference=${encodeURIComponent(reference)}`,
-    cancel_url: `${base}/locked`,
+    // Back from the payment page without paying: "That didn't go through", with
+    // Try again and the founder's number. It still asks Bachs first.
+    cancel_url: `${base}/payment/callback?provider=bachs&left=1&reference=${encodeURIComponent(reference)}`,
     expires_in_minutes: 1440,
   });
 }

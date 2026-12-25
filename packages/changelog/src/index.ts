@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.336.0",
+    listed: false,
+    title: "Pay on one screen",
+    date: "December 25, 2026",
+    tag: "Account",
+    highlights: [
+      "Paying is now one screen: your plan, the total and one Pay button. The price you see is all you pay.",
+      "Plans have new prices. If your team paid before, you keep your old price.",
+    ],
+  },
+  {
     version: "1.335.6",
     listed: false,
     date: "December 25, 2026",

@@ -1,6 +1,6 @@
 import { type Database, jsonObject, asJson } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
-import { PRICE_LIST_VERSION, isPricingTierId, type BillingInterval } from '@urganize/pricing';
+import { PRICE_LIST_VERSION, isPricingTierId, priceListForAmount, type BillingInterval } from '@urganize/pricing';
 import { createClient } from '@supabase/supabase-js';
 import { getPlanExpiry } from '@/lib/billing';
 import { mapPaystackChannel } from '@/lib/billing-margin';
@@ -181,6 +181,13 @@ function readStoredInterval(value: unknown): BillingInterval | null {
   return value === 'monthly' || value === 'semiannual' || value === 'annual' ? value : null;
 }
 
+/** The price list this charge was on, so a team that paid before a reprice
+ *  keeps its prices (#1837). */
+function priceListPaid(plan: string, interval: BillingInterval | null, amountMinorUnit: number): string {
+  if (!isPricingTierId(plan)) return 'legacy';
+  return (interval && priceListForAmount(plan, interval, amountMinorUnit)) || PRICE_LIST_VERSION;
+}
+
 async function applyInitialOrManualCharge(
   admin: AdminClient,
   userId: string,
@@ -206,7 +213,7 @@ async function applyInitialOrManualCharge(
   // lost to a missing column.
   const lockColumns = {
     price_locked_kobo: amountMinorUnit,
-    plan_version: isPricingTierId(plan) ? PRICE_LIST_VERSION : 'legacy',
+    plan_version: priceListPaid(plan, billingInterval, amountMinorUnit),
   };
   const upsertSubscription = (withLock: boolean) =>
     admin.from('subscriptions').upsert(
@@ -987,7 +994,7 @@ async function handleChargeSuccess(payload: PaystackWebhookPayload) {
         // Only the interval start-checkout wrote: guessing from the plan would
         // read a legacy Label row as yearly, and this also decides the TRM fee.
         interval: selectedInterval,
-        planVersion: isPricingTierId(planString) ? PRICE_LIST_VERSION : 'legacy',
+        planVersion: priceListPaid(planString, selectedInterval, amountMinorUnit),
         intro: payment.paystack_response?.intro === true,
       });
       // A one-payment starting price (Emerging and Pro, 2026-11-02) ends on

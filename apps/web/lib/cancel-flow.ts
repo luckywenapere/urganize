@@ -18,7 +18,7 @@
 //   7. confirm      The last button, branded.
 //   8. done         "Thank you, {first name}".
 
-import { PRICING_TIERS, type PricingTierId } from '@urganize/pricing';
+import { PRICING_TIERS, getTierPrice, type PriceListVersion, type PricingTierId } from '@urganize/pricing';
 import { computeExtendedTrialEnd } from './team-billing';
 
 /** ON BY DEFAULT (founder rule, 2026-10-11: flags ship on). Kill switch:
@@ -372,8 +372,8 @@ export function isRetentionTier(value: unknown): value is RetentionTierId {
   return value === 'solo' || value === 'solo_plus' || value === 'manager' || value === 'pro' || value === 'label';
 }
 
-export function tierMonthlyPrice(tier: RetentionTierId): number {
-  return PRICING_TIERS[tier].monthlyPrice?.amount ?? 0;
+export function tierMonthlyPrice(tier: RetentionTierId, priceList?: PriceListVersion): number {
+  return getTierPrice(tier, 'monthly', priceList)?.amount ?? 0;
 }
 
 /** The env var holding the Paystack Plan for a tier at a retention price, e.g.
@@ -383,10 +383,10 @@ export function retentionPlanEnvVar(tier: RetentionTierId, price: number): strin
 }
 
 /** Every retention Plan the offers can use, for the setup checklist. */
-export function allRetentionPlanEnvVars(): Array<{ envVar: string; tier: RetentionTierId; price: number }> {
+export function allRetentionPlanEnvVars(priceList?: PriceListVersion): Array<{ envVar: string; tier: RetentionTierId; price: number }> {
   const out: Array<{ envVar: string; tier: RetentionTierId; price: number }> = [];
   for (const tier of RETENTION_TIERS) {
-    for (const band of budgetBands(tierMonthlyPrice(tier))) {
+    for (const band of budgetBands(tierMonthlyPrice(tier, priceList))) {
       if (band.id === 'low') continue;
       out.push({ envVar: retentionPlanEnvVar(tier, band.max), tier, price: band.max });
     }
@@ -418,8 +418,10 @@ export function matchBudgetOffer(input: {
   tier: RetentionTierId;
   band: BudgetBandId;
   planCodes: Record<string, string | null | undefined>;
+  /** The list the team pays on (#1837). */
+  priceList?: PriceListVersion;
 }): RetentionOffer | null {
-  const price = tierMonthlyPrice(input.tier);
+  const price = tierMonthlyPrice(input.tier, input.priceList);
   if (price <= 0) return null;
   const band = budgetBands(price).find((candidate) => candidate.id === input.band);
   if (!band) return null;
@@ -427,7 +429,7 @@ export function matchBudgetOffer(input: {
   if (band.id === 'low') {
     const cheaper = [...RETENTION_TIERS].reverse()
       .filter((tier) => tier !== input.tier)
-      .map((tier) => ({ tier, price: tierMonthlyPrice(tier) }))
+      .map((tier) => ({ tier, price: tierMonthlyPrice(tier, input.priceList) }))
       .filter((candidate) => candidate.price > 0 && candidate.price < price && candidate.price <= band.max)
       .sort((a, b) => b.price - a.price)[0];
     return cheaper ? { kind: 'switch_plan', tier: cheaper.tier, price: cheaper.price } : null;

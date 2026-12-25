@@ -9,7 +9,7 @@
 import type { Db } from '@/lib/supabase/database';
 
 import type { User } from '@supabase/supabase-js';
-import { PRICE_LIST_VERSION, getChargePrice, getIntroPrice, isBillingInterval, isPricingTierId, isSelfServePurchase, type BillingInterval } from '@urganize/pricing';
+import { PRICE_LIST_VERSION, getChargePrice, getIntroPrice, isBillingInterval, isPricingTierId, isSelfServePurchase, priceListForAmount, type BillingInterval } from '@urganize/pricing';
 import { consumeClearance } from '@/lib/call-led-server';
 import { isMissingColumnError } from '@/lib/billing-schema';
 import { approveUser } from '@/lib/access-gate-server';
@@ -22,6 +22,7 @@ import { isReferralCreditsEnabled } from '@/lib/referral-credits';
 import {
   attachReferral,
   loadIntroMonthsLeft,
+  loadPriceList,
   recordSubscriptionCharge,
   rewardReferrerOnFirstPayment,
   lookupReferralCode,
@@ -392,7 +393,12 @@ export async function openTransferInvoice(
   }
 ): Promise<InvoiceRow | null> {
   // Starting price on a team's first monthly payments (2026-10-26).
-  const price = getChargePrice(input.plan, input.period, await loadIntroMonthsLeft(admin, input.userId));
+  const price = getChargePrice(
+    input.plan,
+    input.period,
+    await loadIntroMonthsLeft(admin, input.userId),
+    await loadPriceList(admin, input.userId)
+  );
   if (!price) return null;
   const open = await loadOpenInvoice(admin, input.userId);
   if (open && open.plan === input.plan && open.billing_interval === input.period && open.amount_kobo === price.minorUnit) {
@@ -497,6 +503,11 @@ export async function applyTransferPeriod(
     .eq('user_id', input.userId)
     .maybeSingle();
   const currentRow = current.data as { expires_at: string | null; status: string | null } | null;
+  // The list this payment was priced on stays with the team (#1837). An amount
+  // on neither list (dollars, or a sum agreed with us) leaves the team where it was.
+  const priceList =
+    priceListForAmount(input.plan, input.period, input.amountKobo) ??
+    (await loadPriceList(admin, input.userId).catch(() => PRICE_LIST_VERSION));
   const currentEnd = currentRow?.expires_at ? new Date(currentRow.expires_at) : null;
   const end =
     input.periodEnd ??
@@ -509,7 +520,7 @@ export async function applyTransferPeriod(
   const writeSubscription = (withLock: boolean) =>
     admin.from('subscriptions').upsert(
     {
-      ...(withLock ? { price_locked_kobo: input.amountKobo, plan_version: PRICE_LIST_VERSION } : {}),
+      ...(withLock ? { price_locked_kobo: input.amountKobo, plan_version: priceList } : {}),
       user_id: input.userId,
       plan: input.plan,
       billing_interval: input.period,
@@ -553,7 +564,7 @@ export async function applyTransferPeriod(
     chargedAt: input.now,
     channel: input.channel ?? (input.method === 'direct_transfer' ? 'direct_transfer' : 'transfer'),
     interval: input.period,
-    planVersion: PRICE_LIST_VERSION,
+    planVersion: priceList,
     intro,
   });
   if (firstPayment) {

@@ -188,8 +188,8 @@
     "mono": 2
   },
   "app/checkout/CheckoutPageClient.tsx": {
-    "size": 20,
-    "mono": 11
+    "size": 17,
+    "mono": 5
   },
   "app/checkout/welcome/WelcomePageClient.tsx": {
     "size": 2,
@@ -372,7 +372,7 @@
     "mono": 2
   },
   "app/payment/callback/page.tsx": {
-    "size": 10,
+    "size": 7,
     "mono": 0
   },
   "app/pitch/[slug]/page.tsx": {

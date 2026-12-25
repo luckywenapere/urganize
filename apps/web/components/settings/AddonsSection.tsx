@@ -3,6 +3,7 @@
 import { usePurchasePromptsAllowed } from '@/lib/use-purchase-prompts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { formatTierPrice } from '@urganize/pricing';
 import { Loader2 } from '@/components/icons';
 import { authHeaders } from '@/components/press-kits/press-kit-client';
 import { isAddonReference } from '@/lib/addons';
@@ -343,7 +344,7 @@ function AddonsSectionInner() {
           <li className="flex items-center justify-between gap-3 py-3 opacity-70">
             <div>
               <p className="text-sm font-semibold text-content-primary">More people or artists</p>
-              <p className="text-[12.5px] text-content-secondary">Come with Pro, ₦15,000 a month</p>
+              <p className="text-[12.5px] text-content-secondary">Come with Pro, {formatTierPrice('manager')}</p>
             </div>
             <Link href="/locked?intent=upgrade" className={LINK}>
               See plans

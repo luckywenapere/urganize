@@ -18,7 +18,7 @@ import { isMissingColumnError } from './billing-schema';
 import { isPaymentChannel, type PaymentChannel } from './billing-margin';
 import { recordTrmFeeForPayment } from './trm/partner-ledger-server';
 import { introMonthsLeft } from './intro-price';
-import type { BillingInterval } from '@urganize/pricing';
+import { priceListFor, type BillingInterval, type PriceListVersion } from '@urganize/pricing';
 import { adjustCredits, readBalances } from './credits/credits-server';
 import { isEmailConfigured, sendEmail } from './email';
 import { APP_URL } from './email/links';
@@ -179,6 +179,24 @@ export async function loadIntroMonthsLeft(admin: Db, userId: string): Promise<nu
   ]);
   const paidBefore = Boolean((profile.data as { paid_at: string | null } | null)?.paid_at);
   return introMonthsLeft({ paidBefore, introChargesUsed: charges.error ? 0 : (charges.count ?? 0) });
+}
+
+/**
+ * Which price list a team owner buys from (#1837): a team that paid before the
+ * 2026-12-25 reprice keeps the prices it knew. THROWS when it cannot be read, so
+ * a checkout stops rather than charging someone a price they were promised not
+ * to pay. A page that only shows a price catches it.
+ */
+export async function loadPriceList(admin: Db, userId: string): Promise<PriceListVersion> {
+  const [profile, subscription] = await Promise.all([
+    admin.from('profiles').select('paid_at').eq('id', userId).maybeSingle(),
+    admin.from('subscriptions').select('plan_version').eq('user_id', userId).maybeSingle(),
+  ]);
+  if (profile.error || subscription.error) throw new Error('The price list for this team could not be read.');
+  return priceListFor({
+    paidBefore: Boolean((profile.data as { paid_at: string | null } | null)?.paid_at),
+    planVersion: (subscription.data as { plan_version: string | null } | null)?.plan_version ?? null,
+  });
 }
 
 /**

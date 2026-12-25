@@ -133,7 +133,7 @@ describe('the plan on the sheet', () => {
   it('prices from @urganize/pricing, with no first-month price', () => {
     const plan = trialSheetPlan('artist');
     expect(plan.name).toBe('Solo');
-    expect(plan.price).toBe('₦5,000/month');
+    expect(plan.price).toBe('₦5,300/month');
     expect(plan.then).toBeNull();
   });
 });

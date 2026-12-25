@@ -47,7 +47,7 @@ describe('the dollar ladder', () => {
     expect(formatTierPrice('pro', 'annual', 'USD')).toBe('$800/year');
     expect(formatMoney(1.5, 'USD')).toBe('$1.50');
     // Naira is unchanged by default.
-    expect(formatTierPrice('manager', 'monthly')).toBe('₦15,000/month');
+    expect(formatTierPrice('manager', 'monthly')).toBe('₦16,100/month');
   });
 
   it('gives every self-serve tier on the page a dollar price', () => {

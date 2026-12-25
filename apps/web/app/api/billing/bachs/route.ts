@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, createAdminClient } from '@/app/api/releases/_shared';
 import { isCheckoutPeriod, isCheckoutPlan } from '@/lib/self-serve';
-import { isBachsConfigured } from '@/lib/bachs';
+import { bachsRowAmountMinor, bachsRowCurrency, isBachsConfigured } from '@/lib/bachs';
 import { fulfilBachsCheckout, loadBachsCheckout, startBachsCheckout } from '@/lib/bachs-server';
 import { CALL_REQUIRED_ERROR } from '@/lib/call-led';
 import { mayPay } from '@/lib/call-led-server';
@@ -82,7 +82,12 @@ export async function GET(request: NextRequest) {
   if (!reference) return NextResponse.json({ error: 'Missing reference.' }, { status: 400 });
   const row = await loadBachsCheckout(admin, reference);
   if (!row || row.user_id !== auth.user.id) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
-  const facts = { plan: row.plan, period: row.billing_interval };
+  const facts = {
+    plan: row.plan,
+    period: row.billing_interval,
+    amountMinor: bachsRowAmountMinor(row),
+    currency: bachsRowCurrency(row),
+  };
   if (row.status === 'paid') return NextResponse.json({ status: 'paid', periodEnd: row.period_end, ...facts });
 
   const result = isBachsConfigured() ? await fulfilBachsCheckout(admin, reference) : 'not_paid';

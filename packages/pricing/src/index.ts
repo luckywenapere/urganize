@@ -308,7 +308,43 @@ export type BillingInterval = 'monthly' | 'semiannual' | 'annual';
  *  `subscriptions.plan_version` and `subscription_charges.plan_version`, so a
  *  subscriber's row says which prices they locked in. Bump it on every reprice;
  *  rows written before 2026-10-22 read 'legacy'. */
-export const PRICE_LIST_VERSION = '2026-11-07';
+export const PRICE_LIST_VERSION = '2026-12-25' as const;
+
+/** The list before it. A team that paid on it keeps these prices, on every plan
+ *  and at every renewal (founder, 2026-12-25, #1837). */
+export const PREVIOUS_PRICE_LIST_VERSION = '2026-11-07' as const;
+
+export type PriceListVersion = typeof PRICE_LIST_VERSION | typeof PREVIOUS_PRICE_LIST_VERSION;
+
+/** Naira a month on the previous list, for the plans whose price moved. A plan
+ *  that is not here costs the same on both lists. */
+const PREVIOUS_MONTHLY_NAIRA: Partial<Record<PricingTierId, number>> = {
+  solo: 5_000,
+  solo_plus: 12_000,
+  manager: 15_000,
+  pro: 40_000,
+};
+
+/** Which list a team buys from: the previous one if it paid before the reprice
+ *  and has not moved to the new list since. */
+export function priceListFor(input: { paidBefore: boolean; planVersion: string | null }): PriceListVersion {
+  return input.paidBefore && input.planVersion !== PRICE_LIST_VERSION
+    ? PREVIOUS_PRICE_LIST_VERSION
+    : PRICE_LIST_VERSION;
+}
+
+/** Which list a paid naira amount came from, or null when it is on neither. */
+export function priceListForAmount(
+  id: PricingTierId,
+  interval: BillingInterval,
+  minorUnit: number
+): PriceListVersion | null {
+  return (
+    ([PRICE_LIST_VERSION, PREVIOUS_PRICE_LIST_VERSION] as const).find(
+      (list) => getTierPrice(id, interval, list)?.minorUnit === minorUnit
+    ) ?? null
+  );
+}
 
 export type TierPrice = {
   /** Whole naira, for display copy. */
@@ -519,7 +555,7 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
       'An AI assistant for the music business',
       'Find collaborators in the Urganize directory',
     ],
-    monthlyPrice: tierPrice(5_000),
+    monthlyPrice: tierPrice(5_300),
     includesDistribution: false,
     urgansMonthlyCredits: 150,
     // 3 people since 2026-11-07: the artist, a manager and one helper.
@@ -542,7 +578,7 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
       'A drop plan made for you, every step and date',
       'Singles and EPs to stores, included',
     ],
-    monthlyPrice: tierPrice(12_000),
+    monthlyPrice: tierPrice(12_500),
     includesDistribution: true,
     urgansMonthlyCredits: 400,
     limits: { artists: 1, seats: 3, activeReleases: 3, urgansMonthlyActions: 80 },
@@ -563,7 +599,7 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
       'Your team knows their job till drop day. Nobody chases anybody.',
       'WhatsApp reminders for every task owner',
     ],
-    monthlyPrice: tierPrice(15_000),
+    monthlyPrice: tierPrice(16_100),
     includesDistribution: false,
     urgansMonthlyCredits: 450,
     limits: { artists: 3, seats: 6, activeReleases: 3, urgansMonthlyActions: 100 },
@@ -586,7 +622,7 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierDefinition> = {
       'Your team knows their job till drop day. Nobody chases anybody.',
       'Order distribution inside the drop',
     ],
-    monthlyPrice: tierPrice(40_000),
+    monthlyPrice: tierPrice(41_300),
     includesDistribution: true,
     urgansMonthlyCredits: 900,
     limits: { artists: 5, seats: 10, activeReleases: 8, urgansMonthlyActions: 150 },
@@ -735,11 +771,12 @@ export function getIntroPrice(id: PricingTierId): TierPrice | null {
 export function getChargePrice(
   id: PricingTierId,
   interval: BillingInterval,
-  introMonthsLeft: number
+  introMonthsLeft: number,
+  list: PriceListVersion = PRICE_LIST_VERSION
 ): TierPrice | null {
   const intro = getIntroPrice(id);
   if (interval === 'monthly' && intro && introMonthsLeft > 0) return intro;
-  return getTierPrice(id, interval);
+  return getTierPrice(id, interval, list);
 }
 
 /** "for your first month, then ₦4,000/month", or null with no starting
@@ -897,8 +934,12 @@ export function intervalSavingCopy(id: PricingTierId, interval: BillingInterval)
 
 /** Naira saved on a prepaid interval against paying monthly for the same
  *  months. 0 for monthly; null for a sales-led tier. */
-export function intervalSavingNaira(id: PricingTierId, interval: BillingInterval): number | null {
-  const monthly = PRICING_TIERS[id].monthlyPrice;
+export function intervalSavingNaira(
+  id: PricingTierId,
+  interval: BillingInterval,
+  list: PriceListVersion = PRICE_LIST_VERSION
+): number | null {
+  const monthly = getTierPrice(id, 'monthly', list);
   if (!monthly) return null;
   const { covers, billed } = INTERVAL_MONTHS[interval];
   return monthly.amount * (covers - billed);
@@ -1294,9 +1335,10 @@ export function getTierPriceUsd(id: PricingTierId, interval: BillingInterval): T
 export function getTierPriceIn(
   id: PricingTierId,
   interval: BillingInterval,
-  currency: PricingCurrencyCode
+  currency: PricingCurrencyCode,
+  list: PriceListVersion = PRICE_LIST_VERSION
 ): TierPrice | null {
-  return currency === 'USD' ? getTierPriceUsd(id, interval) : getTierPrice(id, interval);
+  return currency === 'USD' ? getTierPriceUsd(id, interval) : getTierPrice(id, interval, list);
 }
 
 /** "₦15,000" or "$28". Whole units; a dollar amount with cents keeps them
@@ -1358,10 +1400,13 @@ export function isBillingInterval(value: unknown): value is BillingInterval {
  *  figure can enter the system, which is the point of the shape. */
 export function getTierPrice(
   id: PricingTierId,
-  interval: BillingInterval
+  interval: BillingInterval,
+  list: PriceListVersion = PRICE_LIST_VERSION
 ): TierPrice | null {
-  const monthly = PRICING_TIERS[id].monthlyPrice;
-  if (!monthly) return null;
+  const current = PRICING_TIERS[id].monthlyPrice;
+  if (!current) return null;
+  const before = list === PREVIOUS_PRICE_LIST_VERSION ? PREVIOUS_MONTHLY_NAIRA[id] : undefined;
+  const monthly = before === undefined ? current : tierPrice(before);
   return interval === 'monthly' ? monthly : tierPrice(intervalAmount(monthly.amount, interval));
 }
 
@@ -1381,12 +1426,13 @@ export function getTierPrice(
 export function formatTierPrice(
   id: PricingTierId,
   interval: BillingInterval = DEFAULT_SELLING_INTERVAL,
-  currency: PricingCurrencyCode = 'NGN'
+  currency: PricingCurrencyCode = 'NGN',
+  list: PriceListVersion = PRICE_LIST_VERSION
 ): string | null {
   // A contact-us tier keeps a price for the teams already on it, but no page
   // shows it (Label, 2026-10-26).
   if (PRICING_TIERS[id].contactSales) return null;
-  const price = getTierPriceIn(id, interval, currency);
+  const price = getTierPriceIn(id, interval, currency, list);
   if (!price) return null;
   const formatted = formatMoney(price.amount, currency);
   return interval === 'semiannual'
