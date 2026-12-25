@@ -1,13 +1,17 @@
 ---
 name: urganize-mocks
-description: How to build an Urganize mock (any screen, flow or page shown to Oyin for a yes before code). Use whenever a session makes or changes a mock, a mockup, a design option or a screen preview for Urganize, including "mock it first", "show me a mock", "design this", or any new Urganize feature (mocks come before code). Holds the house look (DM Sans like the logo, the real wordmark, the wallpaper, 60% glass cards, shadcn/ui), the starter kit, and the checks to run before showing it. Never start from docs/mocks/song-to-review or any mock from before 15 Nov 2026.
+description: How to build an Urganize mock (any screen, flow or page drawn before any code). Use whenever a session makes or changes a mock, a mockup, a design option or a screen preview for Urganize, including "mock it first", "show me a mock", "design this", or any new Urganize feature (mocks come before code). Holds the house look (DM Sans like the logo, the real wordmark, the wallpaper, 60% glass cards, shadcn/ui), the starter kit, and the checks to run before showing it. Never start from docs/mocks/song-to-review or any mock from before 15 Nov 2026.
 ---
 
 # Urganize mocks
 
-Oyin approves every feature from a mock before any code is written. He has had
-to repeat the look rules more than once, so they live here. Follow all of them
-every time, without being asked.
+Every feature starts as a mock, before any code is written. Since 25 December
+2026 the mock does not wait for Oyin's yes when Oyin asked for the work: hold it
+to the rules here, build it, and show it once it is live. Prices, payments,
+sign-in, security, database changes, cost, messages to people and features Oyin
+never asked for still need a yes (`docs/notes/2026-12-24-unattended-work.md`).
+Oyin has had to repeat the look rules more than once, so they live here. Follow
+all of them every time, without being asked.
 
 ## The look (same as the app, never a generic one)
 
@@ -96,8 +100,8 @@ backgrounds and solid cards.
 - Decision cards: where it lives, where data goes, what changed and why.
 - The screens: phone first, then desktop, including the empty, error and done
   states, not just the happy path.
-- "What I need from you": numbered decisions, recommended option first, as
-  yes/no.
+- "What I chose": the open questions, what you picked and why. Add "What I need
+  from you" only for something that still needs Oyin's yes, as a yes/no.
 - "Measured vs assumed".
 
 ## Before showing it
@@ -107,4 +111,5 @@ backgrounds and solid cards.
 2. Run the `design:design-critique` skill on it, fix what it finds, and tell
    Oyin in one line what changed.
 3. Send it with SendUserFile (`display: 'render'`), commit it on the working
-   branch, and ask the first decision as a yes/no. No code until he says yes.
+   branch, and carry on to the code. Stop for a yes only if Oyin asked to see the
+   mock first, or for the part that still needs one.

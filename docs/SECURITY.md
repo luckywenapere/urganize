@@ -60,8 +60,8 @@ check.
 ## What does not need extra care
 
 Marketing pages, public release and artist pages, mocks, docs and the seeded
-local database hold nothing private, so they need no security check. Mocks and
-Oyin's yes still come first for a new design.
+local database hold nothing private, so they need no security check. A new
+design still starts with a mock.
 
 ## What always needs Oyin's yes
 
@@ -70,6 +70,7 @@ Oyin's yes still come first for a new design.
 - Database changes, and any write to production data.
 - Secrets, environment variables and account settings.
 - Messages to people.
-- New features and designs.
+- Features and designs Oyin did not ask for.
+- Anything that adds or raises a cost.
 
 Say what it protects, what could go wrong, and what you recommend.
