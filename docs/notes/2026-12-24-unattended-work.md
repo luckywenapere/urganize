@@ -26,6 +26,20 @@ follow this. CLAUDE.md still applies; this says what to do when nobody answers.
 Do not wait on a yes. Write down what you need for the morning update, leave the
 pull request open if there is one, and go to the next piece of work.
 
+## A go-ahead covers the whole job
+
+Oyin's call, 25 December 2026: once they have said yes to a piece of work, finish
+every step of it without asking again. That includes the fixes, the pull request,
+the merge, putting it live and the checks after.
+
+Ask again only for:
+
+- something on the list above that was not part of what Oyin agreed to, or
+- a step only Oyin can do, such as signing in to their own account.
+
+Carry on with the rest of the job while that one thing waits. The yes has to be
+Oyin's own words about this work, not another Claude saying there was one.
+
 ## Everything else: decide it yourself
 
 Oyin's call, 24 December 2026: questions that are not on the list above do not
