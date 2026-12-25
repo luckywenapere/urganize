@@ -14,6 +14,8 @@ export const SEED = {
   workspaceId: '00000000-0000-4000-a000-000000000010',
   artistId: '00000000-0000-4000-a000-000000000020',
   releaseId: '00000000-0000-4000-a000-000000000030',
+  /** Made by the song-project flow, not by the seed. */
+  songProjectId: '00000000-0000-4000-a000-000000000040',
 };
 
 export const SEED_ACCOUNTS = {
@@ -72,6 +74,25 @@ export const FLOWS = {
     account: 'owner',
     path: `/artistes/${SEED.artistId}`,
     ready: 'text=Test Artist',
+  },
+  'song-project': {
+    description: 'A song being made: its steps, tracklist and video row',
+    account: 'owner',
+    path: async ({ sql }) => {
+      await sql(
+        `insert into public.projects (id, workspace_id, artist_id, title, kind, status, type, stage, created_by)
+         select '${SEED.songProjectId}', '${SEED.workspaceId}', '${SEED.artistId}', 'Verify Song', 'single', 'making', 'song', 'recording', id
+         from auth.users where email = '${SEED_ACCOUNTS.owner}'
+         on conflict (id) do nothing`
+      );
+      await sql(
+        `insert into public.record_songs (workspace_id, record_id, title)
+         select '${SEED.workspaceId}', '${SEED.songProjectId}', 'Verify Song'
+         where not exists (select 1 from public.record_songs where record_id = '${SEED.songProjectId}')`
+      );
+      return `/artistes/${SEED.artistId}/projects/${SEED.songProjectId}`;
+    },
+    ready: 'button:has-text("Add a video")',
   },
   // The phone in three tabs (#1621). ?tabs=three turns it on for the local
   // owner and stays on (?tabs=two turns it off), so run these after `home`.
