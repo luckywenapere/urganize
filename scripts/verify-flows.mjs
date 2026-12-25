@@ -115,7 +115,7 @@ export const FLOWS = {
     ready: '[data-home-tab]',
     steps: async (page) => {
       await page.locator('.swipe-dock input[aria-label="Message Chappi"]').click();
-      await page.locator('[data-assistant-header]').first().waitFor({ state: 'visible' });
+      await page.getByRole('button', { name: 'Close the assistant' }).filter({ visible: true }).waitFor();
       await page.waitForTimeout(600);
     },
   },
