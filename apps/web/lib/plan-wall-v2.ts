@@ -22,6 +22,7 @@ import {
   type PricingCurrencyCode,
   type PricingTierId,
 } from '@urganize/pricing';
+import { dayPriceLine } from './day-price';
 import { upgradeTargetFor, type CountableLimitKey } from './entitlements';
 import { planFitsUsage, type WallUsage } from './wall-plan';
 import { HOME_PATH } from './home-path';
@@ -421,6 +422,20 @@ export function planRowPrice(
   const monthly = interval === 'annual' ? `${formatMoney(Math.round(price.amount / 12), currency)} a month` : null;
   return { amount: formatMoney(price.amount, currency), per, monthly };
 }
+
+/** What the plan costs by the day, under the price of the picked plan. */
+export function planRowDay(
+  tier: PricingTierId,
+  interval: BillingInterval,
+  currency: PricingCurrencyCode,
+  priceList: PriceListVersion = PRICE_LIST_VERSION
+): string | null {
+  return dayPriceLine({ tier, interval, currency, amount: getTierPriceIn(tier, interval, currency, priceList)?.amount });
+}
+
+/** The one thing we cannot do, said before the offer. It must stay true: we do
+ *  deliver to stores on some plans, but nobody can promise streams. */
+export const WALL_HONEST_LINE = 'Urganize can’t promise you streams. It gets you ready for drop day.';
 
 /** "2 months free", from the same number the price uses. */
 export const YEARLY_SAVING = `${12 - ANNUAL_MONTHS_BILLED} months free`;

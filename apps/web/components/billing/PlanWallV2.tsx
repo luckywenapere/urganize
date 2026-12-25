@@ -16,6 +16,8 @@ import { onRadioGroupKeyDown } from '@/lib/radio-group-keys';
 import type { CountableLimitKey } from '@/lib/entitlements';
 import {
   YEARLY_SAVING,
+  WALL_HONEST_LINE,
+  planRowDay,
   planRowPrice,
   planRowWho,
   planTicks,
@@ -176,6 +178,7 @@ export function PlanWallV2(props: PlanWallV2Props) {
           const isCurrent = moveUp && tier === currentTier;
           const on = !isCurrent && tier === chosen;
           const price = planRowPrice(tier, interval, currency, props.priceList);
+          const day = on ? planRowDay(tier, interval, currency, props.priceList) : null;
           const soft = on ? 'text-primary-foreground/80' : 'text-muted-foreground';
           const tag = isCurrent ? 'Your plan now' : tier === bandTier ? band : null;
           const row = (
@@ -220,6 +223,7 @@ export function PlanWallV2(props: PlanWallV2Props) {
                   </span>
                 </span>
               </span>
+              {day ? <span className="mt-1.5 block pl-8 text-[13px] font-semibold leading-snug tabular-nums">{day}</span> : null}
               {on ? (
                 <span className="mt-3 flex flex-col gap-1.5 border-t border-primary-foreground/20 pt-3 sm:grid sm:grid-cols-3 sm:gap-x-4">
                   {planTicks(tier, interval, currency).map((tick) => (
@@ -309,7 +313,12 @@ export function PlanWallV2(props: PlanWallV2Props) {
       {talk ? null : (
         <>
           <p className="text-center text-[13px] leading-snug text-content-primary">{wallSmallPrint(currency)}</p>
-          {situation === 'first_plan' ? <FounderOffer proof /> : null}
+          {situation === 'first_plan' ? (
+            <div className="flex flex-col gap-1">
+              <p className="text-balance text-center text-[13px] leading-snug text-content-secondary">{WALL_HONEST_LINE}</p>
+              <FounderOffer proof />
+            </div>
+          ) : null}
           <p className="text-center text-[13px] text-content-primary">
             Running a label?{' '}
             <button
@@ -337,7 +346,7 @@ export function PlanWallV2Skeleton({ rows = 4, period = true }: { rows?: number;
       {period ? <div className="mx-auto h-11 w-full max-w-[360px] rounded-lg bg-bg-elevated" /> : null}
       <div className="flex flex-col gap-2 pt-1 sm:gap-2.5">
         {Array.from({ length: rows }, (_, index) => (
-          <div key={index} className={cn('rounded-xl bg-bg-elevated', index === 0 ? 'h-[158px] sm:h-[112px]' : 'h-[62px]')} />
+          <div key={index} className={cn('rounded-xl bg-bg-elevated', index === 0 ? 'h-[182px] sm:h-[136px]' : 'h-[62px]')} />
         ))}
       </div>
       <div className="flex flex-col items-center gap-2.5 pt-2">
@@ -345,7 +354,7 @@ export function PlanWallV2Skeleton({ rows = 4, period = true }: { rows?: number;
         <div className="h-4 w-3/4 max-w-[400px] rounded bg-bg-elevated" />
       </div>
       <div className="mx-auto h-3 w-2/3 max-w-[360px] rounded bg-bg-elevated" />
-      <div className="mx-auto h-[190px] w-full max-w-[420px] rounded-xl bg-bg-elevated" />
+      <div className="mx-auto h-[212px] w-full max-w-[420px] rounded-xl bg-bg-elevated" />
       <div className="mx-auto h-11 w-1/2 max-w-[260px] rounded bg-bg-elevated" />
     </div>
   );
