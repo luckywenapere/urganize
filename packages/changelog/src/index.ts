@@ -67,6 +67,12 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.335.3",
+    date: "December 25, 2026",
+    tag: "AI",
+    highlights: ["On iPhone, the assistant's message box now glides up with the keyboard. No more jumping."],
+  },
+  {
     version: "1.335.2",
     date: "December 25, 2026",
     tag: "App",
