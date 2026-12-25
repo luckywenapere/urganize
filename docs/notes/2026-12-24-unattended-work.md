@@ -20,7 +20,8 @@ follow this. CLAUDE.md still applies; this says what to do when nobody answers.
   Tell Oyin about a weakness privately; never write it in the repo, an issue or
   a pull request.
 - Database changes, and any write to production data.
-- Spending, and any message to a person.
+- Spending, including anything that raises a bill we already pay (AI use, hosting,
+  email), and any message to a person.
 - New packages, environment variables and account settings.
 
 Do not wait on a yes. Write down what you need for the morning update, leave the
@@ -34,6 +35,9 @@ the merge, putting it live and the checks after.
 
 Ask again only for:
 
+- a new or higher cost, however small, even inside work Oyin already approved. Say
+  what it is in plain words and give the amount in dollars a month, marked as
+  measured or estimated,
 - something on the list above that was not part of what Oyin agreed to, or
 - a step only Oyin can do, such as signing in to their own account.
 
