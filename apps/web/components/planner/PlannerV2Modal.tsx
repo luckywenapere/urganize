@@ -8,7 +8,7 @@ import { Check, ChevronDown, ChevronLeft, Loader2, RefreshCw, X } from '@/compon
 
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
-import { useBackToClose } from '@/lib/use-back-to-close';
+import { closeThenGo, useBackToClose } from '@/lib/use-back-to-close';
 import { supabase } from '@/lib/supabase/client';
 import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useAuthStore } from '@/lib/auth-store';
@@ -392,12 +392,13 @@ export function PlannerV2Modal() {
     if (busy) return;
     captureAnalyticsEvent(createPostHogEvent('planner_intake_skipped', { step: position }));
     const target = intakePayload?.releaseId ?? null;
-    closeIntake();
     clearStored();
-    if (target) {
-      void loadCommandCenter({ force: true });
-      router.push(`/home?release=${target}`);
+    if (!target) {
+      closeIntake();
+      return;
     }
+    void loadCommandCenter({ force: true });
+    closeThenGo(closeIntake, () => router.push(`/home?release=${target}`));
   }, [busy, closeIntake, intakePayload, loadCommandCenter, position, router]);
 
   useEffect(() => {
@@ -466,9 +467,8 @@ export function PlannerV2Modal() {
       const payload = (await response.json().catch(() => ({}))) as Partial<Written> & { error?: string; code?: string };
       if (!response.ok || !payload.plan) {
         if (payload.code === 'plan_required') {
-          closeIntake();
           setLockedRefusal({ releaseId: id, message: payload.error || '', actionType: 'release.draft_plan' });
-          router.push(`/home?release=${id}`);
+          closeThenGo(closeIntake, () => router.push(`/home?release=${id}`));
           return;
         }
         setView(back);
@@ -532,9 +532,8 @@ export function PlannerV2Modal() {
           ai_applied: written.source !== 'fallback',
         })
       );
-      closeIntake();
       void loadCommandCenter({ force: true });
-      router.push(`/home?release=${id}`);
+      closeThenGo(closeIntake, () => router.push(`/home?release=${id}`));
     } catch (thrown) {
       setView('preview');
       setError({ message: thrown instanceof Error ? thrown.message : 'Could not save the plan. Try again.' });

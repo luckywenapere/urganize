@@ -10,8 +10,9 @@ import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { projectHref } from '@/lib/artist-page';
 import { patchRecord, startRecord } from '@/lib/next-records-client';
-import { lagosToday } from '@/lib/next-records';
+import { MAX_RECORD_TITLE, lagosToday } from '@/lib/next-records';
 import { showDetailsFromForm } from '@/lib/shows/form';
+import { closeThenGo } from '@/lib/use-back-to-close';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 
 /** What can be started (songs first, #1618). An idea is a song at its Idea
@@ -94,8 +95,8 @@ export function StartNextSheet({
     // If it fails the show still exists and its page asks for both again.
     if (choice === 'show') await patchRecord(result.record.id, { details: showDetailsFromForm(title, showDate) });
     captureAnalyticsEvent({ name: 'project_started', properties: { source, stage: choice } });
-    onClose();
-    router.push(projectHref(artistId, result.record.id));
+    const href = projectHref(artistId, result.record.id);
+    closeThenGo(onClose, () => router.push(href));
   };
 
   if (typeof document === 'undefined') return null;
@@ -127,7 +128,7 @@ export function StartNextSheet({
           <input
             type="text"
             value={title}
-            maxLength={140}
+            maxLength={MAX_RECORD_TITLE}
             placeholder={choice === 'show' ? 'Where is the show? For example Hard Rock, Lagos' : 'A name, or leave it for later'}
             data-autofocus
             onChange={(event) => setTitle(event.target.value)}

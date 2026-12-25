@@ -8,6 +8,7 @@ import { Button } from '@urganize/ui';
 
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
+import { closeThenGo } from '@/lib/use-back-to-close';
 import { trackUpgradeClicked } from '@/lib/urgans-actions/client';
 import { usePurchasePromptsAllowed } from '@/lib/use-purchase-prompts';
 
@@ -78,10 +79,9 @@ export function UrgansLockedSheet({ open, message, actionType, onClose }: Urgans
 
   const handleUpgrade = () => {
     void trackUpgradeClicked(actionType);
-    onClose();
     // TeamWall already treats this intent as a deliberate visit rather than
     // bouncing straight back to the app.
-    router.push('/locked?intent=upgrade');
+    closeThenGo(onClose, () => router.push('/locked?intent=upgrade'));
   };
 
   const handleTouchStart = (event: React.TouchEvent) => {

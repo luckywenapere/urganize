@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.16",
+    date: "December 25, 2026",
+    tag: "App",
+    highlights: [
+      "Start a new song, show or drop, or tap a search result, and its page now opens. Before, you could stay where you were.",
+    ],
+  },
+  {
     version: "1.334.15",
     date: "December 25, 2026",
     tag: "Account",
