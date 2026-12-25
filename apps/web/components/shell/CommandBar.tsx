@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Disc3, ListChecks, Search, Sparkles } from '@/components/icons';
 import { DialogPanel } from '@/components/shared/DialogPanel';
+import { closeThenGo } from '@/lib/use-back-to-close';
 import { appPageHaystack, buildAppPages } from '@/lib/app-pages';
 import { leaveReleaseForCatalog } from '@/lib/catalog-intent';
 import { askUrgansTarget } from '@/lib/ask-urgans';
@@ -175,8 +176,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
 
   const choose = (result: Result | undefined) => {
     if (!result) return;
-    onClose();
-    result.run();
+    closeThenGo(onClose, result.run);
   };
 
   const groups = ['Ask', 'Activities', 'Pages', 'Drops'] as const;

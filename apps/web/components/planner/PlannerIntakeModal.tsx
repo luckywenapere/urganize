@@ -8,7 +8,7 @@ import { Button, IconButton } from '@urganize/ui';
 
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
-import { useBackToClose } from '@/lib/use-back-to-close';
+import { closeThenGo, useBackToClose } from '@/lib/use-back-to-close';
 import { supabase } from '@/lib/supabase/client';
 import { useReleaseStore } from '@/stores/useReleaseStore';
 import { useAuthStore } from '@/lib/auth-store';
@@ -504,8 +504,7 @@ function PlannerIntakeModalV1() {
           invalidateUrgansUsage();
         });
 
-      closeIntake();
-      router.push(`/home?release=${releaseId}`);
+      closeThenGo(closeIntake, () => router.push(`/home?release=${releaseId}`));
     } catch (submitError) {
       setView('error');
       setError(

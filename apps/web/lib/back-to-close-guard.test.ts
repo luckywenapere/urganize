@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -55,5 +55,21 @@ describe('overlays close on the OS back-swipe', () => {
     const lib = strip(read('lib/back-to-close.ts'));
     const outsideEnv = lib.slice(0, lib.indexOf('export function browserBackEnv'));
     expect(outsideEnv).not.toMatch(/window\./);
+  });
+
+  // #1791: closing an overlay is a Back, and a Back cancels a page move that is
+  // still loading. Anything that closes and then moves uses closeThenGo.
+  it('no overlay closes and moves to another page in the same breath', () => {
+    const files = ['components', 'app'].flatMap((dir) =>
+      readdirSync(join(process.cwd(), dir), { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.tsx'))
+        .map((file) => join(dir, file))
+    );
+    const offenders = files.filter((file) => {
+      const source = strip(read(file));
+      if (!/<DialogPanel\b|onBackClose|useBackToClose\(/.test(source)) return false;
+      return /\b(?:onClose|close\w*)\(\);\s*(?:\w+\([^;]*\);\s*){0,2}(?:if \([^)]*\) )?router\.(?:push|replace)\(/.test(source);
+    });
+    expect(offenders).toEqual([]);
   });
 });

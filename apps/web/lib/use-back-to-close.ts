@@ -10,6 +10,15 @@ function getManager() {
 }
 
 /**
+ * Close an overlay and then go to another page: `closeThenGo(onClose, () =>
+ * router.push(href))`. Calling the two one after the other loses the page move,
+ * because giving the overlay's history entry back is a Back (#1791).
+ */
+export function closeThenGo(close: () => void, go: () => void): void {
+  getManager().leave(close, go);
+}
+
+/**
  * Let the OS back-swipe / browser Back close an overlay while it is open, and
  * give the history entry back when it closes another way. Overlays stack, so
  * Back closes the newest one first. Rules and reasons: lib/back-to-close.ts.

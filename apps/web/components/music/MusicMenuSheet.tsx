@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AppearanceChoice } from '@/components/settings/AppearanceChoice';
 import { ChevronRight, LayoutDashboard, LogOut, Radio, SunMoon, Upload, X } from '@/components/icons/lucide';
 import { DialogPanel } from '@/components/shared/DialogPanel';
+import { closeThenGo } from '@/lib/use-back-to-close';
 import { useAuthStore } from '@/lib/auth-store';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { teamHref } from '@/lib/music-host';
@@ -63,8 +64,7 @@ export function MusicMenuSheet({ onClose, onUpload }: { onClose: () => void; onU
       await logout();
     } finally {
       setSigningOut(false);
-      onClose();
-      router.replace('/music');
+      closeThenGo(onClose, () => router.replace('/music'));
     }
   };
 

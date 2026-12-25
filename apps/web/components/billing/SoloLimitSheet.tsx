@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { DialogPanel } from '@/components/shared/DialogPanel';
+import { closeThenGo } from '@/lib/use-back-to-close';
 import { useAuthStore } from '@/lib/auth-store';
 import { SOLO_LIMIT_EVENT, type SoloLimitDetail } from '@/lib/access-redirect';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
@@ -47,8 +48,7 @@ export function SoloLimitSheet() {
       createPostHogEvent('upgrade_to_manager_clicked', { path: 'self_serve', plan: detail.plan, kind: detail.key, source: 'limit' }),
       { userId }
     );
-    setDetail(null);
-    router.push(checkoutPath({ plan: detail.plan }));
+    closeThenGo(close, () => router.push(checkoutPath({ plan: detail.plan })));
   };
 
   return createPortal(
