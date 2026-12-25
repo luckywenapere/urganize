@@ -88,6 +88,11 @@ export const GUARANTEE_LIMITS = 'Double your first month.';
  *  "Terms apply", linked where the page can hold a link. */
 export const GUARANTEE_SENTENCE = 'Drop your song on your date, or get double your first month back.';
 
+/** Proof under the offer on the plan wall. Real, and the artist agreed to be
+ *  named (founder, 2026-12-25). */
+export const GUARANTEE_PROOF =
+  '“Honest” dropped on its date, 6 November, with Urganize. Dorian, managed by me.';
+
 // The number the founder publishes for this offer: call to pay, or to talk.
 export const FOUNDER_PHONE = '0916 045 8340';
 export const FOUNDER_PHONE_HREF = 'tel:+2349160458340';

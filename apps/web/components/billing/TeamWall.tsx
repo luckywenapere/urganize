@@ -943,7 +943,7 @@ export function TeamWall() {
                   {anyIntroPrice && introMonthsLeft > 0 ? ' The first month offer is for teams paying for the first time.' : ''}{' '}
                   Card or bank transfer. Cancel any time.
                 </p>
-                {isFirstPlan ? <FounderOffer /> : null}
+                {isFirstPlan ? <FounderOffer proof /> : null}
               </div>
             ) : (
               <Card padding="lg" className="flex flex-col gap-5">
