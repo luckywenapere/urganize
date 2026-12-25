@@ -6,9 +6,9 @@
 // lib/paywall-intro.ts. Never shown in the iPhone app (no prices there).
 
 import { useEffect, useRef, useState } from 'react';
-import { MONEY_BACK_GUARANTEE_DAYS } from '@urganize/pricing';
+import { FounderOffer } from '@/components/billing/FounderOffer';
 
-import { ArrowRight, Check, Loader2, ShieldCheck } from '@/components/icons';
+import { ArrowRight, Check, Loader2 } from '@/components/icons';
 import { captureAnalyticsEvent } from '@/lib/analytics/client';
 import type { PaywallIntro } from '@/lib/paywall-intro';
 import { primaryButtonClass } from './OnboardingFrame';
@@ -98,12 +98,9 @@ export function PaywallIntroScreen({
           See plans
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
-        <p
-          className={`flex items-center justify-center gap-1.5 text-[13px] text-content-secondary transition-opacity duration-300 ${done ? '' : 'invisible'}`}
-        >
-          <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-          {MONEY_BACK_GUARANTEE_DAYS}-day money-back guarantee
-        </p>
+        <div className={`transition-opacity duration-300 ${done ? '' : 'invisible'}`}>
+          <FounderOffer />
+        </div>
       </div>
     </section>
   );

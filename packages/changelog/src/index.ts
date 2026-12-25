@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.335.5",
+    listed: false,
+    date: "December 25, 2026",
+    tag: "Account",
+    highlights: ["Drop your song on your date, or get double your first month back. Terms apply. You can also call Oyin, the founder, to pay."],
+  },
+  {
     version: "1.335.4",
     date: "December 25, 2026",
     tag: "App",
