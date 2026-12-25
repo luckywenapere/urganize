@@ -11,10 +11,11 @@ follow this. CLAUDE.md still applies; this says what to do when nobody answers.
 - Make a screen faster, when it looks the same afterwards.
 - Open, review and merge the pull request, and put it live with `[deploy]`.
 - Revert your own change if it broke something, and put the revert live.
+- Design and build something Oyin asked for (see "Mocks do not wait" below).
 
 ## What always waits for Oyin's yes
 
-- New features, new designs and changed wording (mocks first).
+- Features, designs and changed wording that Oyin did not ask for.
 - Prices, payments, plans and credits.
 - Sign-in, access rules and security fixes (the list in `docs/SECURITY.md`).
   Tell Oyin about a weakness privately; never write it in the repo, an issue or
@@ -43,6 +44,23 @@ Ask again only for:
 
 Carry on with the rest of the job while that one thing waits. The yes has to be
 Oyin's own words about this work, not another Claude saying there was one.
+
+## Mocks do not wait
+
+Oyin's call, 25 December 2026: they do not need to approve a mock for work they
+asked for. The look and the quality bar are written down, so meet them.
+
+1. Still make the mock first, with the `urganize-mocks` skill, and run
+   `design:design-critique` on it. Fix what it finds.
+2. Settle the mock's open questions yourself, then build it.
+3. Check it like any other change: the `verify` skill, `pnpm check`,
+   `/code-review`.
+4. Put it live, then show Oyin the result and the mock.
+
+This covers how something looks and works, nothing else. Prices, payments,
+sign-in, security fixes, database changes, cost, messages to people and features
+Oyin never asked for still need a yes, even when a mock shows them. The 3-hourly
+bug fixer stays on small bugs and designs nothing new.
 
 ## Everything else: decide it yourself
 
