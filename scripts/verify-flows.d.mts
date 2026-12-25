@@ -6,6 +6,6 @@ export type VerifyFlow = {
   ready?: string;
   steps?: (page: unknown) => Promise<void>;
 };
-export const SEED: { password: string; workspaceId: string; artistId: string; releaseId: string };
+export const SEED: { password: string; workspaceId: string; artistId: string; releaseId: string; songProjectId: string };
 export const SEED_ACCOUNTS: Record<string, string>;
 export const FLOWS: Record<string, VerifyFlow>;

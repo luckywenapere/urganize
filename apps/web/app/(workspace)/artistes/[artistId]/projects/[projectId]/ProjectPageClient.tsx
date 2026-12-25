@@ -650,14 +650,21 @@ export default function ProjectPageClient() {
           <p className="text-sm text-content-secondary">We could not find that project on your team.</p>
         ) : (
           <>
-            {/* Phone: the cover, then a song's steps, its Add a video row, splits
-                and Get feedback (#1389, #1618), the shape most projects load into. */}
+            {/* Phone: the cover, then a song's steps, splits, Get feedback, the
+                release day button, the tracklist and its Add a video row
+                (#1389, #1618, #1810), the shape most projects load into. */}
             <div className="space-y-3 lg:hidden" aria-busy="true">
               <div className="h-[190px] animate-pulse rounded-2xl bg-bg-surface" />
-              <div className="h-[68px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+              <div className="h-6 w-28 animate-pulse rounded bg-bg-surface" />
+              <div className="h-[70px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+              <div className="h-[72px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+              <div className="h-[86px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
+              <div>
+                <div className="h-11 animate-pulse rounded-full bg-bg-surface" />
+                <div className="mx-auto mt-1.5 h-4 w-56 animate-pulse rounded bg-bg-surface" />
+              </div>
+              <div className="h-[150px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
               <div className="h-11 animate-pulse rounded-[14px] border border-dashed border-stroke-control" />
-              <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
-              <div className="h-[66px] animate-pulse rounded-[14px] border border-stroke-default bg-bg-surface" />
             </div>
             {/* lg: the page's own shape, a square cover beside the name, then two columns. */}
             <div className="hidden lg:block" aria-busy="true">
@@ -670,21 +677,22 @@ export default function ProjectPageClient() {
                 </div>
                 <div className="h-9 w-36 animate-pulse rounded-full bg-bg-surface" />
               </div>
-              {/* The song's steps, its video row and splits on the left, Get feedback on the right (#1389, #1618). */}
+              {/* The song's steps and splits on the left, Get feedback on the right (#1389, #1618). */}
               <div className="mt-4 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
                 <div className="space-y-4">
-                  <div className="h-[76px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                  <div className="h-11 animate-pulse rounded-2xl border border-dashed border-stroke-control" />
-                  <div className="h-[66px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  <div className="h-[82px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  <div className="h-[72px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
                 </div>
-                <div className="h-[76px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                <div className="h-[97px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
               </div>
               <div className="mt-4 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
                 <div className="space-y-4">
-                  <div className="h-24 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
-                  <div className="h-40 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  {/* The tracklist, the Add a video row, then Add a session (#1810). */}
+                  <div className="h-[182px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                  <div className="h-11 animate-pulse rounded-2xl border border-dashed border-stroke-control" />
+                  <div className="h-[76px] animate-pulse rounded-2xl border border-dashed border-stroke-control" />
                 </div>
-                <div className="h-52 animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
+                <div className="h-[210px] animate-pulse rounded-2xl border border-stroke-default bg-bg-surface" />
               </div>
             </div>
           </>
@@ -1171,14 +1179,6 @@ export default function ProjectPageClient() {
                 </section>
               ) : null}
               <StageTrack type="song" stage={record.stage} disabled={busy} onPick={moveProjectStage} />
-              {/* Songs first (#1618): the music video lives inside its song. */}
-              <SongVideoCard
-                video={record.video ?? null}
-                today={today}
-                href={record.video ? projectHref(artistId, record.video.id) : null}
-                adding={busy}
-                onAdd={addVideo}
-              />
               <FactTile label="Splits" value={splitsLine(record.details)} empty="Add" onEdit={() => openFacts('splits')} />
             </div>
           ) : null}
@@ -1396,6 +1396,20 @@ export default function ProjectPageClient() {
       ) : (
         <AddCard title="Add a song" hint="A working title is fine. Rename it later." className="lg:col-start-1" onClick={() => setAddingSong(true)} />
       )}
+
+      {/* Songs first (#1618): the music video lives inside its song, under the
+          tracklist, so adding a song comes before adding a video. */}
+      {songTop ? (
+        <div className="min-w-0 lg:col-start-1">
+          <SongVideoCard
+            video={record.video ?? null}
+            today={today}
+            href={record.video ? projectHref(artistId, record.video.id) : null}
+            adding={busy}
+            onAdd={addVideo}
+          />
+        </div>
+      ) : null}
 
       {/* Tasks (2026-11-04, mock screens 2 and 3): real tasks on the project,
           under the songs because the songs are why the tasks exist. */}
