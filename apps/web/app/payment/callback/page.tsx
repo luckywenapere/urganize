@@ -6,7 +6,7 @@ import { settingsDeepLink } from '@/lib/settings-nav';
 import { useAuthStore } from '@/lib/auth-store';
 import { HOME_PATH } from '@/lib/home-path';
 import { supabase } from '@/lib/supabase/client';
-import { describePlanName, formatBillingDate } from '@/lib/billing-summary';
+import { describePlanName, formatBillingDate, planStartLine } from '@/lib/billing-summary';
 import {
   TRIAL_CARD_PLAN,
   TRIAL_DAYS,
@@ -97,6 +97,7 @@ function PaymentCallbackContent() {
   const [result, setResult] = useState<VerifyResponse>({});
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [activeUntil, setActiveUntil] = useState<string | null>(null);
+  const [startsAt, setStartsAt] = useState<string | null>(null);
   const userEmail = useAuthStore((state) => state.user?.email ?? null);
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const openCreate = useShellStore((state) => state.openCreate);
@@ -177,8 +178,12 @@ function PaymentCallbackContent() {
                   headers: { Authorization: `Bearer ${token}` },
                   cache: 'no-store',
                 });
-                const statusPayload = (await statusRes.json().catch(() => ({}))) as { expiresAt?: string | null };
+                const statusPayload = (await statusRes.json().catch(() => ({}))) as {
+                  expiresAt?: string | null;
+                  planStartsAt?: string | null;
+                };
                 if (!cancelled && typeof statusPayload.expiresAt === 'string') setActiveUntil(statusPayload.expiresAt);
+                if (!cancelled && typeof statusPayload.planStartsAt === 'string') setStartsAt(statusPayload.planStartsAt);
               }
             } catch {
               // The date line is a nicety; the plan is live either way.
@@ -288,6 +293,7 @@ function PaymentCallbackContent() {
         interval={result.interval ?? null}
         method={result.method ?? 'card'}
         activeUntil={activeUntil}
+        startsAt={startsAt}
         email={userEmail}
         paid={result.paid ?? null}
         firstTime={firstTime}
@@ -449,6 +455,7 @@ function SelfServeReturn({
   interval,
   method,
   activeUntil,
+  startsAt,
   email,
   paid,
   firstTime,
@@ -460,6 +467,8 @@ function SelfServeReturn({
   interval: string | null;
   method: 'card' | 'transfer' | 'bachs';
   activeUntil: string | null;
+  /** Set while the plan waits for its first use. */
+  startsAt: string | null;
   email: string | null;
   /** "₦5,300", when we know it. */
   paid: string | null;
@@ -477,7 +486,8 @@ function SelfServeReturn({
     'min-h-12 w-full rounded-full px-5 text-base font-semibold text-content-primary hover:bg-bg-hover';
 
   if (status === 'success') {
-    const until = activeUntil ? formatBillingDate(activeUntil) : null;
+    const startLine = planStartLine(startsAt);
+    const until = activeUntil && !startLine ? formatBillingDate(activeUntil) : null;
     return (
       <div className="flex min-h-[calc(100dvh-6rem)] w-full max-w-sm flex-col sm:min-h-0 text-center">
         <div className="flex justify-center">
@@ -490,6 +500,7 @@ function SelfServeReturn({
           <h1 className="mt-4 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-content-primary">{SELF_SERVE_COPY.successTitle}</h1>
           <p className="mx-auto mt-2 max-w-[28ch] text-[15px] leading-relaxed text-content-secondary">
             {planName(checkoutPlan)} is on{until ? ` until ${until}` : ''}.
+            {startLine ? ` ${startLine}` : ''}
             {method === 'card' ? '' : ' We’ll remind you before it ends.'}
             {email ? ` A receipt is on its way to ${email}.` : ''}
           </p>

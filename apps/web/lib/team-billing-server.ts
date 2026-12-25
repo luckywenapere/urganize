@@ -87,6 +87,10 @@ export type TeamAccessSnapshot = {
    * not confidently a paying Manager resolves to `label`, which is uncapped —
    * see resolveTeamTier. */
   tier: PricingTierId;
+  /** The owner's plan is bought but not started: when it starts by itself
+   *  (lib/plan-start.ts). Null for someone working in more than one team: a
+   *  request does not say which team it was for, so it must not start this one. */
+  planStartsAt?: string | null;
 };
 
 type MembershipRow = {
@@ -530,6 +534,9 @@ async function resolveTeamAccessForUser(
       ? ownerProfiles.get(primary.workspace.owner_id)
       : undefined;
 
+    // An empty team of their own beside the one they joined does not count.
+    const worksInOneTeam = foreign.length === (primary.membership ? 1 : 0);
+
     const snapshot: TeamAccessSnapshot = {
       hasAccess: combined.hasAccess,
       canWrite: combined.canWrite,
@@ -549,6 +556,9 @@ async function resolveTeamAccessForUser(
       ownerName: ownerProfile?.name || ownerProfile?.artist_name || null,
       ownerEmail: ownerProfile?.email || null,
       tier: primaryResolution.tier,
+      planStartsAt: worksInOneTeam && primary.workspace.owner_id
+        ? (snapshotByOwner.get(primary.workspace.owner_id)?.planStartsAt ?? null)
+        : null,
     };
 
     writeCache(userId, snapshot);

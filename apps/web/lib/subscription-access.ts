@@ -1,6 +1,7 @@
 import { type Database } from '@/lib/supabase/database';
 import { createClient } from '@supabase/supabase-js';
 import { applyLifetimeLicense } from './dayzero-shared';
+import { pendingPlanStart } from './plan-start';
 
 export type SubscriptionStatus = 'free_trial' | 'active' | 'expired' | 'cancelled';
 
@@ -12,6 +13,7 @@ export type AccountStatus = 'unpaid' | 'trial' | 'paid' | 'expired';
 type SubscriptionRow = {
   status?: string | null;
   expires_at?: string | null;
+  started_at?: string | null;
   plan?: string | null;
   updated_at?: string | null;
   pending_plan?: string | null;
@@ -46,6 +48,9 @@ export type SubscriptionSnapshot = {
    *  (#1393). Then `plan` is 'solo_plus' (Solo Plus) and `expiresAt` is null. Absent or
    *  false for everyone else. */
   lifetime?: boolean;
+  /** A bought plan still waiting for its first use: when it starts by itself
+   *  (lib/plan-start.ts). Absent once it has started. No access decision reads it. */
+  planStartsAt?: string | null;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -305,6 +310,7 @@ async function fetchSnapshotFromApi(userId: string): Promise<SubscriptionSnapsho
       paidAt: typeof payload.paidAt === 'string' ? payload.paidAt : null,
       pendingPlan: typeof payload.pendingPlan === 'string' ? payload.pendingPlan : null,
       lifetime: payload.lifetime === true,
+      planStartsAt: typeof payload.planStartsAt === 'string' ? payload.planStartsAt : null,
     };
   } catch {
     return null;
@@ -385,7 +391,7 @@ export async function getSubscriptionSnapshot(userId: string): Promise<Subscript
     const [subscriptionResult, profileResult, licenseResult] = await Promise.all([
       supabase
         .from('subscriptions')
-        .select('status,expires_at,plan,updated_at,pending_plan')
+        .select('status,expires_at,started_at,plan,updated_at,pending_plan')
         .eq('user_id', userId)
         .order('updated_at', { ascending: false })
         .limit(1)
@@ -417,6 +423,9 @@ export async function getSubscriptionSnapshot(userId: string): Promise<Subscript
       ),
       !licenseResult.error && (licenseResult.data?.length ?? 0) > 0
     );
+
+    const planStartsAt = pendingPlanStart(subscriptionResult.data?.started_at, new Date());
+    if (planStartsAt && snapshot.accountStatus === 'paid' && !snapshot.lifetime) snapshot.planStartsAt = planStartsAt;
 
     if (typeof window === 'undefined') {
       writeCachedSnapshot(userId, snapshot);

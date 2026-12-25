@@ -9,6 +9,7 @@ import { requestHasUrgansPass } from '@/lib/urgans-pass-server';
 import { isHardPaywallEnabled } from '@/lib/team-billing';
 import { isAllowlistedEmail } from '@/lib/paywall-allowlist';
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
+import { notePlanUse } from '@/lib/plan-start-server';
 
 // Single source of truth for API route auth. This replaces the per-domain
 // copies that used to live in releases/_shared.ts, tasks-server.ts,
@@ -87,12 +88,23 @@ export async function requireActiveAuthenticatedUser(request: NextRequest) {
   if (!requestHasUrgansPass(request, auth.user.id)) {
     const block = await requireActiveAccount(auth.user.id, auth.user.email, request.method);
     if (block) return { error: block };
+    await noteUse(request, auth.user, auth.supabaseUrl);
   } else {
     // The pass skips BILLING, never the invite-only gate (2026-10-15).
     const held = await requireApprovedAccount(auth.user.id, auth.user.email);
     if (held) return { error: held };
   }
   return auth;
+}
+
+/** The first change a team makes starts a plan it has just bought (lib/plan-start.ts). */
+function noteUse(request: NextRequest, user: { id: string; email?: string | null }, supabaseUrl: string) {
+  return notePlanUse(createAdminClient(supabaseUrl), {
+    userId: user.id,
+    email: user.email,
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+  });
 }
 
 /**
@@ -255,6 +267,7 @@ export async function requireActiveAuthenticatedUserOrInternal(request: NextRequ
     if (curatorBlock) return { error: curatorBlock };
     const block = await requireActiveAccount(internal.user.id, internal.user.email, request.method);
     if (block) return { error: block };
+    await noteUse(request, internal.user, internal.supabaseUrl);
     return { user: internal.user, supabaseUrl: internal.supabaseUrl };
   }
   return requireActiveAuthenticatedUser(request);
@@ -269,6 +282,7 @@ export async function requireAuthenticatedAdminOrInternal(request: NextRequest) 
     if (curatorBlock) return { error: curatorBlock };
     const block = await requireActiveAccount(internal.user.id, internal.user.email, request.method);
     if (block) return { error: block };
+    await noteUse(request, internal.user, internal.supabaseUrl);
     return { user: internal.user, supabaseUrl: internal.supabaseUrl, adminClient: internal.adminClient };
   }
   return requireAuthenticatedAdmin(request);
