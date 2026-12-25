@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2, Plus, RefreshCw, Upload, X } from '@/components/icons';
+import { ArrowLeft, Loader2, Plus, RefreshCw, Upload, X } from '@/components/icons';
 import { DialogPanel } from '@/components/shared/DialogPanel';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { supabase } from '@/lib/supabase/client';
@@ -17,7 +17,20 @@ import { SongTile } from './SongTile';
 const PANEL =
   'absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-[22px] bg-bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-2 lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[460px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[18px] lg:p-6';
 
-export function SheetFrame({ label, sub, onClose, children }: { label: string; sub: string; onClose: () => void; children: React.ReactNode }) {
+export function SheetFrame({
+  label,
+  sub,
+  onClose,
+  onBack,
+  children,
+}: {
+  label: string;
+  sub: string;
+  onClose: () => void;
+  /** Draws a back arrow, for a step reached from another sheet. */
+  onBack?: () => void;
+  children: React.ReactNode;
+}) {
   useEffect(() => lockBodyScroll(), []);
   return createPortal(
     <div className="fixed inset-0 z-[180]">
@@ -25,6 +38,16 @@ export function SheetFrame({ label, sub, onClose, children }: { label: string; s
       <DialogPanel label={label} onClose={onClose} className={PANEL}>
         <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-content-primary/25 lg:hidden" aria-hidden="true" />
         <div className="flex items-start gap-3">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back"
+              className="hit-44 relative motion-focus grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-content-primary"
+            >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+          ) : null}
           <div className="min-w-0 flex-1">
             <p className="font-display text-[20px] leading-tight text-content-primary">{label}</p>
             <p className="mt-1 text-[13px] text-content-secondary">{sub}</p>
@@ -140,7 +163,10 @@ export function SongPickSheet({
   );
 }
 
-const STAGE_LINE: Record<SongUploadStage, string> = {
+export const SONG_FILE_ACCEPT =
+  'audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/mp4,audio/x-m4a,.mp3,.wav,.flac,.m4a';
+
+export const STAGE_LINE: Record<SongUploadStage, string> = {
   compressing: 'Making it lighter',
   uploading: 'Uploading',
   saving: 'Saving',
@@ -245,7 +271,7 @@ export function SongUploadSheet({
       <input
         ref={inputRef}
         type="file"
-        accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/mp4,audio/x-m4a,.mp3,.wav,.flac,.m4a"
+        accept={SONG_FILE_ACCEPT}
         className="hidden"
         onChange={(event) => choose(event.target.files?.[0])}
       />
