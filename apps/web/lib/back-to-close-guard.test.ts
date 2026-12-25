@@ -51,6 +51,15 @@ describe('overlays close on the OS back-swipe', () => {
     expect(source).not.toMatch(/onBackClose|useBackToClose/);
   });
 
+  // Most sheets unmount when they close and never render with open=false. If
+  // that read as still open, Back would put their entry back and the next Back
+  // would do nothing.
+  it('counts a sheet that is gone from the page as closed', () => {
+    const hook = strip(read('lib/use-back-to-close.ts'));
+    expect(hook).toMatch(/\(\) => live && \(/);
+    expect(hook).toMatch(/live = false;\s*handle\.release\(\)/);
+  });
+
   it('the hook only touches history through the injected environment', () => {
     const lib = strip(read('lib/back-to-close.ts'));
     const outsideEnv = lib.slice(0, lib.indexOf('export function browserBackEnv'));

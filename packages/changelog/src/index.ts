@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.335.2",
+    date: "December 25, 2026",
+    tag: "App",
+    highlights: [
+      "After you close a pop-up with Back, the next Back works right away.",
+    ],
+  },
+  {
     version: "1.335.1",
     date: "December 25, 2026",
     tag: "App",
