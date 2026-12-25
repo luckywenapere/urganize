@@ -26,7 +26,7 @@ const CREAM = '#F5F0E6';
 
 const FRAUNCES = 'DM Sans Display';
 const GROTESK = 'DM Sans';
-const MONO = 'DM Mono';
+const MONO = 'DM Sans';
 
 export type RecapCardProps = {
   size: RecapCardSize;

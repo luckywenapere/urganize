@@ -249,7 +249,11 @@ const nextConfig = {
   // Every response names the build that produced it, so the service worker
   // only ever serves a cached page from its own build (public/sw-offline.js).
   async headers() {
-    return [{ source: '/:path*', headers: [{ key: 'x-urg-build', value: BUILD_ID }] }];
+    return [
+      { source: '/:path*', headers: [{ key: 'x-urg-build', value: BUILD_ID }] },
+      // DM Sans for our emails (#1491). Fonts load across sites only with this.
+      { source: '/email/fonts/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+    ];
   },
   // Shows were deleted (Oct 17, 2026; the rows stay in the database). An old
   // link to the Shows page or a show lands on the Catalogue, as it did while

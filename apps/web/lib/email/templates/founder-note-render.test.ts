@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderEmail } from '../render';
+import { FONT_HEAD } from './theme';
 import { OnboardingStepEmail, onboardingStepSubject } from './OnboardingStepEmail';
 import { AnnouncementEmail } from './AnnouncementEmail';
 import { WelcomeEmail, WELCOME_SUBJECT } from './WelcomeEmail';
@@ -10,8 +11,8 @@ import { parseNoteText } from '../note-text';
 
 function expectMailSafe(html: string) {
   expect(html).not.toContain('var(--');
-  expect(html).not.toContain('@font-face');
-  expect(/<style/i.test(html)).toBe(false);
+  expect(html).toContain(FONT_HEAD);
+  expect(/<style/i.test(html.replace(FONT_HEAD, ''))).toBe(false);
 }
 
 describe('OnboardingStepEmail', () => {

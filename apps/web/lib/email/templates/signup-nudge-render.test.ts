@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderEmail } from '../render';
+import { FONT_HEAD } from './theme';
 import { SignupNudgeEmail, signupNudgeSubject } from './SignupNudgeEmail';
 import { SIGNUP_NUDGE_PREVIEW, SIGNUP_NUDGE_URL } from '../signup-nudge';
 
@@ -29,6 +30,6 @@ describe('SignupNudgeEmail', () => {
     const { html } = await renderEmail(SignupNudgeEmail({ recipientName: '' }));
     expect(html).not.toMatch(/background-color:#7fd99a/i);
     expect(html).not.toContain('var(--');
-    expect(/<style/i.test(html)).toBe(false);
+    expect(/<style/i.test(html.replace(FONT_HEAD, ''))).toBe(false);
   });
 });

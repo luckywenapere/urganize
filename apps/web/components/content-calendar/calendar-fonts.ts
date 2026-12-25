@@ -1,5 +1,5 @@
 // The content calendar's Brand Bible (URG 001) faces: DM Sans Bold for the
-// release title (a large display moment), DM Mono for metadata (day
+// release title (a large display moment), tabular DM Sans for metadata (day
 // numbers, month label, status stamps).
 //
 // 2026-10-15 (perf pass URG-314): these were their own next/font/google calls,

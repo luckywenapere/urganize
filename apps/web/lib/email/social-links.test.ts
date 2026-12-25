@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { SOCIAL_LINKS } from './links';
 import { renderEmail } from './render';
+import { FONT_HEAD } from './templates/theme';
 import { EmailLayout } from './templates/Layout';
 import { WelcomeEmail } from './templates/WelcomeEmail';
 import { WorkspaceInviteEmail } from './templates/WorkspaceInviteEmail';
@@ -81,7 +82,7 @@ describe('EmailLayout footer', () => {
     const { html } = await renderEmail(sample);
     expect(/<img/i.test(html)).toBe(false);
     expect(/<svg/i.test(html)).toBe(false);
-    expect(/<style/i.test(html)).toBe(false);
+    expect(/<style/i.test(html.replace(FONT_HEAD, ''))).toBe(false);
     expect(html).not.toContain('var(--');
   });
 

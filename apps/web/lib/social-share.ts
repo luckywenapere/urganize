@@ -446,7 +446,7 @@ export function buildSnapchatCaption(
 
 // ── The image ───────────────────────────────────────────────────────────────
 
-/** Top-left of the poster, in the catalog voice (DM Mono, uppercase). */
+/** Top-left of the poster, in the catalog voice (uppercase). */
 export function shareEyebrow(releaseType: DbReleaseType): string {
   return `NEW ${releaseNoun(releaseType).toUpperCase()}`;
 }

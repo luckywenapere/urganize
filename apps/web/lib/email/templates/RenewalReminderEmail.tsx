@@ -32,7 +32,7 @@ export function RenewalReminderEmail(props: RenewalReminderEmailProps) {
       <Paragraph>{copy.body}</Paragraph>
       {props.account ? (
         <NoteCard>
-          <Text style={{ margin: 0, fontFamily: 'Menlo, Consolas, monospace', fontSize: '14px', lineHeight: '1.6' }}>
+          <Text style={{ margin: 0, fontSize: '14px', lineHeight: '1.6' }}>
             {props.account.bankName} · {props.account.accountNumber}
             <br />
             {props.account.accountName}

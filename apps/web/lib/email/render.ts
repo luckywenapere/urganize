@@ -1,6 +1,7 @@
 import { render, toPlainText } from 'react-email';
 import type { ReactElement } from 'react';
 import { STILL_LINK_CLASS } from './render-constants';
+import { FONT_HEAD } from './templates/theme';
 
 export type RenderedEmail = { html: string; text: string };
 
@@ -42,7 +43,8 @@ export function withHtmlTitle(html: string, title: string | undefined): string {
 }
 
 export async function renderEmail(element: ReactElement, options: { title?: string } = {}): Promise<RenderedEmail> {
-  const html = withHtmlTitle(await render(element, { pretty: false }), options.title);
+  const rendered = withHtmlTitle(await render(element, { pretty: false }), options.title);
+  const html = rendered.replace('</head>', () => `${FONT_HEAD}</head>`);
   // A picture's link has no words, so html-to-text would print its bare URL as
   // a stray line. Drop it: the note's own link is right beside it in the text.
   const text = await toPlainText(html, { selectors: [{ selector: `a.${STILL_LINK_CLASS}`, format: 'skip' }] });

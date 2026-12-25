@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderEmail } from '../render';
+import { FONT_HEAD } from './theme';
 import { ReleasePaybackQuestionEmail, releasePaybackQuestionSubject } from './ReleasePaybackQuestionEmail';
 import { getEmailTemplateMeta, isUnsubscribableCategory } from '../registry';
 import { unsubscribeScopeFor } from '../unsubscribe';
@@ -17,7 +18,7 @@ describe('ReleasePaybackQuestionEmail', () => {
     expect(text).toContain('What did Ohema pay back?');
     expect(html).toContain('scene=spend');
     expect(html).not.toContain('var(--');
-    expect(/<style/i.test(html)).toBe(false);
+    expect(/<style/i.test(html.replace(FONT_HEAD, ''))).toBe(false);
   });
 
   it('carries the unsubscribe link when it is given one', async () => {
