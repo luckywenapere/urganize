@@ -21,6 +21,7 @@ import {
 } from '@urganize/pricing';
 import { Logo, LoadingMark } from '@urganize/ui';
 import { useAuthStore } from '@/lib/auth-store';
+import { CallFounder } from '@/components/billing/FounderOffer';
 import { isIOSApp } from '@/lib/platform';
 import { BOOK_CALL_LABEL, needsOnboardingCall } from '@/lib/call-led';
 import { supabase } from '@/lib/supabase/client';
@@ -1136,6 +1137,7 @@ function CheckoutStep({
                   >
                     {payLabel}
                   </button>
+                  <CallFounder className="mt-2.5" />
                   <p className="mt-2.5 text-center text-xs text-content-secondary">{fineprint}</p>
                 </>
               )}
@@ -1147,7 +1149,7 @@ function CheckoutStep({
   }
 
   return (
-    <main className="min-h-screen px-5 pb-40 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
+    <main className="min-h-screen px-5 pb-60 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
       <div className="mx-auto max-w-5xl">
         <Mark />
         {options.openInvoice && options.openInvoice.paidKobo > 0 ? (
@@ -1348,6 +1350,7 @@ function CheckoutStep({
               <button type="button" onClick={() => void pay()} disabled={busy || amount <= 0} className={primaryButton}>
                 {payLabel}
               </button>
+              {changing ? null : <CallFounder className="mt-2" />}
               <p className="mt-2 text-center text-xs text-content-secondary">{fineprint}</p>
             </div>
             </>

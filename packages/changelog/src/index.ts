@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.335.6",
+    listed: false,
+    date: "December 25, 2026",
+    tag: "Account",
+    highlights: ["When you pay, you can also call Oyin, the founder, right from the checkout page."],
+  },
+  {
     version: "1.335.5",
     listed: false,
     date: "December 25, 2026",
