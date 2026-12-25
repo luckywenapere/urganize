@@ -45,10 +45,17 @@ export function useBackToClose(
   const active = open && Boolean(onClose);
   useEffect(() => {
     if (!active) return;
+    // A sheet that unmounts when it closes never renders with open=false, so
+    // its last `open` still says true. Gone counts as closed; otherwise Back
+    // would put its entry back and the next Back would do nothing.
+    let live = true;
     const handle = getManager().register(
       () => closeRef.current?.(),
-      () => (stillRef.current ? stillRef.current() : openRef.current)
+      () => live && (stillRef.current ? stillRef.current() : openRef.current)
     );
-    return () => handle.release();
+    return () => {
+      live = false;
+      handle.release();
+    };
   }, [active]);
 }
