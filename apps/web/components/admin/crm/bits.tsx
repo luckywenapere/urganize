@@ -9,7 +9,7 @@ import { initials } from '@/lib/crm/views';
 import type { Teammate } from './api';
 
 // Small pieces every CRM screen shares (#1485), drawn to the current standard:
-// 60% glass cards on the wallpaper, DM Sans headings, DM Mono for dates and
+// 60% glass cards on the wallpaper, DM Sans headings, tabular figures for dates and
 // counts, shadcn structure, lucide icons.
 
 export const GLASS = 'rounded-xl border border-stroke-control bg-bg-surface/60 shadow-[0_6px_18px_rgb(0_0_0/0.06)] backdrop-blur-sm';

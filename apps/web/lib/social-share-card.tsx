@@ -37,7 +37,7 @@ import type { DbReleaseType } from '@/types/releases';
 
 const FRAUNCES = 'DM Sans Display';
 const GROTESK = 'DM Sans';
-const MONO = 'DM Mono';
+const MONO = 'DM Sans';
 
 export type ShareCardProps = {
   format: ShareFormat;

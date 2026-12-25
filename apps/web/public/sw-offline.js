@@ -72,11 +72,13 @@ const OFFLINE_HTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>You're offline — Urganize</title>
 <style>
+  @font-face { font-family: 'DM Sans'; font-weight: 400; src: url(/email/fonts/dm-sans-regular.woff2); }
+  @font-face { font-family: 'DM Sans'; font-weight: 700; src: url(/email/fonts/dm-sans-bold.woff2); }
   html, body { height: 100%; margin: 0; }
   body {
     display: flex; align-items: center; justify-content: center;
     background: #0d120e; color: #e9efe9;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     text-align: center; padding: 24px; box-sizing: border-box;
   }
   main { max-width: 360px; }

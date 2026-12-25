@@ -15,7 +15,7 @@
 // headline and timeline pill all survive WhatsApp's small square thumbnail,
 // which crops the middle 630x630. Logo on top, "From idea / to execution." in
 // DM Sans Bold, a cream pill holding a release timeline that ends in a gold
-// drop-day diamond, two curved ribbons carrying real plan steps in DM Mono
+// drop-day diamond, two curved ribbons carrying real plan steps in DM Sans
 // that cross behind the pill, all on the homepage dawn (green sky, gold glow)
 // with a blurred timeline screenshot and grain behind it.
 //
@@ -81,11 +81,11 @@ const RIBBON_ONE =
   'pitch to playlist curators · send the press kit · upload track and metadata ·';
 const RIBBON_TWO =
   'choose the distributor · confirm the release date · lock the set list · ' +
-  'follow up with the blogs · remind the team on WhatsApp · plan the next one ·';
+  'follow up with the blogs · remind the team on WhatsApp · plan the next one · thank everyone who helped ·';
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:YS;src:url(${url(join(FONTS, 'DMSans-Bold.ttf'))})}
-@font-face{font-family:SM;src:url(${url(join(FONTS, 'DMMono-Regular.ttf'))})}
+@font-face{font-family:SM;src:url(${url(join(FONTS, 'DMSans-Regular.ttf'))})}
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;overflow:hidden;background:#0c0c0d}
 .card{position:relative;width:1200px;height:630px;overflow:hidden;background:

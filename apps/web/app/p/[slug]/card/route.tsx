@@ -104,7 +104,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ slu
             </span>
           </div>
           {role ? (
-            <div style={{ marginTop: 30, fontFamily: 'DM Mono', fontSize: 39, color: MUTED, letterSpacing: 2 }}>
+            <div style={{ marginTop: 30, fontFamily: 'DM Sans', fontSize: 39, color: MUTED, letterSpacing: 2 }}>
               {role.toUpperCase()}
             </div>
           ) : null}

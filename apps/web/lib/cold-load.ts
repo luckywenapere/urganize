@@ -142,8 +142,8 @@ export const COLD_LOAD_BOOT_SCRIPT = `
       if (d.getElementById(BAR_ID)) return;
       var full = kind === 'old';
       var bar = make('div', full
-        ? 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#0c0c0d;color:#f4f4f2;font:16px/1.5 -apple-system,system-ui,sans-serif;'
-        : 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#0c0c0d;color:#f4f4f2;font:15px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 -4px 24px rgba(0,0,0,.4);');
+        ? 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#0c0c0d;color:#f4f4f2;font:16px/1.5 -apple-system,system-ui,sans-serif;font-family:var(--font-dm-sans,-apple-system),system-ui,sans-serif;'
+        : 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#0c0c0d;color:#f4f4f2;font:15px/1.45 -apple-system,system-ui,sans-serif;font-family:var(--font-dm-sans,-apple-system),system-ui,sans-serif;box-shadow:0 -4px 24px rgba(0,0,0,.4);');
       bar.id = BAR_ID;
       bar.setAttribute('role', full ? 'alert' : 'status');
       var box = make('div', full ? 'max-width:420px;' : '');

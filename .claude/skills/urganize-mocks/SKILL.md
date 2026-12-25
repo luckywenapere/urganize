@@ -21,8 +21,8 @@ Check these against the code when in doubt: `apps/web/app/layout.tsx` (fonts),
 
 1. **One font family: DM Sans, the Urganize logo's family.** Body and UI in DM
    Sans. Headlines and big numbers are DM Sans bold with -0.02em tracking (the
-   app's `--font-display`). Dates, counts, statuses and IDs in DM Mono. Never
-   Young Serif, Instrument Sans or Space Mono: the app retired them on
+   app's `--font-display`). Dates, counts, statuses and IDs are DM Sans
+   with tabular figures. Never DM Mono, Young Serif, Instrument Sans or Space Mono: the app retired them on
    2026-11-15 (#1307).
 2. **The real logo.** Use `apps/web/public/images/urganize-logo.png` (cream
    wordmark), inverted on light like `.app-wordmark`. Never draw a "U" square

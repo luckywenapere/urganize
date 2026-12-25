@@ -11,6 +11,11 @@ import { reportErrorToMonitoring } from '@/lib/monitoring/report';
 // whole app has failed to start, not the removed feature.
 const SUPPORT_WHATSAPP_URL = 'https://wa.me/2347067367057';
 
+// The logo's font, from our own public folder. If it does not load, the system
+// fonts named after it below still draw the page.
+const FONT_FACES =
+  '@font-face{font-family:DM Sans;font-weight:400;src:url(/email/fonts/dm-sans-regular.woff2)}@font-face{font-family:DM Sans;font-weight:700;src:url(/email/fonts/dm-sans-bold.woff2)}';
+
 // The last line of defence: a crash in the root layout itself, which app/error.tsx
 // cannot catch because it renders inside that layout. Next replaces the entire
 // document with this, so it has to supply its own <html> and <body>.
@@ -25,7 +30,7 @@ const SUPPORT_WHATSAPP_URL = 'https://wa.me/2347067367057';
 //    is not a property to hang the last error screen in the app on, and the font
 //    variables are genuinely absent. So every colour is an inline literal (the
 //    Brand Bible ink/spring values, hardcoded the way .epk-island hardcodes its
-//    dark-locked palette) and the type is a system stack. Correct by
+//    dark-locked palette) and the type is DM Sans from our own files with a system stack behind it. Correct by
 //    construction, in dev and prod and across Next upgrades.
 //
 // 2. NO MOVING PARTS. No auth store, no analytics, no storage reads. The
@@ -48,6 +53,9 @@ export default function GlobalError({
 
   return (
     <html lang="en">
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: FONT_FACES }} />
+      </head>
       <body
         style={{
           margin: 0,
@@ -59,7 +67,7 @@ export default function GlobalError({
           backgroundColor: '#0d120e',
           color: '#f5f0e6',
           fontFamily:
-            "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            "'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
           WebkitFontSmoothing: 'antialiased',
         }}
       >
@@ -157,7 +165,7 @@ export default function GlobalError({
               }}
             >
               Reference{' '}
-              <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
+              <span style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {error.digest}
               </span>
             </p>

@@ -101,11 +101,112 @@ const CARDS = {
         )
         .join('')}`,
   },
+  // The five below were drawn outside this script until 2026-12-25 (#1491), in
+  // the old serif and with the old urganize.app address. Same words, same slice.
+  'for-ai-artists': {
+    path: 'urganize.co/for-ai-artists',
+    lead: 'You can make a song in an hour.',
+    accent: 'Releasing one still takes weeks.',
+    body: `
+      <div class="crumb between"><span class="flat"><strong>Nkem</strong> <em>Chi Velvet</em></span><b class="day"><em>Release day</em> Fri 21 Nov</b></div>
+      <div class="cols">${[
+        ['Week 3', ['Choose the distributor', 'Upload track and metadata']],
+        ['Week 2', ['Cover art final approved', 'Pitch to playlists']],
+        ['Week 1', ['Prepare release-day posts']],
+        ['Release day', ['Post the drop'], true],
+      ]
+        .map(
+          ([week, tasks, last]) =>
+            `<div class="col ${last ? 'last' : ''}"><em>${week}</em>${tasks.map((task) => `<p>${task}</p>`).join('')}</div>`,
+        )
+        .join('')}</div>`,
+  },
+  'for-curators': {
+    path: 'urganize.co/for-curators',
+    lead: 'People pitch you all day.',
+    accent: 'Answer in one tap.',
+    body: `
+      <div class="inbox"><div class="side"><p><strong>Pitches</strong> <b class="count">12</b></p>${[
+        ['Iyawo Mi', 'Hadiza Moon', true],
+        ['Ife Mi', 'Temi Ivory'],
+        ['Owambe Weather', 'Lagoon Theory'],
+      ]
+        .map(([title, artist, on]) => `<div class="pitch ${on ? 'on' : ''}"><strong>${title}</strong><em>${artist}</em></div>`)
+        .join('')}</div><div class="open">
+        <div class="rollout">${cover('#7a1f3a')}<span><strong>Iyawo Mi</strong><em>Hadiza Moon · from Northline Music</em></span></div>
+        <p>Afro-soul single, out 21 Nov. Slow and warm, made for your Sunday list.</p>
+        <div class="who"><b class="btn">Listened</b><b class="btn yes">Added</b><b class="btn">Passed</b></div>
+      </div></div>`,
+  },
+  guides: {
+    path: 'urganize.co/guides',
+    lead: 'Plan a music release,',
+    accent: 'step by step.',
+    body: [
+      ['Week 8', 'Choose the distributor', 'Manager', true],
+      ['Week 7', 'Brief the designer on cover art', 'Designer', true],
+      ['Week 4', 'Pitch to playlist curators', 'Manager'],
+      ['Week 1', 'Queue the release-day posts', 'Publicist'],
+      ['Release day', 'Post the drop', 'Everyone'],
+      ['Week +1', 'Compile first-week stats', 'Manager'],
+    ]
+      .map(
+        ([week, task, role, done]) =>
+          `<div class="row" style="grid-template-columns:130px 1fr auto"><span class="muted">${week}</span><span class="task ${done ? 'done' : ''}"><i class="check"></i>${task}</span><span><b class="pill plain">${role}</b></span></div>`,
+      )
+      .join(''),
+  },
+  'guide-how-to-plan-a-music-release': {
+    path: 'urganize.co/guides/how-to-plan-a-music-release',
+    lead: 'How to plan a music release',
+    accent: 'in 11 weeks.',
+    body: `
+      <div class="who">${[
+        ['Pre-release', '8 weeks', true],
+        ['Release', 'Drop day'],
+        ['Post-release', '3 weeks'],
+      ]
+        .map(([phase, length, on]) => `<span class="phase ${on ? 'on' : ''}"><strong>${phase}</strong> <em>${length}</em></span>`)
+        .join('')}</div>
+      <div class="weeks">${['W8', 'W7', 'W6', 'W5', 'W4', 'W3', 'W2', 'W1', 'Release', '+1', '+2', '+3'].map((w) => `<span>${w}</span>`).join('')}</div>
+      ${[
+        ['Distributor chosen', 0],
+        ['Cover art briefed', 1],
+        ['Playlist pitches out', 4],
+        ['Drop day', 8, true],
+        ['First-week stats', 9],
+      ]
+        .map(
+          ([label, week, drop]) =>
+            `<div class="stone ${drop ? 'drop' : ''}" style="margin-left:${(week / 12) * 100}%"><i></i>${label}</div>`,
+        )
+        .join('')}`,
+  },
+  pricing: {
+    path: 'urganize.co/pricing',
+    lead: 'Pay for the roster,',
+    accent: 'not the headcount.',
+    body: `
+      <b class="toast">One plan covers the whole team</b>
+      <div class="crumb between"><span class="flat"><strong>Northline Music</strong> <b class="pill">Pro</b></span><em>7 artists</em></div>
+      <div class="row head" style="grid-template-columns:1fr 230px 110px"><span>Person</span><span>Role</span><span>Artists</span></div>
+      ${[
+        ['DO', '#14643a', 'Dami Okafor', 'Manager', 'All 7'],
+        ['TA', '#1f3a7a', 'Tobi Adeyemi', 'A&amp;R', 'All 7'],
+        ['ZB', '#7a1f3a', 'Zainab Bello', 'Designer', '4'],
+        ['KO', '#7a5a14', 'Kelechi Obi', 'Publicist', '3'],
+      ]
+        .map(
+          ([initials, color, name, role, artists]) =>
+            `<div class="row" style="grid-template-columns:1fr 230px 110px"><span class="who">${avatar(initials, color)}<strong>${name}</strong></span><span class="muted">${role}</span><span class="muted">${artists}</span></div>`,
+        )
+        .join('')}`,
+  },
 };
 
 const page = ({ path, lead, accent, body }) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:YS;src:url(${url(join(FONTS, 'DMSans-Bold.ttf'))})}
-@font-face{font-family:SM;src:url(${url(join(FONTS, 'DMMono-Regular.ttf'))})}
+@font-face{font-family:SM;src:url(${url(join(FONTS, 'DMSans-Regular.ttf'))})}
 @font-face{font-family:SG;font-weight:400;src:url(${url(join(FONTS, 'DMSans-Regular.ttf'))})}
 @font-face{font-family:SG;font-weight:500;src:url(${url(join(FONTS, 'DMSans-Medium.ttf'))})}
 *{margin:0;box-sizing:border-box;font-style:normal}
@@ -134,6 +235,24 @@ h1 span{display:block;color:#14643a}
 .bar{display:block;width:150px;height:6px;border-radius:3px;background:#e4dccb}.bar b{display:block;height:6px;border-radius:3px;background:#14643a}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#d9e8dc;color:#14643a;font-size:14px;font-weight:500}
 .pill.late{background:#f3e2bd;color:#7a4a00}
+.pill.plain{background:#ece5d7;color:#4b4740}
+.crumb.between{display:flex;justify-content:space-between;align-items:center}.crumb .flat{margin:0}
+.day{padding:7px 14px;border-radius:12px;border:1px solid #b9b1a0;color:#1a1611;font-size:16px;font-weight:500}.day em{margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.col{height:270px;padding:14px;border-radius:14px;background:#ece5d7}.col em{display:block;margin-bottom:12px;color:#6a665f;font-size:15px}
+.col p{margin-bottom:10px;padding:11px 12px;border-radius:10px;background:#faf5ec;font-size:16px;font-weight:500;line-height:1.3}
+.col.last{background:#d9e8dc}.col.last em{color:#14643a;font-weight:500}
+.inbox{display:grid;grid-template-columns:270px 1fr;margin:-24px -28px;height:460px}
+.side{padding:24px 16px;border-right:1px solid #e4dccb;background:#ece5d7;border-radius:22px 0 0 0}.side>p{padding:0 12px 14px}
+.side strong,.open strong{font-weight:500}
+.count{margin-left:6px;padding:2px 8px;border-radius:999px;background:#faf5ec;color:#6a665f;font-size:13px;font-weight:500}
+.pitch{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;line-height:1.35}.pitch em{color:#6a665f}.pitch.on{background:#faf5ec}
+.open{padding:28px 32px}.open p{margin:22px 0;color:#4b4740;font-size:18px;line-height:1.5}
+.btn{padding:9px 20px;border-radius:999px;border:1px solid #d8cfbd;font-weight:500}.btn.yes{background:#14643a;border-color:#14643a;color:#f5f0e6}
+.phase{padding:10px 16px;border-radius:12px;border:1px solid #e4dccb}.phase strong{font-weight:500}.phase em{margin-left:4px;color:#6a665f}.phase.on{background:#d9e8dc;border-color:#14643a}
+.weeks{display:grid;grid-template-columns:repeat(12,1fr);margin-top:18px;padding-bottom:12px;border-bottom:1px solid #e4dccb;color:#6a665f;font-size:14px}
+.stone{display:flex;align-items:center;gap:10px;margin-top:16px;white-space:nowrap}.stone i{width:9px;height:9px;transform:rotate(45deg);background:#4f9a6c}.stone.drop{font-weight:500}.stone.drop i{background:#c9962c}
+.toast{position:absolute;right:-20px;top:-22px;padding:12px 20px;border-radius:14px;background:#1a1611;color:#f5f0e6;font-size:15px;font-weight:500}
 </style></head><body>
 <div class="top"><img src="${url(join(HOMEPAGE, 'public', 'images', 'urganize-logo.png'))}"><span>${path}</span></div>
 <h1>${lead}<span>${accent}</span></h1>

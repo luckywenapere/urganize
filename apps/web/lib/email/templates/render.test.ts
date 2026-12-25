@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ReactElement } from 'react';
 import { renderEmail } from '../render';
+import { FONT_HEAD } from './theme';
 import { WelcomeEmail, WELCOME_SUBJECT } from './WelcomeEmail';
 import { WorkspaceInviteEmail, workspaceInviteSubject } from './WorkspaceInviteEmail';
 import { CreditSubmissionEmail, creditSubmissionSubject } from './CreditSubmissionEmail';
@@ -23,13 +24,14 @@ import { FounderBillingAlertEmail } from './FounderBillingAlertEmail';
 const render = (element: ReactElement) => renderEmail(element);
 
 // Shared deliverability guards. Mail clients strip <style> and do not resolve
-// var(); @font-face is unreliable-to-blocked. react-email inlines everything, so
+// var(). The one <style> allowed is FONT_HEAD, which loads DM Sans where a client
+// can and is never needed (#1491). react-email inlines everything else, so
 // a regression here would render as an unstyled or invisible email in Outlook.
 function expectMailSafe(html: string) {
   expect(html).not.toContain('var(--');
-  expect(html).not.toContain('@font-face');
+  expect(html).toContain(FONT_HEAD);
   expect(html).not.toContain('fonts.googleapis.com');
-  expect(/<style/i.test(html)).toBe(false);
+  expect(/<style/i.test(html.replace(FONT_HEAD, ''))).toBe(false);
 }
 
 describe('WorkspaceInviteEmail', () => {
