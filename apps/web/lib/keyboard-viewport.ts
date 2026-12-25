@@ -2,7 +2,14 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { isEditableElement } from './editable-element';
-import { installFocusInPlace, showsAddressPill } from './focus-in-place';
+import { installFocusInPlace, isIosTouch, showsAddressPill } from './focus-in-place';
+import {
+  addressStripPx,
+  expectedHeight,
+  forgetRememberedHeight,
+  readRememberedHeight,
+  writeRememberedHeight,
+} from './keyboard-memory';
 
 export { isEditableElement };
 
@@ -203,8 +210,9 @@ export function pageIsPanned(pan: { locked: boolean; scrollX: number; scrollY: n
  * the three custom properties; KeyboardViewportBridge says what each is for).
  * It runs in the animation frame of the viewport event, never a React render
  * later: that lag showed the box in its old place while the keyboard was
- * already up. Every value is REMOVED on close, so the keyboard-closed page
- * renders exactly as if this never ran.
+ * already up. `--app-address-strip` is the part of the visible height that is
+ * under Safari's address pill (lib/keyboard-memory.ts). Every value is REMOVED
+ * on close, so the keyboard-closed page renders exactly as if this never ran.
  */
 function writeRoot(state: KeyboardViewportState) {
   if (!(state.open && state.viewportHeightPx > 0)) {
@@ -214,6 +222,7 @@ function writeRoot(state: KeyboardViewportState) {
   const root = document.documentElement;
   root.dataset.keyboardOpen = 'true';
   if (addressPillShows()) root.dataset.addressPill = 'true';
+  root.style.setProperty('--app-address-strip', `${stripFor(state.viewportHeightPx)}px`);
   root.style.setProperty('--app-viewport-height', `${state.viewportHeightPx}px`);
   root.style.setProperty('--app-keyboard-inset', `${state.insetPx}px`);
   root.style.setProperty('--app-visual-top', `${state.offsetTopPx}px`);
@@ -227,10 +236,68 @@ function addressPillShows(): boolean {
   return showsAddressPill({ userAgent: navigator.userAgent, standalone });
 }
 
+function stripFor(height: number): number {
+  return addressStripPx({ height, screenHeight: window.screen.height, pill: addressPillShows() });
+}
+
+/** The assistant's box, the one surface that moves together with the keyboard. */
+function inAssistantBox(element: Element | null): boolean {
+  return Boolean(element?.closest('.swipe-dock'));
+}
+
+/**
+ * While this is set, globals.css glides the box and the chat instead of placing
+ * them. Only for a moment around the keyboard moving on iOS, so nothing else
+ * that changes their size (a rotation, a banner) is ever animated.
+ */
+const GLIDE_WINDOW_MS = 450;
+let glideTimer = 0;
+function startGlide() {
+  document.documentElement.dataset.keyboardMoving = 'true';
+  window.clearTimeout(glideTimer);
+  glideTimer = window.setTimeout(endGlide, GLIDE_WINDOW_MS);
+}
+function endGlide() {
+  window.clearTimeout(glideTimer);
+  delete document.documentElement.dataset.keyboardMoving;
+}
+
+/**
+ * The keyboard we expect after a tap on the assistant's box, used until iOS
+ * gives the real reading. If none comes (a keyboard is plugged in), it runs out
+ * and the box goes back down.
+ */
+const EXPECT_MS = 700;
+let expected: { state: KeyboardViewportState; until: number } | null = null;
+function expectKeyboard() {
+  if (snapshot.open || !keyboardCanExist(readKeyboardEnvironment())) return;
+  const layoutHeight = readLayoutHeight();
+  const height = expectedHeight({ remembered: readRememberedHeight(window.innerWidth), layoutHeight });
+  if (height === null) return;
+  expected = {
+    state: { open: true, viewportHeightPx: height, insetPx: layoutHeight - height, offsetTopPx: 0 },
+    until: performance.now() + EXPECT_MS,
+  };
+}
+
+/** The real reading, or the expected one while the keyboard is still on its way. */
+function read(): KeyboardViewportState {
+  const measured = measure();
+  if (!expected) return measured;
+  // A height above the expected one is a keyboard still halfway up: following
+  // it would send the box back down.
+  const arriving = !measured.open || measured.viewportHeightPx > expected.state.viewportHeightPx;
+  const waiting = arriving && inAssistantBox(document.activeElement) && performance.now() < expected.until;
+  if (waiting) return expected.state;
+  expected = null;
+  return measured;
+}
+
 function clearRoot() {
   const root = document.documentElement;
   delete root.dataset.keyboardOpen;
   delete root.dataset.addressPill;
+  root.style.removeProperty('--app-address-strip');
   root.style.removeProperty('--app-viewport-height');
   root.style.removeProperty('--app-keyboard-inset');
   root.style.removeProperty('--app-visual-top');
@@ -287,7 +354,7 @@ function update() {
   // Undo the pan BEFORE measuring, so the numbers written describe the page
   // as it will paint, not the pan being taken back.
   if (snapshot.open || isEditableElement(document.activeElement as HTMLElement | null)) undoPan();
-  const next = measure();
+  const next = read();
   if (
     next.open === snapshot.open &&
     next.viewportHeightPx === snapshot.viewportHeightPx &&
@@ -301,6 +368,7 @@ function update() {
   }
   const closed = snapshot.open && !next.open;
   snapshot = next;
+  if (glides && inAssistantBox(document.activeElement)) startGlide();
   writeRoot(next);
   // Closing puts the page back exactly where it was: a locked frame has no
   // scroll position of its own to return to, so that is the top.
@@ -313,6 +381,8 @@ function update() {
 // frame while iOS slides the keyboard). One measurement per frame is enough,
 // and it lands in the frame that paints.
 let frame = 0;
+/** iOS only: elsewhere the browser resizes the page itself, in step with the keyboard. */
+let glides = false;
 function handleViewportChange() {
   if (frame) return;
   frame = window.requestAnimationFrame(() => {
@@ -334,9 +404,23 @@ function settle() {
     const timer = window.setTimeout(() => {
       settleTimers.delete(timer);
       handleViewportChange();
+      if (delay === SETTLE_DELAYS_MS[SETTLE_DELAYS_MS.length - 1]) rememberKeyboard();
     }, delay);
     settleTimers.add(timer);
   }
+}
+
+/** Once the slide is over: the height the next tap will move to. */
+function rememberKeyboard() {
+  if (!glides || !inAssistantBox(document.activeElement)) return;
+  const measured = measure();
+  const width = window.innerWidth;
+  if (!measured.open) {
+    // Focused and still no keyboard: a real one is plugged in. Stop expecting.
+    forgetRememberedHeight(width);
+    return;
+  }
+  writeRememberedHeight(width, measured.viewportHeightPx);
 }
 
 /**
@@ -369,12 +453,20 @@ function onTouchMove(event: TouchEvent) {
   if (event.cancelable) event.preventDefault();
 }
 
-function onFocusIn() {
+function onFocusIn(event: FocusEvent) {
+  if (glides && event.target instanceof Element && inAssistantBox(event.target) && isEditableElement(event.target as HTMLElement)) {
+    expectKeyboard();
+    if (expected) startGlide();
+  }
   handleViewportChange();
   settle();
 }
 
-function onFocusOut() {
+function onFocusOut(event: FocusEvent) {
+  expected = null;
+  // Now, not a frame later: the box hides when it has no focus and the keyboard
+  // is up, unless it is on its way down.
+  if (glides && snapshot.open && event.target instanceof Element && inAssistantBox(event.target)) startGlide();
   // activeElement is still the old field inside focusout, so wait a tick.
   settle();
 }
@@ -403,6 +495,7 @@ function subscribe(listener: () => void): () => void {
     // iOS can drop the last event of a slide, so measure again on a few beats
     // after a field gains or loses focus.
     uninstallFocus = installFocusInPlace();
+    glides = isIosTouch({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints });
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     document.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -428,6 +521,8 @@ function subscribe(listener: () => void): () => void {
     // Sign-out, or a route that drops the shell, must not strand a stale
     // "keyboard is open" that would shrink the next page.
     snapshot = INITIAL_STATE;
+    expected = null;
+    endGlide();
     clearRoot();
   };
 }

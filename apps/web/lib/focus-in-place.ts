@@ -23,7 +23,8 @@ export function isIosTouch(env: { userAgent: string; maxTouchPoints: number }): 
 
 /**
  * Safari 26 on an iPhone floats its address as a small pill over the bottom of
- * the page while the keyboard is up, and still counts that strip as visible.
+ * the page while the keyboard is up, and sometimes counts that strip as visible
+ * (lib/keyboard-memory.ts tells which).
  * Only a Safari tab has it: not our app, a home-screen install or Chrome.
  */
 export function showsAddressPill(env: { userAgent: string; standalone: boolean }): boolean {
