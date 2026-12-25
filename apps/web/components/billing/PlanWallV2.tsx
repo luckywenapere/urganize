@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { PRICING_TIERS, type BillingInterval, type PricingCurrencyCode, type PricingTierId } from '@urganize/pricing';
 import { AlertTriangle, Check, CheckCircle2, Loader2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { FounderOffer } from '@/components/billing/FounderOffer';
 import { cn } from '@/lib/utils';
 import { onRadioGroupKeyDown } from '@/lib/radio-group-keys';
 import type { CountableLimitKey } from '@/lib/entitlements';
@@ -305,7 +306,8 @@ export function PlanWallV2(props: PlanWallV2Props) {
       {/* Label as the picked plan is already the WhatsApp button above. */}
       {talk ? null : (
         <>
-          <p className="text-center text-[13px] leading-snug text-content-primary">{wallSmallPrint(currency, situation === 'first_plan')}</p>
+          <p className="text-center text-[13px] leading-snug text-content-primary">{wallSmallPrint(currency)}</p>
+          {situation === 'first_plan' ? <FounderOffer /> : null}
           <p className="text-center text-[13px] text-content-primary">
             Running a label?{' '}
             <button
@@ -341,6 +343,7 @@ export function PlanWallV2Skeleton({ rows = 4, period = true }: { rows?: number;
         <div className="h-4 w-3/4 max-w-[400px] rounded bg-bg-elevated" />
       </div>
       <div className="mx-auto h-3 w-2/3 max-w-[360px] rounded bg-bg-elevated" />
+      <div className="mx-auto h-[142px] w-full max-w-[420px] rounded-xl bg-bg-elevated" />
       <div className="mx-auto h-11 w-1/2 max-w-[260px] rounded bg-bg-elevated" />
     </div>
   );

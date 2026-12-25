@@ -9,7 +9,6 @@
 import {
   ANNUAL_MONTHS_BILLED,
   INTRO_MONTHS,
-  MONEY_BACK_GUARANTEE_DAYS,
   PRICING_TIERS,
   PRICING_TIER_ORDER,
   formatMoney,
@@ -516,10 +515,9 @@ export function wallUpgradeCharge(input: {
   };
 }
 
-/** How they can pay, and the refund promise where it applies (a first plan). */
-export function wallSmallPrint(currency: PricingCurrencyCode, refund: boolean): string {
-  const how = currency === 'USD' ? 'Pay by card.' : 'Card or bank transfer through Paystack.';
-  return refund ? `${how} Not for you? Full refund within ${MONEY_BACK_GUARANTEE_DAYS} days.` : how;
+/** How they can pay online. The founder's offer sits beside it (FounderOffer). */
+export function wallSmallPrint(currency: PricingCurrencyCode): string {
+  return currency === 'USD' ? 'Pay by card.' : 'Card or bank transfer.';
 }
 
 // ---------------------------------------------------------------- the server's pick

@@ -6,7 +6,6 @@ import { Button, Card, Logo } from '@urganize/ui';
 import {
   PRICING_TIER_ORDER,
   formatTierFromPrice,
-  MONEY_BACK_GUARANTEE_DAYS,
   SALES_CONTACT_EMAIL,
   SALES_WHATSAPP_URL,
   DEFAULT_SELLING_INTERVAL,
@@ -26,6 +25,7 @@ import { useAuthStore } from '@/lib/auth-store';
 import { HOME_PATH } from '@/lib/home-path';
 import { supabase } from '@/lib/supabase/client';
 import { errorMessage } from '@/lib/errors';
+import { FounderOffer } from '@/components/billing/FounderOffer';
 import { isIOSApp, isNativePlatform } from '@/lib/platform';
 import { openExternalUrl } from '@/lib/external-link';
 import { checkoutPath, isCheckoutPeriod, isCheckoutPlan } from '@/lib/self-serve';
@@ -941,11 +941,9 @@ export function TeamWall() {
                 <p className="text-center text-xs leading-5 text-content-tertiary">
                   Prices in Naira, for your whole team.
                   {anyIntroPrice && introMonthsLeft > 0 ? ' The first month offer is for teams paying for the first time.' : ''}{' '}
-                  Card or bank transfer, through Paystack. Cancel any time.
-                  {isFirstPlan
-                    ? ` Not for you? Email ${SALES_CONTACT_EMAIL} within ${MONEY_BACK_GUARANTEE_DAYS} days of paying and we refund you in full.`
-                    : ''}
+                  Card or bank transfer. Cancel any time.
                 </p>
+                {isFirstPlan ? <FounderOffer /> : null}
               </div>
             ) : (
               <Card padding="lg" className="flex flex-col gap-5">
