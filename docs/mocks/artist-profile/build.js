@@ -11,6 +11,8 @@ const G = {
   play: '<path d="M8 5.6v12.8a.9.9 0 0 0 1.37.77l10.2-6.4a.9.9 0 0 0 0-1.54L9.37 4.83A.9.9 0 0 0 8 5.6Z" fill="currentColor"/>',
   pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/>',
   bars: '<path d="M6 10v8M12 5v13M18 12v6" stroke-width="2.6"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.500H5Z"/><path d="M10 20.500h4"/>',
+  chat: '<path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.100A8 8 0 1 0 12 4Z"/><path d="M9 10.500h6M9 13.500h4"/>',
   pin: '<path d="M9 4h6l-.8 5.6 3 3.4H6.8l3-3.4L9 4Z"/><path d="M12 13v7"/>',
   lock: '<rect x="5.2" y="10.6" width="13.6" height="9.6" rx="2.4"/><path d="M8.2 10.6V8a3.8 3.8 0 0 1 7.6 0v2.6"/>',
   next: '<path d="M6 6.4v11.2a.8.8 0 0 0 1.24.67l8.5-5.6a.8.8 0 0 0 0-1.34l-8.5-5.6A.8.8 0 0 0 6 6.4Z" fill="currentColor"/><path d="M18.5 6v12"/>',
@@ -68,15 +70,18 @@ const FanPhone = (inner, { back = 'face', overlay = '' } = {}) => `<div class="$
 const Made = (cls = '') => `<p class="flex items-center justify-center gap-2 text-[13px] text-white/70 ${cls}">Made with <img src="__LOGO__" alt="Urganize" class="h-[14px] w-auto"></p>`;
 
 const Brand = (cls = '') => `<p class="text-center text-[13px] text-white/80 ${cls}">Free to play, thanks to <b class="font-semibold text-white">Your Brand</b></p>`;
-const Row = ([k, t, len], on, locked) => `<li><button aria-label="${locked ? 'Open' : 'Play'} ${t}" class="flex min-h-[68px] w-full items-center gap-3 text-left"><span class="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-lg">${img(k, 'h-full w-full')}${on ? `<span class="absolute inset-0 grid place-items-center bg-black/50">${ic('bars')}</span>` : ''}</span>
+const Bar = (pct) => `<div class="h-2 overflow-hidden rounded-full bg-white/20"><div class="h-full rounded-full bg-[#ffc896]" style="width:${pct}%"></div></div>`;
+const Goal = `<button aria-label="Open the race" class="mt-4 w-full rounded-2xl border border-white/20 bg-black/30 px-4 py-3 text-left backdrop-blur-xl"><span class="flex items-center justify-between gap-2"><span class="text-[16px] font-semibold">200 more fans to back Dorian</span>${ic('right', 'size-4')}</span><span class="mt-2.5 block">${Bar(60)}</span><span class="mt-2 flex justify-between text-[13px] text-white/80"><span>Backed by Your Brand</span><span>2 days left</span></span></button>`;
+const Row = ([k, t, len], on, locked) => `<li><button aria-label="${locked ? 'Open' : 'Play'} ${t}" class="flex min-h-[62px] w-full items-center gap-3 text-left"><span class="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-lg">${img(k, 'h-full w-full')}${on ? `<span class="absolute inset-0 grid place-items-center bg-black/50">${ic('bars')}</span>` : ''}</span>
   <span class="min-w-0 flex-1"><span class="block truncate text-[16px] font-semibold">${t}</span>${on || locked ? `<span class="block text-[13px] text-white/75">${on ? 'Playing' : 'Free plays used'}</span>` : ''}</span>
   <span class="flex shrink-0 items-center text-[14px] tabular-nums text-white/75">${locked ? ic('lock') : len}</span></button></li>`;
 const Hero = (h = 340) => `<div class="absolute inset-x-0 top-0" style="height:${h}px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)">${img('face', 'h-full w-full object-[50%_30%]', 'Dorian')}</div>`;
-const Head = `<div class="absolute right-4 top-12 z-10">${Round('share', 'Share this page')}</div>`;
-const Page = (on = -1, bottom = '', locked = -1) => `${Hero()}${Head}<div class="absolute inset-x-0 bottom-0 flex flex-col px-5" style="top:${bottom ? 186 : 236}px">
+const Head = `<div class="absolute right-4 top-12 z-10 flex gap-2">${Round('bell', 'Tell me when Dorian drops')}${Round('share', 'Share this page')}</div>`;
+const Foot = `<div class="mt-auto flex items-center justify-between pb-3">${Made()}<button class="h-11 text-[13px] text-white/80 underline underline-offset-4">Report a song</button></div>`;
+const Page = (on = -1, bottom = '', locked = -1) => `${Hero()}${Head}<div class="absolute inset-x-0 bottom-0 flex flex-col px-5" style="top:${locked >= 0 ? 236 : bottom ? 150 : 172}px">
   <h3 class="font-display text-[48px] leading-none">Dorian</h3><p class="mt-2 text-[15px] text-white/85">Afro-soul from Lagos</p>
-  <div class="mt-5">${on < 0 ? White('Play', 'play') : White('Pause', 'pause')}${locked < 0 ? Brand('mt-3') : ''}</div>
-  <ul class="mt-2">${songs.map((s, i) => Row(s, i === on, i === locked)).join('')}</ul>${bottom || Made('mt-auto pb-5')}</div>`;
+  <div class="mt-5">${on < 0 ? White('Play', 'play') : White('Pause', 'pause')}${locked < 0 ? Goal : ''}</div>
+  <ul class="mt-2">${(bottom ? songs.slice(0, 3) : songs).map((s, i) => Row(s, i === on, i === locked)).join('')}</ul>${bottom || Foot}</div>`;
 const Mini = (line, right) => `<div class="absolute inset-x-3 bottom-4 z-10 overflow-hidden rounded-2xl border border-white/20 bg-[#2a0f18]/90 backdrop-blur-xl"><div class="flex h-[68px] items-center gap-3 pl-2.5 pr-2">${img('honest', 'h-12 w-12 rounded-lg')}<div class="min-w-0 flex-1"><div class="truncate text-[15px] font-semibold">Honest</div><div class="text-[13px] text-white/80">${line}</div></div>${right}</div><div class="h-[3px] bg-white/20"><div class="h-full w-[38%] bg-white"></div></div></div>`;
 
 const Song = ({ pct, at, foot, lock }) => `<div class="flex h-full flex-col px-6 pb-6 pt-12"><div class="flex items-center justify-between">${Round('down', 'Back to the page', '!border-0 !bg-transparent -ml-3')}<span class="text-[14px] font-semibold">Dorian</span>${Round('share', 'Share Honest', '!border-0 !bg-transparent -mr-3')}</div>
@@ -94,7 +99,21 @@ const Story = (w, cls = '') => { const u = (n) => `${(n * w / 270).toFixed(1)}px
   <div class="mt-auto w-full font-semibold" style="font-size:${u(15)}">Hear it free at<br><span style="font-size:${u(20)}">urganize.co/dorian</span></div>
   <img src="__LOGO__" alt="Urganize" class="absolute" style="height:${u(12)};right:${u(26)};top:${u(36)}"><span class="absolute font-semibold" style="font-size:${u(11)};left:${u(26)};top:${u(35)}">With Your Brand</span></div></div>`; };
 const Sheet = (inner) => `<div class="absolute inset-0 z-20 bg-black/60"></div><div class="absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-white/15 bg-[#1c0d14] px-5 pb-7 pt-3 text-white"><div class="mx-auto mb-3 h-1 w-10 rounded-full bg-white/30"></div>${inner}</div>`;
-const ShareSheet = Sheet(`<div class="flex items-center justify-between"><h3 class="font-display text-[20px]">Share Honest</h3>${Round('x', 'Close', '!border-0 !bg-transparent -mr-3')}</div><div class="mt-2 flex justify-center">${Story(196)}</div><div class="mt-5 flex flex-col gap-2.5">${White('Share to your story', 'share')}${Clear('Copy link', 'copy')}</div><p class="mt-3 text-center text-[13px] leading-snug text-white/80">We copy the link too. Paste it on a link sticker so friends can tap it.</p>`);
+const Seg = (items, on) => `<div role="tablist" class="mt-2 flex h-11 rounded-full bg-white/10 p-1">${items.map((t, i) => `<button role="tab" aria-selected="${i === on}" class="flex-1 rounded-full text-[14px] font-semibold ${i === on ? 'bg-white text-black' : 'text-white/85'}">${t}</button>`).join('')}</div>`;
+// The fan's own story picture: about them, with the artist's race on it.
+const FanCard = (w, cls = '') => { const u = (n) => `${(n * w / 270).toFixed(1)}px`; return `<div class="relative shrink-0 overflow-hidden text-left text-white ${cls}" style="width:${w}px;height:${w * 16 / 9}px;border-radius:${u(14)}">${Back('face')}<div class="absolute inset-x-0 top-0" style="height:58%;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)">${img('face', 'h-full w-full object-[50%_25%]')}</div>
+  <img src="__LOGO__" alt="Urganize" class="absolute" style="height:${u(12)};right:${u(22)};top:${u(30)}"><span class="absolute font-semibold" style="font-size:${u(11)};left:${u(22)};top:${u(29)}">With Your Brand</span>
+  <div class="absolute inset-x-0 bottom-0" style="padding:0 ${u(22)} ${u(44)}"><div class="font-display leading-none text-[#ffc896]" style="font-size:${u(76)}">1</div><div class="font-display leading-[1.08]" style="font-size:${u(28)};margin-top:${u(8)}">Amaka is Dorian’s number 1 supporter</div><div class="font-semibold" style="font-size:${u(14)};margin-top:${u(18)}">200 more fans to back Dorian</div><div class="font-semibold" style="font-size:${u(18)};margin-top:${u(3)}">urganize.co/dorian</div></div></div>`; };
+const ShareTop = (on) => `<div class="flex items-center justify-between"><h3 class="font-display text-[20px]">Share</h3>${Round('x', 'Close', '!border-0 !bg-transparent -mr-3')}</div>${Seg(['The song', 'Me'], on)}`;
+const ShareEnd = `<div class="mt-4 flex flex-col gap-2.5">${White('Send on WhatsApp', 'chat')}<div class="flex gap-2.5">${Clear('Story', 'share')}${Clear('Copy link', 'copy')}</div></div>`;
+const ShareSheet = Sheet(`${ShareTop(1)}<div class="mt-4 flex justify-center">${FanCard(186)}</div>${ShareEnd}`);
+const TellMe = Sheet(`<div class="flex items-center justify-between"><h3 class="font-display text-[22px]">Tell me when Dorian drops</h3>${Round('x', 'Close', '!border-0 !bg-transparent -mr-3')}</div><p class="mt-1 text-[15px] leading-relaxed text-white/85">One email on release day. Nothing else.</p><label class="mt-5 block text-[14px] font-medium">Your email<span class="mt-2 flex h-[52px] items-center rounded-lg border border-white/35 bg-white/5 px-3 text-[16px] font-normal text-white/80">amaka@example.com</span></label><div class="mt-4">${White('Tell me')}</div>`);
+const racers = [['face', 'Dorian', 300], ['owambe', 'Zuri Bello', 260], ['bridge', 'The Marina Boys', 190], ['midnight', 'Nkem', 140], ['honest', 'Tobi Ray', 85]];
+const Race = `<div class="flex h-full flex-col px-5 pb-5 pt-12"><div class="flex items-center justify-between">${Round('left', 'Back to Dorian', '!border-0 !bg-transparent -ml-3')}<span class="text-[14px] font-semibold">2 days left</span></div>
+  <h3 class="font-display mt-2 text-[30px] leading-tight">Reach 500 fans, get a video</h3><p class="mt-2 text-[15px] leading-relaxed text-white/85">Your Brand pays for the next video of every artist who gets there.</p>
+  <ol class="mt-5 flex flex-col gap-[18px]">${racers.map(([k, n, c], i) => `<li class="flex items-center gap-3">${img(k, 'h-11 w-11 shrink-0 rounded-full object-[50%_30%]')}<div class="min-w-0 flex-1"><div class="mb-2 flex items-baseline justify-between"><span class="truncate text-[16px] font-semibold">${n}</span><span class="text-[13px] tabular-nums text-white/85">${c} fans</span></div>${Bar(c / 5)}</div></li>`).join('')}</ol>
+  <div class="mt-auto"><p class="mb-3 text-center text-[13px] text-white/85">You are in. Your play counted for Dorian.</p>${White('Bring a friend', 'chat')}</div></div>`;
+const Won = `<div class="absolute inset-x-0 top-0 h-[430px]" style="-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)">${img('face', 'h-full w-full object-[50%_30%]', 'Dorian')}</div><div class="absolute inset-x-0 bottom-0 px-6 pb-7"><h3 class="font-display text-[40px] leading-[1.02]">You got Dorian backed</h3><p class="mt-3 text-[16px] leading-relaxed text-white/90">500 fans did it. Your Brand is paying for the Honest video, and you will see it here first.</p><div class="mt-6 flex flex-col gap-2.5">${White('Tell everyone', 'chat')}${Clear('Tell me when it is out', 'bell')}</div></div>`;
 const Thanks = `<div class="flex h-full flex-col px-6 pb-7 pt-16 text-center">${img('honest', 'mx-auto h-[160px] w-[160px] rounded-xl shadow-[0_24px_48px_-12px_rgba(0,0,0,.6)]', 'Cover of Honest')}<h3 class="font-display mt-8 text-[30px] leading-tight">Honest is yours</h3><p class="mt-2 text-[16px] leading-relaxed text-white/85">₦500 goes to Dorian. We also sent the song to your email.</p>
   <div class="mt-7 rounded-2xl border border-white/20 bg-white/10 p-4 text-left"><label class="flex items-start gap-3 text-[15px] leading-snug"><span class="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-[5px] bg-white text-black">${ic('check', 'size-4')}</span><span>Show my name on Dorian’s top supporters</span></label><div class="mt-3 flex h-12 items-center rounded-lg border border-white/35 bg-black/20 px-3 text-[16px]">Amaka O.</div></div><div class="mt-auto flex flex-col gap-2.5">${White('Play it now', 'play')}<div class="flex gap-2.5">${Clear('Save', 'save')}${Clear('Share', 'share')}</div><p class="text-[13px] text-white/80">It never locks. Play it here any time.</p></div></div>`;
 const fans = [['Amaka O.', 4], ['Tolu', 4], ['Seyi B.', 4], ['Zainab', 3], ['Kelechi', 3], ['Dami A.', 2], ['Ifeoma', 2], ['Bayo', 2], ['Halima S.', 1], ['Chidi', 1]];
@@ -120,12 +139,15 @@ const Who = `<div class="flex items-center gap-3 p-4 pb-0"><span class="relative
 const Setup = (bad) => `<div class="flex flex-col gap-3">${Card(Who + Address('dorian', bad))}${Card(`<div class="flex items-baseline justify-between px-4 pt-3"><span class="text-[14px] font-medium">Songs on your page</span></div><div class="pb-1">${Pick(songs[0], 'Out now · On sale', Switch(true, 'Show Honest'))}${Pick(songs[1], 'Out now · On sale', Switch(true, 'Show Third Mainland'))}${bad ? '' : Pick(songs[3], 'Out now · No file yet', AddFile)}</div>`)}</div>`;
 const Rights = (on) => `<label class="mb-3 flex items-start gap-3 text-[14px] leading-snug"><span class="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-[5px] border ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-input'}">${on ? ic('check', 'size-4') : ''}</span><span>These songs are mine, or I have permission to share them here.</span></label>`;
 const Live = `<div class="flex flex-col gap-3">${Card(`${Who}<div class="p-4"><div class="flex h-12 items-center gap-2 rounded-lg border border-input/60 bg-card/50 px-3 text-[16px] font-semibold"><span class="flex-1">urganize.co/dorian</span><span class="text-[13px] font-medium text-brand">Live</span></div><div class="mt-3 flex flex-col gap-2">${Main('Share your page', 'share')}<div class="flex gap-2">${Line('Copy link', 'copy')}${Line('See page', 'eye')}</div></div></div>`)}
-  ${Card(`<div class="grid grid-cols-3 px-4 py-4">${[['214', 'Plays'], ['31', 'Bought'], ['₦15,500', 'You earned']].map(([n, l]) => `<div><div class="font-display text-[24px] leading-none">${n}</div><div class="mt-1.5 text-[13px] text-muted-foreground">${l}</div></div>`).join('')}</div>`)}
-  ${Card(`<div class="py-1">${Pick(songs[0], '160 plays · 22 bought', Switch(true, 'Show Honest'))}${Pick(songs[1], '54 plays · 9 bought', Switch(true, 'Show Third Mainland'))}</div>`)}
+  ${Card(`<div class="grid grid-cols-3 px-4 py-4">${[['1,214', 'Plays'], ['31', 'Bought'], ['₦15,500', 'You earned']].map(([n, l]) => `<div><div class="font-display text-[24px] leading-none">${n}</div><div class="mt-1.5 text-[13px] text-muted-foreground">${l}</div></div>`).join('')}</div>`)}
+  ${Card(`<div class="py-1">${Pick(songs[0], '820 plays · 22 bought', Switch(true, 'Show Honest'))}${Pick(songs[1], '394 plays · 9 bought', Switch(true, 'Show Third Mainland'))}</div>`)}
   ${Card(`<div class="flex min-h-[62px] items-center gap-3 pl-4 pr-3.5"><div class="flex-1"><div class="text-[15px] font-semibold">Top supporters</div><div class="text-[13px] text-muted-foreground">10 fans agreed to show their name</div></div>${Switch(true, 'Show top supporters')}</div><div class="flex min-h-[62px] items-center gap-3 pl-4 pr-3.5"><div class="flex-1"><div class="text-[15px] font-semibold">Your Brand on my page</div><div class="text-[13px] text-muted-foreground">Songs stay free while this is on</div></div>${Switch(true, 'Show Your Brand on my page')}</div>`)}</div>`;
 
 const ANote = (who, text, pinned) => Card(`<div class="p-4 pb-2"><div class="flex items-baseline justify-between gap-3"><span class="text-[15px] font-semibold">${who}</span><span class="text-[13px] text-muted-foreground">Honest</span></div><p class="mt-1 text-[15px] leading-snug">${text}</p><div class="-ml-3 mt-1 flex">${[pinned ? 'Unpin' : 'Pin', 'Reply', 'Hide'].map((t) => `<button aria-label="${t} the note from ${who}" class="${press} h-11 px-3 text-[14px]">${t}</button>`).join('')}</div></div>`);
 const ANotes = `<div class="flex flex-col gap-3"><div class="px-1"><h3 class="font-display text-[22px]">Notes from fans</h3><p class="mt-0.5 text-[14px] text-muted-foreground">A hidden note leaves your page. You can bring it back.</p></div>${ANote('Amaka O.', 'I played this the whole way from Ibadan to Lagos.', true)}${ANote('Seyi B.', 'The second verse got me. Every time.')}${ANote('Kelechi', 'My mum knows all the words now.')}</div>`;
+const ARace = `<div class="flex flex-col gap-3">${Card(`<div class="p-4"><div class="flex items-baseline justify-between"><span class="text-[14px] text-muted-foreground">Fans who played a song</span><span class="text-[14px] font-medium">2 days left</span></div><div class="mt-1 flex items-baseline gap-2"><span class="font-display text-[44px] leading-none">300</span><span class="text-[16px] text-muted-foreground">of 500</span></div><div class="mt-4 h-2 overflow-hidden rounded-full bg-input/30"><div class="h-full w-[60%] rounded-full bg-brand"></div></div><div class="mt-4">${Main('Ask your fans for help', 'chat')}</div></div>`)}
+  ${Card(`<div class="p-4"><div class="text-[16px] font-semibold">What you get at 500</div><p class="mt-1 text-[14px] leading-relaxed text-muted-foreground">Your Brand pays for your next video. You choose who makes it from the creatives on Urganize.</p></div>`)}
+  ${Card(`<div class="px-4 pt-3 text-[14px] font-medium">Who brought the most fans</div><div class="pb-3 pt-1">${[['Amaka O.', 41], ['Tolu', 27], ['Seyi B.', 19]].map(([n, c]) => `<div class="flex h-11 items-center justify-between px-4 text-[15px]"><span class="font-semibold">${n}</span><span class="text-muted-foreground">${c} fans</span></div>`).join('')}</div>`)}</div>`;
 const Report = `<div class="flex flex-col gap-3">${Card(`<div class="p-4"><div class="text-[14px] text-muted-foreground">Plays with your name on them</div><div class="font-display mt-1 text-[40px] leading-none">48,200</div><div class="mt-4 h-2 overflow-hidden rounded-full bg-input/30"><div class="h-full w-[48%] rounded-full bg-brand"></div></div><div class="mt-2 flex justify-between text-[13px] text-muted-foreground"><span>of 100,000 this year</span><span>Ends 31 Jan 2028</span></div></div>`)}
   ${Card(`<div class="grid grid-cols-2 p-4">${[['18', 'Artists'], ['1,940', 'Story pictures shared']].map(([n, l]) => `<div><div class="font-display text-[24px] leading-none">${n}</div><div class="mt-1.5 text-[13px] text-muted-foreground">${l}</div></div>`).join('')}</div>`)}
   ${Card(`<div class="px-4 pt-3 text-[14px] font-medium">Most played</div><div class="pb-1">${[[0, '9,120 plays'], [2, '6,480 plays'], [1, '5,900 plays']].map(([i, l]) => Pick(songs[i], l, '')).join('')}</div>`)}<p class="px-1 text-[13px] leading-snug text-muted-foreground">Fans’ names and contacts are never shared with brands.</p></div>`;
@@ -141,6 +163,8 @@ const decisions = [
   ['The buy button takes its time', 'Nothing asks for money while the song starts. Halfway in, a soft button glows. It turns bold only if a song locks.'],
 ];
 const chose = [
+  ['What counts as a fan?', 'One person who plays a song past 30 seconds. Playing it again does not add to the race, and we check for fake plays.'],
+  ['When does a race show?', 'Only after the brand has paid us, so we never promise a video nobody pays for.'],
   ['How does the brand show up?', 'One quiet line on the page and the song, and its name on the story picture. Nothing ever stops the music.'],
   ['Can an artist say no?', 'Yes. They turn the brand off, and their songs go back to three free plays.'],
   ['How many free plays without a brand?', 'Three for each song, the whole song each time.'],
@@ -204,47 +228,54 @@ body { font-family: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif; -w
 <body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
   <header class="mx-auto max-w-[1040px]">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">Mock v4 · 25 Dec 2026 · issue #1832</div>
+      <div class="text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">Mock v5 · 25 Dec 2026 · issue #1832</div>
       <div class="inline-flex items-center rounded-lg bg-zinc-300/70 p-1 text-sm dark:bg-zinc-800"><button data-set="dark" class="theme-btn h-11 rounded-md px-4 font-medium">Dark</button><button data-set="light" class="theme-btn h-11 rounded-md px-4 font-medium">Light</button></div>
     </div>
     <h1 class="font-display mt-4 text-[36px] leading-tight text-zinc-900 dark:text-zinc-50">Every artist gets a page</h1>
-    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">A fan sees a song on someone’s story, opens urganize.co/dorian and plays it free, thanks to one brand. “Your Brand” stands in for the company. The pictures, songs, prices and numbers here are made up.</p>
+    <p class="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-zinc-600 dark:text-zinc-400">A fan sees a song on someone’s story, opens urganize.co/dorian and plays it free. Every play helps get the artist backed by a brand. “Your Brand” stands in for the company. The pictures, songs, prices and numbers here are made up.</p>
     <div class="mt-8 grid gap-3 sm:grid-cols-2">${decisions.map(([t, d]) => `<div class="${box}"><div class="font-semibold text-zinc-900 dark:text-zinc-100">${t}</div><div class="mt-1 text-[14px] leading-relaxed text-zinc-600 dark:text-zinc-400">${d}</div></div>`).join('')}</div>
   </header>
+  <section id="race" class="mx-auto mt-16 max-w-[1240px]"><h2 class="${h2}">The race</h2><div class="flex flex-wrap justify-center gap-8">
+    ${Screen('1. A goal on the page', 'Fans see what their play does for Dorian.', FanPhone(Page()))}
+    ${Screen('2. The race', 'Five artists. Everyone who reaches 500 fans wins, so nobody has to lose.', FanPhone(Race))}
+    ${Screen('3. They did it', 'The fans get the credit.', FanPhone(Won))}
+  </div></section>
   <section id="fan" class="mx-auto mt-16 max-w-[1240px]"><h2 class="${h2}">What a fan sees</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('1. The page opens', 'The artist, one Play button, and their songs.', FanPhone(Page()))}
-    ${Screen('2. A song is playing', 'The player stays at the bottom while they look around.', FanPhone(Page(0, '<div></div>'), { overlay: Mini('1:13 of 3:12', `<button aria-label="Pause" class="grid h-11 w-11 place-items-center">${ic('pause', 'size-6')}</button>`) }))}
-    ${Screen('3. The song starts', 'Just the music. Nothing to buy on the screen.', FanPhone(Song({ pct: 9, at: '0:17', foot: Brand('pb-1') }), { back: 'honest' }))}
-    ${Screen('4. Halfway in', 'A soft button fades in and glows slowly. The price shows after they tap it.', FanPhone(Song({ pct: 52, at: '1:40', foot: Keep }), { back: 'honest' }))}
-    ${Screen('5. Scroll down', 'Ten names, ranked by songs bought. No amounts of money shown.', FanPhone(Supporters))}
-    ${Screen('6. Notes on a song', 'Top supporters can leave a note. Dorian pinned one and replied.', FanPhone(Notes, { back: 'honest' }))}
-    ${Screen('7. After they buy', 'Play comes first and it never locks. The name box starts empty.', FanPhone(Thanks, { back: 'honest' }))}
-    ${Screen('8. Share it', 'We make the story picture. The phone’s own share menu does the rest.', FanPhone(Page(), { overlay: ShareSheet }))}
-    ${Screen('9. The story picture', 'What friends see. The space under the name is for the link sticker.', `<div class="flex h-[780px] items-center">${Story(340, 'shadow-2xl')}</div>`)}
+    ${Screen('4. A song is playing', 'The player stays at the bottom while they look around.', FanPhone(Page(0, '<div></div>'), { overlay: Mini('1:13 of 3:12', `<button aria-label="Pause" class="grid h-11 w-11 place-items-center">${ic('pause', 'size-6')}</button>`) }))}
+    ${Screen('5. The song starts', 'Just the music. Nothing to buy on the screen.', FanPhone(Song({ pct: 9, at: '0:17', foot: Brand('pb-1') }), { back: 'honest' }))}
+    ${Screen('6. Halfway in', 'A soft button fades in and glows slowly. The price shows after they tap it.', FanPhone(Song({ pct: 52, at: '1:40', foot: Keep }), { back: 'honest' }))}
+    ${Screen('7. Scroll down', 'Ten names, ranked by songs bought. No amounts of money shown.', FanPhone(Supporters))}
+    ${Screen('8. Notes on a song', 'Top supporters can leave a note. Dorian pinned one and replied.', FanPhone(Notes, { back: 'honest' }))}
+    ${Screen('9. After they buy', 'Play comes first and it never locks. The name box starts empty.', FanPhone(Thanks, { back: 'honest' }))}
+    ${Screen('10. Share', 'WhatsApp comes first, because a link there opens with one tap. Pick the song or a picture about you.', FanPhone(Page(), { overlay: ShareSheet }))}
+    ${Screen('11. The fan’s own picture', 'It is about them. Only they can share it, so no name goes out without their say.', `<div class="flex h-[780px] items-center">${FanCard(340, 'shadow-2xl')}</div>`)}
+    ${Screen('12. The song’s story picture', 'What friends see. The space under the name is for the link sticker.', `<div class="flex h-[780px] items-center">${Story(340, 'shadow-2xl')}</div>`)}
+    ${Screen('13. Tell me when Dorian drops', 'The bell on the page. It gives fans a reason to come back.', FanPhone(Page(), { overlay: TellMe }))}
   </div></section>
   <section id="artist" class="mx-auto mt-20 max-w-[1240px]"><h2 class="${h2}">What the artist does</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('10. Set up the page', 'Pick a link and turn songs on. It opens from the artist in the app.', AppPhone(Setup(false), Rights(true) + Main('Put my page live')))}
-    ${Screen('11. The name is taken', 'We offer three that are free.', AppPhone(Setup(true), Rights(false) + Main('Put my page live', '', 'opacity-50')))}
-    ${Screen('12. The page is live', 'Share is the main button. Plays and sales sit under it.', AppPhone(Live))}
-    ${Screen('13. Notes come in', 'The artist can pin, reply or hide.', AppPhone(ANotes))}
+    ${Screen('14. Set up the page', 'Pick a link and turn songs on. It opens from the artist in the app.', AppPhone(Setup(false), Rights(true) + Main('Put my page live')))}
+    ${Screen('15. The name is taken', 'We offer three that are free.', AppPhone(Setup(true), Rights(false) + Main('Put my page live', '', 'opacity-50')))}
+    ${Screen('16. The page is live', 'Share is the main button. Plays and sales sit under it.', AppPhone(Live))}
+    ${Screen('17. The artist’s race', 'How close they are, and who is helping.', AppPhone(ARace, '', 'Your race'))}
+    ${Screen('18. Notes come in', 'The artist can pin, reply or hide.', AppPhone(ANotes))}
   </div></section>
   <section id="brand" class="mx-auto mt-20 max-w-[860px]"><h2 class="${h2}">What the brand sees</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('14. Their numbers', 'One page they can open any time. Good to show when you pitch.', AppPhone(Report, '', 'Your Brand'))}
+    ${Screen('19. Their numbers', 'One page they can open any time. Good to show when you pitch.', AppPhone(Report, '', 'Your Brand'))}
   </div></section>
   <section id="nobrand" class="mx-auto mt-20 max-w-[860px]"><h2 class="${h2}">When there is no brand</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('15. Free plays used', 'The song locks. Now Buy is bold, with the monthly plan under it.', FanPhone(Song({ lock: true, foot: Locked }), { back: 'honest' }))}
-    ${Screen('16. Back on the page', 'The used song shows a lock. The others still play.', FanPhone(Page(-1, '', 0)))}
+    ${Screen('20. Free plays used', 'The song locks. Now Buy is bold, with the monthly plan under it.', FanPhone(Song({ lock: true, foot: Locked }), { back: 'honest' }))}
+    ${Screen('21. Back on the page', 'The used song shows a lock. The others still play.', FanPhone(Page(-1, '', 0)))}
   </div></section>
   <section id="other" class="mx-auto mt-20 max-w-[860px]"><h2 class="${h2}">When something goes wrong</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('17. The network drops', 'The song waits where it stopped.', FanPhone(Page(-1, '<div></div>'), { overlay: Mini('Your network dropped', `<button class="${press} h-11 bg-white px-4 text-[14px] text-black">Try again</button>`) }))}
-    ${Screen('18. A wrong link', 'A spelling mistake never lands on someone else’s page.', FanPhone(NoPage, { back: 'midnight' }))}
+    ${Screen('22. The network drops', 'The song waits where it stopped.', FanPhone(Page(-1, '<div></div>'), { overlay: Mini('Your network dropped', `<button class="${press} h-11 bg-white px-4 text-[14px] text-black">Try again</button>`) }))}
+    ${Screen('23. A wrong link', 'A spelling mistake never lands on someone else’s page.', FanPhone(NoPage, { back: 'midnight' }))}
   </div></section>
   <section id="desk" class="mx-auto mt-20 max-w-[1040px]"><h2 class="${h2}">On a computer</h2><div class="overflow-x-auto"><div class="min-w-[860px]">${Desk}</div></div></section>
   <section class="mx-auto mt-20 max-w-[880px]">
     <h2 class="${h2}">What I chose</h2>
     <ul class="flex flex-col gap-2.5">${chose.map(([b, t]) => `<li class="${box} text-[15px] text-zinc-600 dark:text-zinc-400"><b class="text-zinc-900 dark:text-zinc-100">${b}</b> ${t}</li>`).join('')}</ul>
     <h2 class="${h2} mt-10">What I need from you</h2>
-    <p class="${box} text-[15px] text-zinc-600 dark:text-zinc-400"><b class="text-zinc-900 dark:text-zinc-100">Yes or no: build this page?</b> Yes is recommended. Buying and three free plays come first, then the brand, then the monthly plan.</p>
+    <p class="${box} text-[15px] text-zinc-600 dark:text-zinc-400"><b class="text-zinc-900 dark:text-zinc-100">Yes or no: build this page?</b> Yes is recommended. The page, buying and sharing come first. The race goes in once a brand has paid.</p>
     <h2 class="${h2} mt-10">Measured vs assumed</h2>
     <ul class="flex flex-col gap-2 text-[15px] text-zinc-600 dark:text-zinc-400">
       <li><b class="text-zinc-900 dark:text-zinc-100">Measured in the code:</b> song links already sit at urganize.co/artist/song, and fans can already buy a song there. The artist half on its own opens nothing today, and play stops at 30 seconds.</li>
