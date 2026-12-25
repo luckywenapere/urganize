@@ -93,7 +93,11 @@ const Story = (w, cls = '') => { const u = (n) => `${(n * w / 270).toFixed(1)}px
   <img src="__LOGO__" alt="Urganize" class="absolute" style="height:${u(12)};right:${u(26)};top:${u(36)}"></div></div>`; };
 const Sheet = (inner) => `<div class="absolute inset-0 z-20 bg-black/60"></div><div class="absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-white/15 bg-[#1c0d14] px-5 pb-7 pt-3 text-white"><div class="mx-auto mb-3 h-1 w-10 rounded-full bg-white/30"></div>${inner}</div>`;
 const ShareSheet = Sheet(`<div class="flex items-center justify-between"><h3 class="font-display text-[20px]">Share Honest</h3>${Round('x', 'Close', '!border-0 !bg-transparent -mr-3')}</div><div class="mt-2 flex justify-center">${Story(196)}</div><div class="mt-5 flex flex-col gap-2.5">${White('Share to your story', 'share')}${Clear('Copy link', 'copy')}</div><p class="mt-3 text-center text-[13px] leading-snug text-white/80">We copy the link too. Paste it on a link sticker so friends can tap it.</p>`);
-const Thanks = `<div class="flex h-full flex-col px-6 pb-7 pt-24 text-center">${img('honest', 'mx-auto h-[190px] w-[190px] rounded-xl shadow-[0_24px_48px_-12px_rgba(0,0,0,.6)]', 'Cover of Honest')}<h3 class="font-display mt-8 text-[30px] leading-tight">Honest is yours</h3><p class="mt-2 text-[16px] leading-relaxed text-white/85">₦500 goes to Dorian. We also sent the song to your email.</p><div class="mt-auto flex flex-col gap-2.5">${White('Save the song', 'save')}${Clear('Tell your friends', 'share')}</div></div>`;
+const Thanks = `<div class="flex h-full flex-col px-6 pb-7 pt-16 text-center">${img('honest', 'mx-auto h-[160px] w-[160px] rounded-xl shadow-[0_24px_48px_-12px_rgba(0,0,0,.6)]', 'Cover of Honest')}<h3 class="font-display mt-8 text-[30px] leading-tight">Honest is yours</h3><p class="mt-2 text-[16px] leading-relaxed text-white/85">₦500 goes to Dorian. We also sent the song to your email.</p>
+  <div class="mt-7 rounded-2xl border border-white/20 bg-white/10 p-4 text-left"><label class="flex items-start gap-3 text-[15px] leading-snug"><span class="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-[5px] bg-white text-black">${ic('check', 'size-4')}</span><span>Show my name on Dorian’s top supporters</span></label><div class="mt-3 flex h-12 items-center rounded-lg border border-white/35 bg-black/20 px-3 text-[16px]">Amaka O.</div></div><div class="mt-auto flex flex-col gap-2.5">${White('Save the song', 'save')}${Clear('Tell your friends', 'share')}</div></div>`;
+const fans = [['Amaka O.', 4], ['Tolu', 4], ['Seyi B.', 4], ['Zainab', 3], ['Kelechi', 3], ['Dami A.', 2], ['Ifeoma', 2], ['Bayo', 2], ['Halima S.', 1], ['Chidi', 1]];
+const Supporters = `<div class="flex h-full flex-col px-5 pb-5 pt-14"><h3 class="font-display text-[28px] leading-tight">Top supporters</h3><p class="mt-1 text-[15px] text-white/85">The people behind Dorian’s music.</p>
+  <ol class="mt-4">${fans.map(([n, c], i) => `<li class="flex items-center gap-4 ${i < 3 ? 'h-[62px]' : 'h-[44px]'}"><span class="font-display w-8 shrink-0 tabular-nums ${i < 3 ? 'text-[34px] leading-none text-[#ffc896]' : 'text-[16px] text-white/75'}">${i + 1}</span><span class="min-w-0 flex-1 truncate font-semibold ${i < 3 ? 'text-[20px]' : 'text-[16px]'}">${n}</span><span class="text-[14px] text-white/75">${c} ${c === 1 ? 'song' : 'songs'}</span></li>`).join('')}</ol>${Made('mt-auto')}</div>`;
 const NoPage = `<div class="flex h-full flex-col items-center justify-center px-8 pb-10 text-center"><h3 class="font-display text-[28px] leading-tight">No artist here yet</h3><p class="mt-3 text-[16px] leading-relaxed text-white/85">Nobody uses urganize.co/dorain. Check the spelling and try again.</p></div>${`<div class="absolute inset-x-0 bottom-5">${Made()}</div>`}`;
 
 // ---------- artist side: inside the app, over the wallpaper ----------
@@ -110,8 +114,9 @@ const Who = `<div class="flex items-center gap-3 p-4 pb-0"><span class="relative
 const Setup = (bad) => `<div class="flex flex-col gap-3">${Card(Who + Address('dorian', bad))}${Card(`<div class="flex items-baseline justify-between px-4 pt-3"><span class="text-[14px] font-medium">Songs on your page</span></div><div class="pb-1">${Pick(songs[0], 'Out now · On sale', Switch(true, 'Show Honest'))}${Pick(songs[1], 'Out now · On sale', Switch(true, 'Show Third Mainland'))}${bad ? '' : Pick(songs[3], 'Out now · No file yet', AddFile)}</div>`)}</div>`;
 const Rights = (on) => `<label class="mb-3 flex items-start gap-3 text-[14px] leading-snug"><span class="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-[5px] border ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-input'}">${on ? ic('check', 'size-4') : ''}</span><span>These songs are mine, or I have permission to share them here.</span></label>`;
 const Live = `<div class="flex flex-col gap-3">${Card(`${Who}<div class="p-4"><div class="flex h-12 items-center gap-2 rounded-lg border border-input/60 bg-card/50 px-3 text-[16px] font-semibold"><span class="flex-1">urganize.co/dorian</span><span class="text-[13px] font-medium text-brand">Live</span></div><div class="mt-3 flex flex-col gap-2">${Main('Share your page', 'share')}<div class="flex gap-2">${Line('Copy link', 'copy')}${Line('See page', 'eye')}</div></div></div>`)}
-  ${Card(`<div class="grid grid-cols-3 px-4 py-4">${[['214', 'Plays'], ['12', 'Bought'], ['₦6,000', 'You earned']].map(([n, l]) => `<div><div class="font-display text-[24px] leading-none">${n}</div><div class="mt-1.5 text-[13px] text-muted-foreground">${l}</div></div>`).join('')}</div>`)}
-  ${Card(`<div class="py-1">${Pick(songs[0], '160 plays · 9 bought', Switch(true, 'Show Honest'))}${Pick(songs[1], '54 plays · 3 bought', Switch(true, 'Show Third Mainland'))}</div>`)}</div>`;
+  ${Card(`<div class="grid grid-cols-3 px-4 py-4">${[['214', 'Plays'], ['31', 'Bought'], ['₦15,500', 'You earned']].map(([n, l]) => `<div><div class="font-display text-[24px] leading-none">${n}</div><div class="mt-1.5 text-[13px] text-muted-foreground">${l}</div></div>`).join('')}</div>`)}
+  ${Card(`<div class="py-1">${Pick(songs[0], '160 plays · 22 bought', Switch(true, 'Show Honest'))}${Pick(songs[1], '54 plays · 9 bought', Switch(true, 'Show Third Mainland'))}</div>`)}
+  ${Card(`<div class="flex min-h-[62px] items-center gap-3 pl-4 pr-3.5"><div class="flex-1"><div class="text-[15px] font-semibold">Top supporters</div><div class="text-[13px] text-muted-foreground">10 fans agreed to show their name</div></div>${Switch(true, 'Show top supporters')}</div>`)}</div>`;
 
 const Desk = `<div class="relative h-[620px] w-full overflow-hidden rounded-xl border border-black/20 bg-black text-white shadow-2xl">${Back('face')}<div class="absolute inset-y-0 left-0 w-[46%]" style="-webkit-mask-image:linear-gradient(90deg,#000 65%,transparent);mask-image:linear-gradient(90deg,#000 65%,transparent)">${img('face', 'h-full w-full object-[50%_30%]', 'Dorian')}</div>
   <div class="absolute inset-y-0 right-0 flex w-[54%] flex-col px-12 pb-7 pt-10"><div class="flex items-start justify-between"><div><h3 class="font-display text-[64px] leading-none">Dorian</h3><p class="mt-3 text-[17px] text-white/85">Afro-soul from Lagos</p></div>${Round('share', 'Share this page')}</div><div class="mt-6 w-[220px]">${White('Play', 'play')}</div><ul class="mt-5">${songs.map((s) => Row(s)).join('')}</ul>${Made('mt-auto !justify-start')}</div></div>`;
@@ -129,6 +134,8 @@ const chose = [
   ['How do we count without an account?', 'On the fan’s own phone. Someone could clear their browser and get three more. That is fine to start with.'],
   ['Who gets a name?', 'The first artist to take it. Names our own pages use, like /home, cannot be taken.'],
   ['Which songs show?', 'Only songs the artist turns on, after ticking that they have the right to share them.'],
+  ['How are supporters ranked?', 'By songs bought. On a tie, whoever supported first sits higher, so early fans keep their place.'],
+  ['Whose names show?', 'Only fans who tick the box after they buy. They pick the name, and the artist can turn the list off.'],
   ['When does a page go live?', 'When it has one song that plays, so a fan never lands on an empty page.'],
   ['Why is the fan page always dark?', 'So the artist’s picture gives the colour. The live fan page works this way too.'],
 ];
@@ -172,10 +179,7 @@ const html = `<!doctype html>
 .keep { background: rgba(255, 214, 180, .1); border: 1px solid rgba(255, 214, 180, .32); animation: keep 4.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .keep { animation: none; box-shadow: 0 0 24px 2px rgba(255, 176, 122, .32); } }
 .glass-bar { background: rgb(var(--background) / 0.42); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-[data-theme="dark"] @keyframes keep { 0%, 100% { box-shadow: 0 0 14px 0 rgba(255, 176, 122, .16); } 50% { box-shadow: 0 0 34px 5px rgba(255, 176, 122, .5); } }
-.keep { background: rgba(255, 214, 180, .1); border: 1px solid rgba(255, 214, 180, .32); animation: keep 4.5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .keep { animation: none; box-shadow: 0 0 24px 2px rgba(255, 176, 122, .32); } }
-.glass-bar { background: rgba(6, 9, 10, 0.34); }
+[data-theme="dark"] .glass-bar { background: rgba(6, 9, 10, 0.34); }
 [data-theme="light"] .app-wordmark { filter: invert(1); }
 @tailwind base; @tailwind components; @tailwind utilities;
 body { font-family: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -185,7 +189,7 @@ body { font-family: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif; -w
 <body class="min-h-screen bg-zinc-200 px-4 pb-24 pt-10 dark:bg-zinc-950">
   <header class="mx-auto max-w-[1040px]">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">Mock v2 · 25 Dec 2026 · issue #1832</div>
+      <div class="text-[13px] font-semibold text-zinc-600 dark:text-zinc-400">Mock v3 · 25 Dec 2026 · issue #1832</div>
       <div class="inline-flex items-center rounded-lg bg-zinc-300/70 p-1 text-sm dark:bg-zinc-800"><button data-set="dark" class="theme-btn h-11 rounded-md px-4 font-medium">Dark</button><button data-set="light" class="theme-btn h-11 rounded-md px-4 font-medium">Light</button></div>
     </div>
     <h1 class="font-display mt-4 text-[36px] leading-tight text-zinc-900 dark:text-zinc-50">Every artist gets a page</h1>
@@ -199,18 +203,19 @@ body { font-family: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif; -w
     ${Screen('4. Halfway in', 'A soft button fades in and glows slowly. The price shows after they tap it.', FanPhone(Song({ pct: 52, at: '1:40', foot: Keep }), { back: 'honest' }))}
     ${Screen('5. Free plays used', 'The song locks. Now Buy is bold, with the monthly plan under it.', FanPhone(Song({ lock: true, foot: Locked }), { back: 'honest' }))}
     ${Screen('6. Back on the page', 'The used song shows a lock. The others still play.', FanPhone(Page(-1, '', 0)))}
-    ${Screen('7. After they buy', 'They keep the song, and get asked to share it.', FanPhone(Thanks, { back: 'honest' }))}
-    ${Screen('8. Share it', 'We make the story picture. The phone’s own share menu does the rest.', FanPhone(Page(), { overlay: ShareSheet }))}
-    ${Screen('9. The story picture', 'What friends see. The space under the name is for the link sticker.', `<div class="flex h-[780px] items-center">${Story(340, 'shadow-2xl')}</div>`)}
+    ${Screen('7. Scroll down', 'Ten names, ranked by songs bought. No amounts of money shown.', FanPhone(Supporters))}
+    ${Screen('8. After they buy', 'They keep the song. The tick starts empty, so a name shows only if they choose it.', FanPhone(Thanks, { back: 'honest' }))}
+    ${Screen('9. Share it', 'We make the story picture. The phone’s own share menu does the rest.', FanPhone(Page(), { overlay: ShareSheet }))}
+    ${Screen('10. The story picture', 'What friends see. The space under the name is for the link sticker.', `<div class="flex h-[780px] items-center">${Story(340, 'shadow-2xl')}</div>`)}
   </div></section>
   <section id="artist" class="mx-auto mt-20 max-w-[1240px]"><h2 class="${h2}">What the artist does</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('10. Set up the page', 'Pick a link and turn songs on. It opens from the artist in the app.', AppPhone(Setup(false), Rights(true) + Main('Put my page live')))}
-    ${Screen('11. The name is taken', 'We offer three that are free.', AppPhone(Setup(true), Rights(false) + Main('Put my page live', '', 'opacity-50')))}
-    ${Screen('12. The page is live', 'Share is the main button. Plays and sales sit under it.', AppPhone(Live))}
+    ${Screen('11. Set up the page', 'Pick a link and turn songs on. It opens from the artist in the app.', AppPhone(Setup(false), Rights(true) + Main('Put my page live')))}
+    ${Screen('12. The name is taken', 'We offer three that are free.', AppPhone(Setup(true), Rights(false) + Main('Put my page live', '', 'opacity-50')))}
+    ${Screen('13. The page is live', 'Share is the main button. Plays and sales sit under it.', AppPhone(Live))}
   </div></section>
   <section id="other" class="mx-auto mt-20 max-w-[860px]"><h2 class="${h2}">When something goes wrong</h2><div class="flex flex-wrap justify-center gap-8">
-    ${Screen('13. The network drops', 'The song waits where it stopped.', FanPhone(Page(-1, '<div></div>'), { overlay: Mini('Your network dropped', `<button class="${press} h-11 bg-white px-4 text-[14px] text-black">Try again</button>`) }))}
-    ${Screen('14. A wrong link', 'A spelling mistake never lands on someone else’s page.', FanPhone(NoPage, { back: 'midnight' }))}
+    ${Screen('14. The network drops', 'The song waits where it stopped.', FanPhone(Page(-1, '<div></div>'), { overlay: Mini('Your network dropped', `<button class="${press} h-11 bg-white px-4 text-[14px] text-black">Try again</button>`) }))}
+    ${Screen('15. A wrong link', 'A spelling mistake never lands on someone else’s page.', FanPhone(NoPage, { back: 'midnight' }))}
   </div></section>
   <section id="desk" class="mx-auto mt-20 max-w-[1040px]"><h2 class="${h2}">On a computer</h2><div class="overflow-x-auto"><div class="min-w-[860px]">${Desk}</div></div></section>
   <section class="mx-auto mt-20 max-w-[880px]">
