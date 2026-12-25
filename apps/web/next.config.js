@@ -276,6 +276,9 @@ const nextConfig = {
     '/api/releases/[releaseId]/share-card': ['./assets/fonts/*.ttf'],
     // The person share card (URG-305), same loader, same rule.
     '/p/[slug]/card': ['./assets/fonts/*.ttf'],
+    // The pictures shared song links show (#1845): same fonts, and the logo.
+    '/m/[artist]/[release]/card': ['./assets/fonts/*.ttf', './public/images/urganize-logo.png'],
+    '/buy/[token]/card': ['./assets/fonts/*.ttf', './public/images/urganize-logo.png'],
   },
   // /.well-known/* CANNOT be an app/ directory: Next's router ignores
   // dot-prefixed path segments, so app/.well-known/oauth-.../route.ts never

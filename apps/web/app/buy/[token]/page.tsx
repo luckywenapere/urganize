@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { BuyClient } from './BuyClient';
 import { load } from './load';
+import { buyPreview } from '@/lib/link-preview-pages';
+import { songLinkMetadata, songLinkName } from '@/lib/link-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +12,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   const page = await load(token);
   if (page.state === 'missing') return { title: 'Not available', robots: { index: false, follow: false } };
-  const title = page.artistName ? `${page.title} by ${page.artistName}` : page.title;
-  return { title: `Buy ${title}`, description: `Buy ${title} straight from the artist.` };
+  const name = songLinkName(page);
+  return songLinkMetadata({
+    song: buyPreview(page),
+    title: `Buy ${name}`,
+    description: page.state === 'on' ? 'Play it, then buy it straight from the artist.' : 'This song is not on sale right now.',
+    path: `/buy/${token}`,
+  });
 }
 
 /**

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ReleasePageClient } from './ReleasePageClient';
 import { load } from './load';
+import { releasePreview, releasePreviewLine } from '@/lib/link-preview-pages';
+import { songLinkMetadata } from '@/lib/link-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +13,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { artist, release } = await params;
   const page = await load(artist, release);
   if (!page) return { title: 'Not available', robots: { index: false, follow: false } };
-  const name = page.artistName ? `${page.title} by ${page.artistName}` : page.title;
-  return { title: name, description: `Buy ${name} straight from the artist, or play it on your music app.` };
+  return songLinkMetadata({
+    song: releasePreview(page),
+    description: releasePreviewLine(page),
+    path: `/m/${artist.toLowerCase()}/${release.toLowerCase()}`,
+  });
 }
 
 /**
