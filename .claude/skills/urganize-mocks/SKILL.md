@@ -38,8 +38,9 @@ Check these against the code when in doubt: `apps/web/app/layout.tsx` (fonts),
    card fill (about 50%), not a solid block.
 5. **shadcn/ui (new-york).** Build from the registry components' real class
    strings (Button, Card, Badge, Input, Checkbox, Tabs, Alert, Separator...),
-   themed with the app's tokens, lucide icons. Tailwind compiled into the file
-   so it opens offline.
+   themed with the app's tokens. Tailwind compiled into the file so it opens
+   offline. Icons are custom drawn in one set, inspired by shadcn, never stock
+   library icons dropped in (founder rule, 25 Dec 2026).
 6. **Tokens from globals.css, light and dark.** Brand green `20 100 58` (light)
    / `127 217 154` (dark). Over the wallpaper the secondary text is darker in
    light (`44 40 34`) and lighter in dark (`214 211 203`). Never hardcode a
@@ -88,7 +89,8 @@ Start from `docs/mocks/feedback-form/build.js` or `docs/mocks/founder-crm/build.
 Admin shell, phone and computer, and puts the wallpapers inside `mock.html`). Copy it into `docs/mocks/<slug>/`, keep the primitives and
 the `<style>`/wallpaper/logo blocks, and replace the screens. Setup once in the
 folder: `npm i --no-save tailwindcss@3.4.17 lucide-static@0.460.0`, then
-`node build.js`. Delete the generated `src.html`, `in.css`, `out.css`,
+`node build.js`. The older kits still load stock icons from `lucide-static`:
+use them only as a drawing reference and replace them in a new mock. Delete the generated `src.html`, `in.css`, `out.css`,
 `tailwind.config.js` and any `package.json` before committing; commit only
 `build.js` and `mock.html`. **Never start from `docs/mocks/song-to-review/build.js` or any mock dated
 before 15 Nov 2026** (founder call, 3 Dec 2026): they use retired fonts, flat
