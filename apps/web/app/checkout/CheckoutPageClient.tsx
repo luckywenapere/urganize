@@ -56,6 +56,7 @@ import {
 import { useVisitorCurrency } from '@/lib/visitor-currency';
 import { useIsDesktopViewport } from '@/components/workspace/useIsDesktopViewport';
 import { SetupSteps } from '@/components/onboarding/SetupSteps';
+import { dayPriceLine } from '@/lib/day-price';
 import { planRowLine, planTiles, showsIntervalChoice } from '@/lib/checkout-plan-rows';
 
 type Options = {
@@ -686,6 +687,8 @@ function CheckoutStep({
   const introMonthsLeft = options?.introMonthsLeft ?? 0;
   const priceList = options?.priceList;
   const amount = periodAmount(intent.plan, period, introMonthsLeft, currency, priceList) ?? 0;
+  // The everyday price, so a first-month or code discount never makes it look lower than it is.
+  const dayLine = dayPriceLine({ tier: intent.plan, amount: periodAmount(intent.plan, period, 0, currency, priceList), interval: period, currency });
   const saving = introSubline(intent.plan, period, introMonthsLeft, currency) ?? periodSaving(period);
 
   const pickMethod = (next: PaymentMethodChoice) => {
@@ -1120,6 +1123,7 @@ function CheckoutStep({
                       {formatPrice(amount, currency)}
                     </span>
                   </div>
+                  {dayLine ? <p className="mt-1 text-right text-[13px] tabular-nums text-content-secondary">{dayLine}</p> : null}
                   {error ? (
                     <p role="alert" className="mt-2 text-sm text-status-error">
                       {error}
@@ -1234,6 +1238,7 @@ function CheckoutStep({
             {period === 'annual' ? 'a year' : period === 'semiannual' ? 'for 6 months' : 'a month'}. {planRowLine(intent.plan)},{' '}
             {ALLOWANCE_CREDITS[intent.plan].toLocaleString('en-NG')} credits{period === 'monthly' ? '' : ' a month'}.
           </p>
+          {dayLine ? <p className="mt-1 text-[15px] font-medium tabular-nums text-content-primary">{dayLine}</p> : null}
           {periods
             .filter((option) => option !== period)
             .map((option) => (
