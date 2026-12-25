@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
             recipientName,
             includeGreeting: email.includeGreeting,
             signOff: email.signOff,
+            look: email.look,
           },
         });
 

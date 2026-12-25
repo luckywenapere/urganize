@@ -6,11 +6,17 @@ import { noteTextToPlain } from './note-text';
 export const ANNOUNCEMENT_SUBJECT_MAX = 150;
 export const ANNOUNCEMENT_BODY_MAX = 10_000;
 
+/** How the email is dressed: a plain note, or the holiday card with its picture. */
+export type AnnouncementLook = 'note' | 'holiday';
+
+export const readAnnouncementLook = (value: unknown): AnnouncementLook => (value === 'holiday' ? 'holiday' : 'note');
+
 export type AnnouncementDraft = {
   subject: string;
   body: string;
   includeGreeting: boolean;
   signOff: boolean;
+  look: AnnouncementLook;
 };
 
 export type ParsedAnnouncementDraft = { ok: true; draft: AnnouncementDraft } | { ok: false; error: string };
@@ -37,6 +43,7 @@ export function parseAnnouncementDraft(raw: unknown): ParsedAnnouncementDraft {
       body,
       includeGreeting: input.includeGreeting !== false,
       signOff: input.signOff !== false,
+      look: readAnnouncementLook(input.look),
     },
   };
 }

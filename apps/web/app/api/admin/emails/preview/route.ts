@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
           recipientName,
           includeGreeting: email.includeGreeting,
           signOff: email.signOff,
+          look: email.look,
         });
 
   if ('error' in rendered) return NextResponse.json({ error: rendered.error }, { status: 500 });

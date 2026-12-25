@@ -23,6 +23,7 @@
 //    dropped rather than sent out of context ("tomorrow I'll ask you...").
 
 // Pure too: the words and rules of the next-morning sign-up note (#1429).
+import { readAnnouncementLook, type AnnouncementLook } from './announcement';
 import { isSignupNudgeTooLate } from './signup-nudge';
 
 /** The shape of lib/email's EmailSendResult that this file reads. Local rather
@@ -40,6 +41,22 @@ export const OUTBOX_RETRY_DELAY_MS = 60 * 60 * 1000;
 /** Held back from queued mail for everything that is not queued. */
 export const SEQUENCE_RESERVE = 30;
 export const BULK_RESERVE = 50;
+/** The holiday card may use more of the day (Oyin, 25 Dec 2026), so it reaches
+ *  everyone before the holiday is over. It still keeps this many back. */
+export const HOLIDAY_RESERVE = 25;
+
+/** The morning cron's hour. It sends the onboarding emails before any broadcast. */
+const MORNING_RUN_UTC_HOUR = 8;
+
+/** What a run of broadcast rows keeps back. Any ordinary row in the mix means
+ *  the ordinary reserve, and so does any run before the morning cron, so the
+ *  Send button at 7am can never use up the day's onboarding emails. */
+export function bulkReserveFor(rows: ReadonlyArray<{ props?: unknown }>, now: Date): number {
+  if (now.getUTCHours() < MORNING_RUN_UTC_HOUR) return BULK_RESERVE;
+  const isHoliday = (row: { props?: unknown }) =>
+    readAnnouncementLook((row.props as { look?: unknown } | null | undefined)?.look) === 'holiday';
+  return rows.length > 0 && rows.every(isHoliday) ? HOLIDAY_RESERVE : BULK_RESERVE;
+}
 
 /** The Resend free plan. Override with EMAIL_DAILY_LIMIT after upgrading. */
 export const DEFAULT_DAILY_EMAIL_LIMIT = 100;
@@ -137,6 +154,7 @@ export type DueOutboxRow = {
   batch_id: string | null;
   template: string;
   send_after: string;
+  props?: unknown;
 };
 
 export type OutboxRunPlan<Row extends DueOutboxRow> = {
@@ -184,7 +202,7 @@ export function planOutboxRun<Row extends DueOutboxRow>(input: {
 
   const bulkLimitBudget = Math.max(
     0,
-    computeSendBudget({ dailyLimit: input.dailyLimit, sentToday: input.sentToday, reserve: BULK_RESERVE }) -
+    computeSendBudget({ dailyLimit: input.dailyLimit, sentToday: input.sentToday, reserve: bulkReserveFor(bulkRows, input.now) }) -
       pickedSequence.length
   );
   const bulkBudget = Math.min(bulkLimitBudget, Math.max(0, input.maxSends - pickedSequence.length));
@@ -206,7 +224,14 @@ export type OutboxTemplate =
   | { templateId: 'signup_nudge'; props: { recipientName: string } }
   | {
       templateId: 'announcement';
-      props: { subject: string; body: string; recipientName: string; includeGreeting: boolean; signOff: boolean };
+      props: {
+        subject: string;
+        body: string;
+        recipientName: string;
+        includeGreeting: boolean;
+        signOff: boolean;
+        look: AnnouncementLook;
+      };
     };
 
 const STEP_KEYS = new Set(['day1', 'day2', 'day3', 'day5', 'day7']);
@@ -239,6 +264,7 @@ export function readOutboxTemplate(row: { template: string; props: unknown }): O
         recipientName,
         includeGreeting: props.includeGreeting !== false,
         signOff: props.signOff !== false,
+        look: readAnnouncementLook(props.look),
       },
     };
   }

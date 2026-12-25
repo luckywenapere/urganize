@@ -70,6 +70,7 @@ export async function createBroadcast(
           recipientName: recipient.name,
           includeGreeting: input.draft.includeGreeting,
           signOff: input.draft.signOff,
+          look: input.draft.look,
         },
         trigger: BROADCAST_TRIGGER,
         batch_id: broadcastId,

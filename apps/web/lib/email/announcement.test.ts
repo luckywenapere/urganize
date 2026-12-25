@@ -11,7 +11,7 @@ describe('parseAnnouncementDraft', () => {
   it('accepts a subject and a message, greeting and sign-off on by default', () => {
     expect(parseAnnouncementDraft({ subject: '  News  ', body: 'Hello there' })).toEqual({
       ok: true,
-      draft: { subject: 'News', body: 'Hello there', includeGreeting: true, signOff: true },
+      draft: { subject: 'News', body: 'Hello there', includeGreeting: true, signOff: true, look: 'note' },
     });
   });
 

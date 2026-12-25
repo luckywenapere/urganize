@@ -30,7 +30,7 @@ import { Loader2 } from '@/components/icons';
 import { useAuthStore } from '@/lib/auth-store';
 import { AdminPageSkeleton } from '@/components/loading/AdminPageSkeleton';
 import { AUDIENCE_GROUPS, AUDIENCE_GROUP_LABELS, DEFAULT_RECENT_DAYS, isValidEmailAddress } from '@/lib/email/audience';
-import { ANNOUNCEMENT_BODY_MAX, ANNOUNCEMENT_SUBJECT_MAX } from '@/lib/email/announcement';
+import { ANNOUNCEMENT_BODY_MAX, ANNOUNCEMENT_SUBJECT_MAX, type AnnouncementLook } from '@/lib/email/announcement';
 import type { BroadcastCounts, BroadcastSummary } from '@/lib/email/broadcast-server';
 import {
   audienceKey,
@@ -75,6 +75,7 @@ type Progress = {
 
 const KIND_OPTIONS: Array<{ value: AudienceKind; label: string; hint: string }> = [
   { value: 'everyone', label: 'Everyone', hint: 'Everyone with an account.' },
+  { value: 'all', label: 'Everyone, plus the waitlist', hint: 'Every account, curators too, and the waitlist.' },
   { value: 'group', label: 'A group', hint: 'On a trial, paying, new, and more.' },
   { value: 'person', label: 'One person', hint: 'Type their email address.' },
   { value: 'waitlist', label: 'The waitlist', hint: 'People who joined the waitlist but have no account.' },
@@ -148,7 +149,8 @@ export default function ComposeEmailPageClient() {
   const searchParams = useSearchParams();
   const [prefill] = useState(() => parseComposePrefill(searchParams));
 
-  const [kind, setKind] = useState<AudienceKind>(prefill?.to ? 'person' : 'everyone');
+  const startingKind: AudienceKind = prefill?.to ? 'person' : prefill?.toAll ? 'all' : 'everyone';
+  const [kind, setKind] = useState<AudienceKind>(startingKind);
   const [group, setGroup] = useState<GroupKey>('trial');
   const [days, setDays] = useState(String(DEFAULT_RECENT_DAYS));
   const [personEmail, setPersonEmail] = useState(prefill?.to ?? '');
@@ -159,7 +161,7 @@ export default function ComposeEmailPageClient() {
   const [audienceLoading, setAudienceLoading] = useState(false);
   // The choice as it stands now, for a recount that was not started by a click.
   const choiceRef = useRef<AudienceChoice>({
-    kind: prefill?.to ? 'person' : 'everyone',
+    kind: startingKind,
     group: 'trial',
     days: String(DEFAULT_RECENT_DAYS),
     personEmail: prefill?.to ?? '',
@@ -171,6 +173,7 @@ export default function ComposeEmailPageClient() {
   const [body, setBody] = useState(prefill?.body ?? '');
   const [includeGreeting, setIncludeGreeting] = useState(true);
   const [signOff, setSignOff] = useState(true);
+  const [look, setLook] = useState<AnnouncementLook>(prefill?.look ?? 'note');
 
   const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -262,7 +265,7 @@ export default function ComposeEmailPageClient() {
   const audienceInfo = current?.info ?? null;
   const audienceError = current?.error ?? null;
 
-  const draft = { subject: subject.trim(), body, includeGreeting, signOff };
+  const draft = { subject: subject.trim(), body, includeGreeting, signOff, look };
   const hasDraft = draft.subject.length > 0 && body.trim().length > 0;
   const recipientCount = audienceInfo?.count ?? 0;
   const emailConfigured = overview?.emailConfigured !== false;
@@ -271,7 +274,7 @@ export default function ComposeEmailPageClient() {
   const previewName = audienceInfo?.sample[0]?.name || '';
 
   const handlePreview = useCallback(
-    async (input: { subject: string; body: string; includeGreeting: boolean; signOff: boolean; name: string }) => {
+    async (input: { subject: string; body: string; includeGreeting: boolean; signOff: boolean; look: AnnouncementLook; name: string }) => {
       const seq = ++previewSeq.current;
       setPreviewLoading(true);
       const result = await adminRequest<{ subject: string; html: string }>('/api/admin/emails/preview', {
@@ -282,6 +285,7 @@ export default function ComposeEmailPageClient() {
           body: input.body,
           includeGreeting: input.includeGreeting,
           signOff: input.signOff,
+          look: input.look,
           recipientName: input.name || undefined,
         },
       });
@@ -301,10 +305,10 @@ export default function ComposeEmailPageClient() {
       return;
     }
     const timer = setTimeout(() => {
-      void handlePreview({ subject: previewSubject, body, includeGreeting, signOff, name: previewName });
+      void handlePreview({ subject: previewSubject, body, includeGreeting, signOff, look, name: previewName });
     }, 500);
     return () => clearTimeout(timer);
-  }, [previewReady, previewSubject, body, includeGreeting, signOff, previewName, handlePreview]);
+  }, [previewReady, previewSubject, body, includeGreeting, signOff, look, previewName, handlePreview]);
 
   const handleTest = async () => {
     setFormError(null);
@@ -367,6 +371,7 @@ export default function ComposeEmailPageClient() {
     }
     setSubject('');
     setBody('');
+    setLook('note');
     setPreview(null);
     setTestMessage(null);
     void runSending(result.data.broadcastId);
@@ -580,7 +585,19 @@ export default function ComposeEmailPageClient() {
               onChange={(event) => setSignOff(event.target.checked)}
               className="h-4 w-4 accent-brand"
             />
-            Sign it &ldquo;Oyin, Founder, Urganize&rdquo;
+            {look === 'holiday' ? 'Sign it “Oyin and the Urganize team”' : 'Sign it “Oyin, Founder, Urganize”'}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-content-secondary">
+            <input
+              type="checkbox"
+              checked={look === 'holiday'}
+              onChange={(event) => {
+                setLook(event.target.checked ? 'holiday' : 'note');
+                setConfirming(false);
+              }}
+              className="h-4 w-4 accent-brand"
+            />
+            Holiday card, with the picture on top
           </label>
         </div>
 

@@ -23,7 +23,9 @@ export type Audience =
   | { kind: 'group'; group: Exclude<AudienceGroup, 'recent'> }
   | { kind: 'group'; group: 'recent'; days: number }
   | { kind: 'person'; email: string }
-  | { kind: 'waitlist' };
+  | { kind: 'waitlist' }
+  /** Every account, curators included, plus the waitlist (25 Dec 2026). */
+  | { kind: 'all' };
 
 export const DEFAULT_RECENT_DAYS = 14;
 export const MAX_RECENT_DAYS = 365;
@@ -54,6 +56,8 @@ export function parseAudience(raw: unknown): ParsedAudience {
   switch (input.kind) {
     case 'everyone':
       return { ok: true, audience: { kind: 'everyone' } };
+    case 'all':
+      return { ok: true, audience: { kind: 'all' } };
     case 'waitlist':
       return { ok: true, audience: { kind: 'waitlist' } };
     case 'person': {
@@ -82,6 +86,8 @@ export function describeAudience(audience: Audience): string {
   switch (audience.kind) {
     case 'everyone':
       return 'Everyone with an account';
+    case 'all':
+      return 'Everyone with an account, plus the waitlist';
     case 'waitlist':
       return 'The waitlist (people without an account yet)';
     case 'person':
