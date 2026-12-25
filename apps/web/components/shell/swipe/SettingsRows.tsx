@@ -8,14 +8,11 @@ import { DataExportSection } from '@/components/settings/DataExportSection';
 import { CookiesSection } from '@/components/settings/CookiesSection';
 import { LeaveTeamSection } from '@/components/settings/LeaveTeamSection';
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection';
-import { GoogleVoiceSection } from '@/components/settings/GoogleVoiceSection';
 import { TeamBriefSection } from '@/components/settings/TeamBriefSection';
 import { WhatsappChasingSection } from '@/components/settings/WhatsappChasingSection';
 import { isTeamBriefEnabled } from '@/lib/team-brief';
 import { supabase } from '@/lib/supabase/client';
-import { hasAiConsent } from '@/lib/ai-consent';
 import { useAuthStore } from '@/lib/auth-store';
-import { GOOGLE_VOICE_COPY } from '@/lib/google-voice-consent';
 import { errorMessage } from '@/lib/errors';
 import { pushStatusLabel } from '@/lib/push-status-label';
 import { AccountPhotoSettings } from '@/components/settings/AccountPhotoSettings';
@@ -371,8 +368,6 @@ export function SecurityRows({ openSection }: { openSection?: string | null }) {
 }
 
 export function UrgansRows({ openSection }: { openSection?: string | null }) {
-  // Only somebody who said yes to Google has something to take back (#1724).
-  const googleVoice = useAuthStore((state) => hasAiConsent(state.user?.google_voice_consent_at));
   return (
     <SheetRows
       openSection={openSection}
@@ -382,9 +377,6 @@ export function UrgansRows({ openSection }: { openSection?: string | null }) {
             ? [{ key: 'team-brief', label: 'Teach Chappi about your team', render: () => <TeamBriefSection /> }]
             : []),
           { key: 'chasing', label: 'WhatsApp chasing', render: () => <WhatsappChasingSection /> },
-          ...(googleVoice
-            ? [{ key: 'google-voice', label: GOOGLE_VOICE_COPY.settingsTitle, value: 'On', render: () => <GoogleVoiceSection /> }]
-            : []),
         ],
       ]}
     />

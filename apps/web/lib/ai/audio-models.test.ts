@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -6,7 +8,6 @@ import {
   DEFAULT_TRANSCRIBE_MODEL,
   DEFAULT_TTS_MODEL,
   TRANSCRIBE_BACKUP_MODELS,
-  TRANSCRIBE_GOOGLE_BACKUP,
   realtimeModelForUpstream,
   transcribeModelsFor,
 } from './audio-models';
@@ -21,7 +22,7 @@ describe('the speech models', () => {
   });
 
   it('prices every default speech model, and keeps them out of the chat price table', () => {
-    for (const model of [...TRANSCRIBE_BACKUP_MODELS, TRANSCRIBE_GOOGLE_BACKUP, DEFAULT_TRANSCRIBE_MODEL, DEFAULT_LIVE_TRANSCRIBE_MODEL, DEFAULT_TTS_MODEL, DEFAULT_REALTIME_MODEL]) {
+    for (const model of [...TRANSCRIBE_BACKUP_MODELS, DEFAULT_TRANSCRIBE_MODEL, DEFAULT_LIVE_TRANSCRIBE_MODEL, DEFAULT_TTS_MODEL, DEFAULT_REALTIME_MODEL]) {
       expect(AUDIO_MODEL_PRICES[model], model).toBeDefined();
       // A speech model priced as a chat model could be charged as a chat turn.
       expect(MODEL_PRICES[model], model).toBeUndefined();
@@ -29,24 +30,27 @@ describe('the speech models', () => {
   });
 
   it('backs dictation up with other models, the configured one first and never twice', () => {
-    for (const first of TRANSCRIBE_BACKUP_MODELS) {
-      const models = transcribeModelsFor(first).open;
+    for (const first of [...TRANSCRIBE_BACKUP_MODELS, 'someone/else']) {
+      const models = transcribeModelsFor(first);
       expect(models[0]).toBe(first);
       expect(new Set(models).size).toBe(models.length);
       expect(models.length).toBeGreaterThan(1);
     }
   });
 
-  // Any other company may hear a clip only after the person says yes
-  // (lib/google-voice-consent.ts), whoever the env var names.
-  it('asks another company only with permission, even when an env var puts it first', () => {
-    for (const first of [...TRANSCRIBE_BACKUP_MODELS, 'someone/else']) {
-      const { open, withPermission } = transcribeModelsFor(first);
-      for (const model of open) expect(model).toMatch(/^openai\//);
-      for (const model of withPermission) expect(model).not.toMatch(/^openai\//);
-      expect(withPermission).toContain(TRANSCRIBE_GOOGLE_BACKUP);
+  // Nobody is asked before a clip goes to a backup, so every company that can
+  // hear one has to be on the public pages that say who does.
+  it('uses only companies the public pages name', () => {
+    const site = join(__dirname, '../../../homepage/app');
+    const list = readFileSync(join(site, 'subprocessors/page.tsx'), 'utf8');
+    const privacy = readFileSync(join(site, 'privacy/page.tsx'), 'utf8');
+    const names: Record<string, string> = { openai: 'OpenAI', google: 'Google' };
+    for (const model of TRANSCRIBE_BACKUP_MODELS) {
+      const name = names[model.split('/')[0]];
+      expect(name, model).toBeDefined();
+      expect(list).toContain(`${name}, through the RodiumAi gateway`);
     }
-    expect(transcribeModelsFor('someone/else').withPermission[0]).toBe('someone/else');
+    expect(privacy).toContain('turned into text by OpenAI or Google');
   });
 
   it('names the realtime model the way each upstream expects it', () => {

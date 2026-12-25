@@ -7,7 +7,6 @@
 // The clip is streamed through and NEVER stored: no storage write, no insert.
 
 import { transcribeModelsFor } from '@/lib/ai/audio-models';
-import { GOOGLE_VOICE_CONSENT_CODE, GOOGLE_VOICE_CONSENT_STATUS, GOOGLE_VOICE_COPY } from '@/lib/google-voice-consent';
 import { parseTranscription } from '@/lib/urgans-voice';
 
 /** The time for one clip, however many models it takes. */
@@ -23,12 +22,7 @@ export type TranscriptionConfig = { apiKey: string; model: string; baseURL: stri
 
 export type TranscriptionResult =
   | { ok: true; text: string; rawBody: unknown; model: string }
-  | { ok: false; status: number; error: string; code?: typeof GOOGLE_VOICE_CONSENT_CODE };
-
-/** The body a route sends for a failure. The code is what makes the browser ask about Google. */
-export function transcriptionFailureBody(result: { error: string; code?: string }): { error: string; code?: string } {
-  return result.code ? { error: result.error, code: result.code } : { error: result.error };
-}
+  | { ok: false; status: number; error: string };
 
 /** The gateway's reason for a refusal, short enough to log and without our key. */
 async function readReason(response: Response, apiKey: string): Promise<string> {
@@ -41,17 +35,12 @@ async function readReason(response: Response, apiKey: string): Promise<string> {
  * shape) and read the text back. When a model fails, the next one is asked
  * (transcribeModelsFor), all inside one time budget. `model` is the one that
  * answered. Never throws.
- *
- * Another company's model is asked only when every OpenAI one has failed and
- * `mayUseGoogle` says yes. It is read at that point and not before, so a clip
- * OpenAI answers costs no database read. No answer means no.
  */
 export async function requestTranscription(input: {
   config: TranscriptionConfig;
   file: File;
   hint?: string | null;
   timeoutMs?: number;
-  mayUseGoogle: () => Promise<boolean>;
 }): Promise<TranscriptionResult> {
   const { config, file } = input;
   const hint = typeof input.hint === 'string' ? input.hint.trim() : '';
@@ -62,21 +51,7 @@ export async function requestTranscription(input: {
     error: 'Voice hit an error. Try again later, or type instead.',
   };
 
-  const { open, withPermission } = transcribeModelsFor(config.model);
-  let allowed = false;
-
-  for (const [index, model] of [...open, ...withPermission].entries()) {
-    if (withPermission.includes(model) && !allowed) {
-      allowed = await input.mayUseGoogle().catch(() => false);
-      if (!allowed) {
-        return {
-          ok: false,
-          status: GOOGLE_VOICE_CONSENT_STATUS,
-          error: GOOGLE_VOICE_COPY.refused,
-          code: GOOGLE_VOICE_CONSENT_CODE,
-        };
-      }
-    }
+  for (const [index, model] of transcribeModelsFor(config.model).entries()) {
     const timeLeft = deadline - Date.now();
     if (index > 0 && timeLeft < MIN_ATTEMPT_MS) break;
 
