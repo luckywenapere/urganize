@@ -1,4 +1,4 @@
-import { INTERVAL_MONTHS, type BillingInterval } from '@urganize/pricing';
+import { INTERVAL_MONTHS, usdCentsToKoboEquivalent, type BillingInterval } from '@urganize/pricing';
 
 // The admin margin view's arithmetic (founder, 2026-10-22). Pure, every number
 // kobo, so the page and the tests read one set of rules. Estimates, labelled as
@@ -34,6 +34,8 @@ const CARD_CAP_KOBO = 2_000_00; // ₦2,000
 const TRANSFER_PERCENT_BPS = 100; // 1%
 const TRANSFER_CAP_KOBO = 300_00; // ₦300
 const BACHS_PERCENT_BPS = 500; // 5%
+const BACHS_DOLLAR_PERCENT_BPS = 650; // 6.5%
+const BACHS_DOLLAR_FLAT_CENTS = 40;
 
 /** Paystack's fee on one payment, kobo, from its published local price.
  *  'other' is priced as a card, the dearer of the two, so the estimate never
@@ -50,13 +52,14 @@ export function estimatePaystackFeeKobo(
   // Naira payment is priced at 5%, above all of those, so the estimate never
   // flatters the margin.
   //
-  // A dollar card costs us nothing (2026-11-14, #1276). Our Bachs account is
-  // set to "Customer pays fees": Bachs adds its fee (5% + $0.40, plus 1.5% for
-  // a card issued outside the US) on top of our price and the whole price
-  // reaches us. Measured in sandbox: a $9.00 plan charged the card $9.85 and
-  // settled $9.00. If that Bachs setting ever changes, this is 6.5% + $0.40.
+  // A dollar card is 5% + $0.40, plus 1.5% for a card issued outside the US.
+  // Since #1837 our Bachs account pays that fee out of the price, so prices are
+  // all in. Before it the customer paid it on top (#1276), so a dollar payment
+  // from before the change reads a little low here.
   // Naira payments through Bachs were not measured, so they keep the 5%.
-  if (channel === 'bachs' && options.dollars) return 0;
+  if (channel === 'bachs' && options.dollars) {
+    return Math.round((amount * BACHS_DOLLAR_PERCENT_BPS) / 10_000) + usdCentsToKoboEquivalent(BACHS_DOLLAR_FLAT_CENTS);
+  }
   if (channel === 'bachs') return Math.round((amount * BACHS_PERCENT_BPS) / 10_000);
   if (channel === 'transfer') {
     return Math.min(TRANSFER_CAP_KOBO, Math.round((amount * TRANSFER_PERCENT_BPS) / 10_000));

@@ -2,7 +2,7 @@
 //
 // Two sets live behind this door and call sites cannot tell them apart:
 //
-//   HOUSE (41) — Urganize's own marks, drawn in the Adinkra/Kuba voice of
+//   HOUSE (42) — Urganize's own marks, drawn in the Adinkra/Kuba voice of
 //   the brand's textile reference. See ./house.tsx for the four rules that
 //   decide what belongs, and for the two directions that were drawn, tested at
 //   real icon size, and rejected on evidence.
@@ -44,7 +44,7 @@ export {
   CalendarDays, Check, CheckCircle2, ChevronDown,
   ChevronRight, ClipboardList, Copy, Download,
   ExternalLink, Inbox, ListMusic, Loader2,
-  Lock, Mail, MessageCircle, Music,
+  Lock, Mail, MessageCircle, Music, Phone,
   Plus, Radio, RefreshCw, RotateCcw,
   Search, Sparkles, Trash2, Upload,
   Users, X,
@@ -97,7 +97,7 @@ export {
   Newspaper, PanelLeftClose, PanelLeftOpen,
   // Brand colors (2026-09-24): the share sheet's link to Settings.
   Palette,
-  PartyPopper, Pencil, Phone, PiggyBank, Pin,
+  PartyPopper, Pencil, PiggyBank, Pin,
   Plug, Rocket, Send, Share,
   Share2, ShieldCheck, Slash, SlidersHorizontal, Smartphone,
   Smile, Square, ThumbsDown, ThumbsUp, TrendingUp,

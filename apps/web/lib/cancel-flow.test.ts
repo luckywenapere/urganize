@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PREVIOUS_PRICE_LIST_VERSION } from '@urganize/pricing';
 import {
   CANCEL_DISCOUNT_BONUS_DAYS,
   CANCEL_REASONS,
@@ -264,28 +265,35 @@ describe('budget bands', () => {
 describe('matchBudgetOffer', () => {
   const codes = { PAYSTACK_PLAN_PRO_RETENTION_25000: 'PLN_p25', PAYSTACK_PLAN_PRO_RETENTION_35000: 'PLN_p35' };
 
+  // Teams that paid before the 2026-12-25 reprice, which is everyone paying today.
+  const priceList = PREVIOUS_PRICE_LIST_VERSION;
+
+  it('offers a team on the new list the new prices', () => {
+    expect(matchBudgetOffer({ tier: 'manager', band: 'low', planCodes: {} })).toEqual({ kind: 'switch_plan', tier: 'solo', price: 5_300 });
+  });
+
   it('the lowest band offers the dearest cheaper plan that fits', () => {
-    expect(matchBudgetOffer({ tier: 'manager', band: 'low', planCodes: {} })).toEqual({
+    expect(matchBudgetOffer({ tier: 'manager', band: 'low', planCodes: {}, priceList })).toEqual({
       kind: 'switch_plan',
       tier: 'solo',
       price: 5_000,
     });
     // Pro at ₦40,000 (2026-11-07) has a lowest band under ₦20,000, so Manager
     // at ₦15,000 is the dearest cheaper plan that fits.
-    expect(matchBudgetOffer({ tier: 'pro', band: 'low', planCodes: {} })).toEqual({
+    expect(matchBudgetOffer({ tier: 'pro', band: 'low', planCodes: {}, priceList })).toEqual({
       kind: 'switch_plan',
       tier: 'manager',
       price: 15_000,
     });
     // Label at ₦100,000 has a lowest band under ₦45,000, so Pro at ₦40,000 fits.
-    expect(matchBudgetOffer({ tier: 'label', band: 'low', planCodes: {} })).toEqual({
+    expect(matchBudgetOffer({ tier: 'label', band: 'low', planCodes: {}, priceList })).toEqual({
       kind: 'switch_plan',
       tier: 'pro',
       price: 40_000,
     });
-    expect(matchBudgetOffer({ tier: 'solo', band: 'low', planCodes: {} })).toBeNull();
+    expect(matchBudgetOffer({ tier: 'solo', band: 'low', planCodes: {}, priceList })).toBeNull();
     // Solo Plus at ₦12,000 has a lowest band under ₦5,000, so Solo fits.
-    expect(matchBudgetOffer({ tier: 'solo_plus', band: 'low', planCodes: {} })).toEqual({
+    expect(matchBudgetOffer({ tier: 'solo_plus', band: 'low', planCodes: {}, priceList })).toEqual({
       kind: 'switch_plan',
       tier: 'solo',
       price: 5_000,
@@ -293,24 +301,24 @@ describe('matchBudgetOffer', () => {
   });
 
   it('middle and top bands keep the plan at the band price for 3 months', () => {
-    expect(matchBudgetOffer({ tier: 'pro', band: 'mid', planCodes: codes })).toEqual({
+    expect(matchBudgetOffer({ tier: 'pro', band: 'mid', planCodes: codes, priceList })).toEqual({
       kind: 'discounted_plan',
       tier: 'pro',
       price: 25_000,
       months: RETENTION_OFFER_MONTHS,
       planCode: 'PLN_p25',
     });
-    expect(matchBudgetOffer({ tier: 'pro', band: 'high', planCodes: codes })?.price).toBe(35_000);
+    expect(matchBudgetOffer({ tier: 'pro', band: 'high', planCodes: codes, priceList })?.price).toBe(35_000);
   });
 
   it('hides a discounted offer whose Paystack plan is not configured', () => {
-    expect(matchBudgetOffer({ tier: 'manager', band: 'mid', planCodes: {} })).toBeNull();
+    expect(matchBudgetOffer({ tier: 'manager', band: 'mid', planCodes: {}, priceList })).toBeNull();
     expect(matchBudgetOffer({ tier: 'label', band: 'high', planCodes: { PAYSTACK_PLAN_LABEL_RETENTION_90000: '  ' } })).toBeNull();
   });
 
   it('names the env vars the setup needs', () => {
     expect(retentionPlanEnvVar('manager', 15000)).toBe('PAYSTACK_PLAN_MANAGER_RETENTION_15000');
-    expect(allRetentionPlanEnvVars().map((row) => row.envVar)).toEqual([
+    expect(allRetentionPlanEnvVars(priceList).map((row) => row.envVar)).toEqual([
       'PAYSTACK_PLAN_SOLO_RETENTION_3500',
       'PAYSTACK_PLAN_SOLO_RETENTION_4500',
       'PAYSTACK_PLAN_SOLO_PLUS_RETENTION_8000',

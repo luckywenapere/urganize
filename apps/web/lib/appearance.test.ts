@@ -85,6 +85,8 @@ describe('wallpaperForEveryone', () => {
     // The song a curator was pitched (#1501).
     for (const path of ['/song/abc123', '/song']) expect(wallpaperForEveryone(path)).toBe(true);
     expect(wallpaperForEveryone('/songs')).toBe(false);
+    // Paying (#1837).
+    for (const path of ['/checkout', '/checkout/welcome', '/payment/callback']) expect(wallpaperForEveryone(path)).toBe(true);
     // Sign-in and onboarding (#1512).
     for (const path of ['/login', '/login/', '/login/forgot-password', '/signup', '/signup/']) expect(wallpaperForEveryone(path)).toBe(true);
   });

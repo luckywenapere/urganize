@@ -76,31 +76,31 @@ describe('checkout intent', () => {
 
 describe('amounts come from the pricing package', () => {
   it('Manager', () => {
-    expect(periodAmount('manager', 'monthly')).toBe(15_000);
+    expect(periodAmount('manager', 'monthly')).toBe(16_100);
     // No first-month price since 2026-11-07.
-    expect(periodAmount('manager', 'monthly', 1)).toBe(15_000);
-    expect(periodAmount('manager', 'semiannual')).toBe(75_000);
-    expect(periodAmount('manager', 'annual')).toBe(150_000);
+    expect(periodAmount('manager', 'monthly', 1)).toBe(16_100);
+    expect(periodAmount('manager', 'semiannual')).toBe(80_500);
+    expect(periodAmount('manager', 'annual')).toBe(161_000);
   });
 
   it('Pro', () => {
-    expect(periodAmount('pro', 'monthly')).toBe(40_000);
-    expect(periodAmount('pro', 'annual')).toBe(400_000);
+    expect(periodAmount('pro', 'monthly')).toBe(41_300);
+    expect(periodAmount('pro', 'annual')).toBe(413_000);
   });
 
   it('Solo', () => {
-    expect(periodAmount('solo', 'monthly')).toBe(5_000);
-    expect(periodAmount('solo', 'monthly', 1)).toBe(5_000);
-    expect(periodAmount('solo', 'semiannual')).toBe(25_000);
-    expect(periodAmount('solo', 'annual')).toBe(50_000);
+    expect(periodAmount('solo', 'monthly')).toBe(5_300);
+    expect(periodAmount('solo', 'monthly', 1)).toBe(5_300);
+    expect(periodAmount('solo', 'semiannual')).toBe(26_500);
+    expect(periodAmount('solo', 'annual')).toBe(53_000);
   });
 
   it('says the price and the saving plainly', () => {
-    expect(periodHeadline('manager', 'monthly')).toBe('₦15,000 a month');
-    expect(periodHeadline('solo', 'monthly', 1)).toBe('₦5,000 a month');
+    expect(periodHeadline('manager', 'monthly')).toBe('₦16,100 a month');
+    expect(periodHeadline('solo', 'monthly', 1)).toBe('₦5,300 a month');
     expect(introSubline('solo', 'monthly', 1)).toBeNull();
-    expect(periodHeadline('manager', 'semiannual')).toBe('₦75,000 for 6 months');
-    expect(periodHeadline('pro', 'annual')).toBe('₦400,000 a year');
+    expect(periodHeadline('manager', 'semiannual')).toBe('₦80,500 for 6 months');
+    expect(periodHeadline('pro', 'annual')).toBe('₦413,000 a year');
     expect(periodSaving('semiannual')).toBe('One month free');
     expect(periodSaving('monthly')).toBeNull();
   });

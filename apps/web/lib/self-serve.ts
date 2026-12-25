@@ -9,6 +9,8 @@
 import {
   INTRO_MONTHS,
   PRICING_TIERS,
+  PRICE_LIST_VERSION,
+  type PriceListVersion,
   getChargePrice,
   getIntroPrice,
   DISTRIBUTION_REQUIRES_PREPAY,
@@ -105,11 +107,12 @@ export function periodAmount(
   plan: CheckoutPlan,
   period: BillingInterval,
   introMonthsLeft = 0,
-  currency: PricingCurrencyCode = 'NGN'
+  currency: PricingCurrencyCode = 'NGN',
+  priceList: PriceListVersion = PRICE_LIST_VERSION
 ): number | null {
   // Dollars (#1120) have no starting price: the fixed dollar price from day one.
   if (currency === 'USD') return getTierPriceUsd(plan, period)?.amount ?? null;
-  return getChargePrice(plan, period, introMonthsLeft)?.amount ?? null;
+  return getChargePrice(plan, period, introMonthsLeft, priceList)?.amount ?? null;
 }
 
 /** "₦30,000" or "$28": an amount in the payer's currency. */
@@ -138,9 +141,10 @@ export function periodHeadline(
   plan: CheckoutPlan,
   period: BillingInterval,
   introMonthsLeft = 0,
-  currency: PricingCurrencyCode = 'NGN'
+  currency: PricingCurrencyCode = 'NGN',
+  priceList: PriceListVersion = PRICE_LIST_VERSION
 ): string {
-  const amount = periodAmount(plan, period, introMonthsLeft, currency);
+  const amount = periodAmount(plan, period, introMonthsLeft, currency, priceList);
   if (amount === null) return '';
   const naira = formatPrice(amount, currency);
   if (period === 'semiannual') return `${naira} for 6 months`;
@@ -426,15 +430,17 @@ export function offersSetupCall(plan: string | null | undefined): boolean {
 
 export const SELF_SERVE_COPY = {
   cardFine: 'Paystack handles the payment. Cancel anytime in Settings.',
+  bachsFine: 'Nothing is added on top. You pick how to pay next, and we remind you before it ends.',
   transferFine: 'Transfer from any bank app. It confirms by itself.',
   transferWaiting: 'Waiting for your transfer. This page updates by itself.',
   transferKeep: 'This number is yours. Save it as a beneficiary and use it for every renewal.',
   transferWrong: 'Wrong amount? Send the difference to the same number.',
-  successTitle: "You're in.",
+  successTitle: "You're in",
   pendingTitle: 'Confirming your payment.',
   pendingBody: "This usually takes a few seconds. You can close this page; we'll email you when it's done.",
-  failedTitle: "Payment didn't go through.",
+  failedTitle: "That didn't go through",
   failedBody: "Your card wasn't charged. Nothing is lost.",
+  failedBachsBody: "We have no payment from you yet. If your bank took the money, call me and I'll sort it out.",
   finishTitle: 'Finish setting up.',
   signupTitle: 'Create your account, then pay.',
 } as const;

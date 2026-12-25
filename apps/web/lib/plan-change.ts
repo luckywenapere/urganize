@@ -1,6 +1,7 @@
 import {
   getTier,
   getTierPrice,
+  priceListForAmount,
   isPricingTierId,
   type BillingInterval,
   type PricingTierId,
@@ -151,17 +152,18 @@ export function isGrandfatheredRate(input: {
   /** subscriptions.amount, in kobo. */
   paidMinorUnit: number | null | undefined;
 }): boolean {
-  const listed = isPricingTierId(input.plan)
-    ? (getTierPrice(input.plan, input.interval)?.minorUnit ?? null)
-    : null;
   // No list price to compare against: a sales-led tier, a legacy id, or an
   // interval we no longer sell. Every one of those is a conversation anyway.
-  if (listed === null) return true;
+  if (!isPricingTierId(input.plan)) return true;
 
   const paid = Number(input.paidMinorUnit);
   if (!Number.isFinite(paid) || paid <= 0) return true;
 
-  return paid !== listed;
+  // The list before the 2026-12-25 reprice still counts: those teams keep it.
+  return (
+    paid !== getTierPrice(input.plan, input.interval)?.minorUnit &&
+    priceListForAmount(input.plan, input.interval, paid) === null
+  );
 }
 
 /** Whole days between now and the period end, floored at zero. */
@@ -255,8 +257,10 @@ export function quotePlanChange(input: {
     return { kind: 'refused', reason: 'grandfathered_rate' };
   }
 
-  const currentPrice = getTierPrice(current, interval)?.minorUnit ?? null;
-  const targetPrice = getTierPrice(target, interval)?.minorUnit ?? null;
+  // Both plans are priced on the list this team pays on.
+  const list = priceListForAmount(current, interval, Number(input.currentPaidMinorUnit)) ?? undefined;
+  const currentPrice = getTierPrice(current, interval, list)?.minorUnit ?? null;
+  const targetPrice = getTierPrice(target, interval, list)?.minorUnit ?? null;
   if (currentPrice === null || targetPrice === null) {
     return { kind: 'refused', reason: 'sales_led_target' };
   }
