@@ -10,22 +10,20 @@ import { useSwipeNavStore } from '@/stores/useSwipeNavStore';
  * The swipe navigation's bottom sheet (URG-380): the same slide and scrim as
  * the old More sheet (morph-sheet, lib/morph.ts), a grab handle, and while it
  * is open the pager is frozen (no paging behind a sheet). On a desktop the
- * avatar menu is a popover instead (AvatarMenu); the sessions and connections
- * sheets centre as a card from sm up.
+ * avatar menu is a popover instead (AvatarMenu); every other sheet centres as a
+ * card from sm up. Never hide one by screen size: a sheet that is open but not
+ * drawn is a button that does nothing (#1795).
  */
 export function SwipeSheet({
   open,
   label,
   onClose,
   children,
-  desktop = 'card',
 }: {
   open: boolean;
   label: string;
   onClose: () => void;
   children: ReactNode;
-  /** 'card': a centred card from sm up. 'phone': phones only (lg:hidden). */
-  desktop?: 'card' | 'phone';
 }) {
   const presence = usePresence(open);
   const lock = useSwipeNavStore((state) => state.lock);
@@ -39,7 +37,7 @@ export function SwipeSheet({
 
   return createPortal(
     <div
-      className={`morph-presence fixed inset-0 z-[170] ${desktop === 'phone' ? 'lg:hidden' : ''}`}
+      className="morph-presence fixed inset-0 z-[170]"
       data-state={presence.closing ? 'closed' : 'open'}
       data-swipe-sheet
     >
@@ -53,11 +51,7 @@ export function SwipeSheet({
       <DialogPanel
         label={label}
         onClose={onClose}
-        className={`morph-sheet absolute inset-x-0 bottom-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-1rem)] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-stroke-default bg-bg-surface px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_40px_rgba(0,0,0,0.25)] ${
-          desktop === 'card'
-            ? 'sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:w-[26rem] sm:rounded-[24px] sm:border sm:border-stroke-default'
-            : ''
-        }`}
+        className="morph-sheet absolute inset-x-0 bottom-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-1rem)] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-stroke-default bg-bg-surface px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_40px_rgba(0,0,0,0.25)] sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:w-[26rem] sm:rounded-[24px] sm:border sm:border-stroke-default"
       >
         <div className="mx-auto mb-3.5 h-[5px] w-10 shrink-0 rounded-full bg-content-primary/20 sm:hidden" aria-hidden="true" />
         {children}
