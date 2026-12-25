@@ -8,8 +8,7 @@ import {
   transcriptionMetadata,
   validateVoiceClip,
 } from '@/lib/urgans-voice';
-import { hasGoogleVoiceConsent } from '@/lib/google-voice-consent-server';
-import { requestTranscription, transcriptionFailureBody } from '@/lib/voice-transcribe-server';
+import { requestTranscription } from '@/lib/voice-transcribe-server';
 import {
   createAdminClient,
   isNotesFeatureEnabled,
@@ -65,14 +64,8 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const result = await requestTranscription({
-    config,
-    file,
-    hint: null,
-    timeoutMs: TRANSCRIBE_TIMEOUT_MS,
-    mayUseGoogle: () => hasGoogleVoiceConsent(adminClient, auth.user.id),
-  });
-  if (!result.ok) return NextResponse.json(transcriptionFailureBody(result), { status: result.status });
+  const result = await requestTranscription({ config, file, hint: null, timeoutMs: TRANSCRIBE_TIMEOUT_MS });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
 
   if (team.primaryWorkspaceId) {
     await logBillingEvent(adminClient, {

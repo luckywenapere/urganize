@@ -173,11 +173,6 @@ const AiConsentSheet = dynamic(
   () => import('@/components/ai/AiConsentSheet').then((m) => m.AiConsentSheet),
   { ssr: false }
 );
-// Asked only when OpenAI is down and a recording needs Google (#1724).
-const GoogleVoiceSheet = dynamic(
-  () => import('@/components/ai/GoogleVoiceSheet').then((m) => m.GoogleVoiceSheet),
-  { ssr: false }
-);
 const ShareSheet = dynamic(
   () => import('@/components/share/ShareSheet').then((m) => m.ShareSheet),
   { ssr: false }
@@ -671,7 +666,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           server refusal on any screen can open it; the component renders
           nothing unless the feature is on and something asked. */}
       {isAuthenticated && !isAuthLoading ? <AiConsentSheet /> : null}
-      {isAuthenticated && !isAuthLoading ? <GoogleVoiceSheet /> : null}
       {/* Share to socials. Same gate as the intake above: a rollout to share
           only exists for a signed-in team, on a page with app chrome, and
           showWorkspaceChrome already excludes a curator-only account. */}

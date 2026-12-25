@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabase/client';
 import { isBrowserOnline } from '@/lib/offline/status';
 import { ensureAiConsent } from '@/stores/useAiConsentStore';
 import { captureAnalyticsEvent } from '@/lib/analytics';
-import { postVoiceClip } from '@/lib/voice-clip-client';
 import {
   MAX_VOICE_CLIP_SECONDS,
   buildTranscriptionPrompt,
@@ -134,7 +133,11 @@ export function useVoiceInput(options: {
       const hint = buildTranscriptionPrompt(hints);
       if (hint) form.append('hint', hint);
 
-      const response = await postVoiceClip(endpoint, token, form);
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
       const data = (await response.json().catch(() => null)) as
         | { text?: string; error?: string; audioPath?: string | null; seconds?: number | null }
         | null;

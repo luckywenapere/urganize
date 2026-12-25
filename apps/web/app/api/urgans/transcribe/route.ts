@@ -5,8 +5,7 @@ import { requireUrgansAccess } from '@/app/api/_shared/urgans-access';
 import { getTranscriptionConfig, isChappiEnabled, isUrgansVoiceEnabled } from '@/lib/chappi/config';
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
 import { countBillingEventsSince, logBillingEvent } from '@/lib/billing-events-server';
-import { hasGoogleVoiceConsent } from '@/lib/google-voice-consent-server';
-import { requestTranscription, transcriptionFailureBody } from '@/lib/voice-transcribe-server';
+import { requestTranscription } from '@/lib/voice-transcribe-server';
 import {
   VOICE_DAILY_CAP,
   parseTranscriptionSeconds,
@@ -103,10 +102,9 @@ export async function POST(request: NextRequest) {
     file,
     hint: typeof hint === 'string' ? hint : null,
     timeoutMs: TRANSCRIBE_TIMEOUT_MS,
-    mayUseGoogle: () => hasGoogleVoiceConsent(adminClient, auth.user.id),
   });
   if (!result.ok) {
-    return NextResponse.json(transcriptionFailureBody(result), { status: result.status });
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
   const { text, rawBody } = result;
 

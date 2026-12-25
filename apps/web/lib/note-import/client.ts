@@ -1,7 +1,6 @@
 // Bring your notes: the browser's calls to the two AI routes. Kept out of the
 // dialog so the dialog stays about screens.
 
-import { postVoiceClip } from '@/lib/voice-clip-client';
 import { PHOTO_MAX_BYTES } from './photo';
 import { SORT_BATCH_SIZE, applySort, toSortRequestItems, type AppliedSort, type SortResult } from './ai-sort';
 import type { ImportItem } from './build';
@@ -90,7 +89,11 @@ export async function readVoiceText(file: File, token: string): Promise<PhotoRea
   const form = new FormData();
   form.append('file', normalizeVoiceFile(file));
   try {
-    const response = await postVoiceClip('/api/notes/import/voice', token, form);
+    const response = await fetch('/api/notes/import/voice', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
     const payload = (await response.json().catch(() => null)) as { text?: string; error?: string } | null;
     if (!response.ok || typeof payload?.text !== 'string') {
       return { ok: false, error: payload?.error || 'Could not read that voice note. Try another one.' };

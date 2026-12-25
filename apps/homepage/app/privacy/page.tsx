@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 // Keep this date REAL. It only moves when the policy text actually changes —
 // never wire it to new Date() (the old version did, which made the policy
 // claim it was updated every day).
-const LAST_UPDATED = "December 24, 2026";
+const LAST_UPDATED = "December 25, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.co?subject=Privacy%20question%20-%20Urganize";
@@ -221,11 +221,12 @@ export default function PrivacyPolicy() {
                 never sent.
               </p>
               <p>
-                If you talk to AI instead of typing, the voice clip is sent
-                to the same AI provider to turn into text, and the clip is not
-                stored. If that provider is down, we ask you first before
-                sending the clip to Google instead. The text lands in the message box for you to read and
-                edit before anything is sent.
+                If you talk to Chappi instead of typing, your recording is
+                turned into text by OpenAI or Google, and the clip is not
+                stored. The text lands in the message box for you to read and
+                edit before anything is sent. Voice notes you record elsewhere
+                in Urganize are turned into text the same way, and may be kept
+                so your team can play them back.
               </p>
               <p>
                 We do not use your content to train AI models, and we use

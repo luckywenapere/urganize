@@ -205,9 +205,6 @@ export type Profile = {
   /** When this person agreed to send their words to our AI partners
    * (lib/ai-consent.ts). Null or absent = not agreed. */
   ai_consent_at?: string | null;
-  /** When this person agreed that Google may turn their voice into text
-   * (lib/google-voice-consent.ts). Null or absent = not agreed. */
-  google_voice_consent_at?: string | null;
   created_at: string;
   updated_at: string;
   is_subscribed?: boolean; 

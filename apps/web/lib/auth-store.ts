@@ -487,8 +487,6 @@ interface AuthState {
   updateProfileName: (name: string) => Promise<void>;
   updateAskAfterTasks: (enabled: boolean) => Promise<void>;
   updateAiConsent: (agreed: boolean) => Promise<void>;
-  /** May Google hear a voice clip when OpenAI is down (#1724). */
-  updateGoogleVoiceConsent: (agreed: boolean) => Promise<void>;
   updateMotivationalNudges: (enabled: boolean) => Promise<void>;
   /** The morning brief's off switch (#1207). */
   updateMorningBrief: (enabled: boolean) => Promise<void>;
@@ -1150,25 +1148,6 @@ export const useAuthStore = create<AuthState>()(
         const { data: updatedProfile, error } = await supabase
           .from('profiles')
           .update({ ai_consent_at: agreed ? now : null, updated_at: now })
-          .eq('id', currentUser.id)
-          .select('*')
-          .single();
-
-        if (error) {
-          throw new Error(handleSupabaseError(error));
-        }
-
-        set({ user: profileFromRow(updatedProfile), error: null });
-      },
-
-      updateGoogleVoiceConsent: async (agreed: boolean) => {
-        const currentUser = get().user;
-        if (!currentUser) throw new Error('User not found');
-
-        const now = new Date().toISOString();
-        const { data: updatedProfile, error } = await supabase
-          .from('profiles')
-          .update({ google_voice_consent_at: agreed ? now : null, updated_at: now })
           .eq('id', currentUser.id)
           .select('*')
           .single();

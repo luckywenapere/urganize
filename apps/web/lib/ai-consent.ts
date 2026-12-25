@@ -55,7 +55,7 @@ export const AI_CONSENT_COPY = {
   intro:
     'AI chat, voice, drop planning and status updates use AI from outside companies.',
   sends:
-    'When you use them, Urganize sends the words you type or say, and details of the drops you ask about, to our AI partners. Today that is OpenAI, through a service called RodiumAi.',
+    'When you use them, Urganize sends the words you type or say, and details of the drops you ask about, to our AI partners. Today that is OpenAI, and Google for voice, through a service called RodiumAi.',
   limits:
     'They use it only to answer you, and they do not train their models on it. Your uploaded files are never sent.',
   choice: 'You can say no. The rest of Urganize works without AI. You can change this any time in Settings.',
