@@ -201,6 +201,20 @@ describe('summarizeBilling', () => {
     expect(result.cta).toBe('change');
   });
 
+  it('promises no end date while the plan waits for its first use', () => {
+    const result = summarizeBilling(
+      snapshot({
+        accountStatus: 'paid',
+        plan: 'solo',
+        expiresAt: '2027-02-01T12:00:00.000Z',
+        planStartsAt: '2027-01-01T12:00:00.000Z',
+      })
+    );
+    expect(result.details).toEqual([
+      'Your time starts when you first use it, or on January 1, 2027 if that comes first.',
+    ]);
+  });
+
   it('says "Active until", never "Renews" — renewal is not knowable from this snapshot', () => {
     const result = summarizeBilling(
       snapshot({ accountStatus: 'paid', plan: 'annual', expiresAt: '2027-08-13T00:00:00.000Z' })

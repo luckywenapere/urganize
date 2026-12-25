@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.337.0",
+    date: "December 25, 2026",
+    title: "Your time starts when you do",
+    tag: "Account",
+    listed: false,
+    highlights: [
+      "Buy a plan now and your time starts when you first use it, or 7 days after you pay, whichever comes first.",
+    ],
+  },
+  {
     version: "1.336.2",
     listed: false,
     date: "December 25, 2026",

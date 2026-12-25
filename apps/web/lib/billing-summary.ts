@@ -32,6 +32,8 @@ export type BillingSnapshot = {
    *  Naming it out loud is the point, because a team that asked to move down and
    *  then sees their old plan name would reasonably think the request was lost. */
   pendingPlan?: string | null;
+  /** Bought but not used yet: when the plan starts by itself (lib/plan-start.ts). */
+  planStartsAt?: string | null;
 };
 
 /** Which exit to offer. `null` means offer none.
@@ -89,6 +91,13 @@ export function formatBillingDate(value: string | null): string | null {
     day: 'numeric',
     year: 'numeric',
   });
+}
+
+/** "Your time starts when you first use it, or on January 1, 2027 if that comes
+ * first." Null when the plan is not waiting for its first use. */
+export function planStartLine(planStartsAt: string | null | undefined): string | null {
+  const date = formatBillingDate(planStartsAt ?? null);
+  return date ? `Your time starts when you first use it, or on ${date} if that comes first.` : null;
 }
 
 /**
@@ -308,6 +317,9 @@ export function summarizeBilling(
       // A pause is a cancel with a return date: say the return date.
       details.push(`Paused until ${pausedUntil}.`);
       if (expires) details.push(`You can keep working until ${expires}.`);
+    } else if (planStartLine(snapshot.planStartsAt) && snapshot.rawStatus !== 'cancelled') {
+      // The end date moves with the start, so no end date is promised yet.
+      details.push(planStartLine(snapshot.planStartsAt)!);
     } else if (expires) {
       details.push(
         snapshot.rawStatus === 'cancelled'

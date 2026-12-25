@@ -287,6 +287,7 @@ export async function GET(request: NextRequest) {
     paidAt: snapshot.paidAt,
     pendingPlan: snapshot.pendingPlan,
     lifetime: snapshot.lifetime === true,
+    planStartsAt: snapshot.planStartsAt ?? null,
     cardTrialRequired: cardTrialFacts.required,
     addCardRequired: await computeAddCardRequired(request, auth.user.id, auth.supabaseUrl, snapshot),
     onboardingCompleted: cardTrialFacts.onboardingCompleted,

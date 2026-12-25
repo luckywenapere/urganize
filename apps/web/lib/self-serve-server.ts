@@ -13,7 +13,8 @@ import { getChargePrice, getIntroPrice, isBillingInterval, isPricingTierId, isSe
 import { consumeClearance } from '@/lib/call-led-server';
 import { isMissingColumnError } from '@/lib/billing-schema';
 import { approveUser } from '@/lib/access-gate-server';
-import { advancePeriodEnd, type RecurringPlanId } from '@/lib/billing-plans';
+import type { RecurringPlanId } from '@/lib/billing-plans';
+import { purchasedPeriod } from '@/lib/plan-start';
 import { invalidateSubscriptionSnapshot } from '@/lib/subscription-access';
 import { invalidateTeamAccess } from '@/lib/team-billing-server';
 import { ensureOwnedWorkspace } from '@/lib/tasks-server';
@@ -471,7 +472,8 @@ async function hasPaidBefore(admin: Admin, userId: string): Promise<boolean> {
 /**
  * A transfer period is paid in full: extend the subscription from the current
  * end (a renewal never shortens a paid window), mark the account paid, and let
- * them in. Transfer periods do not renew by themselves.
+ * them in. With no time left, the period waits for the team's first use, 7 days
+ * at most (lib/plan-start.ts). Transfer periods do not renew by themselves.
  */
 export async function applyTransferPeriod(
   admin: Admin,
@@ -500,10 +502,10 @@ export async function applyTransferPeriod(
     (await loadIntroMonthsLeft(admin, input.userId)) > 0;
   const current = await admin
     .from('subscriptions')
-    .select('expires_at,status')
+    .select('expires_at,started_at,status')
     .eq('user_id', input.userId)
     .maybeSingle();
-  const currentRow = current.data as { expires_at: string | null; status: string | null } | null;
+  const currentRow = current.data as { expires_at: string | null; started_at: string | null; status: string | null } | null;
   // The list this payment was priced on stays with the team (#1837).
   const priceList = await priceListPaidOn(admin, {
     userId: input.userId,
@@ -511,10 +513,16 @@ export async function applyTransferPeriod(
     interval: input.period,
     amountKobo: input.amountKobo,
   });
-  const currentEnd = currentRow?.expires_at ? new Date(currentRow.expires_at) : null;
-  const end =
-    input.periodEnd ??
-    advancePeriodEnd(input.plan as RecurringPlanId, currentEnd, input.now, input.period);
+  // An end date the founder typed is exact, so that plan starts now.
+  const { startsAt, endsAt: end } = input.periodEnd
+    ? { startsAt: input.now, endsAt: input.periodEnd }
+    : purchasedPeriod({
+        plan: input.plan as RecurringPlanId,
+        interval: input.period,
+        currentStart: currentRow?.started_at ?? null,
+        currentEnd: currentRow?.expires_at ?? null,
+        now: input.now,
+      });
 
   const nowIso = input.now.toISOString();
   // price_locked_kobo / plan_version (20261022170000): a transfer period is paid
@@ -533,7 +541,7 @@ export async function applyTransferPeriod(
       status: 'active',
       amount: input.amountKobo,
       paystack_reference: input.reference,
-      started_at: nowIso,
+      started_at: startsAt.toISOString(),
       expires_at: end.toISOString(),
       updated_at: nowIso,
     },

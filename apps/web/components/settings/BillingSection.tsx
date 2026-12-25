@@ -148,6 +148,7 @@ export function BillingSection({ variant = 'panel' }: { variant?: 'panel' | 'des
         trialEndsAt: typeof payload.trialEndsAt === 'string' ? payload.trialEndsAt : null,
         trialDaysLeft: typeof payload.trialDaysLeft === 'number' ? payload.trialDaysLeft : 0,
         expiresAt: typeof payload.expiresAt === 'string' ? payload.expiresAt : null,
+        planStartsAt: typeof payload.planStartsAt === 'string' ? payload.planStartsAt : null,
         trialUsed: Boolean(payload.trialUsed),
         allowlisted: Boolean(payload.allowlisted),
       });
