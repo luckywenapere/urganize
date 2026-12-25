@@ -67,6 +67,14 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.334.15",
+    date: "December 25, 2026",
+    tag: "Account",
+    highlights: [
+      "You can change your name in Settings on a computer again.",
+    ],
+  },
+  {
     version: "1.334.14",
     date: "December 25, 2026",
     tag: "AI",

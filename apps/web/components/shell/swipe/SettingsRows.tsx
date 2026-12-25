@@ -114,7 +114,7 @@ function EditSheet({
   };
 
   return (
-    <SwipeSheet open={open} label={title} onClose={onClose} desktop="phone">
+    <SwipeSheet open={open} label={title} onClose={onClose}>
       <p className="text-[17px] font-semibold text-content-primary">{title}</p>
       <input
         value={value}
