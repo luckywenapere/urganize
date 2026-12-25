@@ -32,6 +32,7 @@ import {
   filterCrewItems,
   pickCrewNeed,
   playlistFollowers,
+  playlistListenLink,
   type CrewCategoryKey,
   type CrewItem,
 } from '@/lib/crew';
@@ -278,15 +279,35 @@ export function CrewPageClient() {
           <ul className={`${CARD} mt-5 divide-y divide-stroke-subtle px-4`}>
             {open.playlists.map((playlist) => {
               const followers = playlistFollowers(playlist.followerCount);
-              return (
-                <li key={playlist.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
+              const listen = playlistListenLink(playlist);
+              const row = (
+                <>
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-body font-semibold text-content-primary">{playlist.name}</p>
                     {playlist.genres.length > 0 ? (
                       <p className="truncate text-small text-content-secondary">{playlist.genres.join(', ')}</p>
                     ) : null}
                   </div>
                   {followers ? <p className="shrink-0 text-small tabular-nums text-content-secondary">{followers}</p> : null}
+                </>
+              );
+              // One tap opens the playlist where it lives, so you can listen before you pitch (#1812).
+              return (
+                <li key={playlist.id} className="[&:first-child>a]:rounded-t-xl [&:last-child>a]:rounded-b-xl">
+                  {listen ? (
+                    <a
+                      href={listen.href}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="motion-focus -mx-4 flex min-h-11 items-center gap-3 px-4 py-3 transition-colors hover:bg-bg-hover"
+                    >
+                      {row}
+                      <span className="sr-only">{listen.hint}</span>
+                      <ExternalLink className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <div className="flex items-center gap-3 py-3">{row}</div>
+                  )}
                 </li>
               );
             })}

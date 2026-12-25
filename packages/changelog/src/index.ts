@@ -67,6 +67,16 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.338.0",
+    date: "December 25, 2026",
+    title: "Listen before you pitch",
+    tag: "Pitching",
+    listed: false,
+    highlights: [
+      "In Crew, tap a curator's playlist to open it and listen, so you know if your song fits.",
+    ],
+  },
+  {
     version: "1.337.0",
     date: "December 25, 2026",
     title: "Your time starts when you do",

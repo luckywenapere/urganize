@@ -28,7 +28,8 @@ import { findRoleGaps, type GapTask } from './role-gaps';
 import { rolloutPitchPath } from './pitching';
 import type { DirectoryEntry } from './directory-search';
 import { canShowMessageButton, type ProfileType } from './directory-profile-type';
-import type { BrowsablePlaylist } from '@/types/pitching';
+import { PITCH_PLATFORM_LABELS } from '@/lib/pitching';
+import type { BrowsablePlaylist, PitchPlatform } from '@/types/pitching';
 
 export type CrewCategoryKey = 'all' | 'playlists' | 'mix_master' | 'cover_art' | 'pr' | 'video' | 'distribution';
 
@@ -63,6 +64,8 @@ export type CrewPlaylist = {
   name: string;
   genres: string[];
   followerCount: number | null;
+  platform: PitchPlatform;
+  url: string;
 };
 
 type ItemBase = {
@@ -137,7 +140,7 @@ function curatorItems(playlists: readonly BrowsablePlaylist[]): CrewItem[] {
     // Most followers first: the playlist that carries their name leads.
     playlists: [...list]
       .sort((a, b) => (b.followerCount ?? 0) - (a.followerCount ?? 0))
-      .map((p) => ({ id: p.id, name: p.name, genres: p.genres ?? [], followerCount: p.followerCount })),
+      .map((p) => ({ id: p.id, name: p.name, genres: p.genres ?? [], followerCount: p.followerCount, platform: p.platform, url: p.url })),
     categories: ['playlists'],
   }));
 }
@@ -260,6 +263,15 @@ export const DISTRIBUTION_LINE = 'Your songs in the major stores. Send a drop fr
 export function playlistFollowers(count: number | null): string | null {
   if (count === null || count <= 0) return null;
   return `${count.toLocaleString('en')} followers`;
+}
+
+/** Where a playlist opens so you can listen before you pitch (#1812). Null when
+ *  the saved link is not a web address, so the row stays plain text. */
+export function playlistListenLink(playlist: Pick<CrewPlaylist, 'platform' | 'url'>): { href: string; hint: string } | null {
+  const href = playlist.url.trim();
+  if (!/^https?:\/\//i.test(href)) return null;
+  const where = playlist.platform === 'other' ? '' : ` on ${PITCH_PLATFORM_LABELS[playlist.platform]}`;
+  return { href, hint: `Listen${where}, opens in a new tab` };
 }
 
 const ROLE_WITH_ARTICLE = (role: DirectoryRole): string => {
