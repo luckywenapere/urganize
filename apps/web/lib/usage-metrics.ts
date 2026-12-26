@@ -19,6 +19,7 @@
 import { classifyReleaseReality, type ReleaseReality } from './release-reality';
 import type { LatestEvent } from './admin-read-server';
 import { isOnline, presenceDay, type PresenceSurface, PRESENCE_SURFACES } from './presence';
+import { buildMonthlyGrowth, type MonthlyGrowth } from './monthly-growth';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -177,6 +178,8 @@ export type UsageMetrics = {
     curators: number;
     new7d: number;
     new30d: number;
+    /** Growth over the last 30 days and for every month since the first account (#1863). */
+    growth: MonthlyGrowth;
     /** Share of non-curator accounts that finished onboarding; null with none. */
     onboardingRate: number | null;
     weekly: SeriesPoint[];
@@ -670,6 +673,7 @@ export function buildUsageMetrics(input: UsageMetricsInput): UsageMetrics {
       curators,
       new7d: new7,
       new30d: new30,
+      growth: buildMonthlyGrowth(people.map((person) => person.createdAt), now),
       onboardingRate: nonCurators > 0 ? onboarded / nonCurators : null,
       weekly: series(weeks, signupWeekly, (week) => `Week of ${shortDayLabel(week)}`),
       waitlist: input.waitlistTotal,
