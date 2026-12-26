@@ -12,8 +12,6 @@ import {
   PRICING_TIERS,
   PRICING_TIER_ORDER,
   formatMoney,
-  PRICE_LIST_VERSION,
-  type PriceListVersion,
   getChargePrice,
   getTierPrice,
   getTierPriceIn,
@@ -411,12 +409,11 @@ export function wallBandTier(
 export function planRowPrice(
   tier: PricingTierId,
   interval: BillingInterval,
-  currency: PricingCurrencyCode,
-  priceList: PriceListVersion = PRICE_LIST_VERSION
+  currency: PricingCurrencyCode
 ): { amount: string; per: string; monthly: string | null } | null {
   // A sales-led plan (Label) shows no price anywhere, whatever the data holds.
   if (PRICING_TIERS[tier].contactSales) return null;
-  const price = getTierPriceIn(tier, interval, currency, priceList);
+  const price = getTierPriceIn(tier, interval, currency);
   if (!price) return null;
   const per = interval === 'annual' ? '/year' : interval === 'monthly' ? '/month' : '/6 months';
   const monthly = interval === 'annual' ? `${formatMoney(Math.round(price.amount / 12), currency)} a month` : null;
@@ -427,10 +424,9 @@ export function planRowPrice(
 export function planRowDay(
   tier: PricingTierId,
   interval: BillingInterval,
-  currency: PricingCurrencyCode,
-  priceList: PriceListVersion = PRICE_LIST_VERSION
+  currency: PricingCurrencyCode
 ): string | null {
-  return dayPriceLine({ tier, interval, currency, amount: getTierPriceIn(tier, interval, currency, priceList)?.amount });
+  return dayPriceLine({ tier, interval, currency, amount: getTierPriceIn(tier, interval, currency)?.amount });
 }
 
 /** The one thing we cannot do, said before the offer. It must stay true: we do
@@ -459,7 +455,6 @@ export function wallCharge(input: {
   interval: BillingInterval;
   currency: PricingCurrencyCode;
   introMonthsLeft: number;
-  priceList?: PriceListVersion;
   now: Date;
 }): WallCharge | null {
   const { tier, interval, currency, now } = input;
@@ -478,8 +473,8 @@ export function wallCharge(input: {
       rest: `Covers you to ${next}. It will not renew by itself. We remind you first.`,
     };
   }
-  const charge = getChargePrice(tier, interval, input.introMonthsLeft, input.priceList);
-  const full = getTierPrice(tier, interval, input.priceList);
+  const charge = getChargePrice(tier, interval, input.introMonthsLeft);
+  const full = getTierPrice(tier, interval);
   if (!charge || !full) return null;
   const amount = formatMoney(charge.amount, 'NGN');
   // A starting price is one payment; say what the next one is.
@@ -509,12 +504,11 @@ export function wallUpgradeCharge(input: {
   interval: BillingInterval;
   currency: PricingCurrencyCode;
   quote: WallUpgradeQuote | null | undefined;
-  priceList?: PriceListVersion;
   now: Date;
 }): WallCharge {
   const { tier, interval, currency, quote, now } = input;
   const name = PRICING_TIERS[tier].label;
-  const full = getTierPrice(tier, interval, input.priceList);
+  const full = getTierPrice(tier, interval);
   if (currency !== 'NGN' || !quote || !full) {
     return {
       button: `Move to ${name}`,

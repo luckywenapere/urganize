@@ -7,7 +7,7 @@
 // TeamWall still owns who sees the wall and what a tap on the button does.
 
 import { useMemo, useState } from 'react';
-import { PRICING_TIERS, type BillingInterval, type PriceListVersion, type PricingCurrencyCode, type PricingTierId } from '@urganize/pricing';
+import { PRICING_TIERS, type BillingInterval, type PricingCurrencyCode, type PricingTierId } from '@urganize/pricing';
 import { AlertTriangle, Check, CheckCircle2, Loader2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { FounderOffer } from '@/components/billing/FounderOffer';
@@ -52,7 +52,6 @@ export type PlanWallV2Props = {
   currency: PricingCurrencyCode;
   introMonthsLeft: number;
   /** The price list this team buys from (#1837). */
-  priceList?: PriceListVersion;
   interval: BillingInterval;
   onInterval: (interval: BillingInterval) => void;
   /** The plan the person tapped before, if any (the sign-up paywall's choice). */
@@ -114,8 +113,8 @@ export function PlanWallV2(props: PlanWallV2Props) {
     : talk
       ? talk
       : mode.prorated
-        ? wallUpgradeCharge({ tier: chosen, interval, currency, quote: facts?.upgradeQuotes?.[chosen], priceList: props.priceList, now })
-        : wallCharge({ tier: chosen, interval, currency, introMonthsLeft: props.introMonthsLeft, priceList: props.priceList, now });
+        ? wallUpgradeCharge({ tier: chosen, interval, currency, quote: facts?.upgradeQuotes?.[chosen], now })
+        : wallCharge({ tier: chosen, interval, currency, introMonthsLeft: props.introMonthsLeft, now });
   const rows: PricingTierId[] = moveUp && currentTier ? [currentTier, ...choices] : choices;
   const bandTier = wallBandTier(recommended, choices, moveUp);
   const band = wallBandText(situation, props.persona, bandTier);
@@ -177,8 +176,8 @@ export function PlanWallV2(props: PlanWallV2Props) {
         {rows.map((tier) => {
           const isCurrent = moveUp && tier === currentTier;
           const on = !isCurrent && tier === chosen;
-          const price = planRowPrice(tier, interval, currency, props.priceList);
-          const day = on ? planRowDay(tier, interval, currency, props.priceList) : null;
+          const price = planRowPrice(tier, interval, currency);
+          const day = on ? planRowDay(tier, interval, currency) : null;
           const soft = on ? 'text-primary-foreground/80' : 'text-muted-foreground';
           const tag = isCurrent ? 'Your plan now' : tier === bandTier ? band : null;
           const row = (

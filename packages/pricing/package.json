@@ -1,6 +1,6 @@
 {
   "name": "@urganize/pricing",
-  "version": "1.340.0",
+  "version": "1.340.1",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

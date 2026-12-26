@@ -418,8 +418,9 @@ export function matchBudgetOffer(input: {
   tier: RetentionTierId;
   band: BudgetBandId;
   planCodes: Record<string, string | null | undefined>;
-  /** The list the team pays on (#1837). */
   priceList?: PriceListVersion;
+  /** Naira a month a self-renewing card is charged, when it is not today's price. */
+  cardMonthly?: number | null;
 }): RetentionOffer | null {
   const price = tierMonthlyPrice(input.tier, input.priceList);
   if (price <= 0) return null;
@@ -435,9 +436,10 @@ export function matchBudgetOffer(input: {
     return cheaper ? { kind: 'switch_plan', tier: cheaper.tier, price: cheaper.price } : null;
   }
 
-  // Never offer a "discount" at or above the list price (a stale retention
+  // Never offer a "discount" at or above what they pay (an old card still
+  // renewing for less than the list), or the list price (a stale retention
   // Plan left over from a dearer price must not surface after a reprice).
-  if (band.max >= price) return null;
+  if (band.max >= Math.min(price, input.cardMonthly || price)) return null;
   const planCode = String(input.planCodes[retentionPlanEnvVar(input.tier, band.max)] ?? '').trim();
   if (!planCode) return null;
   return {

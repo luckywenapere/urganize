@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, createAdminClient } from '@/app/api/_shared/auth';
 import { resolveBillingInterval } from '@/lib/billing-plans';
-import { PRICE_LIST_VERSION, type PriceListVersion } from '@urganize/pricing';
-import { loadPriceList } from '@/lib/referrals-server';
 import { decideDistributionAccess, prepayOffers } from '@/lib/distribution-entitlement';
 import { getTeamAccessForUser } from '@/lib/team-billing-server';
 import { readTrmFeeConfig } from '@/lib/trm/partner-fee';
@@ -27,7 +25,6 @@ export async function GET(request: NextRequest) {
   let plan: string | null = null;
   let storedInterval: string | null = null;
   let expiresAt: string | null = null;
-  let priceList: PriceListVersion = PRICE_LIST_VERSION;
   let paymentMethod: string | null = null;
   if (ownerUserId) {
     const admin = createAdminClient(auth.supabaseUrl);
@@ -42,7 +39,6 @@ export async function GET(request: NextRequest) {
       storedInterval = row?.billing_interval ?? null;
       expiresAt = row?.expires_at ?? null;
       const team = await admin.from('workspaces').select('payment_method').eq('owner_id', ownerUserId).maybeSingle();
-      priceList = await loadPriceList(admin, ownerUserId).catch(() => PRICE_LIST_VERSION);
       paymentMethod = (team.data as { payment_method: string | null } | null)?.payment_method ?? null;
     }
   }
@@ -61,7 +57,7 @@ export async function GET(request: NextRequest) {
     requiresPrepay: config.distributionRequiresPrepay,
     canSwitch: access.isOwnerOrAdmin && ownerUserId === auth.user.id,
     ownerName: access.ownerName,
-    offers: decision.state === 'needs_prepay' ? prepayOffers(decision.tier, priceList) : [],
+    offers: decision.state === 'needs_prepay' ? prepayOffers(decision.tier) : [],
     paymentMethod,
   });
 }

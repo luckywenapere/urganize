@@ -12,8 +12,8 @@
 // id is the smaller thing that works — the CardTrialGate precedent.
 
 import { supabase } from './supabase/client';
-import { PREVIOUS_PRICE_LIST_VERSION, PRICE_LIST_VERSION, isPricingTierId } from '@urganize/pricing';
-import type { PriceListVersion, PricingTierId } from '@urganize/pricing';
+import { isPricingTierId } from '@urganize/pricing';
+import type { PricingTierId } from '@urganize/pricing';
 import type { TeamAccessReason, TeamAccessState } from './team-billing';
 
 export type TeamAccessClientSnapshot = {
@@ -54,8 +54,6 @@ export type TeamAccessClientSnapshot = {
    *  an older server: treat as none, so the wall never shows a price lower than
    *  checkout would charge. */
   introMonthsLeft?: number;
-  /** The price list the owner buys from (#1837). Absent means today's list. */
-  priceList?: PriceListVersion;
   /** Payments go through Bachs (2026-11-01): any currency, mobile money,
    *  crypto. A server fact (the key lives in an env var). */
   payWithBachs?: boolean;
@@ -103,7 +101,6 @@ async function fetchTeamAccess(): Promise<TeamAccessClientSnapshot | null> {
       teamAccess?: Partial<TeamAccessClientSnapshot> | null;
       purchasableTiers?: unknown;
       introMonthsLeft?: unknown;
-      priceList?: unknown;
       payWithBachs?: unknown;
       currency?: unknown;
     };
@@ -142,7 +139,6 @@ async function fetchTeamAccess(): Promise<TeamAccessClientSnapshot | null> {
       // tell "no tier is chargeable" from "an older server did not say".
       ...(purchasable.length > 0 ? { purchasableTiers: purchasable } : {}),
       introMonthsLeft: Math.max(0, Math.floor(Number(payload.introMonthsLeft) || 0)),
-      priceList: payload.priceList === PREVIOUS_PRICE_LIST_VERSION ? PREVIOUS_PRICE_LIST_VERSION : PRICE_LIST_VERSION,
       payWithBachs: payload.payWithBachs === true,
       currency: payload.currency === 'USD' ? 'USD' : 'NGN',
     };

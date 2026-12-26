@@ -9,8 +9,6 @@
 import {
   INTRO_MONTHS,
   PRICING_TIERS,
-  PRICE_LIST_VERSION,
-  type PriceListVersion,
   getChargePrice,
   getIntroPrice,
   DISTRIBUTION_REQUIRES_PREPAY,
@@ -107,12 +105,11 @@ export function periodAmount(
   plan: CheckoutPlan,
   period: BillingInterval,
   introMonthsLeft = 0,
-  currency: PricingCurrencyCode = 'NGN',
-  priceList: PriceListVersion = PRICE_LIST_VERSION
+  currency: PricingCurrencyCode = 'NGN'
 ): number | null {
   // Dollars (#1120) have no starting price: the fixed dollar price from day one.
   if (currency === 'USD') return getTierPriceUsd(plan, period)?.amount ?? null;
-  return getChargePrice(plan, period, introMonthsLeft, priceList)?.amount ?? null;
+  return getChargePrice(plan, period, introMonthsLeft)?.amount ?? null;
 }
 
 /** "₦30,000" or "$28": an amount in the payer's currency. */
@@ -141,10 +138,9 @@ export function periodHeadline(
   plan: CheckoutPlan,
   period: BillingInterval,
   introMonthsLeft = 0,
-  currency: PricingCurrencyCode = 'NGN',
-  priceList: PriceListVersion = PRICE_LIST_VERSION
+  currency: PricingCurrencyCode = 'NGN'
 ): string {
-  const amount = periodAmount(plan, period, introMonthsLeft, currency, priceList);
+  const amount = periodAmount(plan, period, introMonthsLeft, currency);
   if (amount === null) return '';
   const naira = formatPrice(amount, currency);
   if (period === 'semiannual') return `${naira} for 6 months`;

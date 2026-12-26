@@ -10,7 +10,7 @@ vi.mock('./self-serve-server', () => ({
   applyTransferPeriod: (...args: unknown[]) => applyTransferPeriod(...args),
   trackSelfServe: async () => undefined,
 }));
-vi.mock('./referrals-server', () => ({ loadIntroMonthsLeft: async () => 0, loadPriceList: async () => '2026-12-25' }));
+vi.mock('./referrals-server', () => ({ loadIntroMonthsLeft: async () => 0 }));
 const creditPurchase = vi.fn(async (..._args: unknown[]): Promise<'credited' | 'already' | 'error'> => 'credited');
 vi.mock('@/lib/credits/credits-server', () => ({ creditPurchase: (...args: unknown[]) => creditPurchase(...args) }));
 vi.mock('@/lib/billing-events-server', () => ({ logBillingEvent: async () => undefined }));

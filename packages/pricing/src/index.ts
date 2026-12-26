@@ -310,8 +310,9 @@ export type BillingInterval = 'monthly' | 'semiannual' | 'annual';
  *  rows written before 2026-10-22 read 'legacy'. */
 export const PRICE_LIST_VERSION = '2026-12-25' as const;
 
-/** The list before it. A team that paid on it keeps these prices, on every plan
- *  and at every renewal (founder, 2026-12-25, #1837). */
+/** The list before it. Nobody buys from it (founder, 2026-12-26, #1859): it is
+ *  here so a period already paid for on it is read right, when a team moves up
+ *  part way through and when a payment is recorded. */
 export const PREVIOUS_PRICE_LIST_VERSION = '2026-11-07' as const;
 
 export type PriceListVersion = typeof PRICE_LIST_VERSION | typeof PREVIOUS_PRICE_LIST_VERSION;
@@ -324,14 +325,6 @@ const PREVIOUS_MONTHLY_NAIRA: Partial<Record<PricingTierId, number>> = {
   manager: 15_000,
   pro: 40_000,
 };
-
-/** Which list a team buys from: the previous one if it paid before the reprice
- *  and has not moved to the new list since. */
-export function priceListFor(input: { paidBefore: boolean; planVersion: string | null }): PriceListVersion {
-  return input.paidBefore && input.planVersion !== PRICE_LIST_VERSION
-    ? PREVIOUS_PRICE_LIST_VERSION
-    : PRICE_LIST_VERSION;
-}
 
 /** Which list a paid naira amount came from. Null when it is on neither, and
  *  when both lists have the same price (Label), so it says nothing. */

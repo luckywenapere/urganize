@@ -67,6 +67,13 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.340.1",
+    date: "December 26, 2026",
+    tag: "Account",
+    listed: false,
+    highlights: ["Every team now pays the same plan prices. The time you already paid for does not change."],
+  },
+  {
     version: "1.340.0",
     date: "December 26, 2026",
     title: "We check every artist",
@@ -126,7 +133,7 @@ export const changelog: Release[] = [
     tag: "Account",
     highlights: [
       "Paying is now one screen: your plan, the total and one Pay button. The price you see is all you pay.",
-      "Plans have new prices. If your team paid before, you keep your old price.",
+      "Plans have new prices.",
     ],
   },
   {

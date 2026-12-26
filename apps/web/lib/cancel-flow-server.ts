@@ -54,8 +54,6 @@ import {
   type PublicRetentionOffer,
   type RetentionTierId,
 } from './cancel-flow';
-import { PREVIOUS_PRICE_LIST_VERSION, PRICE_LIST_VERSION } from '@urganize/pricing';
-import { loadPriceList } from './referrals-server';
 import { computeExtendedTrialEnd } from './team-billing';
 import {
   captureServerAnalyticsEvent,
@@ -87,6 +85,7 @@ type SubscriptionRow = {
   billing_interval: string | null;
   status: string | null;
   expires_at: string | null;
+  amount: number | null;
   paystack_subscription_code: string | null;
   paystack_reference: string | null;
   paused_at: string | null;
@@ -135,15 +134,20 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function readPlanCodes(): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = {};
-  for (const list of [PRICE_LIST_VERSION, PREVIOUS_PRICE_LIST_VERSION]) {
-    for (const tier of RETENTION_TIERS) {
-      for (const band of budgetBands(tierMonthlyPrice(tier, list))) {
-        const name = retentionPlanEnvVar(tier, band.max);
-        out[name] = process.env[name];
-      }
+  for (const tier of RETENTION_TIERS) {
+    for (const band of budgetBands(tierMonthlyPrice(tier))) {
+      const name = retentionPlanEnvVar(tier, band.max);
+      out[name] = process.env[name];
     }
   }
   return out;
+}
+
+/** What a card that renews by itself is charged a month, in naira. Null for a
+ *  team that pays again by hand (its next payment is today's price) or yearly. */
+function cardMonthlyNaira(subscription: SubscriptionRow | null): number | null {
+  if (!subscription?.paystack_subscription_code || subscription.billing_interval !== 'monthly') return null;
+  return subscription.amount ? subscription.amount / 100 : null;
 }
 
 async function readFirstName(admin: Db, userId: string): Promise<string> {
@@ -176,7 +180,7 @@ async function load(admin: Db, user: { id: string; email?: string | null }, now:
   const subscriptionResult = await admin
     .from('subscriptions')
     .select(
-      'id, plan, billing_interval, status, expires_at, paystack_subscription_code, paystack_reference, paused_at, paused_from, paused_until'
+      'id, plan, billing_interval, status, expires_at, amount, paystack_subscription_code, paystack_reference, paused_at, paused_from, paused_until'
     )
     .eq('user_id', user.id)
     .maybeSingle();
@@ -222,12 +226,9 @@ async function load(admin: Db, user: { id: string; email?: string | null }, now:
     kind === 'paid' ? (subscription?.billing_interval === 'annual' ? 'annual' : 'monthly') : null;
 
   const planCodes = readPlanCodes();
-  const priceList = workspace.owner_id
-    ? await loadPriceList(admin, workspace.owner_id).catch(() => PRICE_LIST_VERSION)
-    : PRICE_LIST_VERSION;
   const bands: CancelFlowBand[] = tier
-    ? budgetBands(tierMonthlyPrice(tier, priceList)).map((band) => {
-        const offer = matchBudgetOffer({ tier, band: band.id, planCodes, priceList });
+    ? budgetBands(tierMonthlyPrice(tier)).map((band) => {
+        const offer = matchBudgetOffer({ tier, band: band.id, planCodes, cardMonthly: cardMonthlyNaira(subscription) });
         // A trial has no plan to discount: only "start on the cheaper plan".
         const usable = offer && (kind === 'paid' || offer.kind === 'switch_plan') ? offer : null;
         if (!usable) return { id: band.id, label: band.label, offer: null };
@@ -625,12 +626,14 @@ export async function acceptRetentionOffer(
 ) {
   const loaded = await loadOrFail(admin, user, now);
   if (!isLoaded(loaded)) return loaded;
-  const { context, workspace } = loaded;
+  const { context, workspace, subscription } = loaded;
   if (context.kind !== 'paid' || !context.tier) return fail(409, 'This offer is not available.');
-  const priceList = workspace.owner_id
-    ? await loadPriceList(admin, workspace.owner_id).catch(() => PRICE_LIST_VERSION)
-    : PRICE_LIST_VERSION;
-  const offer = matchBudgetOffer({ tier: context.tier, band, planCodes: readPlanCodes(), priceList });
+  const offer = matchBudgetOffer({
+    tier: context.tier,
+    band,
+    planCodes: readPlanCodes(),
+    cardMonthly: cardMonthlyNaira(subscription),
+  });
   if (!offer || offer.kind !== 'discounted_plan') return fail(409, 'This offer is not available.');
 
   const note = `Move to ${offer.planCode} (${context.tier}, ₦${offer.price.toLocaleString('en-US')}/month) at the next renewal for ${offer.months} months, then back to full price.`;

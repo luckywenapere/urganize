@@ -201,13 +201,12 @@ async function applyInitialOrManualCharge(
   const expiresAt = getPlanExpiry(plan, now, billingInterval);
 
   // THE LOCKED PRICE (2026-10-22). A new checkout locks what one period costs
-  // today; renewals (applyRenewal) never touch it, so a subscriber keeps their
-  // price through every reprice. Written as extra columns and retried without
+  // today; renewals (applyRenewal) never touch it, because Paystack
+  // charges a renewing card what its own Plan says. Written as extra columns and retried without
   // them on a database 20261022170000 has not reached, so a payment is never
   // lost to a missing column.
-  // A team that paid before a reprice stays on its own list (#1837).
   const planVersion = isPricingTierId(plan)
-    ? await priceListPaidOn(admin, { userId, plan, interval: billingInterval, amountKobo: amountMinorUnit })
+    ? priceListPaidOn({ plan, interval: billingInterval, amountKobo: amountMinorUnit })
     : 'legacy';
   const lockColumns = {
     price_locked_kobo: amountMinorUnit,
@@ -993,7 +992,7 @@ async function handleChargeSuccess(payload: PaystackWebhookPayload) {
         // read a legacy Label row as yearly, and this also decides the TRM fee.
         interval: selectedInterval,
         planVersion: isPricingTierId(planString)
-          ? await priceListPaidOn(admin, { userId, plan: planString, interval: selectedInterval, amountKobo: amountMinorUnit })
+          ? priceListPaidOn({ plan: planString, interval: selectedInterval, amountKobo: amountMinorUnit })
           : 'legacy',
         intro: payment.paystack_response?.intro === true,
       });

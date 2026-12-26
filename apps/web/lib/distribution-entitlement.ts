@@ -1,6 +1,4 @@
 import {
-  PRICE_LIST_VERSION,
-  type PriceListVersion,
   getTierPrice,
   intervalSavingNaira,
   isPricingTierId,
@@ -69,11 +67,11 @@ export type PrepayOffer = {
 /** The prepaid period offered to a monthly tier: yearly only, since the
  *  6-month plan is not on sale (founder, 2026-11-13, #1264). Teams already
  *  on 6 months keep distribution; they are just never offered it. */
-export function prepayOffers(tier: PricingTierId, priceList: PriceListVersion = PRICE_LIST_VERSION): PrepayOffer[] {
+export function prepayOffers(tier: PricingTierId): PrepayOffer[] {
   const out: PrepayOffer[] = [];
   for (const interval of ['annual'] as const) {
-    const price = getTierPrice(tier, interval, priceList);
-    const saving = intervalSavingNaira(tier, interval, priceList);
+    const price = getTierPrice(tier, interval);
+    const saving = intervalSavingNaira(tier, interval);
     if (price && saving !== null) out.push({ interval, priceKobo: price.minorUnit, savingNaira: saving });
   }
   return out;

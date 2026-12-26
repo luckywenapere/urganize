@@ -11,10 +11,9 @@ import { isAllowlistedEmail } from '@/lib/paywall-allowlist';
 import { isCardTrialEnabled, resolveCardTrialRequirement } from '@/lib/trial-card';
 import { TEAM_TRIAL_DAYS, isHardPaywallEnabled } from '@/lib/team-billing';
 import { getTeamAccessForUser, toTeamAccessPayload } from '@/lib/team-billing-server';
-import { PRICE_LIST_VERSION } from '@urganize/pricing';
 import { purchasableTiers } from '@/lib/billing-plans';
 import { isBachsConfigured, payerCurrency, paysInDollars, shouldOfferBachs } from '@/lib/bachs';
-import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft } from '@/lib/referrals-server';
 import { resolveOnboardingSetupRequired } from '@/lib/onboarding-setup';
 import { CARD_TRIAL_SIGNUP_CUTOFF, resolveCardTrialOwed } from '@/lib/bachs-trial';
 import { hasCardTrialSubscription, isCardTrialAvailable } from '@/lib/bachs-trial-server';
@@ -268,10 +267,6 @@ export async function GET(request: NextRequest) {
   const introMonthsLeft = introAdmin
     ? await loadIntroMonthsLeft(introAdmin, teamAccess?.ownerUserId ?? auth.user.id).catch(() => 0)
     : 0;
-  // The price list the owner buys from: a team that paid before keeps its price.
-  const priceList = introAdmin
-    ? await loadPriceList(introAdmin, teamAccess?.ownerUserId ?? auth.user.id).catch(() => PRICE_LIST_VERSION)
-    : PRICE_LIST_VERSION;
 
   return NextResponse.json({
     status: snapshot.status,
@@ -303,7 +298,6 @@ export async function GET(request: NextRequest) {
     // picker may want it later too.
     purchasableTiers: purchasableTiers(),
     introMonthsLeft,
-    priceList,
     // Outside Nigeria only, the same rule as checkout (#1103).
     payWithBachs: shouldOfferBachs(isBachsConfigured()),
     // Dollars outside Nigeria, Naira in it (#1120).
