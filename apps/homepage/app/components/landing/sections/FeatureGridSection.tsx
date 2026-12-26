@@ -102,6 +102,13 @@ export function FeatureGridSection() {
             ))}
           </FeatureBentoPlay>
         </div>
+
+        {/* True because the fan pays the card fee on top and our share is 0%
+            (SONG_SALE_COMMISSION_BPS in apps/web/lib/song-sales.ts). If either
+            changes, this line comes off. */}
+        <p className={`${centeredHeadlineClass} mx-auto mt-16 max-w-[52rem] text-center`}>
+          Keep every naira of your song price.
+        </p>
       </SectionShell>
     </ScrollReveal>
   );
