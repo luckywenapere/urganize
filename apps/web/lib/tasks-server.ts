@@ -55,6 +55,7 @@ import {
 import { claimPendingWorkspaceInvite } from '@/lib/invite-claims-server';
 import { isAppAccessAllowed } from '@/lib/access-gate-server';
 import { isEditorialPitchTask, isPitchReminderType } from '@/lib/editorial-pitch';
+import { isEmbeddedArtistDown } from '@/lib/artist-verification';
 import { dropRowsOfDeletedReleases, findDeletedReleaseIds } from '@/lib/rollout-trash-server';
 import { APP_ORIGIN, shareOrigin } from '@/lib/app-hosts';
 import { isAccountPhotoEnabled } from '@/lib/account-photo';
@@ -1638,11 +1639,11 @@ export async function ensureTaskAccess(
   if (task.release_id) {
     const releaseResult = await adminClient
       .from(RELEASES_TABLE)
-      .select('id,artist_id,deleted_at')
+      .select('id,artist_id,deleted_at,artists(verification_status)')
       .eq('id', task.release_id)
       .maybeSingle();
-    const releaseRow = releaseResult.data as { artist_id?: unknown; deleted_at?: unknown } | null;
-    if (releaseRow?.deleted_at) {
+    const releaseRow = releaseResult.data as { artist_id?: unknown; deleted_at?: unknown; artists?: unknown } | null;
+    if (releaseRow?.deleted_at || isEmbeddedArtistDown(releaseRow?.artists)) {
       return { error: NextResponse.json({ error: 'Task not found.' }, { status: 404 }) };
     }
     const releaseArtistId = String(releaseRow?.artist_id || '');
@@ -1780,12 +1781,12 @@ export async function resolveReleaseTaskWorkspace(
   const access = await loadWorkspaceAccessContext(adminClient, user);
   const releaseResult = await adminClient
     .from(RELEASES_TABLE)
-    .select('id,title,artist_name,artist_id,owner_user_id')
+    .select('id,title,artist_name,artist_id,owner_user_id,artists(verification_status)')
     .eq('id', releaseId)
     .is('deleted_at', null)
     .maybeSingle();
 
-  if (releaseResult.error || !releaseResult.data) {
+  if (releaseResult.error || !releaseResult.data || isEmbeddedArtistDown(releaseResult.data.artists)) {
     throw releaseResult.error || new Error('Drop not found.');
   }
 

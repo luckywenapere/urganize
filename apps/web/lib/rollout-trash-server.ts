@@ -9,6 +9,7 @@
 import type { Db } from '@/lib/supabase/database';
 
 
+import { isEmbeddedArtistDown } from '@/lib/artist-verification';
 import { RELEASE_ASSETS_BUCKET } from '@/lib/asset-helpers';
 import { withThumbPaths } from '@/lib/image-thumb';
 import { purgeCutoff } from '@/lib/rollout-trash';
@@ -26,7 +27,8 @@ export type TrashedRelease = {
 
 type Result = { ok: true } | { ok: false; status: number; error: string };
 
-/** Ids (from `ids`) whose rollout sits in Trash. */
+/** Ids (from `ids`) whose rollout is closed to the team: it sits in Trash, or
+ * we took its artist down (#1853). */
 export async function findDeletedReleaseIds(
   admin: Db,
   ids: readonly string[]
@@ -37,11 +39,12 @@ export async function findDeletedReleaseIds(
     const chunk = unique.slice(i, i + ID_CHUNK);
     const { data, error } = await admin
       .from('releases')
-      .select('id')
-      .in('id', chunk)
-      .not('deleted_at', 'is', null);
+      .select('id,deleted_at,artists(verification_status)')
+      .in('id', chunk);
     if (error) throw error;
-    for (const row of data ?? []) deleted.add(String((row as { id: unknown }).id));
+    for (const row of data ?? []) {
+      if (row.deleted_at || isEmbeddedArtistDown(row.artists)) deleted.add(String(row.id));
+    }
   }
   return deleted;
 }

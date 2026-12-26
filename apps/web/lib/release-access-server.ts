@@ -20,6 +20,7 @@ import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 
+import { isEmbeddedArtistDown } from '@/lib/artist-verification';
 import { toReleaseSummary, type ReleaseSummary } from '@/lib/release-ops';
 import { buildReadOnlyResponse, loadWorkspaceAccessContext } from '@/lib/tasks-server';
 import { RELEASE_NOT_FOUND_MESSAGE, decideReleaseAccess } from '@/lib/release-access';
@@ -41,7 +42,7 @@ export type ReleaseAccessResult =
   | { release: ReleaseAccessSummary };
 
 const RELEASE_ACCESS_COLUMNS =
-  'id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,artwork_asset_id,created_at,updated_at,deleted_at';
+  'id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,artwork_asset_id,created_at,updated_at,deleted_at,artists(verification_status)';
 
 async function ensureReleaseAccess(
   adminClient: Db | null,
@@ -81,6 +82,11 @@ async function ensureReleaseAccess(
   }
 
   const row = release as Record<string, unknown>;
+
+  // An artist we took down is closed to the team as well (#1853).
+  if (isEmbeddedArtistDown(row.artists)) {
+    return { error: NextResponse.json({ error: RELEASE_NOT_FOUND_MESSAGE }, { status: 404 }) };
+  }
   const releaseOwnerId = String(row.owner_user_id || '');
 
   // Owner fast path: rule 1 of the pure decision, without the membership

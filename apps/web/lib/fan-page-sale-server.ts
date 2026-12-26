@@ -16,7 +16,7 @@ export async function loadFanPageSale(
   releaseId: string,
   userId: string,
   now = Date.now()
-): Promise<Omit<FanPagePayload, 'url' | 'canWrite'>> {
+): Promise<Omit<FanPagePayload, 'url' | 'canWrite' | 'lock'>> {
   const [release, songs, payout] = await Promise.all([
     admin.from('releases').select('id,release_type,release_date,artwork_asset_id').eq('id', releaseId).maybeSingle(),
     listReleaseSongs(admin, releaseId),

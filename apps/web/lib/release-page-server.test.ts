@@ -5,16 +5,23 @@ import { ensureReleasePageUrl, readReleasePageUrl, shouldAskAltlink } from './re
 type Release = { id: string; title: string; artist_name: string; page_slug: string | null };
 
 /** Just enough of the client for the address claim, with the unique index. */
-function fakeAdmin(rows: Release[], options: { stealOnFirstWrite?: string } = {}) {
+function fakeAdmin(rows: Release[], options: { stealOnFirstWrite?: string; status?: string } = {}) {
   let writes = 0;
   const admin = {
     from(table: string) {
+      if (table === 'artists') {
+        const artist = { id: 'a1', name: 'Dorian', verification_status: options.status ?? 'verified' };
+        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: artist, error: null }) }) }) };
+      }
       expect(table).toBe('releases');
       return {
         select() {
           return {
             eq(_col: string, id: string) {
-              return { maybeSingle: async () => ({ data: rows.find((r) => r.id === id) ?? null, error: null }) };
+              return { maybeSingle: async () => {
+                const row = rows.find((r) => r.id === id);
+                return { data: row ? { ...row, artist_id: 'a1' } : null, error: null };
+              } };
             },
           };
         },
@@ -71,6 +78,14 @@ describe('ensureReleasePageUrl', () => {
     const rows = [{ id: 'r1', title: 'Lagos Nights', artist_name: 'Dorian', page_slug: null }];
     const url = await ensureReleasePageUrl(fakeAdmin(rows, { stealOnFirstWrite: 'dorian/lagos-nights' }), 'r1');
     expect(url).toBe('https://urganize.co/dorian/lagos-nights');
+  });
+
+  it('waits for a verified artist, but keeps an address that was already claimed (#1853)', async () => {
+    const rows = [{ id: 'r1', title: 'Lagos Nights', artist_name: 'Dorian', page_slug: null as string | null }];
+    expect(await ensureReleasePageUrl(fakeAdmin(rows, { status: 'unverified' }), 'r1')).toBeNull();
+    expect(rows[0].page_slug).toBeNull();
+    rows[0].page_slug = 'dorian/lagos-nights';
+    expect(await ensureReleasePageUrl(fakeAdmin(rows, { status: 'unverified' }), 'r1')).toBe('https://urganize.co/dorian/lagos-nights');
   });
 
   it('is null for a rollout that does not exist', async () => {

@@ -1,3 +1,4 @@
+import { parseVerificationStatus, statusAfterRename } from '@/lib/artist-verification';
 import type { Db } from '@/lib/supabase/database';
 import { loadAddonExtras } from './addons-server';
 import { normalizeReleaseSlug } from '@/lib/release-ops';
@@ -321,10 +322,18 @@ export async function renameWorkspaceArtist(
     // below catches the unique-violation race.
   }
 
+  // A new name was never checked, so the artist is pending again (#1853). Read on
+  // its own; if it cannot be read, the rename waits rather than keep the badge.
+  const statusRead = await adminClient.from(ARTISTS_TABLE).select('verification_status').eq('id', artistId).maybeSingle();
+  if (statusRead.error) return { data: null, error: 'Could not rename artist. Try again.' };
+  const status = parseVerificationStatus(statusRead.data?.verification_status);
+  const nextStatus = statusAfterRename(status, String(currentRow.name || ''), trimmed);
+  const verification = nextStatus === status ? {} : { verification_status: nextStatus, verified_at: null };
+
   // 1. Canonical update on artists.
   const updateArtist = await adminClient
     .from(ARTISTS_TABLE)
-    .update({ name: trimmed, slug: nextSlug, updated_at: new Date().toISOString() })
+    .update({ name: trimmed, slug: nextSlug, updated_at: new Date().toISOString(), ...verification })
     .eq('id', artistId)
     .select('id,workspace_id,owner_user_id,name,slug')
     .single();

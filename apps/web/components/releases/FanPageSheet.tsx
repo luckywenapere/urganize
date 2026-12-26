@@ -107,6 +107,7 @@ function FanPageSheetBody({ releaseId, onClose }: { releaseId: string; onClose: 
         fanPage={{
           file: song?.file ?? null,
           askName: !song && page.releaseType !== 'single',
+          lock: page.lock,
           createSong: (name) => createSong(releaseId, name),
           onBack: () => {
             setSelling(null);
@@ -215,7 +216,7 @@ function FanPageBody({
 
   return (
     <>
-      <p className="text-sm text-content-secondary">{fanPageIntro({ title, url, out: page.out, canWrite, bankReview: page.bankReview, songs })}</p>
+      <p className="text-sm text-content-secondary">{fanPageIntro({ title, url, out: page.out, canWrite, bankReview: page.bankReview, lock: page.lock, songs })}</p>
 
       {url ? (
         <div className="flex flex-col gap-2">

@@ -1,3 +1,4 @@
+import { isEmbeddedArtistDown } from '@/lib/artist-verification';
 import type { Db } from '@/lib/supabase/database';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuthenticatedAdmin } from '@/app/api/_shared/auth';
@@ -85,7 +86,7 @@ export async function ensureReleaseVisible(
 ): Promise<{ error: NextResponse } | { ownerUserId: string; artistName: string; title: string }> {
   const { data: release, error } = await adminClient
     .from('releases')
-    .select('id,owner_user_id,artist_name,title')
+    .select('id,owner_user_id,artist_name,title,artists(verification_status)')
     .is('deleted_at', null)
     .eq('id', releaseId)
     .maybeSingle();
@@ -98,7 +99,7 @@ export async function ensureReleaseVisible(
       ),
     };
   }
-  if (!release) {
+  if (!release || isEmbeddedArtistDown(release.artists)) {
     return { error: NextResponse.json({ error: 'Drop not found.' }, { status: 404 }) };
   }
 

@@ -1,7 +1,7 @@
 // Artist verification: the server half (issue #1390). Server only.
 //
-// NOTHING HERE BLOCKS ANYTHING, AND NOTHING HERE RUNS BY ITSELF. A screenshot
-// arrives, an admin decides, the team is told. Every email and push is best
+// NOTHING HERE RUNS BY ITSELF. A screenshot arrives, we are told, an admin
+// decides, the team is told. Every email and push is best
 // effort and never throws: the status has already changed by the time we tell
 // anyone, and a failed email must never undo or fail that change.
 import type { Db } from '@/lib/supabase/database';
@@ -11,12 +11,17 @@ import { sendPushToUsers } from './push-server';
 import { signPhotoPath } from './profile-photo-server';
 import {
   applyVerificationAction,
+  otherTeamsWith,
+  PROOF_EMAIL,
+  PROVIDER_LABEL,
   nextStatusAfterSubmit,
   parseProvider,
   parseSender,
   parseVerificationStatus,
   senderFromRole,
+  type ArtistLock,
   type ArtistVerificationStatus,
+  type RosterEntry,
   type VerificationAction,
   type VerificationEmailKind,
   type VerificationProvider,
@@ -91,6 +96,46 @@ export async function isArtistTakenDown(admin: Db, artistId: string): Promise<bo
   }
 }
 
+/** An artist's name and status, or null when it cannot be read. */
+export async function loadArtistLock(admin: Db, artistId: string): Promise<ArtistLock | null> {
+  if (!artistId) return null;
+  const artist = await loadArtist(admin, artistId);
+  if (!artist) return null;
+  return {
+    artistId: artist.id,
+    artistName: artist.name,
+    status: parseVerificationStatus(artist.verification_status),
+  };
+}
+
+/** Tell our own inbox that proof is waiting. Never throws. */
+async function tellUsProofArrived(
+  admin: Db,
+  artist: ArtistRow,
+  provider: VerificationProvider,
+  sender: VerificationSender
+): Promise<void> {
+  try {
+    if (!isEmailConfigured()) return;
+    await sendEmail(admin, {
+      templateId: 'founder_ops_alert',
+      to: process.env.BILLING_ALERTS_EMAIL?.trim() || PROOF_EMAIL,
+      trigger: 'artist_verification_waiting',
+      props: {
+        subject: `Check ${artist.name}`,
+        headline: `Proof came in for ${artist.name}. Open Admin, Artist verification to check it.`,
+        facts: [
+          ['Artist', artist.name],
+          ['Sent by', sender === 'artist' ? 'The artist' : 'The manager'],
+          ['Screenshot', PROVIDER_LABEL[provider]],
+        ],
+      },
+    });
+  } catch (error) {
+    console.error('[artist-verification] our alert failed', error instanceof Error ? error.message : error);
+  }
+}
+
 async function recordEvent(
   admin: Db,
   event: { artistId: string; action: string; statusAfter: ArtistVerificationStatus; note: string | null; actorId: string | null }
@@ -130,9 +175,9 @@ async function recipientsFor(admin: Db, artist: ArtistRow): Promise<string[]> {
 }
 
 const PUSH_TITLE: Record<VerificationEmailKind, (name: string) => string> = {
-  received: (name) => `We got the screenshot for ${name}`,
+  received: (name) => `We got the proof for ${name}`,
   approved: (name) => `${name} is verified`,
-  needs_fix: (name) => `The screenshot for ${name} did not work`,
+  needs_fix: (name) => `We need better proof for ${name}`,
   badge_removed: (name) => `${name} is not verified any more`,
   taken_down: (name) => `We have taken down ${name}`,
   brought_back: (name) => `${name} is back on Urganize`,
@@ -244,7 +289,10 @@ export async function submitVerification(admin: Db, input: SubmitInput): Promise
     await admin.from(ARTISTS).update({ verification_status: next, verification_note: null }).eq('id', artist.id);
   }
   await recordEvent(admin, { artistId: artist.id, action: 'submitted', statusAfter: next, note: null, actorId: input.userId });
-  await notifyTeam(admin, artist, 'received', null, input.userId);
+  await Promise.all([
+    notifyTeam(admin, artist, 'received', null, input.userId),
+    tellUsProofArrived(admin, artist, provider, sender),
+  ]);
   return { ok: true, status: next };
 }
 
@@ -318,6 +366,21 @@ export async function runAdminAction(admin: Db, input: AdminActionInput): Promis
   return { ok: true, status: result.status };
 }
 
+/** Ids go in the request's address, so a long list is read a part at a time. A
+ *  failed read throws: the list must never say "no screenshot" by mistake. */
+async function readInChunks(
+  ids: string[],
+  read: (chunk: string[]) => PromiseLike<{ data: unknown; error: { message: string } | null }>
+): Promise<unknown[]> {
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+  const results = await Promise.all(chunks.map((chunk) => read(chunk)));
+  return results.flatMap(({ data, error }) => {
+    if (error) throw new Error(error.message);
+    return Array.isArray(data) ? data : [];
+  });
+}
+
 export type QueueItem = {
   artistId: string;
   artistName: string;
@@ -328,6 +391,11 @@ export type QueueItem = {
   provider: VerificationProvider | null;
   sender: VerificationSender | null;
   sentAt: string | null;
+  addedAt: string | null;
+  /** Who to write to: the last person who sent proof, else the team's owner. */
+  contact: { name: string; email: string } | null;
+  /** Other teams holding the same artist. */
+  otherTeams: Array<{ teamName: string; verified: boolean }>;
   screenshotUrl: string | null;
   linked: { spotify: string | null; apple: string | null; deezer: string | null };
 };
@@ -335,43 +403,70 @@ export type QueueItem = {
 /** Every artist that is waiting, needs a fix, is verified or is taken down,
  *  newest first, with the latest screenshot signed so the admin can open it. */
 export async function loadVerificationQueue(admin: Db): Promise<QueueItem[]> {
-  const { data: artists } = await admin
+  const { data: artists, error } = await admin
     .from(ARTISTS)
-    .select('id,name,workspace_id,verification_status,verification_note,spotify_artist_id,apple_artist_id,deezer_artist_id')
-    .neq('verification_status', 'unverified')
+    .select('id,name,workspace_id,created_at,verification_status,verification_note,spotify_artist_id,apple_artist_id,deezer_artist_id')
     .order('updated_at', { ascending: false })
-    .limit(300);
+    .limit(1000);
+  if (error) throw new Error(error.message);
   const rows = Array.isArray(artists) ? artists.map(asRow) : [];
   if (rows.length === 0) return [];
 
   const ids = rows.map((row) => String(row.id));
   const workspaceIds = [...new Set(rows.map((row) => row.workspace_id).filter((v): v is string => typeof v === 'string'))];
 
-  const [{ data: submissions }, { data: workspaces }] = await Promise.all([
-    admin
-      .from(VERIFICATIONS)
-      .select('id,artist_id,provider,sender,screenshot_path,created_at,status')
-      .in('artist_id', ids)
-      .order('created_at', { ascending: false }),
-    workspaceIds.length
-      ? admin.from('workspaces').select('id,name').in('id', workspaceIds)
-      : Promise.resolve({ data: [] as unknown[] }),
+  const [submissions, workspaces] = await Promise.all([
+    readInChunks(ids, (chunk) =>
+      admin
+        .from(VERIFICATIONS)
+        .select('id,artist_id,provider,sender,submitted_by,screenshot_path,created_at,status')
+        .in('artist_id', chunk)
+        .order('created_at', { ascending: false })
+    ),
+    readInChunks(workspaceIds, (chunk) => admin.from('workspaces').select('id,name,owner_id').in('id', chunk)),
   ]);
 
   const latest = new Map<string, Record<string, unknown>>();
-  for (const raw of Array.isArray(submissions) ? submissions : []) {
+  for (const raw of submissions) {
     const row = asRow(raw);
     const key = String(row.artist_id);
     if (!latest.has(key)) latest.set(key, row);
   }
   const teamNames = new Map<string, string>();
-  for (const raw of Array.isArray(workspaces) ? workspaces : []) {
+  const teamOwners = new Map<string, string>();
+  for (const raw of workspaces) {
     const row = asRow(raw);
     teamNames.set(String(row.id), typeof row.name === 'string' ? row.name : '');
+    if (typeof row.owner_id === 'string') teamOwners.set(String(row.id), row.owner_id);
   }
 
+  const contactId = (row: Record<string, unknown>): string => {
+    const submitter = latest.get(String(row.id))?.submitted_by;
+    return typeof submitter === 'string' && submitter ? submitter : (teamOwners.get(String(row.workspace_id)) ?? '');
+  };
+  const people = new Map<string, { name: string; email: string }>();
+  const personIds = [...new Set(rows.map(contactId).filter(Boolean))];
+  for (const raw of await readInChunks(personIds, (chunk) => admin.from('profiles').select('id,name,email').in('id', chunk))) {
+    const person = asRow(raw);
+    people.set(String(person.id), { name: String(person.name ?? ''), email: String(person.email ?? '') });
+  }
+
+  const linkedOf = (row: Record<string, unknown>): QueueItem['linked'] => ({
+    spotify: typeof row.spotify_artist_id === 'string' ? row.spotify_artist_id : null,
+    apple: typeof row.apple_artist_id === 'string' ? row.apple_artist_id : null,
+    deezer: typeof row.deezer_artist_id === 'string' ? row.deezer_artist_id : null,
+  });
+  const roster: RosterEntry[] = rows.map((row) => ({
+    artistId: String(row.id),
+    artistName: typeof row.name === 'string' ? row.name : '',
+    workspaceId: String(row.workspace_id),
+    teamName: teamNames.get(String(row.workspace_id)) ?? '',
+    status: parseVerificationStatus(row.verification_status),
+    linked: linkedOf(row),
+  }));
+
   return Promise.all(
-    rows.map(async (row): Promise<QueueItem> => {
+    rows.map(async (row, index): Promise<QueueItem> => {
       const submission = latest.get(String(row.id));
       const path = submission ? submission.screenshot_path : null;
       return {
@@ -384,12 +479,11 @@ export async function loadVerificationQueue(admin: Db): Promise<QueueItem[]> {
         provider: submission ? parseProvider(submission.provider) : null,
         sender: submission ? parseSender(submission.sender) : null,
         sentAt: submission && typeof submission.created_at === 'string' ? submission.created_at : null,
-        screenshotUrl: await signPhotoPath(admin, path),
-        linked: {
-          spotify: typeof row.spotify_artist_id === 'string' ? row.spotify_artist_id : null,
-          apple: typeof row.apple_artist_id === 'string' ? row.apple_artist_id : null,
-          deezer: typeof row.deezer_artist_id === 'string' ? row.deezer_artist_id : null,
-        },
+        addedAt: typeof row.created_at === 'string' ? row.created_at : null,
+        contact: people.get(contactId(row)) ?? null,
+        otherTeams: otherTeamsWith(roster[index], roster),
+        screenshotUrl: path ? await signPhotoPath(admin, path) : null,
+        linked: roster[index].linked,
       };
     })
   );

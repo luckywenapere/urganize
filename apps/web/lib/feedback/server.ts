@@ -1,5 +1,6 @@
 // SERVER ONLY. Feedback links (#1460): reading and writing the tables, access,
 // tokens and signed links. The rules with no I/O live in ./rules.ts.
+import { isArtistTakenDown } from '@/lib/artist-verification-server';
 import { type Db, type Database } from '@/lib/supabase/database';
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -293,7 +294,7 @@ export async function resolveListenLink(admin: Db, token: string): Promise<Liste
         projectDeleted: Boolean(projectRow.deletedAt),
         inviteRevoked: Boolean(row.revokedAt),
       });
-      if (!open) return null;
+      if (!open || (await isArtistTakenDown(admin, projectRow.artistId))) return null;
       return { token, kind: 'person', project: projectRow, invite: row, audience: row.audience };
     }
     const group = await admin.from('project_feedback').select(PROJECT_COLUMNS).eq('group_token', token).maybeSingle();
@@ -302,6 +303,7 @@ export async function resolveListenLink(admin: Db, token: string): Promise<Liste
     if (!isLinkOpen({ kind: 'group', access: projectRow.access, projectDeleted: Boolean(projectRow.deletedAt) })) {
       return null;
     }
+    if (await isArtistTakenDown(admin, projectRow.artistId)) return null;
     return { token, kind: 'group', project: projectRow, invite: null, audience: projectRow.groupAudience };
   } catch {
     return null;

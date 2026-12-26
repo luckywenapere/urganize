@@ -5,6 +5,8 @@
 // return anything a fan should not see. The payload is built field by field.
 
 import type { Db } from '@/lib/supabase/database';
+import { canGoPublic, type ArtistLock } from '@/lib/artist-verification';
+import { isArtistTakenDown, loadArtistLock } from '@/lib/artist-verification-server';
 import { loadCoverArtUrlMap } from '@/lib/cover-art';
 import { loadSmartLinkRow, refreshLinkPlatforms } from '@/lib/altlink/server';
 import { createAltlinkClient, isAltlinkConfigured, type AltlinkClient } from '@/lib/altlink/client';
@@ -39,7 +41,7 @@ export type ReleasePageData = {
   smartLinkUrl: string | null;
 };
 
-const RELEASE_COLUMNS = 'id,title,artist_name,release_date,artwork_asset_id,page_slug';
+const RELEASE_COLUMNS = 'id,title,artist_id,artist_name,release_date,artwork_asset_id,page_slug';
 
 const ASK_ALTLINK_EVERY_MS = 10 * 60 * 1000;
 const lastAsked = new Map<string, number>();
@@ -66,7 +68,7 @@ export async function loadReleasePage(
     .eq('page_slug', `${artist}/${release}`)
     .maybeSingle();
   const row = (error ? null : data) as Row | null;
-  if (!row) return null;
+  if (!row || (await isArtistTakenDown(admin, text(row.artist_id)))) return null;
   return buildReleasePage(admin, row, now, options);
 }
 
@@ -81,11 +83,14 @@ export async function loadFanPageLink(
   canWrite: boolean,
   now = Date.now(),
   options: { client?: AltlinkClient } = {}
-): Promise<{ url: string | null }> {
+): Promise<{ url: string | null; lock: ArtistLock | null }> {
   const { data, error } = await admin.from('releases').select(RELEASE_COLUMNS).eq('id', releaseId).maybeSingle();
   const row = (error ? null : data) as Row | null;
-  if (!row || !(await buildReleasePage(admin, row, now, options))) return { url: null };
-  return { url: canWrite ? await ensureReleasePageUrl(admin, releaseId) : await readReleasePageUrl(admin, releaseId) };
+  if (!row) return { url: null, lock: null };
+  const artist = await loadArtistLock(admin, text(row.artist_id));
+  const lock = artist && artist.status !== 'verified' ? artist : null;
+  if (lock?.status === 'taken_down' || !(await buildReleasePage(admin, row, now, options))) return { url: null, lock };
+  return { lock, url: canWrite ? await ensureReleasePageUrl(admin, releaseId) : await readReleasePageUrl(admin, releaseId) };
 }
 
 async function buildReleasePage(
@@ -173,16 +178,19 @@ const MAX_ATTEMPTS = 20;
  * The rollout's page address, claimed the first time it is asked for and kept.
  * A taken address moves on to -2, -3. Safe to run twice at once: the write only
  * lands while page_slug is still empty, and the stored one is read back after.
- * Returns the full https address, or null if it could not be claimed.
+ * Returns the full https address, or null if it could not be claimed. A new
+ * address waits until the artist is verified (#1853); a claimed one stays.
  */
 export async function ensureReleasePageUrl(admin: Db, releaseId: string): Promise<string | null> {
   const read = async () => {
-    const { data } = await admin.from('releases').select('title,artist_name,page_slug').eq('id', releaseId).maybeSingle();
+    const { data } = await admin.from('releases').select('title,artist_id,artist_name,page_slug').eq('id', releaseId).maybeSingle();
     return data as Row | null;
   };
   const row = await read();
   if (!row) return null;
   if (text(row.page_slug)) return releasePageUrl(text(row.page_slug));
+  const artist = await loadArtistLock(admin, text(row.artist_id));
+  if (!artist || !canGoPublic(artist.status, false)) return null;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const slug = buildPageSlug(text(row.artist_name), text(row.title), attempt);

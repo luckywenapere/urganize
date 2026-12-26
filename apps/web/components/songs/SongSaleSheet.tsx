@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Music, Upload } from '@/components/icons';
 import { SheetFrame, SONG_FILE_ACCEPT, STAGE_LINE, songAuthToken } from './SongSheets';
+import { SellLockedSheet } from './SellLockedSheet';
+import type { ArtistLock } from '@/lib/artist-verification';
 import { priceHint } from '@/lib/fan-page-sale';
 import { formatDuration, MAX_SONG_TITLE } from '@/lib/songs/rules';
 import { fileSizeLabel, uploadSongFile, type SongUploadStage } from '@/lib/songs/upload';
@@ -27,6 +29,8 @@ export type FanPageSaleOptions = {
   file: { fileName: string; durationSeconds: number | null } | null;
   /** A new song on an EP or album has no name to borrow. */
   askName: boolean;
+  /** Set while the artist is not verified, so a new sale waits (#1853). */
+  lock: ArtistLock | null;
   createSong: (title: string) => Promise<{ songId: string } | { error: string }>;
   onBack: () => void;
 };
@@ -106,6 +110,7 @@ export function SongSaleSheet({
   const [account, setAccount] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [lock, setLock] = useState<ArtistLock | null>(givenSongId ? null : (fanPage?.lock ?? null));
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
@@ -117,6 +122,7 @@ export function SongSaleSheet({
       return;
     }
     const nextSale = (result.body.sale as Sale | null) ?? null;
+    setLock((result.body.lock as ArtistLock | null) ?? null);
     setSale(nextSale);
     setSummary((result.body.summary as Summary | null) ?? null);
     setPayout((result.body.payout as Payout) ?? { state: 'none' });
@@ -201,6 +207,7 @@ export function SongSaleSheet({
       await load();
       return;
     }
+    if (result.body.code === 'needs_verification') return setLock(result.body.lock as ArtistLock);
     if (result.body.code === 'needs_bank') return void openBank();
     if (result.body.code === 'bank_review') return setView('review');
     setError(String(result.body.error || 'Could not save. Try again.'));
@@ -247,6 +254,10 @@ export function SongSaleSheet({
       {error}
     </p>
   ) : null;
+
+  if (lock) {
+    return <SellLockedSheet lock={lock} songTitle={name.trim() || songTitle} onClose={onClose} onBack={fanPage?.onBack} />;
+  }
 
   if (view === 'bank') {
     return (

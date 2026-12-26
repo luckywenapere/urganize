@@ -38,7 +38,8 @@ import {
   verifyPaystackTransaction,
 } from './paystack-server';
 import { buildPaystackSplit } from './pitch-payments';
-import { SONG_BUCKET, SONG_FILES_TABLE, loadSongRow, songArtistName } from './songs/server';
+import { isArtistTakenDown } from './artist-verification-server';
+import { SONG_BUCKET, SONG_FILES_TABLE, loadSongRow, songArtistId, songArtistName } from './songs/server';
 import { signPhotoPath } from './profile-photo-server';
 import { recordCoverColor } from './next-records';
 import { sendEmail } from './email';
@@ -267,6 +268,9 @@ async function loadSaleByToken(admin: Db, token: string): Promise<LoadedSale | n
   if (!sale) return null;
   const song = await loadSongRow(admin, text(sale.song_id));
   if (!song) return null;
+  // A taken-down artist sells nothing: the page, the preview and the checkout
+  // all read here (#1853). Songs already bought still download.
+  if (await isArtistTakenDown(admin, await songArtistId(admin, song))) return null;
   const { data: files } = await admin
     .from(SONG_FILES_TABLE)
     .select('id,audio_path,file_name,duration_seconds')

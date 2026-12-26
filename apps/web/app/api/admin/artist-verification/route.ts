@@ -6,8 +6,7 @@ import type { VerificationAction } from '@/lib/artist-verification';
 /**
  * The artist verification queue (issue #1390).
  *
- *   GET    every artist that is checking, needs a fix, is verified or is taken
- *          down, with the latest screenshot signed so it can be opened.
+ *   GET    every artist, with the latest screenshot signed so it can be opened.
  *   PATCH  { artistId, action, note? }: approve, ask_again (needs a note),
  *          remove_badge, take_down (needs a note) or bring_back. Each one emails
  *          and pushes the team.
@@ -22,7 +21,12 @@ const ACTIONS: VerificationAction[] = ['approve', 'ask_again', 'remove_badge', '
 export async function GET(request: NextRequest) {
   const admin = await verifyAdmin(request);
   if (!admin.ok) return admin.response;
-  return NextResponse.json({ items: await loadVerificationQueue(admin.supabaseAdmin) });
+  try {
+    return NextResponse.json({ items: await loadVerificationQueue(admin.supabaseAdmin) });
+  } catch (error) {
+    console.error('[artist-verification] list failed', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Could not load the list.' }, { status: 500 });
+  }
 }
 
 export async function PATCH(request: NextRequest) {

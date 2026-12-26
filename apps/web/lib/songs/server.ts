@@ -204,6 +204,18 @@ export async function loadListenSong(admin: Db, token: string): Promise<ListenSo
   };
 }
 
+/** The id of the artist a song belongs to, through its project or its rollout. */
+export async function songArtistId(admin: Db, song: Pick<SongRow, 'recordId' | 'releaseId'>): Promise<string> {
+  if (song.recordId) {
+    const { data } = await admin.from('projects').select('artist_id').eq('id', song.recordId).maybeSingle();
+    const id = text((data as Row | null)?.artist_id);
+    if (id) return id;
+  }
+  if (!song.releaseId) return '';
+  const { data } = await admin.from('releases').select('artist_id').eq('id', song.releaseId).maybeSingle();
+  return text((data as Row | null)?.artist_id);
+}
+
 /** The artist a song belongs to, through its project or its rollout. '' when neither says. */
 export async function songArtistName(admin: Db, song: SongRow): Promise<string> {
   let artistId = '';
