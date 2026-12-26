@@ -12,7 +12,20 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/auth-store';
 import { supabase } from '@/lib/supabase/client';
 import { AdminPageSkeleton } from '@/components/loading/AdminPageSkeleton';
+import { CHECKOUT_PLANS, isCheckoutPlan, planName, type CheckoutPlan } from '@/lib/self-serve';
 import type { CohortCell, CohortRow, CohortSummary } from '@/lib/admin-self-serve-cohort';
+
+// Named from the pricing package: the stored id for Pro is `manager`, and for Pro
+// Plus it is `pro`, so a typed-out name here turns on the wrong plan.
+const ADMIN_PLANS: readonly CheckoutPlan[] = [...CHECKOUT_PLANS, 'label'];
+
+function PlanOptions() {
+  return ADMIN_PLANS.map((plan) => (
+    <option key={plan} value={plan}>
+      {planName(plan)}
+    </option>
+  ));
+}
 
 type TeamRow = {
   workspaceId: string;
@@ -157,10 +170,7 @@ function RecordTransferForm({ onDone }: { onDone: () => void }) {
         <label className="block text-sm text-content-secondary">
           Plan
           <select value={form.plan} onChange={set('plan')} className={FIELD}>
-            <option value="solo">Solo</option>
-            <option value="manager">Manager</option>
-            <option value="pro">Pro</option>
-            <option value="label">Label</option>
+            <PlanOptions />
           </select>
         </label>
         <label className="block text-sm text-content-secondary">
@@ -250,10 +260,7 @@ function SendPaymentLinkForm() {
         <label className="block text-sm text-content-secondary">
           Plan
           <select value={form.plan} onChange={set('plan')} className={FIELD}>
-            <option value="solo">Solo</option>
-            <option value="manager">Manager</option>
-            <option value="pro">Pro</option>
-            <option value="label">Label</option>
+            <PlanOptions />
           </select>
         </label>
         <label className="block text-sm text-content-secondary">
@@ -390,7 +397,7 @@ export default function SelfServeAdminPageClient() {
                     <p className="text-xs text-content-tertiary">{team.ownerEmail ?? ''}</p>
                   </td>
                   <td className="px-4 py-2.5 text-content-secondary">{PATH_LABEL[team.acquisitionPath ?? ''] ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-content-secondary">{team.plan ?? (team.paid ? 'Lapsed' : '—')}</td>
+                  <td className="px-4 py-2.5 text-content-secondary">{isCheckoutPlan(team.plan) ? planName(team.plan) : team.plan ?? (team.paid ? 'Lapsed' : '—')}</td>
                   <td className="px-4 py-2.5 text-content-secondary">{METHOD_LABEL[team.paymentMethod ?? ''] ?? '—'}</td>
                   <td className="px-4 py-2.5">
                     <MinutesInput team={team} />

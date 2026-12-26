@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CHECKOUT_PLANS } from './self-serve';
 import {
   cohortCell,
   median,
@@ -129,5 +132,20 @@ describe('parseFounderMinutes', () => {
     });
     expect(parseFounderMinutes({ workspaceId: 'x', minutes: 1 }).ok).toBe(false);
     expect(parseFounderMinutes({ workspaceId: '11111111-1111-1111-1111-111111111111', minutes: 1.5 }).ok).toBe(false);
+  });
+});
+
+describe('the plan pickers on /admin/self-serve', () => {
+  it('take their plans and names from the pricing package, never typed out', () => {
+    const page = readFileSync(join(__dirname, '../app/admin/self-serve/SelfServeAdminPageClient.tsx'), 'utf8');
+    expect(page).not.toMatch(/<option value="(solo|solo_plus|manager|pro|label)"/);
+    expect(page.match(/<PlanOptions \/>/g)).toHaveLength(2);
+    for (const plan of [...CHECKOUT_PLANS, 'label' as const]) {
+      const parsed = parseRecordTransfer(
+        { ownerEmail: 'ada@example.com', amountNaira: 100, receivedAt: '2026-10-20', bankReference: 'x', plan, period: 'monthly' },
+        NOW
+      );
+      expect(parsed.ok, plan).toBe(true);
+    }
   });
 });
