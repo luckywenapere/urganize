@@ -21,6 +21,7 @@ import {
 } from '@/lib/bachs-trial';
 import { sendEmail } from '@/lib/email';
 import { APP_URL } from '@/lib/email/links';
+import { afterResponse } from '@/lib/after-response';
 import { applyTransferPeriod, trackSelfServe } from '@/lib/self-serve-server';
 import type { CheckoutPlan } from '@/lib/self-serve';
 import { invalidateSubscriptionSnapshot } from '@/lib/subscription-access';
@@ -307,8 +308,8 @@ export async function syncSubscription(admin: Admin, subscriptionId: string): Pr
   const started = !row.subscription_id;
   const written = await writeSubscription(admin, row, sub);
   if (started && sub.status === 'trialing') {
-    void trackSelfServe(row.user_id, 'card_trial_started', { plan: row.plan, period: row.billing_interval, method: 'bachs' }).catch(
-      () => undefined
+    afterResponse('bachs card_trial_started event', () =>
+      trackSelfServe(row.user_id, 'card_trial_started', { plan: row.plan, period: row.billing_interval, method: 'bachs' })
     );
   }
   return { result: 'synced', row: written };
@@ -440,8 +441,8 @@ export async function applyPaidInvoice(admin: Admin, invoice: PaidInvoice, now: 
     await admin.from('bachs_subscription_invoices').delete().eq('invoice_id', invoice.invoiceId);
     return 'error';
   }
-  void trackSelfServe(row.user_id, 'checkout_succeeded', { plan: row.plan, period: row.billing_interval, method: 'bachs' }).catch(
-    () => undefined
+  afterResponse('bachs checkout_succeeded event', () =>
+    trackSelfServe(row.user_id, 'checkout_succeeded', { plan: row.plan, period: row.billing_interval, method: 'bachs' })
   );
   return 'applied';
 }
@@ -467,8 +468,8 @@ export async function cancelCardTrial(
     }
     const sub = parseBachsSubscription(await response.json().catch(() => null));
     const written = sub ? await writeSubscription(admin, row, sub) : row;
-    void trackSelfServe(userId, 'card_trial_cancelled', { plan: row.plan, period: row.billing_interval, method: 'bachs' }).catch(
-      () => undefined
+    afterResponse('bachs card_trial_cancelled event', () =>
+      trackSelfServe(userId, 'card_trial_cancelled', { plan: row.plan, period: row.billing_interval, method: 'bachs' })
     );
     return { ok: true, row: written };
   } catch (error) {

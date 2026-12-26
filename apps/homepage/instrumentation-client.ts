@@ -12,8 +12,14 @@ async function initPostHog() {
 
   void import("posthog-js").then(({ default: posthog }) => {
     posthog.init(posthogToken, {
+      // On urganize.co the app owns the domain and forwards /urg-relay to
+      // PostHog (apps/web/next.config.js), so ad blockers don't drop it.
+      // Anywhere else that path does not exist.
       api_host:
-        process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
+        window.location.hostname === "urganize.co"
+          ? "/urg-relay"
+          : (process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com"),
+      ui_host: "https://us.posthog.com",
       defaults: "2026-01-30",
     });
     // The homepage hero A/B arm (URG-376) rides on every event as a super

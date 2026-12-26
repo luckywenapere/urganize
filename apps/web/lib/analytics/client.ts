@@ -171,7 +171,9 @@ function loadBrowserPostHog(): Promise<PostHog | null> {
             // our own domain.
             ui_host: resolvePostHogUiHost(process.env.NEXT_PUBLIC_POSTHOG_HOST),
             defaults: '2026-01-30',
-            capture_pageviews: false,
+            // PostHogPageView sends every page view itself. The option is
+            // singular: misspelt, the SDK sent a second one of its own.
+            capture_pageview: false,
             capture_pageleave: true,
             // Everything people type is hidden in recordings (URG-22). It
             // used to show all but password and card fields, so legal names,
