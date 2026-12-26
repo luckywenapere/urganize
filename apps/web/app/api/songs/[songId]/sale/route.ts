@@ -27,7 +27,8 @@ function payoutView(payout: Awaited<ReturnType<typeof loadPayoutState>>) {
 
 /**
  * Selling waits until the artist is verified (#1853). A song already on sale
- * carries on, and stops only when the artist is taken down.
+ * carries on, and stops only when the artist is taken down. One the team stopped
+ * is not on sale, so starting it again waits too.
  */
 async function sellingLock(admin: Db, song: SongRow, onSale: boolean): Promise<{ lock: ArtistLock | null; unread: boolean }> {
   const artist = await loadArtistLock(admin, await songArtistId(admin, song));
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   const { admin, userId, song } = gate.context;
   const [sale, payout] = await Promise.all([loadSaleForSong(admin, song.id), loadPayoutState(admin, userId)]);
   const summary = sale ? await loadSalesSummary(admin, sale.id) : null;
+  // Any sale, on or off, still opens here, so the team can see what it sold.
   const { lock } = await sellingLock(admin, song, Boolean(sale));
   return NextResponse.json({ sale, summary, payout: payoutView(payout), lock });
 }
@@ -59,7 +61,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   const gate = await songGate(request, songId, true);
   if ('error' in gate) return gate.error;
   const { admin, userId, song } = gate.context;
-  const locked = lockedResponse(await sellingLock(admin, song, Boolean(await loadSaleForSong(admin, song.id))), song.title);
+  const locked = lockedResponse(await sellingLock(admin, song, (await loadSaleForSong(admin, song.id))?.status === 'on'), song.title);
   if (locked) return locked;
   const body = await readJson(request);
   const priceKobo = nairaToKobo(typeof body.price === 'number' || typeof body.price === 'string' ? body.price : '') ?? 0;
@@ -87,7 +89,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const sale = await loadSaleForSong(admin, song.id);
   if (!sale) return NextResponse.json({ error: 'This song is not on sale.' }, { status: 404 });
   if (body.status === 'on') {
-    const locked = lockedResponse(await sellingLock(admin, song, true), song.title);
+    const locked = lockedResponse(await sellingLock(admin, song, sale.status === 'on'), song.title);
     if (locked) return locked;
   }
   if (!(await setSaleStatus(admin, song.id, body.status))) {

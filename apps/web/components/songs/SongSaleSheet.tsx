@@ -233,6 +233,7 @@ export function SongSaleSheet({
     setError('');
     const result = await call(`/api/songs/${songId}/sale`, { method: 'PATCH', body: JSON.stringify({ status }) });
     setBusy(false);
+    if (result.body.code === 'needs_verification') return setLock(result.body.lock as ArtistLock);
     if (!result.ok) return setError(String(result.body.error || 'Could not change that. Try again.'));
     setSale((current) => (current ? { ...current, status } : current));
   };
