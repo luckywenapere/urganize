@@ -17,6 +17,7 @@ import {
 } from '@/lib/bachs';
 import { logBillingEvent } from '@/lib/billing-events-server';
 import { creditPurchase } from '@/lib/credits/credits-server';
+import { afterResponse } from '@/lib/after-response';
 import { applyTransferPeriod, trackSelfServe } from '@/lib/self-serve-server';
 import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
 import type { CheckoutPlan } from '@/lib/self-serve';
@@ -350,10 +351,8 @@ export async function fulfilBachsCheckout(
     now,
   });
   await admin.from('bachs_checkouts').update({ period_end: result.periodEnd }).eq('id', row.id);
-  void trackSelfServe(row.user_id, 'checkout_succeeded', {
-    plan: row.plan,
-    period: row.billing_interval,
-    method: 'bachs',
-  }).catch(() => undefined);
+  afterResponse('bachs checkout event', () =>
+    trackSelfServe(row.user_id, 'checkout_succeeded', { plan: row.plan, period: row.billing_interval, method: 'bachs' })
+  );
   return 'applied';
 }
