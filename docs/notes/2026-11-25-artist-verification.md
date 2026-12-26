@@ -1,5 +1,7 @@
 # Artist verification and the Verified badge (2026-11-25, v1.294.0, #1390, no flag)
 
+> Changed on 2026-12-26: selling and new public pages now wait for verification, and take down reaches further. Read `2026-12-26-artists-start-as-pending.md` first.
+
 Anyone can add an artist, bring in their releases and grab smart links. Nothing checked that the team manages that artist. Now every artist has a verification status, and the artist or the manager sends a screenshot of Spotify for Artists or Apple Music for Artists for the founder to approve. Founder approved the mock (`docs/mocks/artist-verification/mock.html`, five calm screens) on 2026-11-25.
 
 ## The rules, in the founder's words

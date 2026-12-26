@@ -2,7 +2,7 @@ import { EmailLayout } from './Layout';
 import { FootnoteText, Paragraph, PrimaryButton } from './components';
 import { firstNameFrom } from '../format';
 import { APP_URL } from '../links';
-import type { VerificationEmailKind } from '../../artist-verification';
+import { PROOF_EMAIL, type VerificationEmailKind } from '../../artist-verification';
 
 export type ArtistVerificationEmailProps = {
   recipientName: string;
@@ -43,11 +43,11 @@ export function ArtistVerificationEmail({
 export function artistVerificationSubject(kind: VerificationEmailKind, artistName: string): string {
   switch (kind) {
     case 'received':
-      return `We got the screenshot for ${artistName}`;
+      return `We got the proof for ${artistName}`;
     case 'approved':
       return `${artistName} is verified`;
     case 'needs_fix':
-      return `The screenshot for ${artistName} did not work`;
+      return `We need better proof for ${artistName}`;
     case 'badge_removed':
       return `${artistName} is not verified any more`;
     case 'taken_down':
@@ -66,28 +66,28 @@ function copyFor(kind: VerificationEmailKind, artistName: string, note: string |
   switch (kind) {
     case 'received':
       return {
-        lead: `We got the screenshot for ${artistName}.`,
-        body: `We are checking it now. Nothing changes on the ${artistName} page while we look.`,
+        lead: `We got the proof for ${artistName}.`,
+        body: `We are checking it now. You can keep planning while we look.`,
       };
     case 'approved':
       return {
         lead: `${artistName} is verified.`,
-        body: 'The badge now shows on the artist page and on the press kit.',
+        body: 'You can sell songs and open a public page now. The badge shows on the artist page.',
       };
     case 'needs_fix':
       return {
-        lead: `The screenshot for ${artistName} did not work.`,
+        lead: `We need better proof for ${artistName}.`,
         body: withReason(note, 'Send a new one and we will check again.'),
       };
     case 'badge_removed':
       return {
         lead: `${artistName} is not verified any more.`,
-        body: withReason(note, `We removed the badge. Send a new screenshot to verify ${artistName} again.`),
+        body: withReason(note, `We removed the badge. Send new proof to verify ${artistName} again.`),
       };
     case 'taken_down':
       return {
         lead: `We have taken down ${artistName}.`,
-        body: withReason(note, 'Reply to this email with a screenshot and we will check again.'),
+        body: withReason(note, `Nothing is deleted. If we got it wrong, send proof to ${PROOF_EMAIL} and we will check again.`),
       };
     default:
       return {

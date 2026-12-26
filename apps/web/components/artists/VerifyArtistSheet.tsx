@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2 } from '@/components/icons';
+import { Loader2, Mail } from '@/components/icons';
 import { DialogPanel } from '@/components/shared/DialogPanel';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { PROVIDER_LABEL, VERIFICATION_PROVIDERS, type VerificationProvider } from '@/lib/artist-verification';
+import { PROOF_EMAIL, PROVIDER_LABEL, VERIFICATION_PROVIDERS, type VerificationProvider } from '@/lib/artist-verification';
 import { checkScreenshotFile, sendVerificationScreenshot } from '@/lib/artist-verification-client';
 import { useArtistRosterStore } from '@/stores/useArtistRosterStore';
 
@@ -20,10 +20,12 @@ export function VerifyArtistSheet({
   artistId,
   artistName,
   onClose,
+  onSent,
 }: {
   artistId: string;
   artistName: string;
   onClose: () => void;
+  onSent?: () => void;
 }) {
   const loadRoster = useArtistRosterStore((state) => state.load);
   const [provider, setProvider] = useState<VerificationProvider>('spotify');
@@ -54,6 +56,7 @@ export function VerifyArtistSheet({
     try {
       await sendVerificationScreenshot(artistId, file, provider);
       setSent(true);
+      onSent?.();
       void loadRoster({ force: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not send the screenshot. Try again.');
@@ -89,13 +92,15 @@ export function VerifyArtistSheet({
         ) : (
           <>
             <h2 className="font-display text-2xl text-content-primary">Verify {artistName}</h2>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-content-secondary">
-              <li>Open Spotify for Artists or Apple Music for Artists.</li>
-              <li>Take a screenshot that shows {artistName} at the top.</li>
-              <li>Send it here. We reply by email.</li>
-            </ol>
+            <p className="mt-1.5 text-[15px] leading-6 text-content-secondary">
+              Show us you are the artist, or that you manage them.
+            </p>
+            <h3 className="mt-5 text-[15px] font-semibold text-content-primary">Send a screenshot</h3>
+            <p className="mt-1 text-sm leading-6 text-content-secondary">
+              From Spotify for Artists or Apple Music for Artists, with the name {artistName} at the top.
+            </p>
 
-            <div role="radiogroup" aria-label="Where the screenshot is from" className="mt-5 flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label="Where the screenshot is from" className="mt-3 flex flex-wrap gap-2">
               {VERIFICATION_PROVIDERS.map((id) => (
                 <button
                   key={id}
@@ -124,9 +129,9 @@ export function VerifyArtistSheet({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="mt-5 flex min-h-24 w-full items-center justify-center rounded-2xl border border-dashed border-stroke-strong px-4 text-center text-sm text-content-secondary transition-colors hover:border-brand"
+              className="mt-3 flex min-h-24 w-full items-center justify-center rounded-2xl border border-dashed border-stroke-strong px-4 text-center text-sm text-content-secondary transition-colors hover:border-brand"
             >
-              {file ? file.name : 'Add the screenshot'}
+              {file ? file.name : 'Choose a screenshot'}
             </button>
 
             {error ? (
@@ -147,6 +152,20 @@ export function VerifyArtistSheet({
               >
                 Not now
               </button>
+            </div>
+
+            <div className="mt-6 border-t border-stroke-default pt-5">
+              <h3 className="text-[15px] font-semibold text-content-primary">No screenshot? Email us</h3>
+              <p className="mt-1 text-sm leading-6 text-content-secondary">
+                Write from the artist&apos;s own email, or attach your management agreement.
+              </p>
+              <a
+                href={`mailto:${PROOF_EMAIL}?subject=${encodeURIComponent(`Verify ${artistName}`)}`}
+                className="motion-press mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-stroke-strong px-5 text-sm font-semibold text-content-primary hover:bg-bg-hover"
+              >
+                <Mail className="h-4 w-4" aria-hidden />
+                {PROOF_EMAIL}
+              </a>
             </div>
           </>
         )}

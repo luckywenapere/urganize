@@ -3,7 +3,11 @@ import {
   ARTIST_VERIFICATION_STATUSES,
   applyVerificationAction,
   bannerFor,
-  blocksNothing,
+  canGoPublic,
+  canPlan,
+  otherTeamsWith,
+  statusAfterRename,
+  sellLockCopy,
   isHiddenStatus,
   nextStatusAfterSubmit,
   parseSender,
@@ -26,7 +30,7 @@ describe('parseVerificationStatus', () => {
 
 describe('statusLabel and banners', () => {
   it('has a plain label for each status', () => {
-    expect(statusLabel('unverified')).toBe('Not verified');
+    expect(statusLabel('unverified')).toBe('Pending verification');
     expect(statusLabel('verified')).toBe('Verified artist');
     expect(statusLabel('taken_down')).toBe('Taken down');
   });
@@ -37,14 +41,14 @@ describe('statusLabel and banners', () => {
 
   it('asks an unverified artist to verify, with a button', () => {
     const banner = bannerFor('unverified', 'Dorian', null);
-    expect(banner?.button).toBe('Verify');
+    expect(banner?.button).toBe('Send proof');
     expect(banner?.body).toContain('Dorian');
   });
 
   it('shows the admin reason on a needs-a-fix banner', () => {
     const banner = bannerFor('needs_fix', 'Dorian', 'The name is cut off.');
     expect(banner?.body).toBe('The name is cut off.');
-    expect(banner?.button).toBe('Send a new screenshot');
+    expect(banner?.button).toBe('Send new proof');
   });
 
   it('falls back to a plain line when there is no reason', () => {
@@ -88,8 +92,9 @@ describe('applyVerificationAction', () => {
     expect(applyVerificationAction('taken_down', 'approve', null)).toEqual({ ok: true, status: 'verified', email: 'approved' });
   });
 
-  it('will not approve an artist with nothing waiting', () => {
-    expect(applyVerificationAction('unverified', 'approve', null).ok).toBe(false);
+  it('approves with no screenshot, because proof can come by email, but not twice', () => {
+    expect(applyVerificationAction('unverified', 'approve', null)).toEqual({ ok: true, status: 'verified', email: 'approved' });
+    expect(applyVerificationAction('needs_fix', 'approve', null).ok).toBe(true);
     expect(applyVerificationAction('verified', 'approve', null).ok).toBe(false);
   });
 
@@ -138,12 +143,12 @@ describe('what hides, and what never does', () => {
     }
   });
 
-  it('blocks nothing for any status except taken down', () => {
-    expect(blocksNothing('unverified')).toBe(true);
-    expect(blocksNothing('checking')).toBe(true);
-    expect(blocksNothing('needs_fix')).toBe(true);
-    expect(blocksNothing('verified')).toBe(true);
-    expect(blocksNothing('taken_down')).toBe(false);
+  it('lets every artist plan except a taken-down one', () => {
+    expect(canPlan('unverified')).toBe(true);
+    expect(canPlan('checking')).toBe(true);
+    expect(canPlan('needs_fix')).toBe(true);
+    expect(canPlan('verified')).toBe(true);
+    expect(canPlan('taken_down')).toBe(false);
   });
 });
 
@@ -157,5 +162,74 @@ describe('who sent it', () => {
   it('only accepts the two senders', () => {
     expect(parseSender('artist')).toBe('artist');
     expect(parseSender('team')).toBe('manager');
+  });
+});
+
+describe('selling and public pages wait for a verified artist (#1853)', () => {
+  it('opens something new only for a verified artist', () => {
+    for (const status of ARTIST_VERIFICATION_STATUSES) {
+      expect(canGoPublic(status, false)).toBe(status === 'verified');
+    }
+  });
+
+  it('keeps what is already open, until the artist is taken down', () => {
+    for (const status of ARTIST_VERIFICATION_STATUSES) {
+      expect(canGoPublic(status, true)).toBe(status !== 'taken_down');
+    }
+  });
+
+  it('offers proof unless we are already checking it', () => {
+    const lock = { artistId: 'a1', artistName: 'Dorian' };
+    expect(sellLockCopy({ ...lock, status: 'unverified' }, 'Honest')).toMatchObject({
+      title: 'Sell Honest once Dorian is verified',
+      canSendProof: true,
+    });
+    expect(sellLockCopy({ ...lock, status: 'checking' }, 'Honest').canSendProof).toBe(false);
+    expect(sellLockCopy({ ...lock, status: 'taken_down' }, 'Honest').title).toBe('We took Dorian down');
+  });
+});
+
+describe('renaming (#1853)', () => {
+  it('checks a verified artist again when the name is really new', () => {
+    expect(statusAfterRename('verified', 'My Artist', 'Somebody Famous')).toBe('unverified');
+    expect(statusAfterRename('verified', 'My Artist', '???')).toBe('unverified');
+  });
+
+  it('keeps the badge for case, spaces and accents, and never lifts a take down', () => {
+    expect(statusAfterRename('verified', 'Ade Bayo', 'ADÉ  Bayo')).toBe('verified');
+    expect(statusAfterRename('taken_down', 'My Artist', 'Another')).toBe('taken_down');
+  });
+});
+
+describe('the same artist on two teams', () => {
+  const none = { spotify: null, apple: null, deezer: null };
+  const entry = (artistId: string, artistName: string, workspaceId: string, extra = {}) => ({
+    artistId,
+    artistName,
+    workspaceId,
+    teamName: `Team ${workspaceId}`,
+    status: 'unverified' as const,
+    linked: none,
+    ...extra,
+  });
+
+  it('matches on name whatever the case, spaces or accents, and on a shared profile', () => {
+    const mine = entry('1', 'Adé Bayo', 'w1', { linked: { ...none, spotify: 'sp1' } });
+    const all = [
+      mine,
+      entry('2', 'ADE  BAYO', 'w2', { status: 'verified' }),
+      entry('3', 'Another Name', 'w3', { linked: { ...none, spotify: 'sp1' } }),
+      entry('4', 'Somebody Else', 'w4'),
+    ];
+    expect(otherTeamsWith(mine, all)).toEqual([
+      { teamName: 'Team w2', verified: true },
+      { teamName: 'Team w3', verified: false },
+    ]);
+  });
+
+  it('ignores its own team, artists taken down, and names with no letters', () => {
+    const mine = entry('1', 'Dorian', 'w1');
+    expect(otherTeamsWith(mine, [mine, entry('2', 'Dorian', 'w1'), entry('3', 'Dorian', 'w2', { status: 'taken_down' })])).toEqual([]);
+    expect(otherTeamsWith(entry('4', '!!!', 'w1'), [entry('5', '???', 'w2')])).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ import {
   requireAuthenticatedAdmin,
 } from '@/lib/tasks-server';
 import { isRelationshipsEnabled } from '@/app/api/relationships/_shared';
+import { isArtistTakenDown } from '@/lib/artist-verification-server';
 import { isUuid } from '@/lib/next-records';
 import { findRecordArtist, findTeamArtist, type RecordsResult } from '@/lib/next-records-server';
 import { findReleaseRecordArtist } from '@/lib/next-records-rollout-server';
@@ -50,7 +51,8 @@ export async function resolveRecordsContext(
     if (!isUuid(target.releaseId)) return { error: notFound() };
     artistId = await findReleaseRecordArtist(auth.adminClient, workspaceId, target.releaseId);
   }
-  if (!artistId) return { error: notFound() };
+  // An artist we took down is closed to the team too (#1853).
+  if (!artistId || (await isArtistTakenDown(auth.adminClient, artistId))) return { error: notFound() };
 
   const scope = access.artistScopeByWorkspaceId[workspaceId];
   if (scope && scope !== artistId) return { error: notFound() };

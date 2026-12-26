@@ -1,3 +1,4 @@
+import { isEmbeddedArtistDown, type VerificationEmbed } from '@/lib/artist-verification';
 import { afterResponse } from '@/lib/after-response';
 import { NextRequest, NextResponse } from 'next/server';
 import { isPreProductionPlan } from '@/lib/pre-production';
@@ -89,6 +90,7 @@ type ReleaseRow = {
   artwork_asset_id: string | null;
   created_at: string;
   updated_at: string;
+  artists?: VerificationEmbed;
 };
 
 type ReleaseMetadataRow = {
@@ -283,7 +285,7 @@ export async function GET(request: NextRequest) {
     : [auth.user.id];
   const releasesResult = await adminClient
     .from('releases')
-    .select('id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,artwork_asset_id,created_at,updated_at')
+    .select('id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,artwork_asset_id,created_at,updated_at,artists(verification_status)')
     .in('owner_user_id', visibleOwnerIds)
     .is('deleted_at', null)
     .order('release_date', { ascending: true, nullsFirst: false });
@@ -296,15 +298,17 @@ export async function GET(request: NextRequest) {
   // Scoped members (one artist, or chosen rollouts) only see their releases.
   const releases = (Array.isArray(releasesResult.data) ? (releasesResult.data as ReleaseRow[]) : []).filter(
     (release) =>
-      String(release.owner_user_id || '') === auth.user.id ||
-      isReleaseInScope(
-        {
-          ownerId: String(release.owner_user_id || ''),
-          artistId: String(release.artist_id || ''),
-          releaseId: String(release.id || ''),
-        },
-        access
-      )
+      // An artist we took down is closed to the team too (#1853).
+      !isEmbeddedArtistDown(release.artists) &&
+      (String(release.owner_user_id || '') === auth.user.id ||
+        isReleaseInScope(
+          {
+            ownerId: String(release.owner_user_id || ''),
+            artistId: String(release.artist_id || ''),
+            releaseId: String(release.id || ''),
+          },
+          access
+        ))
   );
 
   const metadataResult = await loadReleaseMetadataMap(

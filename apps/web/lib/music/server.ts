@@ -9,6 +9,7 @@
  * cannot load songs shows an empty list with a retry, never a stack trace.
  */
 
+import { isEmbeddedArtistDown, type VerificationEmbed } from '@/lib/artist-verification';
 import { type Db, type Database } from '@/lib/supabase/database';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -111,6 +112,8 @@ type ReleaseEmbed = {
   release_date: string | null;
   deleted_at: string | null;
   artwork_asset_id: string | null;
+  /** A song by an artist we took down is out of every listener's reach (#1853). */
+  artists?: VerificationEmbed;
 };
 
 type LiveRow = {
@@ -131,7 +134,7 @@ const oneRelease = (embed: ReleaseEmbed | ReleaseEmbed[] | null): ReleaseEmbed |
 
 const LIVE_COLUMNS =
   'id,release_id,title,artist_name,explicit,live_mode,duration_seconds,published_at,taken_down_at,' +
-  'releases!inner(release_date,deleted_at,artwork_asset_id)';
+  'releases!inner(release_date,deleted_at,artwork_asset_id,artists(verification_status))';
 
 /**
  * Every song a listener may hear right now, newest first, optionally narrowed
@@ -164,7 +167,7 @@ export async function loadLiveTracks(
   const live = (data as unknown as LiveRow[])
     .map((row) => {
       const release = oneRelease(row.releases);
-      if (!release) return null;
+      if (!release || isEmbeddedArtistDown(release.artists)) return null;
       const input = {
         liveMode: row.live_mode,
         publishedAt: row.published_at,
@@ -215,7 +218,7 @@ export async function loadStreamableTrack(
   const { data, error } = await adminClient
     .from(MUSIC_TRACKS_TABLE)
     .select(
-      'audio_bucket,audio_path,live_mode,published_at,taken_down_at,releases!inner(release_date,deleted_at)'
+      'audio_bucket,audio_path,live_mode,published_at,taken_down_at,releases!inner(release_date,deleted_at,artists(verification_status))'
     )
     .eq('id', trackId)
     .maybeSingle();
@@ -227,10 +230,10 @@ export async function loadStreamableTrack(
     live_mode: MusicLiveMode;
     published_at: string | null;
     taken_down_at: string | null;
-    releases: { release_date: string | null; deleted_at: string | null } | { release_date: string | null; deleted_at: string | null }[] | null;
+    releases: Omit<ReleaseEmbed, 'artwork_asset_id'> | Omit<ReleaseEmbed, 'artwork_asset_id'>[] | null;
   };
   const release = Array.isArray(row.releases) ? row.releases[0] : row.releases;
-  if (!release) return null;
+  if (!release || isEmbeddedArtistDown(release.artists)) return null;
   const live = isTrackLive(
     { liveMode: row.live_mode, publishedAt: row.published_at, takenDownAt: row.taken_down_at },
     { releaseDate: release.release_date, deletedAt: release.deleted_at },

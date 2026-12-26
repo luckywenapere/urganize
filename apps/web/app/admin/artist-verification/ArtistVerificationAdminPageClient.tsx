@@ -13,10 +13,11 @@ import type { QueueItem } from '@/lib/artist-verification-server';
 // a timer. Take down is the only button that hides an artist, and it asks
 // first. Every action emails and pushes the team.
 
-type Tab = 'waiting' | 'needs_fix' | 'verified' | 'taken_down';
+type Tab = 'waiting' | 'no_proof' | 'needs_fix' | 'verified' | 'taken_down';
 
 const TABS: Array<{ key: Tab; label: string; status: ArtistVerificationStatus }> = [
-  { key: 'waiting', label: 'Waiting', status: 'checking' },
+  { key: 'waiting', label: 'Proof sent', status: 'checking' },
+  { key: 'no_proof', label: 'No proof yet', status: 'unverified' },
   { key: 'needs_fix', label: 'Needs a fix', status: 'needs_fix' },
   { key: 'verified', label: 'Verified', status: 'verified' },
   { key: 'taken_down', label: 'Taken down', status: 'taken_down' },
@@ -139,7 +140,7 @@ export default function ArtistVerificationAdminPageClient() {
     <div>
       <h1 className="mt-2 font-display text-2xl font-semibold text-content-primary">Artist verification</h1>
       <p className="mt-1 max-w-xl text-sm text-content-secondary">
-        Pick an artist and compare the screenshot with the profile the team linked. Nothing here runs by itself.
+        Pick an artist and compare the proof with the profile the team linked. Nothing here runs by itself.
       </p>
 
       {error ? (
@@ -192,7 +193,12 @@ export default function ArtistVerificationAdminPageClient() {
                       {item.sender ? ` · sent by the ${item.sender}` : ''}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm text-content-secondary">{when(item.sentAt)}</span>
+                  <span className="shrink-0 text-right text-sm text-content-secondary">
+                    <span className="block">{when(item.sentAt ?? item.addedAt)}</span>
+                    {item.otherTeams.length ? (
+                      <span className="block text-status-warning">On {item.otherTeams.length + 1} teams</span>
+                    ) : null}
+                  </span>
                 </button>
               </li>
             ))}
@@ -203,6 +209,17 @@ export default function ArtistVerificationAdminPageClient() {
               <p className="text-sm font-semibold text-content-primary">
                 {selected.artistName} · {statusLabel(selected.status)}
               </p>
+              <p className="mt-0.5 text-sm text-content-secondary">
+                Added {when(selected.addedAt)} by {selected.teamName || 'a team with no name'}
+              </p>
+              {selected.otherTeams.length ? (
+                <p className="mt-3 rounded-xl border border-status-warning/40 px-3 py-2.5 text-sm leading-6 text-content-primary">
+                  <span className="font-semibold">Another team has {selected.artistName} too.</span>{' '}
+                  {selected.otherTeams
+                    .map((team) => `${team.teamName} (${team.verified ? 'verified' : 'not verified'})`)
+                    .join(', ')}
+                </p>
+              ) : null}
               {selected.screenshotUrl ? (
                 <a href={selected.screenshotUrl} target="_blank" rel="noreferrer" className="mt-3 block">
                   {/* A short-lived signed URL: never run through next/image. */}
@@ -215,7 +232,7 @@ export default function ArtistVerificationAdminPageClient() {
                 </a>
               ) : (
                 <p className="mt-3 rounded-xl border border-dashed border-stroke-strong p-6 text-center text-sm text-content-secondary">
-                  No screenshot sent yet.
+                  No screenshot yet. Proof may come by email.
                 </p>
               )}
               <dl className="mt-4 grid grid-cols-[110px_1fr] gap-y-1.5 text-sm">
@@ -223,6 +240,8 @@ export default function ArtistVerificationAdminPageClient() {
                 <dd>{selected.provider ? PROVIDER_LABEL[selected.provider] : 'Nothing sent'}</dd>
                 <dt className="text-content-secondary">Sent by</dt>
                 <dd className="capitalize">{selected.sender ?? 'Nobody'}</dd>
+                <dt className="text-content-secondary">Write to</dt>
+                <dd className="break-all">{[selected.contact?.name, selected.contact?.email].filter(Boolean).join(', ') || 'Nobody'}</dd>
                 <dt className="text-content-secondary">Linked profile</dt>
                 <dd className="break-all">
                   {[
@@ -242,14 +261,14 @@ export default function ArtistVerificationAdminPageClient() {
               </dl>
 
               <div className="mt-5 flex flex-wrap gap-2">
-                {selected.status === 'checking' || selected.status === 'taken_down' ? (
-                  <button type="button" disabled={busy || !selected.verificationId} onClick={() => void run(selected, 'approve')} className={primary}>
-                    Approve
+                {selected.status !== 'verified' ? (
+                  <button type="button" disabled={busy} onClick={() => void run(selected, 'approve')} className={primary}>
+                    Verify
                   </button>
                 ) : null}
                 {selected.status === 'checking' ? (
                   <button type="button" disabled={busy} onClick={() => { setNote(''); setAsk({ action: 'ask_again', item: selected }); }} className={plain}>
-                    Ask again
+                    Ask for more
                   </button>
                 ) : null}
                 {selected.status === 'verified' ? (
@@ -262,7 +281,7 @@ export default function ArtistVerificationAdminPageClient() {
                     Bring back
                   </button>
                 ) : (
-                  <button type="button" disabled={busy} onClick={() => { setNote(''); setAsk({ action: 'take_down', item: selected }); }} className={danger}>
+                  <button type="button" disabled={busy} onClick={() => { setNote(''); setAsk({ action: 'take_down', item: selected }); }} className="ml-auto min-h-10 px-3 text-sm font-semibold text-status-error hover:underline disabled:opacity-50">
                     Take down
                   </button>
                 )}
@@ -287,12 +306,12 @@ export default function ArtistVerificationAdminPageClient() {
               {ask.action === 'take_down'
                 ? `Take down ${ask.item.artistName}?`
                 : ask.action === 'ask_again'
-                  ? `Ask ${ask.item.artistName} for a new screenshot?`
+                  ? `Ask for more proof for ${ask.item.artistName}?`
                   : `Remove the badge from ${ask.item.artistName}?`}
             </h2>
             {ask.action === 'take_down' ? (
               <p className="mt-2 text-sm leading-6 text-content-secondary">
-                The artist page is hidden from the team and the public press kit goes off. Nothing is deleted, and you can bring it all back from this page.
+                The team can no longer open the artist or their drops. Song pages, song sales and the press kit go off. Nothing is deleted, and you can bring it all back from this page.
               </p>
             ) : null}
             <label className="mt-4 block text-sm text-content-secondary">

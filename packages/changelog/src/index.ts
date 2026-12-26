@@ -67,6 +67,17 @@ export type SiteStill = {
 // per the policy in CLAUDE.md.
 export const changelog: Release[] = [
   {
+    version: "1.340.0",
+    date: "December 26, 2026",
+    title: "We check every artist",
+    tag: "Account",
+    listed: false,
+    highlights: [
+      "New artists show as pending until we check they are yours. You can plan right away, and sell songs once they are verified.",
+      "No screenshot? You can now email us your proof.",
+    ],
+  },
+  {
     version: "1.339.0",
     date: "December 25, 2026",
     title: "Your song shows when you share it",

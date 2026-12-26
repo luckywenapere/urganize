@@ -5,9 +5,9 @@ import { bannerFor, type ArtistVerificationStatus } from '@/lib/artist-verificat
 import { VerifyArtistSheet } from './VerifyArtistSheet';
 
 // The banner (issue #1390, founder approved the mock): one line and one button.
-// It stays on the artist's page and cannot be closed, and it blocks nothing:
-// import, covers, UPC and ISRC and smart links all keep working. It goes away
-// only when an admin approves the artist.
+// It stays on the artist's page and cannot be closed. Planning, import, covers
+// and codes keep working; selling and a new public page wait (#1853). It goes
+// away only when an admin approves the artist.
 export function VerificationBanner({
   artistId,
   artistName,
@@ -22,6 +22,8 @@ export function VerificationBanner({
   const [open, setOpen] = useState(false);
   const banner = bannerFor(status, artistName, note);
   if (!banner) return null;
+
+  const takenDown = status === 'taken_down';
 
   return (
     <>
@@ -43,6 +45,16 @@ export function VerificationBanner({
           </button>
         ) : null}
       </section>
+      {takenDown ? (
+        <section aria-label="What this means" className="mt-6 px-1">
+          <h2 className="text-[15px] font-semibold text-content-primary">What this means</h2>
+          <ul className="mt-2 space-y-2 text-[15px] leading-6 text-content-secondary">
+            <li>Your team cannot open {artistName}&apos;s drops.</li>
+            <li>Nobody can see the public pages or buy songs.</li>
+            <li>Nothing is deleted. If we got it wrong, it all comes back.</li>
+          </ul>
+        </section>
+      ) : null}
       {open ? <VerifyArtistSheet artistId={artistId} artistName={artistName} onClose={() => setOpen(false)} /> : null}
     </>
   );

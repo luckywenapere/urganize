@@ -1,3 +1,4 @@
+import { isEmbeddedArtistDown } from '@/lib/artist-verification';
 import type { Db } from '@/lib/supabase/database';
 import { NextResponse } from 'next/server';
 import {
@@ -161,7 +162,7 @@ export async function ensureReleaseOwnership(
 
   const { data: release, error } = await adminClient
     .from('releases')
-    .select('id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,created_at,updated_at,deleted_at')
+    .select('id,owner_user_id,artist_id,artist_name,title,slug,release_date,status,description,created_at,updated_at,deleted_at,artists(verification_status)')
     .eq('id', releaseId)
     .maybeSingle();
 
@@ -174,7 +175,8 @@ export async function ensureReleaseOwnership(
 
   const ownerId = String(release?.owner_user_id || '');
   // Trash is reached only through the trash routes, never through this check.
-  if (!release || !ownerId || (release as { deleted_at?: string | null }).deleted_at) {
+  // An artist we took down is closed: a move would bring the drop back (#1853).
+  if (!release || !ownerId || (release as { deleted_at?: string | null }).deleted_at || isEmbeddedArtistDown(release.artists)) {
     return { error: NextResponse.json({ error: 'Drop not found.' }, { status: 404 }) };
   }
   if (ownerId !== userId) {

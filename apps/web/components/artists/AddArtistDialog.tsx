@@ -497,6 +497,10 @@ export function AddArtistDialog({
               </>
             )}
 
+            <p className="mt-4 rounded-xl border border-stroke-default px-4 py-3 text-sm leading-6 text-content-secondary">
+              <span className="font-semibold text-content-primary">We check every artist.</span> You can plan right away.
+              We will ask you to show that you are {picked.name}, or that you manage them.
+            </p>
 
             {error ? (
               <p role="alert" className="mt-3 text-sm text-status-error">

@@ -1,10 +1,14 @@
 // Artist verification (2026-11-25, issue #1390, founder approved the mock).
 //
-// Every artist has a status. It only ever SHOWS: a banner on the artist's page
-// and emails to the team. It blocks nothing, and nothing happens by itself.
-// The one status that hides an artist, 'taken_down', can only be set by an
-// admin, by hand. Pure: no IO, so the screens, the routes and the tests all
-// read one set of rules.
+// Every artist has a status and starts as pending. Planning always works. Since
+// #1853 two things wait until an admin has verified the artist: putting a song
+// on sale and opening a new public page. Nothing happens by itself. The one
+// status that hides an artist, 'taken_down', can only be set by an admin, by
+// hand. Pure: no IO, so the screens, the routes and the tests all read one set
+// of rules.
+
+/** Where a team can send proof when it has no screenshot. */
+export const PROOF_EMAIL = 'contact@urganize.co';
 
 export const ARTIST_VERIFICATION_STATUSES = ['unverified', 'checking', 'needs_fix', 'verified', 'taken_down'] as const;
 export type ArtistVerificationStatus = (typeof ARTIST_VERIFICATION_STATUSES)[number];
@@ -51,13 +55,13 @@ export function statusLabel(status: ArtistVerificationStatus): string {
     case 'verified':
       return 'Verified artist';
     case 'checking':
-      return 'Checking';
+      return 'Proof sent';
     case 'needs_fix':
-      return 'Needs a new screenshot';
+      return 'Needs new proof';
     case 'taken_down':
       return 'Taken down';
     default:
-      return 'Not verified';
+      return 'Pending verification';
   }
 }
 
@@ -84,26 +88,26 @@ export function bannerFor(
     case 'checking':
       return {
         title: `We are checking ${artistName}`,
-        body: 'You will get an email when we have looked.',
+        body: 'You can keep planning. You will get an email when we have looked.',
         button: null,
       };
     case 'needs_fix':
       return {
-        title: 'We could not use the screenshot',
+        title: 'We need better proof',
         body: reason || 'Send a new one that shows the artist name at the top.',
-        button: 'Send a new screenshot',
+        button: 'Send new proof',
       };
     case 'taken_down':
       return {
-        title: `${artistName} has been taken down`,
+        title: `We took ${artistName} down`,
         body: reason || 'Send a screenshot and we will check again.',
-        button: 'Send a screenshot',
+        button: 'Send proof',
       };
     default:
       return {
         title: `Verify ${artistName}`,
-        body: `Confirm ${artistName} is the artist or that you manage the artist.`,
-        button: 'Verify',
+        body: `Show us you are ${artistName}, or that you manage them. You can plan now. Selling songs and your public page open once we have checked.`,
+        button: 'Send proof',
       };
   }
 }
@@ -142,10 +146,9 @@ export function applyVerificationAction(
   const hasNote = typeof note === 'string' && note.trim().length > 0;
   switch (action) {
     case 'approve':
-      if (current === 'checking' || current === 'taken_down') {
-        return { ok: true, status: 'verified', email: 'approved' };
-      }
-      return { ok: false, error: 'There is no screenshot waiting for this artist.' };
+      // Proof can also arrive by email, so there may be no screenshot here (#1853).
+      if (current === 'verified') return { ok: false, error: 'This artist is already verified.' };
+      return { ok: true, status: 'verified', email: 'approved' };
     case 'ask_again':
       if (current !== 'checking') return { ok: false, error: 'This artist has no screenshot being checked.' };
       if (!hasNote) return { ok: false, error: 'Say what was wrong with the screenshot.' };
@@ -170,8 +173,90 @@ export function isHiddenStatus(status: ArtistVerificationStatus): boolean {
   return status === 'taken_down';
 }
 
-/** True for every status except taken down: verification never blocks import,
- *  covers, UPC and ISRC, or smart links. */
-export function blocksNothing(status: ArtistVerificationStatus): boolean {
+/** An artist read beside a release: `artists(verification_status)`. */
+export type VerificationEmbed = { verification_status: string | null } | { verification_status: string | null }[] | null;
+
+export function isEmbeddedArtistDown(embed: unknown): boolean {
+  const artist = (Array.isArray(embed) ? embed[0] : embed) as { verification_status?: unknown } | null | undefined;
+  return isHiddenStatus(parseVerificationStatus(artist?.verification_status));
+}
+
+/** Planning, import, covers, UPC and ISRC, and smart links work for every
+ *  status except taken down. */
+export function canPlan(status: ArtistVerificationStatus): boolean {
   return !isHiddenStatus(status);
+}
+
+/** Whether a song may be on sale, or a public page be open. A new one waits
+ *  for a verified artist; one that already exists stays until a take down. */
+export function canGoPublic(status: ArtistVerificationStatus, alreadyOpen: boolean): boolean {
+  if (isHiddenStatus(status)) return false;
+  return alreadyOpen || status === 'verified';
+}
+
+/** What a sheet needs to say an artist is not verified yet. */
+export type ArtistLock = { artistId: string; artistName: string; status: ArtistVerificationStatus };
+
+export type LockCopy = { title: string; body: string; canSendProof: boolean };
+
+/** The sheet somebody sees when they try to sell before the artist is verified. */
+export function sellLockCopy(lock: ArtistLock, songTitle: string): LockCopy {
+  if (lock.status === 'taken_down') {
+    return {
+      title: `We took ${lock.artistName} down`,
+      body: 'Songs cannot be sold while the artist is down.',
+      canSendProof: true,
+    };
+  }
+  return {
+    title: `Sell ${songTitle} once ${lock.artistName} is verified`,
+    body:
+      lock.status === 'checking'
+        ? `We are checking ${lock.artistName} now. You will get an email when we have looked.`
+        : 'Fans pay real money, so we check the artist first.',
+    canSendProof: lock.status !== 'checking',
+  };
+}
+
+const sameName = (value: string): string =>
+  value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/** The status after a rename. We checked the old name, so a verified artist with
+ *  a really new name is pending again; case, spaces and accents do not count. */
+export function statusAfterRename(
+  current: ArtistVerificationStatus,
+  oldName: string,
+  newName: string
+): ArtistVerificationStatus {
+  const same = sameName(oldName) === sameName(newName) && sameName(newName) !== '';
+  return current === 'verified' && !same ? 'unverified' : current;
+}
+
+export type RosterEntry = {
+  artistId: string;
+  artistName: string;
+  workspaceId: string;
+  teamName: string;
+  status: ArtistVerificationStatus;
+  linked: { spotify: string | null; apple: string | null; deezer: string | null };
+};
+
+/** The other teams that hold the same artist: the same streaming profile, or
+ *  the same name. Shown to an admin as something to check, never acted on. */
+export function otherTeamsWith(entry: RosterEntry, all: RosterEntry[]): Array<{ teamName: string; verified: boolean }> {
+  const name = sameName(entry.artistName);
+  const { spotify, apple, deezer } = entry.linked;
+  const teams = new Map<string, { teamName: string; verified: boolean }>();
+  for (const other of all) {
+    if (other.workspaceId === entry.workspaceId || isHiddenStatus(other.status)) continue;
+    const same =
+      (name !== '' && sameName(other.artistName) === name) ||
+      (spotify !== null && other.linked.spotify === spotify) ||
+      (apple !== null && other.linked.apple === apple) ||
+      (deezer !== null && other.linked.deezer === deezer);
+    if (!same) continue;
+    const verified = other.status === 'verified' || Boolean(teams.get(other.workspaceId)?.verified);
+    teams.set(other.workspaceId, { teamName: other.teamName || 'A team with no name', verified });
+  }
+  return [...teams.values()];
 }

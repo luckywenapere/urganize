@@ -4,6 +4,7 @@
 // lib/fan-page-sale-server.ts.
 
 import { chargeForPrice, formatNaira, nairaToKobo, splitSongPrice, SONG_PRICE_MIN_KOBO, validateSongPrice } from './song-sales';
+import type { ArtistLock } from './artist-verification';
 import { MAX_SONGS_PER_ROLLOUT } from './songs/rules';
 
 /** none: never on sale. bank: priced, but its bank is still being checked. */
@@ -21,6 +22,8 @@ export type FanPageSong = {
 /** What GET /api/releases/<id>/fan-page answers. */
 export type FanPagePayload = {
   url: string | null;
+  /** Set while the artist is not verified: new sales and a new page wait (#1853). */
+  lock: ArtistLock | null;
   canWrite: boolean;
   /** Release day has come, so the page sells now. */
   out: boolean;
@@ -52,9 +55,11 @@ export function fanPageIntro(input: {
   out: boolean;
   canWrite: boolean;
   bankReview: boolean;
+  lock?: ArtistLock | null;
   songs: FanPageSong[];
 }): string {
   const { title, songs } = input;
+  if (!input.url && input.lock) return `This page opens once ${input.lock.artistName} is verified.`;
   if (input.canWrite && input.bankReview && songs.length > 0 && songs.every((song) => song.state === 'none')) {
     return 'We are checking your bank. When that is done, come back here and start selling.';
   }

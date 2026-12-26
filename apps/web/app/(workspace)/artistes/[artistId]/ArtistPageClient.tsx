@@ -23,6 +23,7 @@ import { artistPhotoUrl, saveArtistPhoto } from '@/lib/profile-photo-client';
 import { CoverThumbEditor } from '@/components/artists/CoverThumbEditor';
 import { ArtistCatalogueCard } from '@/components/artists/ArtistCatalogueCard';
 import { VerificationBanner } from '@/components/artists/VerificationBanner';
+import { VerificationStatusMark } from '@/components/artists/VerificationStatusMark';
 import { VerifiedMark } from '@/components/artists/VerifiedMark';
 import { ArtistTasksCard } from '@/components/artists/ArtistTasksCard';
 import type { CatalogueProfile } from '@/lib/artist-import/client';
@@ -459,7 +460,7 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
                 <div className="h-20 w-20 animate-pulse rounded-2xl bg-bg-surface" />
                 <div className="flex-1 space-y-3">
                   <div className="h-9 w-64 animate-pulse rounded-lg bg-bg-surface" />
-                  <div className="h-4 w-40 animate-pulse rounded bg-bg-surface" />
+                  <div className="h-5 w-40 animate-pulse rounded bg-bg-surface" />
                 </div>
                 <div className="h-9 w-28 animate-pulse rounded-full bg-bg-surface" />
                 <div className="h-9 w-28 animate-pulse rounded-full bg-bg-surface" />
@@ -592,8 +593,8 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
   };
 
   const canImport = streamingProfile === null && catalogueCount === 0;
-  // Verification (#1390) only shows. A taken-down artist (set by an admin, by
-  // hand) shows just the banner; everything else keeps working.
+  // Verification (#1390). A taken-down artist (set by an admin, by hand) shows
+  // just the banner; planning keeps working for everyone else.
   const verification = artist.verification ?? { status: 'unverified' as const, note: null };
   const takenDown = verification.status === 'taken_down';
 
@@ -628,15 +629,18 @@ export default function ArtistPageClient({ artistId: homeArtistId, home = false 
             {artist.name}
             {verification.status === 'verified' ? <VerifiedMark size="lg" className="ml-2 align-middle" /> : null}
           </FitOneLine>
+          <VerificationStatusMark status={verification.status} className="text-sm font-medium leading-5" />
           {/* New song first: between releases the next song is the work (founder, 2026-10-29; songs first #1618). */}
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
-            <button type="button" onClick={newProject} className={primaryButton}>
-              New song
-            </button>
-            <button type="button" onClick={planRollout} className={ghostButton}>
-              Plan a drop
-            </button>
-          </div>
+          {takenDown ? null : (
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              <button type="button" onClick={newProject} className={primaryButton}>
+                New song
+              </button>
+              <button type="button" onClick={planRollout} className={ghostButton}>
+                Plan a drop
+              </button>
+            </div>
+          )}
         </div>
         <ArtistTeamChats artistName={artist.name} rooms={chatRooms} />
       </header>

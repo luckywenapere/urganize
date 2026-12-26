@@ -1,3 +1,4 @@
+import { isEmbeddedArtistDown } from '@/lib/artist-verification';
 import type { Db } from '@/lib/supabase/database';
 import type { User } from '@supabase/supabase-js';
 import { ARTISTS_TABLE, RELEASES_TABLE } from '@/lib/artists-server';
@@ -102,10 +103,12 @@ export async function joinArtists(
   if (!input.keepId || !input.dropId || input.keepId === input.dropId) return 'Choose two different artists.';
   const both = await adminClient
     .from(ARTISTS_TABLE)
-    .select('id')
+    .select('id,verification_status')
     .eq('workspace_id', input.workspaceId)
     .in('id', [input.keepId, input.dropId]);
   if (both.error || (both.data ?? []).length !== 2) return 'Artist not found.';
+  // Joining would move a taken-down artist's drops back into view (#1853).
+  if ((both.data ?? []).some((row) => isEmbeddedArtistDown(row))) return 'We took one of these artists down, so they cannot be joined.';
 
   const { error } = await adminClient.rpc('merge_artists', { p_keep: input.keepId, p_drop: input.dropId });
   if (error) {

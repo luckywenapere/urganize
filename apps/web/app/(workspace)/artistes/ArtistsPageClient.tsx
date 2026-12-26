@@ -26,6 +26,8 @@ import { FirstArtistDesk, readFirstArtistLater } from '@/components/artists/Firs
 import { OutNowCards } from '@/components/home/OutNowCards';
 import { NextShowCard } from '@/components/home/NextShowCard';
 import { StreamingLinkPrompt } from '@/components/artists/StreamingLinkPrompt';
+import type { ArtistVerificationStatus } from '@/lib/artist-verification';
+import { VerificationStatusMark } from '@/components/artists/VerificationStatusMark';
 import { VerifiedMark } from '@/components/artists/VerifiedMark';
 import { useShellStore } from '@/stores/useShellStore';
 import { useRoleViewViewer } from '@/components/shell/useShellAreas';
@@ -262,6 +264,18 @@ function TaskPills({ due, late }: { due: number; late: number }) {
 }
 
 
+/** "Pending verification · " in front of a row's own line, so an artist that is
+ *  not verified yet takes no extra height (#1853). */
+function PendingPrefix({ status }: { status: ArtistVerificationStatus | undefined }) {
+  if (!status || status === 'verified') return null;
+  return (
+    <>
+      <VerificationStatusMark status={status} className="align-bottom font-medium" />
+      <span className="text-content-tertiary"> · </span>
+    </>
+  );
+}
+
 /** One artist in the tracklist. The face is a sibling over the link, never
  *  inside it: a button inside an anchor is invalid markup and its tap would
  *  open the artist instead of the photo picker. */
@@ -297,6 +311,7 @@ function ArtistRow({
           </span>
           {/* Narrow screens: the one line carries the next rollout instead. */}
           <span className="block truncate text-xs leading-4 text-content-secondary md:hidden">
+            <PendingPrefix status={artist.verification?.status} />
             {next ? `${displayReleaseTitle(next.title)}${day ? ` · ${day}` : ''}` : 'Nothing planned'}
           </span>
           <span
@@ -304,6 +319,7 @@ function ArtistRow({
               row.status === 'rolling_out' ? 'font-semibold text-brand' : 'text-content-secondary'
             }`}
           >
+            <PendingPrefix status={artist.verification?.status} />
             {STATUS_WORD[row.status]}
           </span>
         </span>
@@ -444,6 +460,7 @@ function SwipeArtists({ loading, list, today }: { loading: boolean; list: Artist
                         {artist.verification?.status === 'verified' ? <VerifiedMark size="sm" /> : null}
                       </span>
                       <span className={`mt-0.5 block truncate text-sm ${next ? 'text-content-primary/75' : 'text-content-primary/40'}`}>
+                        <PendingPrefix status={artist.verification?.status} />
                         {next ? `${displayReleaseTitle(next.title)}${day ? ` · ${day}` : ''}` : 'Nothing planned'}
                       </span>
                     </span>

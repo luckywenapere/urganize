@@ -130,6 +130,16 @@ describe('deleted-rollout filters', () => {
     expect([...(await findDeletedReleaseIds(client, ['r1', 'r2', 'r3']))]).toEqual(['r1']);
   });
 
+  it('also closes the rollouts of an artist we took down (#1853)', async () => {
+    const { client } = fakeAdmin({
+      releases: [
+        { id: 'r1', deleted_at: null, artists: { verification_status: 'taken_down' } },
+        { id: 'r2', deleted_at: null, artists: { verification_status: 'unverified' } },
+      ],
+    });
+    expect([...(await findDeletedReleaseIds(client, ['r1', 'r2']))]).toEqual(['r1']);
+  });
+
   it('drops rows of deleted rollouts and keeps the rest', async () => {
     const { client } = fakeAdmin({
       releases: [
