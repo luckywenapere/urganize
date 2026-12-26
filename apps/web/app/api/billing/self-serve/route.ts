@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, createAdminClient } from '@/app/api/releases/_shared';
 import { cardIntervals, getIntroPaystackPlanCode } from '@/lib/billing-plans';
-import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft } from '@/lib/referrals-server';
 import { CHECKOUT_PLANS, isCheckoutPeriod, isCheckoutPlan } from '@/lib/self-serve';
 import { isDedicatedAccountEnabled, loadOpenInvoice, loadPaymentAccount, validatePromoCode } from '@/lib/self-serve-server';
-import { PRICE_LIST_VERSION } from '@urganize/pricing';
 import { getAppAccess } from '@/lib/access-gate-server';
 import { allowedCallLed } from '@/lib/call-led-server';
 import { isBachsConfigured, payerCurrency, shouldOfferBachs } from '@/lib/bachs';
@@ -40,7 +39,7 @@ export async function GET(request: NextRequest) {
     ])
   ) as Record<(typeof CHECKOUT_PLANS)[number], string[]>;
 
-  const [access, invoice, account, subscription, priceList] = await Promise.all([
+  const [access, invoice, account, subscription] = await Promise.all([
     getAppAccess(auth.user.id, auth.user.email ?? null, admin).catch(() => ({ allowed: true })),
     loadOpenInvoice(admin, auth.user.id).catch(() => null),
     loadPaymentAccount(admin, auth.user.id).catch(() => null),
@@ -53,7 +52,6 @@ export async function GET(request: NextRequest) {
         (result) => (result.error ? null : result.data),
         () => null
       ),
-    loadPriceList(admin, auth.user.id).catch(() => PRICE_LIST_VERSION),
   ]);
 
   // The plan this person already pays for, so the checkout can upgrade it
@@ -88,8 +86,6 @@ export async function GET(request: NextRequest) {
     callLedAllowed,
     cardPeriods,
     introMonthsLeft,
-    // A team that paid before the last reprice keeps its price (#1837).
-    priceList,
     transferAccounts: isDedicatedAccountEnabled(),
     // Everyone pays a plan through Bachs once it is set up (#1718).
     payWithBachs: shouldOfferBachs(isBachsConfigured()),

@@ -311,6 +311,12 @@ describe('matchBudgetOffer', () => {
     expect(matchBudgetOffer({ tier: 'pro', band: 'high', planCodes: codes, priceList })?.price).toBe(35_000);
   });
 
+  it('offers nothing that is not lower than what a renewing card already pays', () => {
+    const planCodes = { PAYSTACK_PLAN_SOLO_RETENTION_5000: 'PLN_x' };
+    expect(matchBudgetOffer({ tier: 'solo', band: 'high', planCodes })?.price).toBe(5_000);
+    expect(matchBudgetOffer({ tier: 'solo', band: 'high', planCodes, cardMonthly: 5_000 })).toBeNull();
+  });
+
   it('hides a discounted offer whose Paystack plan is not configured', () => {
     expect(matchBudgetOffer({ tier: 'manager', band: 'mid', planCodes: {}, priceList })).toBeNull();
     expect(matchBudgetOffer({ tier: 'label', band: 'high', planCodes: { PAYSTACK_PLAN_LABEL_RETENTION_90000: '  ' } })).toBeNull();

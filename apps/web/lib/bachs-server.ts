@@ -19,7 +19,7 @@ import { logBillingEvent } from '@/lib/billing-events-server';
 import { creditPurchase } from '@/lib/credits/credits-server';
 import { afterResponse } from '@/lib/after-response';
 import { applyTransferPeriod, trackSelfServe } from '@/lib/self-serve-server';
-import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft } from '@/lib/referrals-server';
 import type { CheckoutPlan } from '@/lib/self-serve';
 
 // Bachs network calls and fulfilment (2026-11-01, #946). Server only.
@@ -113,8 +113,7 @@ export async function startBachsCheckout(
         : getChargePrice(
             input.plan,
             input.period,
-            await loadIntroMonthsLeft(admin, input.userId),
-            await loadPriceList(admin, input.userId)
+            await loadIntroMonthsLeft(admin, input.userId)
           );
   } catch (error) {
     console.error('[bachs] price not read', error instanceof Error ? error.message : error);

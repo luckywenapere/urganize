@@ -20,7 +20,7 @@ import { APP_URL } from '@/lib/email/links';
 import { settingsDeepLink } from '@/lib/settings-nav';
 import { loadChecklistTeam } from '@/lib/self-serve-checklist-server';
 import { loadPaymentAccount, trackSelfServe } from '@/lib/self-serve-server';
-import { loadIntroMonthsLeft, loadPriceList } from '@/lib/referrals-server';
+import { loadIntroMonthsLeft } from '@/lib/referrals-server';
 import { loadSelfRenewingUserIds } from '@/lib/bachs-trial-server';
 import { getChargePrice, getTierPriceUsd } from '@urganize/pricing';
 import {
@@ -219,8 +219,8 @@ export async function runRenewalReminderSweep(admin: Admin, now = new Date()): P
       // is tried again on the next run, never told the wrong amount.
       const nairaPrice = usdPrice
         ? null
-        : await Promise.all([loadIntroMonthsLeft(admin, team.owner_id), loadPriceList(admin, team.owner_id)]).then(
-            ([months, list]) => getChargePrice(plan, period, months, list),
+        : await loadIntroMonthsLeft(admin, team.owner_id).then(
+            (months) => getChargePrice(plan, period, months),
             () => undefined
           );
       if (nairaPrice === undefined) {

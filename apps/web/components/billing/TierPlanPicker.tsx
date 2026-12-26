@@ -14,7 +14,6 @@ import {
   tierGroupOf,
   type BillingInterval,
   type PricingCurrencyCode,
-  type PriceListVersion,
   type PricingTierId,
 } from '@urganize/pricing';
 import { Check } from '@/components/icons';
@@ -61,8 +60,7 @@ export function planPriceLines(
   tierId: PricingTierId,
   interval: BillingInterval,
   introMonthsLeft: number,
-  currency: PricingCurrencyCode = 'NGN',
-  priceList?: PriceListVersion
+  currency: PricingCurrencyCode = 'NGN'
 ): { price: string | null; sub: string | null } {
   // Dollars outside Nigeria (#1120): one fixed price, no starting price.
   if (currency === 'USD') {
@@ -73,14 +71,14 @@ export function planPriceLines(
     }
     return { price: formatTierPrice(tierId, interval, 'USD'), sub: null };
   }
-  const charge = getChargePrice(tierId, interval, introMonthsLeft, priceList);
+  const charge = getChargePrice(tierId, interval, introMonthsLeft);
   if (!charge) return { price: null, sub: null };
   if (interval === 'annual') {
-    return { price: formatTierPrice(tierId, 'annual', 'NGN', priceList), sub: `${naira(Math.round(charge.amount / 12))} a month` };
+    return { price: formatTierPrice(tierId, 'annual', 'NGN'), sub: `${naira(Math.round(charge.amount / 12))} a month` };
   }
-  if (interval !== 'monthly') return { price: formatTierPrice(tierId, interval, 'NGN', priceList), sub: null };
+  if (interval !== 'monthly') return { price: formatTierPrice(tierId, interval, 'NGN'), sub: null };
   const intro = getIntroPrice(tierId);
-  const full = getTierPrice(tierId, 'monthly', priceList);
+  const full = getTierPrice(tierId, 'monthly');
   if (intro && full && introMonthsLeft > 0 && charge.amount === intro.amount) {
     return {
       price: `${naira(intro.amount)}/month`,
@@ -95,8 +93,7 @@ export function planChargeNote(
   tierId: PricingTierId,
   interval: BillingInterval,
   introMonthsLeft: number,
-  currency: PricingCurrencyCode = 'NGN',
-  priceList?: PriceListVersion
+  currency: PricingCurrencyCode = 'NGN'
 ): string | null {
   // A dollar payment covers one period and does not renew by itself yet, so
   // the note says so rather than promising a monthly charge (#1120).
@@ -106,12 +103,12 @@ export function planChargeNote(
     const span = interval === 'annual' ? 'one year' : interval === 'monthly' ? 'one month' : '6 months';
     return `${formatMoney(usd.amount, 'USD')} for ${span}. We remind you before it ends.`;
   }
-  const charge = getChargePrice(tierId, interval, introMonthsLeft, priceList);
+  const charge = getChargePrice(tierId, interval, introMonthsLeft);
   if (!charge) return null;
   if (interval === 'annual') return `${naira(charge.amount)} today, then once a year. Cancel any time.`;
   if (interval !== 'monthly') return null;
   const intro = getIntroPrice(tierId);
-  const full = getTierPrice(tierId, 'monthly', priceList);
+  const full = getTierPrice(tierId, 'monthly');
   if (intro && full && introMonthsLeft > 0 && charge.amount === intro.amount) {
     if (introMonthsLeft === 1) return `${naira(charge.amount)} today, then ${naira(full.amount)} every month. Cancel any time.`;
     return `${naira(charge.amount)} today, then every month. ${naira(full.amount)} a month from month ${introMonthsLeft + 1}. Cancel any time.`;
@@ -128,7 +125,6 @@ type TierPlanPickerProps = {
   /** Starting-price months the paying owner has left; 0 shows full prices. */
   introMonthsLeft: number;
   /** The price list this team buys from (#1837). */
-  priceList?: PriceListVersion;
   /** Dollars outside Nigeria (#1120). Naira when absent. */
   currency?: PricingCurrencyCode;
   disabled?: boolean;
@@ -141,7 +137,6 @@ export function TierPlanPicker({
   selectedInterval,
   onSelectInterval,
   introMonthsLeft,
-  priceList,
   currency = 'NGN',
   disabled,
 }: TierPlanPickerProps) {
@@ -194,7 +189,7 @@ export function TierPlanPicker({
       {tiers.map((tierId, index) => {
         const tier = getTier(tierId);
         const isActive = selectedTier === tierId;
-        const { price, sub } = planPriceLines(tierId, selectedInterval, introMonthsLeft, currency, priceList);
+        const { price, sub } = planPriceLines(tierId, selectedInterval, introMonthsLeft, currency);
         // Pricing v4 (2026-11-08): plans come in two groups, "Just you" and
         // "Your team", the same as the pricing page. A heading opens each group,
         // only when the list holds plans from both.

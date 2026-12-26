@@ -19,7 +19,6 @@ import {
   distributionIncluded,
   intervalSavingCopy,
   type BillingInterval,
-  type PriceListVersion,
 } from '@urganize/pricing';
 import { Logo, LoadingMark } from '@urganize/ui';
 import { useAuthStore } from '@/lib/auth-store';
@@ -65,9 +64,6 @@ type Options = {
   cardPeriods: Record<CheckoutPlan, BillingInterval[]>;
   /** Starting-price months left (2026-10-26). */
   introMonthsLeft?: number;
-  /** The price list this person buys from: a team that paid before the last
-   *  reprice keeps its price (#1837). */
-  priceList?: PriceListVersion;
   transferAccounts: boolean;
   /** Bachs (2026-11-01): one Pay button, any currency or way to pay. */
   payWithBachs?: boolean;
@@ -685,10 +681,9 @@ function CheckoutStep({
   }, [changing, current, effectiveMethod, cardPeriods, intent.plan]);
   const period = periods.includes(intent.period) ? intent.period : (periods[0] ?? 'monthly');
   const introMonthsLeft = options?.introMonthsLeft ?? 0;
-  const priceList = options?.priceList;
-  const amount = periodAmount(intent.plan, period, introMonthsLeft, currency, priceList) ?? 0;
+  const amount = periodAmount(intent.plan, period, introMonthsLeft, currency) ?? 0;
   // The everyday price, so a first-month or code discount never makes it look lower than it is.
-  const dayLine = dayPriceLine({ tier: intent.plan, amount: periodAmount(intent.plan, period, 0, currency, priceList), interval: period, currency });
+  const dayLine = dayPriceLine({ tier: intent.plan, amount: periodAmount(intent.plan, period, 0, currency), interval: period, currency });
   const saving = introSubline(intent.plan, period, introMonthsLeft, currency) ?? periodSaving(period);
 
   const pickMethod = (next: PaymentMethodChoice) => {
@@ -977,7 +972,7 @@ function CheckoutStep({
                         <span className="block text-[13px] text-content-secondary">{planRowLine(option)}</span>
                       </span>
                       <span className="font-semibold text-content-primary">
-                        {periodHeadline(option, period, introMonthsLeft, currency, priceList)}
+                        {periodHeadline(option, period, introMonthsLeft, currency)}
                       </span>
                     </button>
                   );
@@ -1158,7 +1153,7 @@ function CheckoutStep({
       open={pickingPlan}
       setOpen={setPickingPlan}
       onChange={(plan) => setIntent((value) => ({ ...value, plan }))}
-      priceOf={(plan) => formatPrice(periodAmount(plan, 'monthly', introMonthsLeft, currency, priceList) ?? 0, currency)}
+      priceOf={(plan) => formatPrice(periodAmount(plan, 'monthly', introMonthsLeft, currency) ?? 0, currency)}
     />
   );
   const notYou = (
@@ -1250,7 +1245,7 @@ function CheckoutStep({
               >
                 <span className="font-semibold text-content-primary underline underline-offset-4">
                   {option === 'annual' ? 'Pay for a year' : option === 'semiannual' ? 'Pay for 6 months' : 'Pay monthly'}:{' '}
-                  {formatPrice(periodAmount(intent.plan, option, introMonthsLeft, currency, priceList) ?? 0, currency)}
+                  {formatPrice(periodAmount(intent.plan, option, introMonthsLeft, currency) ?? 0, currency)}
                 </span>
                 {intervalSavingCopy(intent.plan, option) ? (
                   <span className="text-content-secondary">{intervalSavingCopy(intent.plan, option)}</span>

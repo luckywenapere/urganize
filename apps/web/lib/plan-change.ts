@@ -116,9 +116,8 @@ export type PlanChangeQuote =
  * Is this subscription paying something other than today's list price?
  *
  * THE REASON THIS EXISTS: on 2026-09-08 every tier was repriced downward and
- * hard — Solo ₦80,000 → ₦5,000 a year, Manager ₦350,000 → ₦22,000 — and the
- * founder's rule for that reprice is that existing paying accounts keep the
- * price they signed up on. `quotePlanChange` prices a change by reading BOTH
+ * hard — Solo ₦80,000 → ₦5,000 a year, Manager ₦350,000 → ₦22,000 — and a card
+ * already renewing kept its old charge. `quotePlanChange` prices a change by reading BOTH
  * ends out of @urganize/pricing, so for anyone who bought before that date the
  * credit side of the arithmetic is a number they have never paid. Left alone it
  * would quote an upgrade against a base sixteen times off.
@@ -159,7 +158,7 @@ export function isGrandfatheredRate(input: {
   const paid = Number(input.paidMinorUnit);
   if (!Number.isFinite(paid) || paid <= 0) return true;
 
-  // The list before the 2026-12-25 reprice still counts: those teams keep it.
+  // A period paid on the list before the 2026-12-25 reprice is a price we know.
   return (
     paid !== getTierPrice(input.plan, input.interval)?.minorUnit &&
     priceListForAmount(input.plan, input.interval, paid) === null
@@ -257,10 +256,10 @@ export function quotePlanChange(input: {
     return { kind: 'refused', reason: 'grandfathered_rate' };
   }
 
-  // Both plans are priced on the list this team pays on.
+  // Credit what they paid for this period; charge the new plan at today's price.
   const list = priceListForAmount(current, interval, Number(input.currentPaidMinorUnit)) ?? undefined;
   const currentPrice = getTierPrice(current, interval, list)?.minorUnit ?? null;
-  const targetPrice = getTierPrice(target, interval, list)?.minorUnit ?? null;
+  const targetPrice = getTierPrice(target, interval)?.minorUnit ?? null;
   if (currentPrice === null || targetPrice === null) {
     return { kind: 'refused', reason: 'sales_led_target' };
   }
@@ -312,7 +311,7 @@ export function planChangeRefusalMessage(reason: PlanChangeRefusalReason): strin
       // Never says "you pay more than the new price". It may be less, it may be
       // a comped deal, and either way the number on their invoice is not this
       // page's to discuss. It says what happens next and stops.
-      return 'Your team is on the price you signed up at, so we move you ourselves rather than letting the page guess. Talk to us and we will sort it out.';
+      return 'Your team pays a price that is not on this page, so we move you ourselves rather than letting the page guess. Talk to us and we will sort it out.';
     case 'no_active_period':
       return 'There is no active plan to change yet. Activate a plan first.';
   }

@@ -23,7 +23,6 @@ import { isReferralCreditsEnabled } from '@/lib/referral-credits';
 import {
   attachReferral,
   loadIntroMonthsLeft,
-  loadPriceList,
   priceListPaidOn,
   recordSubscriptionCharge,
   rewardReferrerOnFirstPayment,
@@ -398,8 +397,7 @@ export async function openTransferInvoice(
   const price = getChargePrice(
     input.plan,
     input.period,
-    await loadIntroMonthsLeft(admin, input.userId),
-    await loadPriceList(admin, input.userId)
+    await loadIntroMonthsLeft(admin, input.userId)
   );
   if (!price) return null;
   const open = await loadOpenInvoice(admin, input.userId);
@@ -506,9 +504,7 @@ export async function applyTransferPeriod(
     .eq('user_id', input.userId)
     .maybeSingle();
   const currentRow = current.data as { expires_at: string | null; started_at: string | null; status: string | null } | null;
-  // The list this payment was priced on stays with the team (#1837).
-  const priceList = await priceListPaidOn(admin, {
-    userId: input.userId,
+  const priceList = priceListPaidOn({
     plan: input.plan,
     interval: input.period,
     amountKobo: input.amountKobo,

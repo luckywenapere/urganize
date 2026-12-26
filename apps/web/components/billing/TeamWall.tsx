@@ -754,7 +754,7 @@ export function TeamWall() {
   const showOnePlan = Boolean(wallPlan) && !showAllPlans;
   const cardTiers = showOnePlan && wallPlan ? [wallPlan.tier] : offeredTiers;
   const payLabel = (tier: PricingTierId): string => {
-    const price = getTierPriceIn(tier, selectedInterval, currency, team?.priceList);
+    const price = getTierPriceIn(tier, selectedInterval, currency);
     return price ? `Pay ${formatMoney(price.amount, currency)} and start` : `Get ${getTier(tier).label}`;
   };
 
@@ -849,7 +849,6 @@ export function TeamWall() {
                   facts={summaryCounts?.v2 ?? null}
                   currency={currency}
                   introMonthsLeft={introMonthsLeft}
-                  priceList={team?.priceList}
                   interval={selectedInterval}
                   onInterval={setSelectedInterval}
                   initialTier={paywallChoiceTier}
@@ -880,7 +879,6 @@ export function TeamWall() {
                   selectedInterval={selectedInterval}
                   onSelectInterval={setSelectedInterval}
                   introMonthsLeft={introMonthsLeft}
-                  priceList={team?.priceList}
                   currency={currency}
                   currentTier={isUpgradeIntent ? (team?.tier ?? null) : null}
                   onChoose={(tier) => {
@@ -974,7 +972,6 @@ export function TeamWall() {
                         selectedInterval={selectedInterval}
                         onSelectInterval={setSelectedInterval}
                         introMonthsLeft={introMonthsLeft}
-                  priceList={team?.priceList}
                         currency={currency}
                         disabled={isStartingCheckout}
                       />
@@ -1052,7 +1049,7 @@ export function TeamWall() {
 
                     {canCheckOut && PRICING_V2 && !needsOnboardingCall(effectiveTier, selectedInterval) ? (
                       <p className="text-center text-xs text-content-tertiary">
-                        {planChargeNote(effectiveTier, selectedInterval, introMonthsLeft, currency, team?.priceList)}
+                        {planChargeNote(effectiveTier, selectedInterval, introMonthsLeft, currency)}
                       </p>
                     ) : null}
 

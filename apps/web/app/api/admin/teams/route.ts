@@ -305,10 +305,7 @@ export async function PATCH(request: NextRequest) {
       // invoice-settled team — a Label or Group deal, exactly the customer
       // most likely to be on an invoice — would hit the full wall when their
       // year lapsed instead of keeping their catalogue readable.
-      // Which price list this team is on (#1837): a team first settled by hand
-      // after a reprice is on the new one, and one that paid before keeps its own.
-      const planVersion = await priceListPaidOn(client, {
-        userId: workspace.owner_id,
+      const planVersion = priceListPaidOn({
         plan: action.plan,
         interval: action.billingInterval ?? null,
         amountKobo: action.amountMinorUnit,

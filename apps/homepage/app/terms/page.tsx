@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 // Real date discipline: moves only when the terms text changes.
-const LAST_UPDATED = "December 25, 2026";
+const LAST_UPDATED = "December 26, 2026";
 
 const CONTACT_HREF =
   "mailto:contact@urganize.co?subject=Terms%20question%20-%20Urganize";
@@ -98,8 +98,8 @@ export default function TermsPage() {
                 If your card is set to renew, your plan renews at the end of each
                 period. If not, we remind you before it ends and you pay again to
                 carry on. If we change our
-                prices, your renewal stays at the price you signed up on unless
-                we agree otherwise with you. You can cancel anytime from
+                prices, the new price applies from your next payment. The time
+                you already paid for does not change. You can cancel anytime from
                 Settings; you keep access through the period you already paid
                 for. Access is locked when a payment fails or when a
                 subscription lapses. Nothing you created is deleted when access
