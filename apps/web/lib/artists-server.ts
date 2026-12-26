@@ -1,4 +1,5 @@
 import { parseVerificationStatus, statusAfterRename } from '@/lib/artist-verification';
+import { recordVerificationEvent } from '@/lib/artist-verification-server';
 import type { Db } from '@/lib/supabase/database';
 import { loadAddonExtras } from './addons-server';
 import { normalizeReleaseSlug } from '@/lib/release-ops';
@@ -252,7 +253,8 @@ type RenameOutcome = {
 export async function renameWorkspaceArtist(
   adminClient: Db,
   artistId: string,
-  newName: string
+  newName: string,
+  actorId: string | null = null
 ): Promise<RenameOutcome> {
   const trimmed = newName.trim();
   if (!trimmed) {
@@ -356,6 +358,11 @@ export async function renameWorkspaceArtist(
       data: null,
       error: updateArtist.error?.message || 'Could not rename artist.',
     };
+  }
+
+  if (nextStatus !== status) {
+    const note = `Renamed from "${String(currentRow.name || '')}" to "${trimmed}"`;
+    await recordVerificationEvent(adminClient, { artistId, action: 'renamed', statusAfter: nextStatus, note, actorId });
   }
 
   // 2. Write-through to releases.artist_name. Returns the count of rows

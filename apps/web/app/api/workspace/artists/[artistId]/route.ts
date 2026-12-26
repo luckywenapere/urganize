@@ -72,7 +72,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Artist not found.' }, { status: 404 });
     }
 
-    const result = await renameWorkspaceArtist(adminClient, target.id, nextName);
+    const result = await renameWorkspaceArtist(adminClient, target.id, nextName, auth.user.id);
     if (result.conflict) {
       return NextResponse.json(
         { error: result.error || 'An artist with that name is already on your roster.' },

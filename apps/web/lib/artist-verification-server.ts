@@ -136,7 +136,8 @@ async function tellUsProofArrived(
   }
 }
 
-async function recordEvent(
+/** One line in the history of an artist's status. Every change writes one. */
+export async function recordVerificationEvent(
   admin: Db,
   event: { artistId: string; action: string; statusAfter: ArtistVerificationStatus; note: string | null; actorId: string | null }
 ): Promise<void> {
@@ -288,7 +289,7 @@ export async function submitVerification(admin: Db, input: SubmitInput): Promise
   if (next !== current) {
     await admin.from(ARTISTS).update({ verification_status: next, verification_note: null }).eq('id', artist.id);
   }
-  await recordEvent(admin, { artistId: artist.id, action: 'submitted', statusAfter: next, note: null, actorId: input.userId });
+  await recordVerificationEvent(admin, { artistId: artist.id, action: 'submitted', statusAfter: next, note: null, actorId: input.userId });
   await Promise.all([
     notifyTeam(admin, artist, 'received', null, input.userId),
     tellUsProofArrived(admin, artist, provider, sender),
@@ -361,7 +362,7 @@ export async function runAdminAction(admin: Db, input: AdminActionInput): Promis
       .eq('status', 'checking');
   }
 
-  await recordEvent(admin, { artistId: artist.id, action: input.action, statusAfter: result.status, note, actorId: input.adminId });
+  await recordVerificationEvent(admin, { artistId: artist.id, action: input.action, statusAfter: result.status, note, actorId: input.adminId });
   await notifyTeam(admin, artist, result.email, note, input.adminId);
   return { ok: true, status: result.status };
 }
