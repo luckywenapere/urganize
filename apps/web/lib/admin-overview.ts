@@ -14,6 +14,8 @@
 //  - Active today / yesterday: the Metrics page's wide "active" (did something,
 //    opened the app, signed in, or had it on screen), Lagos calendar days.
 //  - Total users: every account but ours, and how many joined in 7 days.
+//  - Monthly growth: new people in the last 30 days over the people we had
+//    before them; the list behind it has every month (lib/monthly-growth.ts).
 //  - Visits: app opens, one per session (the login-ping), since the first one
 //    was recorded (2026-07-24 in production).
 //  - Today: sign-ups, real rollouts made, activities ticked, each with its
@@ -27,6 +29,7 @@
 import type { AtRiskTeam, FounderCockpit } from './founder-cockpit';
 import type { UsageMetrics } from './usage-metrics';
 import type { ActiveBySide } from './admin-active-by-side';
+import type { MonthlyGrowth } from './monthly-growth';
 
 export type AdminAttention = {
   /** User reports not yet in Linear (pending or failed); null when unread. */
@@ -46,6 +49,7 @@ export type AdminOverview = {
   activeYesterday: number;
   totalUsers: number;
   newUsers7d: number;
+  growth: MonthlyGrowth;
   visitsToday: number;
   visitsAllTime: number | null;
   visitsSince: string | null;
@@ -85,6 +89,7 @@ export function buildAdminOverview(input: {
     activeYesterday: metrics.today.activeYesterday,
     totalUsers: metrics.accounts.total,
     newUsers7d: metrics.accounts.new7d,
+    growth: metrics.accounts.growth,
     visitsToday: metrics.today.visits,
     visitsAllTime: metrics.visits.allTime,
     visitsSince: metrics.visits.since,

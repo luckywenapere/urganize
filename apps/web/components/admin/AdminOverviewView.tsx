@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from '@/components/icons';
 import { InfoTip } from '@/components/shared/HelpTip';
@@ -8,6 +8,8 @@ import type { AtRiskTeam } from '@/lib/founder-cockpit';
 import { messageComposeHref, messageMailto } from '@/lib/admin-message-list';
 import { formatNaira } from '@/lib/scoreboard-format';
 import { ADMIN_ACTIVE_BY_SIDE_ENABLED } from '@/lib/admin-active-by-side-flag';
+import { Sheet } from '@/components/admin/Sheet';
+import { growthLabel, type MonthlyGrowth } from '@/lib/monthly-growth';
 import { ActiveBySidePanel, ActiveBySideSkeleton } from '@/components/admin/ActiveBySidePanel';
 
 // The one-screen admin Overview (2026-10-18, URG-369; mock approved by the
@@ -15,7 +17,7 @@ import { ActiveBySidePanel, ActiveBySideSkeleton } from '@/components/admin/Acti
 // and the 60-second refresh. Built from shadcn-shaped parts (./ui.tsx) in the
 // app's tokens.
 //
-// Order: six tiles, then Today and This week as rows (numbers in rows, not
+// Order: the headline tiles, then Today and This week as rows (numbers in rows, not
 // cards), then Needs a message, whose Draft email is the only accent button
 // on the screen, then Reports / Pitch payments only when they need someone.
 // What each number means sits behind an info icon; nothing grey is stacked
@@ -35,6 +37,9 @@ import { ActiveBySidePanel, ActiveBySideSkeleton } from '@/components/admin/Acti
 // then the six counters, then Today and This week side by side. Labels are
 // sentence case and "MRR" reads "Monthly revenue". With more than one team to
 // message, the full list sits under the two columns.
+//
+// Since 2026-12-26 (#1863): Monthly growth is two tiles wide, so the seven
+// headline numbers fill every row at 2 and at 4 across. A tap opens every month.
 
 const number = new Intl.NumberFormat('en');
 
@@ -49,6 +54,7 @@ function Tile({
   dot,
   href,
   opens,
+  onOpen,
 }: {
   label: string;
   value: string;
@@ -57,9 +63,12 @@ function Tile({
   href?: string;
   /** What the tap opens, for screen readers ("who is online"). */
   opens?: string;
+  /** Opens something on this page instead of a link. */
+  onOpen?: () => void;
 }) {
+  const tappable = Boolean(href || onOpen);
   const body = (
-    <Card className={cn('h-full', href && 'transition-colors group-hover:bg-bg-hover')}>
+    <Card className={cn('h-full', tappable && 'transition-colors group-hover:bg-bg-hover')}>
       <CardHeader className="pb-1">
         <CardTitle className="flex items-center gap-1.5 font-normal">
           {dot ? (
@@ -69,7 +78,7 @@ function Tile({
             />
           ) : null}
           <span className="min-w-0 flex-1 truncate">{label}</span>
-          {href ? (
+          {tappable ? (
             <ChevronRight className="h-4 w-4 shrink-0 text-content-tertiary" aria-hidden="true" />
           ) : null}
         </CardTitle>
@@ -80,6 +89,19 @@ function Tile({
       </CardContent>
     </Card>
   );
+  if (onOpen) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        className="motion-focus group block h-full w-full rounded-2xl text-left"
+        aria-label={`${label}: ${value}. ${fact ? `${fact}. ` : ''}Open ${opens ?? 'details'}.`}
+      >
+        {body}
+      </button>
+    );
+  }
   return href ? (
     <Link
       href={href}
@@ -90,6 +112,61 @@ function Tile({
     </Link>
   ) : (
     body
+  );
+}
+
+/** The Monthly growth tile, and the rate for every month behind it (#1863). */
+function GrowthTile({ growth }: { growth: MonthlyGrowth }) {
+  const [open, setOpen] = useState(false);
+  const { last30, months } = growth;
+  return (
+    <div className="col-span-2">
+      <Tile
+        label="Monthly growth"
+        value={growthLabel(last30.rate)}
+        fact={`${last30.newPeople > 0 ? '+' : ''}${fmt(last30.newPeople)} people in the last 30 days`}
+        onOpen={() => setOpen(true)}
+        opens="growth for every month"
+      />
+      {open ? (
+        <Sheet
+          title="Monthly growth"
+          onClose={() => setOpen(false)}
+          className="lg:max-h-[80dvh]"
+          info={
+            <InfoTip
+              overSheet
+              label="Monthly growth"
+              text="New people in the month, divided by the people we already had when it started. The first month has no rate, because it started from nobody. Months are Lagos time. Our own accounts are left out, and so are accounts that were deleted later."
+            />
+          }
+        >
+          <p className="text-sm text-content-secondary">How much the number of people grew each month.</p>
+          {months.length > 0 ? (
+            <ul className="mt-2 divide-y divide-stroke-default">
+              {months.map((month) => (
+                <li key={month.key} className="flex items-center justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-content-primary">
+                      {month.label}
+                      {month.soFar ? <span className="font-normal text-content-secondary">, so far</span> : null}
+                    </p>
+                    <p className="mt-0.5 text-sm text-content-secondary">
+                      {fmt(month.newPeople)} new, {fmt(month.total)} in total
+                    </p>
+                  </div>
+                  <span className="font-display text-[20px] font-semibold leading-7 tabular-nums text-content-primary">
+                    {month.rate === null ? <span className="text-sm font-normal text-content-secondary">First month</span> : growthLabel(month.rate)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-content-secondary">No accounts yet.</p>
+          )}
+        </Sheet>
+      ) : null}
+    </div>
   );
 }
 
@@ -285,7 +362,7 @@ export function AdminOverviewView({ overview }: { overview: AdminOverview }) {
         <NeedsYou overview={overview} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile
           label="Online now"
           value={tracking ? fmt(overview.online) : '—'}
@@ -313,6 +390,7 @@ export function AdminOverviewView({ overview }: { overview: AdminOverview }) {
           href="/admin/metrics#metrics-accounts"
           opens="accounts"
         />
+        <GrowthTile growth={overview.growth} />
         <Tile label="Visits today" value={fmt(overview.visitsToday)} />
         <Tile label={visitsAllTimeLabel(overview.visitsSince)} value={fmt(overview.visitsAllTime)} />
       </div>
@@ -390,11 +468,13 @@ export function AdminOverviewSkeleton() {
           </Card>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {Array.from({ length: 6 }, (_, index) => (
-          <Card key={index} className="p-4">
-            <Skeleton className="h-4 w-24" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {/* People (3) and Monthly growth (4, two wide) carry a line under the number. */}
+        {Array.from({ length: 7 }, (_, index) => (
+          <Card key={index} className={cn('p-4', index === 4 && 'col-span-2')}>
+            <Skeleton className="h-5 w-24" />
             <Skeleton className="mt-3 h-9 w-14" />
+            {index === 3 || index === 4 ? <Skeleton className="mt-2 h-3 w-24" /> : null}
           </Card>
         ))}
       </div>
